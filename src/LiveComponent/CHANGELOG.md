@@ -8,6 +8,7 @@
   **BC note:** pages rendered before the upgrade, or left idle for longer than the lifetime, get this error on their next request.
 - Call the `onUpdated` and `#[PostHydrate]` hooks of a component once its controller attributes, like `#[IsGranted]`, are checked, instead of before them.
   The props are still hydrated first, so that these attributes can read them.
+- Add `LiveResponse::data()` to send data from a `LiveAction` to the JavaScript that called it, along with the re-rendered component
 
 ## 3.9.1
 
