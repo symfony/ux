@@ -1095,6 +1095,11 @@ function executeMorphdom(rootFromElement, rootToElement, modifiedFieldElements, 
 				if (fromEl.parentElement?.hasAttribute("data-skip-morph")) return false;
 				return !fromEl.hasAttribute("data-live-ignore");
 			},
+			beforeAttributeUpdated(attributeName, element, mutationType) {
+				if (attributeName !== "value" || mutationType !== "remove") return true;
+				if (["checkbox", "radio"].includes(element.type)) return true;
+				return !(modifiedFieldElements.includes(element) || element === document.activeElement && null !== getModelDirectiveFromElement(element, false));
+			},
 			beforeNodeRemoved(node) {
 				if (!(node instanceof HTMLElement)) return true;
 				const id = node.getAttribute("id");
