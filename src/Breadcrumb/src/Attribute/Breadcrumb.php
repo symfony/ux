@@ -45,7 +45,8 @@ final class Breadcrumb
      *
      * `$parent` names the controller whose trail goes above this crumb: an invokable controller class, an action (`[Controller::class, 'method']`) or a route name.
      * Only the first crumb of a class or of a method may name it. On a method, it replaces the class-level crumbs of that action.
-     * The ancestors are resolved against the current request, so an ancestor that should be a link needs its own `$route` and URL parameters.
+     * The ancestors are resolved against the current request, but their placeholders and expressions read the arguments of the action that declares them.
+     * The last crumb of an ancestor action without `$route` links to the route of that action, and without `$parameters` either, it takes the required placeholders of that route from the current route.
      *
      * @param array<int|string, mixed>                $parameters
      * @param array<string, mixed>                    $translationParameters

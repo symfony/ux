@@ -39,6 +39,8 @@ final class BreadcrumbResolver
     }
 
     /**
+     * Only a pattern label that resolves empty is dropped: a label empty as written belongs to a crumb shown through its `extra`, such as an icon.
+     *
      * @return list<BreadcrumbItem>
      */
     public function resolve(BreadcrumbTrail $trail, int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): array
@@ -48,8 +50,13 @@ final class BreadcrumbResolver
 
         $items = [];
         foreach ($crumbs as $index => $crumb) {
+            $label = $this->resolveLabel($crumb, $trail);
+            if ($index !== $last && '' === trim($label) && false !== $crumb->translationDomain && [] !== LabelPattern::parse($crumb->label)) {
+                continue;
+            }
+
             $items[] = new BreadcrumbItem(
-                label: $this->resolveLabel($crumb, $trail),
+                label: $label,
                 url: $this->resolveUrl($crumb, $trail, $index === $last, $referenceType),
                 extra: $crumb->extra,
             );
@@ -61,7 +68,7 @@ final class BreadcrumbResolver
     private function resolveLabel(Breadcrumb $crumb, BreadcrumbTrail $trail): string
     {
         if (false !== $crumb->translationDomain && [] !== $placeholders = LabelPattern::parse($crumb->label)) {
-            return $this->patternLabel($crumb->label, $placeholders, $trail);
+            return $this->patternLabel($crumb, $placeholders, $trail);
         }
 
         return $this->translatedLabel($crumb->label, $crumb, $trail);
@@ -88,14 +95,14 @@ final class BreadcrumbResolver
      *
      * @param non-empty-list<Placeholder> $placeholders
      */
-    private function patternLabel(string $label, array $placeholders, BreadcrumbTrail $trail): string
+    private function patternLabel(Breadcrumb $crumb, array $placeholders, BreadcrumbTrail $trail): string
     {
         $replacements = [];
         foreach ($placeholders as $placeholder) {
-            $replacements[$placeholder['placeholder']] = $this->stringify($this->placeholderValue($placeholder, $trail));
+            $replacements[$placeholder['placeholder']] = $this->stringify($this->placeholderValue($placeholder, $crumb, $trail));
         }
 
-        return strtr($label, $replacements);
+        return strtr($crumb->label, $replacements);
     }
 
     /**
@@ -103,13 +110,13 @@ final class BreadcrumbResolver
      *
      * @param Placeholder $placeholder
      */
-    private function placeholderValue(array $placeholder, BreadcrumbTrail $trail): mixed
+    private function placeholderValue(array $placeholder, Breadcrumb $crumb, BreadcrumbTrail $trail): mixed
     {
         if (null === $argument = $placeholder['argument']) {
-            return $trail->context[$placeholder['variable']] ?? $trail->routeParameters[$placeholder['variable']] ?? null;
+            return $trail->contextFor($crumb)[$placeholder['variable']] ?? $trail->routeParameters[$placeholder['variable']] ?? null;
         }
 
-        $value = $trail->context[$argument] ?? null;
+        $value = $trail->contextFor($crumb)[$argument] ?? null;
 
         try {
             foreach (explode('.', $placeholder['path'] ?? $placeholder['variable']) as $segment) {
@@ -186,7 +193,7 @@ final class BreadcrumbResolver
             }
         }
 
-        return [...$inherited, ...array_map(fn (mixed $value): mixed => $this->evaluate($value, $trail), $keyed)];
+        return [...$inherited, ...array_map(fn (mixed $value): mixed => $this->evaluate($value, $crumb, $trail), $keyed)];
     }
 
     /**
@@ -200,7 +207,7 @@ final class BreadcrumbResolver
         $parameters = [];
         foreach ($crumb->translationParameters as $key => $value) {
             try {
-                $value = $this->evaluate($value, $trail);
+                $value = $this->evaluate($value, $crumb, $trail);
             } catch (\Throwable) {
                 continue;
             }
@@ -213,8 +220,8 @@ final class BreadcrumbResolver
         return $parameters;
     }
 
-    private function evaluate(mixed $value, BreadcrumbTrail $trail): mixed
+    private function evaluate(mixed $value, Breadcrumb $crumb, BreadcrumbTrail $trail): mixed
     {
-        return $value instanceof Expression ? $this->expressionLanguage->evaluate($value, $trail->context) : $value;
+        return $value instanceof Expression ? $this->expressionLanguage->evaluate($value, $trail->contextFor($crumb)) : $value;
     }
 }

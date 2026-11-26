@@ -14,14 +14,11 @@ namespace Symfony\UX\Breadcrumb;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 /**
  * @phpstan-type BundleConfig array{
- *     request_attribute: string,
  *     translation_domain: string|null,
- *     expression_language: string,
  *     theme: string,
  * }
  *
@@ -47,23 +44,9 @@ final class UXBreadcrumbBundle extends AbstractBundle
         $definition->rootNode()
             ->addDefaultsIfNotSet()
             ->children()
-                ->scalarNode('request_attribute')
-                    ->defaultValue(BreadcrumbTrail::ATTRIBUTE)
-                    ->cannotBeEmpty()
-                    ->info('Request attribute the collected trail is stored on')
-                    ->validate()
-                        ->ifTrue(static fn (mixed $value): bool => !\is_string($value) || '' === trim($value))
-                        ->thenInvalid('The request attribute must be a non-empty string.')
-                    ->end()
-                ->end()
                 ->scalarNode('translation_domain')
                     ->defaultNull()
                     ->info("Translation domain for crumbs that declare none; null uses the translator's default")
-                ->end()
-                ->scalarNode('expression_language')
-                    ->defaultValue('ux_breadcrumb.expression_language')
-                    ->cannotBeEmpty()
-                    ->info('Service id of the ExpressionLanguage used to evaluate crumb expressions')
                 ->end()
                 ->scalarNode('theme')
                     ->defaultValue('@UXBreadcrumb/theme/default.html.twig')
@@ -85,9 +68,6 @@ final class UXBreadcrumbBundle extends AbstractBundle
     {
         $container->import('../config/services.php');
 
-        $builder->getDefinition('ux_breadcrumb.listener')
-            ->setArgument('$requestAttribute', $config['request_attribute']);
-
         if ($builder->hasParameter('kernel.debug') && $builder->getParameter('kernel.debug')) {
             $container->import('../config/debug.php');
 
@@ -97,11 +77,7 @@ final class UXBreadcrumbBundle extends AbstractBundle
                 ->addTag('kernel.reset', ['method' => 'reset']);
         }
 
-        $builder->getDefinition('ux_breadcrumb.trail_provider')
-            ->setArgument('$requestAttribute', $config['request_attribute']);
-
         $builder->getDefinition('ux_breadcrumb.resolver')
-            ->setArgument('$expressionLanguage', new Reference($config['expression_language']))
             ->setArgument('$defaultTranslationDomain', $config['translation_domain']);
 
         /** @var array<string, string> $bundles */

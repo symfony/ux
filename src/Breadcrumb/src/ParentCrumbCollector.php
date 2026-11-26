@@ -23,13 +23,19 @@ use Symfony\UX\Breadcrumb\Exception\LogicException;
  * Attributes never change at runtime, so the trail of each action is computed once per process, or once per request in debug mode.
  * A route name is resolved through a map of the routes to their controllers, kept in the cache pool because loading the route collection is expensive.
  *
+ * @phpstan-type RouteMap array{
+ *     controllers: array<string, array{class-string, string}>,
+ *     actions: array<string, list<string>>,
+ *     required: array<string, list<string>>,
+ * }
+ *
  * @internal
  *
  * @author Romain Monteil <monteil.romain@gmail.com>
  */
 final class ParentCrumbCollector implements ResetInterface
 {
-    private const string CACHE_KEY = 'route_controllers';
+    private const string CACHE_KEY = 'route_map';
 
     /**
      * @var array<string, list<Breadcrumb>>
@@ -37,14 +43,24 @@ final class ParentCrumbCollector implements ResetInterface
     private array $trails = [];
 
     /**
-     * @var array<string, array{class-string, string}>|null
+     * @var RouteMap|null
      */
-    private ?array $routes = null;
+    private ?array $routeMap = null;
 
     /**
      * @var \WeakMap<Breadcrumb, string>
      */
     private \WeakMap $owners;
+
+    /**
+     * @var \WeakMap<Breadcrumb, list<string>>
+     */
+    private \WeakMap $requiredRouteParameters;
+
+    /**
+     * @var \WeakMap<Breadcrumb, array{class-string, string}>
+     */
+    private \WeakMap $actions;
 
     public function __construct(
         private readonly RouterInterface $router,
@@ -52,6 +68,18 @@ final class ParentCrumbCollector implements ResetInterface
         private readonly ?ParentCrumbChecker $checker = null,
     ) {
         $this->owners = new \WeakMap();
+        $this->requiredRouteParameters = new \WeakMap();
+        $this->actions = new \WeakMap();
+    }
+
+    /**
+     * Returns the action that declares an ancestor crumb, or null for a crumb of the current action.
+     *
+     * @return array{class-string, string}|null
+     */
+    public function actionOf(Breadcrumb $crumb): ?array
+    {
+        return $this->actions[$crumb] ?? null;
     }
 
     /**
@@ -62,12 +90,11 @@ final class ParentCrumbCollector implements ResetInterface
      * A replaced list does not tell where its class-level crumbs end, so it starts at its last crumb that names a parent, as a method-level parent would.
      *
      * @param list<Breadcrumb>     $crumbs          the crumbs the kernel read off the controller
-     * @param array<string, mixed> $arguments       only read by the checker
      * @param array<string, mixed> $routeParameters only read by the checker
      *
      * @return list<Breadcrumb>
      */
-    public function collect(mixed $controller, array $crumbs, array $arguments = [], array $routeParameters = []): array
+    public function collect(mixed $controller, array $crumbs, array $routeParameters = []): array
     {
         if (null === $action = self::action($controller)) {
             if ($controller instanceof \Closure && $crumbs == self::crumbs(new \ReflectionFunction($controller))) {
@@ -96,7 +123,10 @@ final class ParentCrumbCollector implements ResetInterface
 
         if (null !== $this->checker) {
             foreach (\array_slice($trail, 0, \count($trail) - \count($own)) as $ancestor) {
-                $this->checker->check($ancestor, $this->owners[$ancestor], $current, $arguments, $routeParameters);
+                [$class, $method] = $this->actions[$ancestor];
+                $argumentNames = array_map(static fn (\ReflectionParameter $parameter): string => $parameter->getName(), new \ReflectionMethod($class, $method)->getParameters());
+                $this->checker->check($ancestor, $this->owners[$ancestor], \sprintf('%s::%s()', $class, $method), $argumentNames, $routeParameters);
+                $this->checker->checkRouteParameters($ancestor, $this->owners[$ancestor], $current, $this->requiredRouteParameters[$ancestor] ?? [], $routeParameters + $this->router->getContext()->getParameters());
             }
         }
 
@@ -106,8 +136,10 @@ final class ParentCrumbCollector implements ResetInterface
     public function reset(): void
     {
         $this->trails = [];
-        $this->routes = null;
+        $this->routeMap = null;
         $this->owners = new \WeakMap();
+        $this->requiredRouteParameters = new \WeakMap();
+        $this->actions = new \WeakMap();
     }
 
     /**
@@ -116,12 +148,13 @@ final class ParentCrumbCollector implements ResetInterface
      *
      * @return list<Breadcrumb>
      */
-    private function trail(string $class, string $method, array $visiting): array
+    private function trail(string $class, string $method, array $visiting, ?string $route = null): array
     {
         $action = $class.'::'.$method;
+        $key = null === $route ? $action : \sprintf('%s@%s', $action, $route);
 
-        if (isset($this->trails[$action])) {
-            return $this->trails[$action];
+        if (isset($this->trails[$key])) {
+            return $this->trails[$key];
         }
 
         if (\in_array($action, $visiting, true)) {
@@ -130,6 +163,9 @@ final class ParentCrumbCollector implements ResetInterface
 
         $classCrumbs = self::crumbs(new \ReflectionClass($class));
         $methodCrumbs = self::crumbs(new \ReflectionMethod($class, $method));
+        foreach ([...$classCrumbs, ...$methodCrumbs] as $crumb) {
+            $this->actions[$crumb] = [$class, $method];
+        }
         if (null !== $this->checker) {
             foreach ($classCrumbs as $crumb) {
                 $this->owners[$crumb] = $class;
@@ -140,8 +176,48 @@ final class ParentCrumbCollector implements ResetInterface
         }
 
         $own = self::own($classCrumbs, $class, $methodCrumbs, $action);
+        if ([] !== $own) {
+            $last = \count($own) - 1;
+            $own[$last] = $this->withRoute($own[$last], $action, $route);
+        }
 
-        return $this->trails[$action] = $this->withAncestors($own, [...$visiting, $action]);
+        return $this->trails[$key] = $this->withAncestors($own, [...$visiting, $action]);
+    }
+
+    private function withRoute(Breadcrumb $crumb, string $action, ?string $route): Breadcrumb
+    {
+        if (null !== $crumb->route) {
+            return $crumb;
+        }
+
+        $routeMap = $this->routeMap();
+        $routes = null === $route ? $routeMap['actions'][$action] ?? [] : [$route];
+        if (1 !== \count($routes)) {
+            $this->checker?->checkRoutes($crumb, $action, $routes);
+
+            return $crumb;
+        }
+
+        $required = $routeMap['required'][$routes[0]] ?? [];
+        $inferred = new Breadcrumb(
+            label: $crumb->label,
+            route: $routes[0],
+            parameters: [] === $crumb->parameters ? $required : $crumb->parameters,
+            translationDomain: $crumb->translationDomain,
+            translationParameters: $crumb->translationParameters,
+            extra: $crumb->extra,
+            parent: $crumb->parent,
+        );
+
+        $this->actions[$inferred] = $this->actions[$crumb];
+        if (null !== $this->checker) {
+            $this->owners[$inferred] = $this->owners[$crumb];
+            if ([] === $crumb->parameters) {
+                $this->requiredRouteParameters[$inferred] = $required;
+            }
+        }
+
+        return $inferred;
     }
 
     /**
@@ -156,63 +232,79 @@ final class ParentCrumbCollector implements ResetInterface
             return $own;
         }
 
-        [$class, $method] = $this->resolve($own[0]);
+        [$class, $method, $route] = $this->resolve($own[0]);
 
-        return [...$this->trail($class, $method, $visiting), ...$own];
+        return [...$this->trail($class, $method, $visiting, $route), ...$own];
     }
 
     /**
-     * @return array{class-string, string}
+     * @return array{class-string, string, string|null} the action, and the route the parent is named by, if any
      */
     private function resolve(Breadcrumb $crumb): array
     {
         $parent = $crumb->parent;
+        $route = null;
 
         if (\is_array($parent)) {
             [$class, $method] = array_pad(array_values($parent), 2, null);
             if (!\is_string($class) || !\is_string($method) || !class_exists($class)) {
                 throw new LogicException(\sprintf('The parent of the breadcrumb "%s" must be an action written as [Controller::class, \'method\'].', $crumb->label));
             }
+        } elseif (class_exists($parent = (string) $parent)) {
+            [$class, $method] = [$parent, '__invoke'];
         } else {
-            $parent = (string) $parent;
-            [$class, $method] = (class_exists($parent) ? [$parent, '__invoke'] : null) ?? $this->routes()[$parent] ?? throw new LogicException(\sprintf('The parent "%s" of the breadcrumb "%s" is neither a controller class nor the name of a route whose controller is a class. Write an action as [Controller::class, \'method\'].', $parent, $crumb->label));
+            [$class, $method] = $this->routeMap()['controllers'][$parent] ?? throw new LogicException(\sprintf('The parent "%s" of the breadcrumb "%s" is neither a controller class nor the name of a route whose controller is a class. Write an action as [Controller::class, \'method\'].', $parent, $crumb->label));
+            $route = $parent;
         }
 
         if (!method_exists($class, $method)) {
             throw new LogicException(\sprintf('The parent of the breadcrumb "%s" points at "%s::%s", which does not exist.', $crumb->label, $class, $method));
         }
 
-        return [$class, $method];
+        return [$class, $method, $route];
     }
 
     /**
-     * @return array<string, array{class-string, string}>
+     * @return RouteMap
      */
-    private function routes(): array
+    private function routeMap(): array
     {
-        return $this->routes ??= null === $this->cache
-            ? $this->loadRoutes()
-            : $this->cache->get(self::CACHE_KEY, fn (): array => $this->loadRoutes());
+        return $this->routeMap ??= null === $this->cache
+            ? $this->loadRouteMap()
+            : $this->cache->get(self::CACHE_KEY, fn (): array => $this->loadRouteMap());
     }
 
     /**
-     * @return array<string, array{class-string, string}>
+     * @return RouteMap
      */
-    private function loadRoutes(): array
+    private function loadRouteMap(): array
     {
-        $routes = [];
+        $routeMap = ['controllers' => [], 'actions' => [], 'required' => []];
         foreach ($this->router->getRouteCollection()->all() as $name => $route) {
-            if (null !== $action = self::action($route->getDefault('_controller'))) {
-                $routes[$name] = $action;
+            if (null === $action = self::action($route->getDefault('_controller'))) {
+                continue;
+            }
 
-                // A localized route is stored once per locale, as "name.locale", but the URL generator also accepts its canonical name.
-                if (\is_string($canonical = $route->getDefault('_canonical_route'))) {
-                    $routes[$canonical] ??= $action;
-                }
+            // The placeholder pattern of RouteCompiler, read without compiling every route of the application.
+            preg_match_all('#\{!?([\w\x80-\xFF]+)\}#', $route->getHost().$route->getPath(), $matches);
+            $required = array_values(array_unique(array_filter($matches[1], static fn (string $variable): bool => !$route->hasDefault($variable))));
+            $routeMap['controllers'][$name] = $action;
+            $routeMap['required'][$name] = $required;
+
+            // A localized route is stored once per locale, as "name.locale", but the URL generator also accepts its canonical name.
+            if (\is_string($canonical = $route->getDefault('_canonical_route'))) {
+                $routeMap['controllers'][$canonical] ??= $action;
+                $routeMap['required'][$canonical] ??= $required;
+                $name = $canonical;
+            }
+
+            $id = \sprintf('%s::%s', ...$action);
+            if (!\in_array($name, $routeMap['actions'][$id] ?? [], true)) {
+                $routeMap['actions'][$id][] = $name;
             }
         }
 
-        return $routes;
+        return $routeMap;
     }
 
     /**

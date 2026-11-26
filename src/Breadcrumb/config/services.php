@@ -15,6 +15,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\UX\Breadcrumb\BreadcrumbResolver;
 use Symfony\UX\Breadcrumb\BreadcrumbTrailProvider;
 use Symfony\UX\Breadcrumb\EventListener\BreadcrumbListener;
+use Symfony\UX\Breadcrumb\ParentCrumbArgumentResolver;
 use Symfony\UX\Breadcrumb\ParentCrumbCollector;
 
 return static function (ContainerConfigurator $container): void {
@@ -25,9 +26,14 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set('ux_breadcrumb.listener', BreadcrumbListener::class)
         ->arg('$rootCrumbProviders', tagged_iterator('ux_breadcrumb.root_crumb_provider'))
-        ->arg('$requestAttribute', abstract_arg('request attribute name'))
         ->arg('$parentCrumbCollector', service('ux_breadcrumb.parent_crumb_collector'))
+        ->arg('$parentCrumbArgumentResolver', service('ux_breadcrumb.parent_crumb_argument_resolver'))
         ->tag('kernel.event_subscriber')
+    ;
+
+    $services->set('ux_breadcrumb.parent_crumb_argument_resolver', ParentCrumbArgumentResolver::class)
+        ->arg('$collector', service('ux_breadcrumb.parent_crumb_collector'))
+        ->arg('$argumentResolver', service('argument_resolver'))
     ;
 
     $services->set('ux_breadcrumb.parent_crumb_collector', ParentCrumbCollector::class)
@@ -53,7 +59,7 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set('ux_breadcrumb.resolver', BreadcrumbResolver::class)
         ->arg('$urlGenerator', service('router'))
-        ->arg('$expressionLanguage', abstract_arg('expression language service'))
+        ->arg('$expressionLanguage', service('ux_breadcrumb.expression_language'))
         ->arg('$translator', service('translator')->nullOnInvalid())
         ->arg('$defaultTranslationDomain', abstract_arg('default translation domain'))
         ->arg('$propertyAccessor', service('property_accessor'))
@@ -61,7 +67,6 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set('ux_breadcrumb.trail_provider', BreadcrumbTrailProvider::class)
         ->arg('$requestStack', service('request_stack'))
-        ->arg('$requestAttribute', abstract_arg('request attribute name'))
     ;
 
     $services->alias(BreadcrumbTrailProvider::class, 'ux_breadcrumb.trail_provider');

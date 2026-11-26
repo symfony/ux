@@ -24,7 +24,6 @@ final class BreadcrumbTrailProvider
 {
     public function __construct(
         private readonly RequestStack $requestStack,
-        private readonly string $requestAttribute = BreadcrumbTrail::ATTRIBUTE,
     ) {
     }
 
@@ -35,7 +34,7 @@ final class BreadcrumbTrailProvider
             return null;
         }
 
-        $trail = $this->requestStack->getMainRequest()?->attributes->get($this->requestAttribute);
+        $trail = $this->requestStack->getMainRequest()?->attributes->get(BreadcrumbTrail::ATTRIBUTE);
 
         return $trail instanceof BreadcrumbTrail ? $trail : null;
     }

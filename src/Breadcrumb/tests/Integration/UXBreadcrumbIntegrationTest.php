@@ -143,6 +143,26 @@ final class UXBreadcrumbIntegrationTest extends KernelTestCase
         self::assertMatchesRegularExpression('/aria-current="page"[^>]*>\s*History/', $html);
     }
 
+    public function testAncestorsWithoutARouteLinkToTheRouteOfTheirAction(): void
+    {
+        $twig = $this->twigForRequest('/inferred/blue-sneakers/edit');
+
+        $html = $twig->createTemplate('{{ ux_breadcrumb() }}')->render();
+
+        self::assertStringContainsString('<a href="/inferred">Products</a>', $html);
+        self::assertStringContainsString('<a href="/inferred/blue-sneakers">Blue sneakers</a>', $html);
+        self::assertMatchesRegularExpression('/aria-current="page"[^>]*>\s*Edit/', $html);
+    }
+
+    public function testAnAncestorReadsTheArgumentsOfItsOwnAction(): void
+    {
+        $twig = $this->twigForRequest('/products/blue-sneakers/reviews');
+
+        $html = $twig->createTemplate('{{ ux_breadcrumb() }}')->render();
+
+        self::assertStringContainsString('<a href="/products/blue-sneakers/name">Blue sneakers</a>', $html);
+    }
+
     private function trail(): BreadcrumbTrail
     {
         $trailProvider = self::getContainer()->get('ux_breadcrumb.trail_provider');

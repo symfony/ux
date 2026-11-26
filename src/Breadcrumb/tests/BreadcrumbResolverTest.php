@@ -20,6 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\UX\Breadcrumb\Attribute\Breadcrumb;
+use Symfony\UX\Breadcrumb\BreadcrumbItem;
 use Symfony\UX\Breadcrumb\BreadcrumbResolver;
 use Symfony\UX\Breadcrumb\BreadcrumbTrail;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Category;
@@ -490,6 +491,79 @@ final class BreadcrumbResolverTest extends KernelTestCase
 
         self::assertSame('/products', $items[0]->url);
         self::assertSame($items[1]->url, $items[0]->url);
+    }
+
+    public function testACrumbAboveTheCurrentPageWhoseLabelResolvesEmptyIsDropped(): void
+    {
+        $trail = $this->trail(
+            new Breadcrumb(label: 'product.index.breadcrumb', route: RouteName::ProductIndex->value),
+            new Breadcrumb(label: '{name:missing}', route: RouteName::ProductView->value, parameters: ['slug']),
+            new Breadcrumb(label: ' {missing} ', route: RouteName::ProductView->value, parameters: ['slug']),
+            new Breadcrumb(label: 'leaf', translationDomain: false),
+        );
+
+        $items = $this->resolver()->resolve($trail);
+
+        self::assertSame(['Products', 'leaf'], array_map(static fn (BreadcrumbItem $item): string => $item->label, $items));
+        self::assertNull($items[1]->url);
+    }
+
+    public function testACrumbAboveTheCurrentPageWithAnEmptyLabelWithoutPlaceholdersIsKept(): void
+    {
+        $trail = $this->trail(
+            new Breadcrumb(label: '', route: RouteName::DashboardHome->value, translationDomain: false, extra: ['icon' => 'tabler:home']),
+            new Breadcrumb(label: '', route: RouteName::ProductIndex->value),
+            new Breadcrumb(label: 'leaf', translationDomain: false),
+        );
+
+        $items = $this->resolver()->resolve($trail);
+
+        self::assertSame(['/dashboard', '/products', null], array_map(static fn (BreadcrumbItem $item): ?string => $item->url, $items));
+    }
+
+    public function testACrumbReadsTheContextOfItsOwnAction(): void
+    {
+        self::bootKernel();
+        $ancestor = new Breadcrumb(label: '{name:product}', route: RouteName::ProductView->value, parameters: ['slug', 'state' => new Expression('product.state')]);
+        $provider = static fn (Breadcrumb $crumb): ?array => $crumb === $ancestor ? ['product' => new Product(name: 'Red boots', state: 'draft')] : null;
+        $trail = new BreadcrumbTrail('product_edit', ['slug' => 'red-boots'], ['product' => new Product(name: 'Current')], $provider);
+        $trail->append($ancestor, new Breadcrumb(label: '{name:product}'));
+
+        $items = $this->resolver()->resolve($trail);
+
+        self::assertSame(['Red boots', 'Current'], array_map(static fn (BreadcrumbItem $item): string => $item->label, $items));
+        self::assertSame('/products/red-boots?state=draft', $items[0]->url);
+    }
+
+    public function testTheContextOfACrumbIsOnlyResolvedWhenItIsRead(): void
+    {
+        self::bootKernel();
+        $calls = 0;
+        $provider = static function (Breadcrumb $crumb) use (&$calls): array {
+            ++$calls;
+
+            return [];
+        };
+        $trail = new BreadcrumbTrail('product_edit', ['slug' => 'red-boots'], [], $provider);
+        $trail->append(new Breadcrumb(label: 'Products', route: RouteName::ProductIndex->value, translationDomain: false), new Breadcrumb(label: 'leaf', translationDomain: false));
+
+        $this->resolver()->resolve($trail);
+
+        self::assertSame(0, $calls);
+    }
+
+    public function testTheCurrentPageIsKeptWhenItsLabelResolvesEmpty(): void
+    {
+        $trail = $this->trail(
+            new Breadcrumb(label: 'product.index.breadcrumb', route: RouteName::ProductIndex->value),
+            new Breadcrumb(label: '{name:missing}'),
+        );
+
+        $items = $this->resolver()->resolve($trail);
+
+        self::assertCount(2, $items);
+        self::assertSame('/products', $items[0]->url);
+        self::assertSame('', $items[1]->label);
     }
 
     private function resolveWithLocale(BreadcrumbTrail $trail, string $locale): string

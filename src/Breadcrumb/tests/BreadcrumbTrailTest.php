@@ -42,6 +42,43 @@ final class BreadcrumbTrailTest extends TestCase
         self::assertSame(['product' => 'entity'], $trail->context);
     }
 
+    public function testTheContextOfACrumbIsTheTrailContextWithoutAProvider(): void
+    {
+        $trail = new BreadcrumbTrail('product_view', [], ['product' => 'entity']);
+
+        $context = $trail->contextFor(new Breadcrumb('crumb'));
+
+        self::assertSame(['product' => 'entity'], $context);
+    }
+
+    public function testTheContextOfACrumbComesFromTheProviderAndIsResolvedOnce(): void
+    {
+        $calls = 0;
+        $provider = static function (Breadcrumb $crumb) use (&$calls): array {
+            ++$calls;
+
+            return ['product' => 'ancestor entity'];
+        };
+        $trail = new BreadcrumbTrail('product_view', [], ['product' => 'entity'], $provider);
+        $crumb = new Breadcrumb('crumb');
+
+        $first = $trail->contextFor($crumb);
+        $second = $trail->contextFor($crumb);
+
+        self::assertSame(['product' => 'ancestor entity'], $first);
+        self::assertSame($first, $second);
+        self::assertSame(1, $calls);
+    }
+
+    public function testACrumbTheProviderDoesNotKnowGetsTheTrailContext(): void
+    {
+        $trail = new BreadcrumbTrail('product_view', [], ['product' => 'entity'], static fn (Breadcrumb $crumb): ?array => null);
+
+        $context = $trail->contextFor(new Breadcrumb('crumb'));
+
+        self::assertSame(['product' => 'entity'], $context);
+    }
+
     public function testAppendPreservesOrderAcrossSingleAndVariadicCalls(): void
     {
         $trail = new BreadcrumbTrail();

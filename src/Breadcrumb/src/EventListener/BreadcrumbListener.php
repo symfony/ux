@@ -12,14 +12,14 @@
 namespace Symfony\UX\Breadcrumb\EventListener;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerArgumentsEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\UX\Breadcrumb\Attribute\Breadcrumb;
 use Symfony\UX\Breadcrumb\BreadcrumbTrail;
-use Symfony\UX\Breadcrumb\LabelPattern;
+use Symfony\UX\Breadcrumb\ParentCrumbArgumentResolver;
 use Symfony\UX\Breadcrumb\ParentCrumbCollector;
+use Symfony\UX\Breadcrumb\ReferencedArguments;
 use Symfony\UX\Breadcrumb\RootCrumbProviderInterface;
 
 /**
@@ -38,8 +38,8 @@ final class BreadcrumbListener implements EventSubscriberInterface
      */
     public function __construct(
         private readonly iterable $rootCrumbProviders = [],
-        private readonly string $requestAttribute = BreadcrumbTrail::ATTRIBUTE,
         private readonly ?ParentCrumbCollector $parentCrumbCollector = null,
+        private readonly ?ParentCrumbArgumentResolver $parentCrumbArgumentResolver = null,
     ) {
     }
 
@@ -73,8 +73,13 @@ final class BreadcrumbListener implements EventSubscriberInterface
         /** @var list<Breadcrumb> $crumbs */
         $crumbs = array_values($event->getAttributes(Breadcrumb::class));
 
-        if (null !== $this->parentCrumbCollector && array_any($crumbs, static fn (Breadcrumb $crumb): bool => null !== $crumb->parent)) {
-            $crumbs = $this->parentCrumbCollector->collect($event->getController(), $crumbs, $event->getNamedArguments(), $routeParameters);
+        $own = $crumbs;
+        $ancestorContext = null;
+        $collector = $this->parentCrumbCollector;
+        if (null !== $collector && array_any($crumbs, static fn (Breadcrumb $crumb): bool => null !== $crumb->parent)) {
+            $crumbs = $collector->collect($event->getController(), $crumbs, $routeParameters);
+            $own = array_values(array_filter($crumbs, static fn (Breadcrumb $crumb): bool => null === $collector->actionOf($crumb)));
+            $ancestorContext = $this->parentCrumbArgumentResolver?->contextProvider($request, $route, $routeParameters);
         }
 
         $roots = $this->roots($route, $request);
@@ -82,7 +87,8 @@ final class BreadcrumbListener implements EventSubscriberInterface
         $trail = new BreadcrumbTrail(
             $route,
             $routeParameters,
-            $this->context([...$roots, ...$crumbs], $event->getNamedArguments()),
+            ReferencedArguments::select([...$roots, ...$own], $event->getNamedArguments()),
+            $ancestorContext,
         );
 
         $trail->append(...$crumbs);
@@ -91,7 +97,7 @@ final class BreadcrumbListener implements EventSubscriberInterface
             $trail->prepend(...$roots);
         }
 
-        $request->attributes->set($this->requestAttribute, $trail);
+        $request->attributes->set(BreadcrumbTrail::ATTRIBUTE, $trail);
     }
 
     /**
@@ -107,43 +113,5 @@ final class BreadcrumbListener implements EventSubscriberInterface
         }
 
         return $roots;
-    }
-
-    /**
-     * Keeps only the controller arguments a crumb expression or label placeholder actually names, so the trail does not pin the whole argument list (notably the Request) into the request attributes until render time.
-     *
-     * A superset is harmless. Over-keeping a name never breaks evaluation, whereas dropping a referenced one would.
-     *
-     * @param list<Breadcrumb>     $crumbs
-     * @param array<string, mixed> $arguments
-     *
-     * @return array<string, mixed>
-     */
-    private function context(array $crumbs, array $arguments): array
-    {
-        if ([] === $crumbs || [] === $arguments) {
-            return [];
-        }
-
-        $referenced = [];
-        foreach ($crumbs as $crumb) {
-            if (false !== $crumb->translationDomain) {
-                foreach (LabelPattern::arguments($crumb->label) as $name) {
-                    $referenced[$name] = true;
-                }
-            }
-
-            // Spreading the string keys would let a translation parameter replace the URL parameter of the same name.
-            foreach ([...array_values($crumb->parameters), ...array_values($crumb->translationParameters)] as $expression) {
-                // The name pattern of the ExpressionLanguage lexer.
-                if ($expression instanceof Expression && preg_match_all('/[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*/', (string) $expression, $matches)) {
-                    foreach ($matches[0] as $name) {
-                        $referenced[$name] = true;
-                    }
-                }
-            }
-        }
-
-        return array_intersect_key($arguments, $referenced);
     }
 }
