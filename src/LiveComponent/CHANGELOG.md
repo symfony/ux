@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template

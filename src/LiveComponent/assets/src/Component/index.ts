@@ -8,6 +8,7 @@ import HookManager from '../HookManager';
 import { executeMorphdom } from '../morphdom';
 import ExternalMutationTracker from '../Rendering/ExternalMutationTracker';
 import { normalizeModelName } from '../string_utils';
+import isHttpUrl from '../Util/isHttpUrl';
 import type { ElementDriver } from './ElementDriver';
 import type { PluginInterface } from './plugins/PluginInterface';
 import UnsyncedInputsTracker from './UnsyncedInputsTracker';
@@ -470,12 +471,18 @@ export default class Component {
             return;
         }
 
-        if (backendResponse.response.headers.get('Location')) {
+        const redirectUrl = backendResponse.response.headers.get('Location');
+        if (redirectUrl) {
             // action returned a redirect
+            // a browser refuses these schemes in the Location of a real redirect
+            if (!isHttpUrl(redirectUrl)) {
+                throw new Error(`Redirecting to "${redirectUrl}" is not allowed: only HTTP and HTTPS URLs are.`);
+            }
+
             if (this.isTurboEnabled()) {
-                Turbo.visit(backendResponse.response.headers.get('Location'));
+                Turbo.visit(redirectUrl);
             } else {
-                window.location.href = backendResponse.response.headers.get('Location') || '';
+                window.location.href = redirectUrl;
             }
 
             return;
