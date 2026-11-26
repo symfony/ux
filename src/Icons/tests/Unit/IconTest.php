@@ -124,6 +124,56 @@ final class IconTest extends TestCase
         $this->assertSame($expected, $icon->getAttributes());
     }
 
+    /**
+     * @dataProvider provideInvalidAttributeNames
+     */
+    public function testWithAttributesRejectsInvalidAttributeName(string $name)
+    {
+        $icon = new Icon('foo');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('Invalid attribute name "%s".', $name));
+        $icon->withAttributes([$name => 'value']);
+    }
+
+    /**
+     * @dataProvider provideValidAttributeNames
+     */
+    public function testWithAttributesAcceptsValidAttributeName(string $name)
+    {
+        $icon = new Icon('foo');
+
+        $icon = $icon->withAttributes([$name => 'value']);
+
+        $this->assertSame([$name => 'value'], $icon->getAttributes());
+    }
+
+    public static function provideInvalidAttributeNames(): iterable
+    {
+        yield 'space' => ['data-foo bar'];
+        yield 'equals sign' => ['data-foo=bar'];
+        yield 'double quote' => ['data-foo"'];
+        yield 'single quote' => ["data-foo'"];
+        yield 'closing bracket' => ['data-foo>'];
+        yield 'opening bracket' => ['data-<foo'];
+        yield 'slash' => ['data-foo/'];
+        yield 'tab' => ["data-foo\tbar"];
+        yield 'trailing newline' => ["data-foo\n"];
+        yield 'markup' => ['x-"><img src=x onerror=alert(1)>'];
+        yield 'empty' => [''];
+    }
+
+    public static function provideValidAttributeNames(): iterable
+    {
+        yield ['class'];
+        yield ['viewBox'];
+        yield ['aria-hidden'];
+        yield ['data-foo-bar'];
+        yield ['stroke-width'];
+        yield ['x-on:click'];
+        yield ['data-foo_bar.baz'];
+    }
+
     public static function provideIdToName(): iterable
     {
         yield from [

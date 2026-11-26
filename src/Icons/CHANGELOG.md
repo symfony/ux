@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Reject icon attribute names that contain characters other than letters, digits, `_`, `:`, `.`, `@` and `-` (security fix).
+
 ## 2.36.1
 
 - Sanitize rendered SVG icons (Iconify bodies and local files) to prevent XSS.
