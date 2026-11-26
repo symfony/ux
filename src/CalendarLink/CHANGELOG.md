@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Reject an event URL that contains control characters, so it cannot add lines to the generated ICS file (security fix).
+
 ## 3.5
 
 - Make `IcsBuilder` internal

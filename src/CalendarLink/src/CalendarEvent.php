@@ -42,6 +42,10 @@ final class CalendarEvent
             throw new InvalidArgumentException('Event title must not be empty.');
         }
 
+        if (null !== $url && preg_match('/[\x00-\x1F\x7F]/', $url)) {
+            throw new InvalidArgumentException('Event URL must not contain control characters.');
+        }
+
         $this->start = \DateTimeImmutable::createFromInterface($start);
         $this->end = \DateTimeImmutable::createFromInterface($end);
 
