@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Reject host parameters with characters that are forbidden in a host (security fix).
+  `path()` and `url()` now throw an `InvalidParameterError` for such host parameters, like Symfony's `UrlGenerator` does.
+
 ## 3.9.0
 
 - Throw an `InvalidParameterError` when a parameter adds a `.` or `..` segment to the path, like the Symfony `UrlGenerator`

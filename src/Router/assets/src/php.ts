@@ -125,3 +125,18 @@ function appendQueryPairs(pairs: string[], data: Record<string, unknown> | unkno
         pairs.push(`${encodedKey}=${rawUrlEncode(typeof value === 'boolean' ? (value ? '1' : '0') : String(value))}`);
     }
 }
+
+export function isValidIpv6(ip: string): boolean {
+    if (!/^[0-9a-f:.]+$/i.test(ip)) {
+        return false;
+    }
+
+    // The URL parser validates the address between the brackets
+    try {
+        new URL(`http://[${ip}]`);
+
+        return true;
+    } catch {
+        return false;
+    }
+}

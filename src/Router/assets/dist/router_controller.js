@@ -99,6 +99,15 @@ function appendQueryPairs(pairs, data, prefix) {
 		pairs.push(`${encodedKey}=${rawUrlEncode(typeof value === "boolean" ? value ? "1" : "0" : String(value))}`);
 	}
 }
+function isValidIpv6(ip) {
+	if (!/^[0-9a-f:.]+$/i.test(ip)) return false;
+	try {
+		new URL(`http://[${ip}]`);
+		return true;
+	} catch {
+		return false;
+	}
+}
 function getLocale(defaultLocale) {
 	const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
 	return lang ? lang.replaceAll("-", "_") : defaultLocale;
@@ -142,6 +151,7 @@ function getLocationPort(scheme, defaultPort) {
 }
 const UNRESERVED_CHARS_AND_SLASH = /^[A-Za-z0-9\-._~/]*$/;
 const DOT_SEGMENT = /(?:^|\/)\.\.?(?:\/|$)/;
+const FORBIDDEN_HOST_CHARS = /[\x00-\x20#%/:<>?@[\\\]^|\x7F\u3002\uFF0E\uFF61]/;
 const compiledRoutes = /* @__PURE__ */ new WeakMap();
 function generate(routes, name, parameters, referenceType, context, defaultLocale) {
 	const contextParameters = getParameters(context, defaultLocale);
@@ -216,9 +226,10 @@ function doGenerate(compiled, defaults, schemes, parameters, name, referenceType
 	if (compiled.hostTokens.length > 0) {
 		let routeHost = "";
 		for (const token of compiled.hostTokens) if (token.variable) {
-			const value = mergedParameters[token.name];
+			const value = toPhpString(mergedParameters[token.name]);
 			checkRequirement(token, value, name);
-			routeHost = token.prefix + toPhpString(value) + routeHost;
+			checkHost(token, value, name);
+			routeHost = token.prefix + value + routeHost;
 		} else routeHost = token.text + routeHost;
 		host = getHost(context);
 		if (routeHost !== host) {
@@ -282,6 +293,9 @@ function getRelativePath(basePath, targetPath) {
 }
 function checkRequirement(token, value, name) {
 	if (token.regex !== null && !token.regex.test(toPhpString(value))) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${toPhpString(value)}" given) to generate a corresponding URL.`);
+}
+function checkHost(token, value, name) {
+	if (FORBIDDEN_HOST_CHARS.test(value) && !(value.startsWith("[") && value.endsWith("]") && isValidIpv6(value.slice(1, -1)))) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must not contain characters that are forbidden in a host ("${value}" given) to generate a corresponding URL.`);
 }
 function getOwnRoute(routes, name) {
 	return Object.hasOwn(routes, name) ? routes[name] : void 0;
