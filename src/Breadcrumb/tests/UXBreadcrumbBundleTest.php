@@ -12,7 +12,9 @@
 namespace Symfony\UX\Breadcrumb\Tests;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -60,6 +62,19 @@ final class UXBreadcrumbBundleTest extends TestCase
         self::assertInstanceOf(Reference::class, $checker);
         self::assertSame('ux_breadcrumb.parent_crumb_checker', (string) $checker);
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $checker->getInvalidBehavior());
+    }
+
+    #[TestWith(['request_attribute', '_trail'])]
+    #[TestWith(['expression_language', 'app.expression_language'])]
+    public function testARemovedOptionIsRejected(string $option, string $value): void
+    {
+        $container = $this->container(true);
+        $extension = new UXBreadcrumbBundle()->getContainerExtension();
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage(\sprintf('Unrecognized option "%s"', $option));
+
+        $extension?->load([[$option => $value]], $container);
     }
 
     private function parentCrumbCollector(bool $debug): Definition

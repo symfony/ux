@@ -23,6 +23,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\AdminProductController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\CatalogController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\DashboardHomeController;
+use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\InferredRouteController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\PlainController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\ProductEditController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\ProductIndexController;
@@ -78,6 +79,9 @@ final class TestKernel extends Kernel
         $routes->add('product_name', '/products/{slug}/name')->controller(ProductNameController::class);
         $routes->add('product_plain', '/products/{slug}/plain')->controller(ProductPlainController::class);
         $routes->add('product_reviews', '/products/{slug}/reviews')->controller(ProductReviewController::class);
+        $routes->add('inferred_index', '/inferred')->controller([InferredRouteController::class, 'index']);
+        $routes->add('inferred_view', '/inferred/{slug}')->controller([InferredRouteController::class, 'view']);
+        $routes->add('inferred_edit', '/inferred/{slug}/edit')->controller([InferredRouteController::class, 'edit']);
         $routes->add('plain', '/plain')->controller(PlainController::class);
     }
 
@@ -110,6 +114,7 @@ final class TestKernel extends Kernel
                 AdminProductController::class,
                 CatalogController::class,
                 DashboardHomeController::class,
+                InferredRouteController::class,
                 PlainController::class,
                 ProductEditController::class,
                 ProductIndexController::class,

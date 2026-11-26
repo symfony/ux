@@ -33,14 +33,38 @@ final class BreadcrumbTrail
     private bool $expanding = false;
 
     /**
-     * @param array<string, mixed> $routeParameters
-     * @param array<string, mixed> $context         controller arguments referenced by crumb expressions
+     * @var \WeakMap<Breadcrumb, array<string, mixed>>
+     */
+    private \WeakMap $crumbContexts;
+
+    /**
+     * @param array<string, mixed>                               $routeParameters
+     * @param array<string, mixed>                               $context         controller arguments referenced by crumb expressions
+     * @param (\Closure(Breadcrumb): ?array<string, mixed>)|null $contextProvider the context of an ancestor crumb, or null for a crumb that reads $context
      */
     public function __construct(
         public readonly string $route = '',
         public readonly array $routeParameters = [],
         public readonly array $context = [],
+        private readonly ?\Closure $contextProvider = null,
     ) {
+        $this->crumbContexts = new \WeakMap();
+    }
+
+    /**
+     * Resolved on first read, so a request that renders no breadcrumb never resolves the arguments of an ancestor.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    public function contextFor(Breadcrumb $crumb): array
+    {
+        if (null === $this->contextProvider) {
+            return $this->context;
+        }
+
+        return $this->crumbContexts[$crumb] ??= ($this->contextProvider)($crumb) ?? $this->context;
     }
 
     /**

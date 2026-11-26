@@ -22,12 +22,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\UX\Breadcrumb\Attribute\Breadcrumb;
 use Symfony\UX\Breadcrumb\BreadcrumbTrail;
 use Symfony\UX\Breadcrumb\EventListener\BreadcrumbListener;
-use Symfony\UX\Breadcrumb\Exception\LogicException;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Category;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\LiteralLabelController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\NonAsciiArgumentController;
-use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\ProductNameController;
-use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\ProductReviewController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Controller\SharedParameterNameController;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\CountingTranslator;
 use Symfony\UX\Breadcrumb\Tests\Fixtures\Product;
@@ -177,18 +174,17 @@ final class BreadcrumbListenerTest extends KernelTestCase
         );
     }
 
-    public function testAnAncestorReadingAnArgumentTheActionLacksThrowsInDebugMode(): void
+    public function testAnAncestorReadingAnArgumentTheCurrentActionLacksGetsItsOwnContextInDebugMode(): void
     {
-        $kernel = self::bootKernel();
-        $request = Request::create('/products/blue-sneakers/reviews');
+        $trail = $this->handle('/products/blue-sneakers/reviews');
 
-        $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(\sprintf('The breadcrumb "{name:product}" of "%s" reads the argument "$product", which "%s::__invoke()" does not have.', ProductNameController::class, ProductReviewController::class));
+        $ancestor = $trail->all()[1];
 
-        $kernel->handle($request, HttpKernelInterface::MAIN_REQUEST, false);
+        self::assertInstanceOf(Product::class, $trail->contextFor($ancestor)['product'] ?? null);
+        self::assertSame([], $trail->context);
     }
 
-    public function testAnAncestorReadingAnArgumentTheActionLacksIsCollectedOutsideDebugMode(): void
+    public function testAnAncestorReadingAnArgumentTheCurrentActionLacksIsCollectedOutsideDebugMode(): void
     {
         $kernel = self::bootKernel(['environment' => 'no_debug', 'debug' => false]);
         $request = Request::create('/products/blue-sneakers/reviews');
@@ -203,11 +199,12 @@ final class BreadcrumbListenerTest extends KernelTestCase
         );
     }
 
-    public function testAnArgumentNamedOnlyByAnAncestorIsKeptInTheContext(): void
+    public function testAnArgumentNamedOnlyByAnAncestorIsNotKeptInTheContext(): void
     {
         $trail = $this->handle('/products/blue-sneakers/edit');
 
-        self::assertSame(['product'], array_keys($trail->context));
+        self::assertSame([], $trail->context);
+        self::assertSame(['product'], array_keys($trail->contextFor($trail->all()[1])));
     }
 
     public function testARootCrumbExpressionIsScannedIntoTheContext(): void

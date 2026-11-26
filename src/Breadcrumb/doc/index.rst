@@ -46,26 +46,21 @@ The crumbs of the parent go above the crumb that names it, and so on up the chai
     final class ProductController extends AbstractController
     {
         #[Route('', name: 'index')]
-        #[Breadcrumb(label: 'Products', route: 'product_index')]
+        #[Breadcrumb('Products')]
         public function index(): Response
         {
             return $this->render('product/index.html.twig');
         }
 
         #[Route('/{slug}', name: 'view')]
-        #[Breadcrumb(
-            label: '{name:product}',
-            route: 'product_view',
-            parameters: ['slug'],
-            parent: [self::class, 'index'],
-        )]
+        #[Breadcrumb('{name:product}', parent: [self::class, 'index'])]
         public function view(Product $product): Response
         {
             return $this->render('product/view.html.twig');
         }
 
         #[Route('/{slug}/edit', name: 'edit')]
-        #[Breadcrumb(label: 'Edit', parent: [self::class, 'view'])]
+        #[Breadcrumb('Edit', parent: [self::class, 'view'])]
         public function edit(Product $product): Response
         {
             return $this->render('product/edit.html.twig');
@@ -88,8 +83,8 @@ Action       Trail
 ===========  ===========================================================
 
 The last crumb is the current page, which is never a link.
-Every other crumb is an ancestor, and an ancestor is a link, so ``index`` and ``view`` declare a ``route``, and ``view`` the URL parameters it needs.
-On their own page, the ``route`` and ``parameters`` cost nothing.
+Every other crumb is an ancestor, and an ancestor links to the route of its action, so on the edit page ``Products`` links to ``product_index`` and the product to ``product_view``.
+The ``slug`` of that link is read from the route of the current page, see `Links of the ancestors`_.
 
 Parent crumbs
 ~~~~~~~~~~~~~
@@ -103,7 +98,7 @@ A parent is one of:
 Invokable controllers chain the same way::
 
     // src/Controller/ProductViewController.php
-    #[Breadcrumb(label: '{name:product}', route: 'product_view', parameters: ['slug'], parent: 'product_index')]
+    #[Breadcrumb('{name:product}', parent: 'product_index')]
     final class ProductViewController extends AbstractController
     {
         #[Route('/products/{slug}', name: 'product_view')]
@@ -114,7 +109,7 @@ Invokable controllers chain the same way::
     }
 
     // src/Controller/ProductEditController.php
-    #[Breadcrumb(label: 'Edit', parent: ProductViewController::class)]
+    #[Breadcrumb('Edit', parent: ProductViewController::class)]
     final class ProductEditController extends AbstractController
     {
         #[Route('/products/{slug}/edit', name: 'product_edit')]
@@ -124,19 +119,54 @@ Invokable controllers chain the same way::
         }
     }
 
-The ancestors are resolved against the current request, like any other crumb of the trail.
-Their placeholders and expressions read the arguments of the current action, so they only resolve when that action has arguments with the same names.
-In both examples, the edit action receives a ``$product`` too, so the product's crumb shows its name on the edit page as well.
+The ancestors are resolved against the current request, like any other crumb of the trail, but their placeholders and expressions read the arguments of the action that declares them, not the ones of the current action.
+When a page renders the breadcrumb, those arguments are resolved with the value resolvers of the application, from the parameters of the current route.
+In both examples, the ``$product`` of ``view`` is resolved from the ``slug`` of the edit route, so the edit action does not need a ``$product`` of its own.
 
-In debug mode, an ancestor whose label reads an argument the current action does not have throws a ``LogicException`` naming the crumb, the argument and the action.
-A bare placeholder such as ``{slug}`` passes as long as the action has a ``$slug`` argument or the matched route a ``slug`` parameter.
-In production, an ancestor placeholder that reads a missing argument renders as an empty string instead.
-Only label placeholders are checked: an ``Expression`` in ``parameters`` or ``translationParameters`` that reads a missing argument still degrades quietly, see `The attribute`_.
+The arguments of an ancestor are only resolved when its crumb names one, in a placeholder or in an ``Expression``, and only once per action and request.
+A request that renders no breadcrumb resolves none.
+The parameters the argument needs must have the same names in the current route, like the parameters of the link, see `Links of the ancestors`_.
+An argument that cannot be resolved, such as an entity the parameters do not find, leaves every crumb of that action without its values: the placeholders render as empty strings, and an ancestor whose whole label is then empty is left out.
+An argument mapped with ``#[MapQueryString]``, ``#[MapRequestPayload]`` or ``#[MapUploadedFile]`` is left out as well, because Symfony only completes it in a kernel listener that does not run for ancestors.
+
+In debug mode, an ancestor whose label reads an argument its own action does not have throws a ``LogicException`` naming the crumb, the argument and the action.
+A bare placeholder such as ``{slug}`` passes as long as that action has a ``$slug`` argument or the current route a ``slug`` parameter.
+Only label placeholders are checked, and a failed resolution is not reported: an ``Expression`` in ``parameters`` or ``translationParameters`` that reads a missing argument, or an argument that cannot be resolved, degrades quietly, see `The attribute`_.
 
 A cycle, a parent that points at nothing, and a parent on any crumb but the first of its level throw a ``LogicException`` when the page is requested.
 Resolving a route name reads the route collection, which is expensive, so the map of routes to controllers is kept in the ``.ux_breadcrumb.cache`` pool.
 In debug mode it is only kept for the current request, so a changed route is picked up at once, also by a long-running worker such as FrankenPHP.
 A route whose controller is a service id rather than a class cannot be followed; name the controller class instead.
+
+Links of the ancestors
+~~~~~~~~~~~~~~~~~~~~~~
+
+The last crumb of an ancestor action links to the route of that action when it declares no ``route``.
+When it declares no ``parameters`` either, it takes the required placeholders of that route as bare names, so their values come from the route of the current page.
+A placeholder with a default is left out, so the link uses the default.
+The other crumbs of the ancestor, such as its class-level head, keep the ``route`` they declare, or stay plain text.
+
+===================================================  ==============================================================
+The ancestor                                         Its link
+===================================================  ==============================================================
+declares a ``route``                                 that route, with the ``parameters`` it declares
+declares ``parameters`` but no ``route``             the route of its action, with the ``parameters`` it declares
+declares neither                                     the route of its action and its required placeholders
+is named by a route name in ``parent``               that route
+has an action with several routes                    none, unless it declares a ``route`` or is named by a route
+has an action with no route                          none
+===================================================  ==============================================================
+
+A localized route counts once, under its canonical name.
+
+The values are read from the route of the current page by name, so an ancestor route ``/products/{slug}`` needs a ``slug`` parameter in the current route too.
+When the names differ, declare ``route`` and ``parameters`` on the ancestor, with an ``Expression`` that reads the value from one of the arguments of the action that declares it.
+That argument is resolved from the parameters of the current route as well, so the names have to match there too.
+
+In debug mode, an ancestor whose action has several routes, and an ancestor whose inferred route needs a parameter that neither the current route nor the request context (such as ``_locale``) holds, throw a ``LogicException``.
+In production, both render as plain text.
+An ancestor whose placeholders leave its label empty is left out of the trail, rather than rendered as a link with no text.
+A label that is empty as written is kept, for a crumb shown through its ``extra`` only, such as an icon.
 
 Several crumbs on one controller
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -183,8 +213,8 @@ The attribute
 -------------
 
 * ``label`` (``string``): the label, such as ``'Products'``, a label computed from the controller arguments with placeholders such as ``'{name:product}'``, see `Computed labels`_, or a translation key, see `Translated labels`_
-* ``route`` (``?string``): name of the route to link to
-* ``parameters`` (``array<int|string, mixed>``): the URL parameters, inherited from the matched route, given, or computed, see below
+* ``route`` (``?string``): name of the route to link to; an ancestor without one links to the route of its action, see `Links of the ancestors`_
+* ``parameters`` (``array<int|string, mixed>``): the URL parameters, inherited from the matched route, given, or computed, see below; an ancestor without ``route`` and ``parameters`` takes the required placeholders of the route of its action
 * ``translationDomain`` (``string|false|null``): ``null`` for the default domain, a domain name, or ``false`` to skip translation
 * ``translationParameters`` (``array<string, mixed>``): the translator's parameters, given or computed
 * ``extra`` (``array<string, mixed>``): arbitrary data forwarded untouched to the resolved item, never read by the bundle
@@ -502,8 +532,8 @@ Add functions to it with a tagged provider:
 
 The tag is deliberately not autoconfigured: ``ExpressionFunctionProviderInterface``
 is also implemented for the routing and security expression languages, and tagging
-every one of them here would be wrong. Point the ``expression_language`` option at
-your own service id to replace the whole service.
+every one of them here would be wrong. To replace the whole service, decorate or
+override ``ux_breadcrumb.expression_language``, as with any other service.
 
 The built-in ``enum()`` function is available. Because the lexer unescapes string
 literals, a fully-qualified class name needs four backslashes in PHP source::
@@ -522,7 +552,7 @@ There is nothing else to cache, and the bundle deliberately does not try.
 
 Two caches do exist:
 
-* **Parsed crumb expressions** live in ``.ux_breadcrumb.cache``, a child of ``cache.system``. Expressions are static strings, so their parse trees are node-local and deploy-scoped, which beats a shared cache round-trip. Swap the whole ``ExpressionLanguage`` service with the ``expression_language`` option to take this over.
+* **Parsed crumb expressions** live in ``.ux_breadcrumb.cache``, a child of ``cache.system``. Expressions are static strings, so their parse trees are node-local and deploy-scoped, which beats a shared cache round-trip. Decorate or override the ``ux_breadcrumb.expression_language`` service to take this over.
 * **Resolution within one request** is memoized per reference type and per locale, so a page that renders both the visible bar and the JSON-LD node resolves the trail twice rather than four times. The memo is keyed on the trail itself, which lives and dies with its request, so nothing leaks between the requests a worker serves.
 
 Resolved crumbs are **not** cached across requests, on purpose.
@@ -544,15 +574,9 @@ Configuration
 
     # config/packages/ux_breadcrumb.yaml
     ux_breadcrumb:
-        # Request attribute the collected trail is stored on
-        request_attribute: '_breadcrumbs'
-
         # Translation domain for crumbs that declare none;
         # null uses the translator's own default
         translation_domain: ~
-
-        # Service id of the ExpressionLanguage used to evaluate crumb expressions
-        expression_language: 'ux_breadcrumb.expression_language'
 
         # Twig template used by ux_breadcrumb()
         theme: '@UXBreadcrumb/theme/default.html.twig'
