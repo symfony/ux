@@ -253,7 +253,11 @@ function doGenerate(compiled, defaults, schemes, parameters, name, referenceType
 			schemeAuthority += host + port;
 		}
 	}
-	url = referenceType === 2 ? getRelativePath(getPathInfo(context), url) : schemeAuthority + getBaseUrl(context) + url;
+	if (referenceType === 2) url = getRelativePath(getPathInfo(context), url);
+	else {
+		url = schemeAuthority + getBaseUrl(context) + url;
+		if (schemeAuthority === "" && url.startsWith("//")) url = `/%2F${url.slice(2)}`;
+	}
 	let extra = {};
 	for (const key of Object.keys(parameters)) {
 		if (compiled.variableSet.has(key)) continue;
@@ -289,7 +293,7 @@ function getRelativePath(basePath, targetPath) {
 	const path = "../".repeat(sourceDirs.length - common) + [...targetDirs.slice(common), targetFile].join("/");
 	const colonPosition = path.indexOf(":");
 	const slashPosition = path.indexOf("/");
-	return path === "" || path[0] === "/" || colonPosition !== -1 && (colonPosition < slashPosition || slashPosition === -1) ? `./${path}` : path;
+	return path === "" || path[0] === "/" || path[0] === "\\" || path.charCodeAt(0) <= 32 || colonPosition !== -1 && (colonPosition < slashPosition || slashPosition === -1) ? `./${path}` : path;
 }
 function checkRequirement(token, value, name) {
 	if (token.regex !== null && !token.regex.test(toPhpString(value))) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${toPhpString(value)}" given) to generate a corresponding URL.`);

@@ -12,6 +12,9 @@ describe('getRelativePath', () => {
         ['/a/b/c/d', '/a/b/c/other', 'other'],
         ['/a/b/c/d', '/a/x/y', '../../x/y'],
         ['/', '/x:y', './x:y'],
+        ['/', '/\\x', './\\x'],
+        ['/', '/ x', './ x'],
+        ['/', '/\tx', './\tx'],
     ])('from %s to %s', (base, target, expected) => {
         expect(getRelativePath(base, target)).toBe(expected);
     });

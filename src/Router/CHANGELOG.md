@@ -4,6 +4,7 @@
 
 - Reject host parameters with characters that are forbidden in a host (security fix).
   `path()` and `url()` now throw an `InvalidParameterError` for such host parameters, like Symfony's `UrlGenerator` does.
+- Never generate a path that starts with `//` (security fix)
 
 ## 3.9.0
 
