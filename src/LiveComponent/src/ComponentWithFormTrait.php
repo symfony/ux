@@ -165,6 +165,16 @@ trait ComponentWithFormTrait
             throw new BadRequestHttpException('The form was sent more values than the "max_input_vars" PHP setting allows.');
         }
 
+        if (\count($this->validatedFields) > 1000) {
+            throw new BadRequestHttpException('Too many validated fields.');
+        }
+
+        foreach ($this->validatedFields as $validatedField) {
+            if (!\is_string($validatedField)) {
+                throw new BadRequestHttpException('The validated fields must be strings.');
+            }
+        }
+
         $form = $this->getForm();
         $form->submit($this->formValues);
         $this->shouldAutoSubmitForm = false;
