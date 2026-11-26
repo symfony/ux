@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
+
 ## 2.36
 
 - Reject malicious child component tags during rendering to prevent crafted

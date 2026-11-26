@@ -1227,6 +1227,14 @@ var ExternalMutationTracker_default = class {
 		return element.tagName === "FONT" && element.getAttribute("style") === "vertical-align: inherit;";
 	}
 };
+function isHttpUrl(url) {
+	try {
+		const { protocol } = new URL(url, window.location.href);
+		return protocol === "http:" || protocol === "https:";
+	} catch {
+		return false;
+	}
+}
 var UnsyncedInputsTracker_default = class {
 	constructor(component, modelElementResolver) {
 		this.elementEventListeners = [{
@@ -1540,9 +1548,11 @@ var Component = class {
 		const controls = { shouldRender: true };
 		this.hooks.triggerHook("render:started", html, backendResponse, controls);
 		if (!controls.shouldRender) return;
-		if (backendResponse.response.headers.get("Location")) {
-			if (this.isTurboEnabled()) Turbo.visit(backendResponse.response.headers.get("Location"));
-			else window.location.href = backendResponse.response.headers.get("Location") || "";
+		const redirectUrl = backendResponse.response.headers.get("Location");
+		if (redirectUrl) {
+			if (!isHttpUrl(redirectUrl)) throw new Error(`Redirecting to "${redirectUrl}" is not allowed: only HTTP and HTTPS URLs are.`);
+			if (this.isTurboEnabled()) Turbo.visit(redirectUrl);
+			else window.location.href = redirectUrl;
 			return;
 		}
 		this.hooks.triggerHook("loading.state:finished", this.element);
