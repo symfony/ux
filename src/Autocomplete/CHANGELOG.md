@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Do not load every entity of a deprecated `ParentEntityAutocompleteType` field with the `multiple` option when the submitted value is not a list of identifiers (security fix).
+
 ## 2.36.2
 
 - Fix the autocomplete search query throwing an exception on PostgreSQL because of
