@@ -1,0 +1,25 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the progress bar.
+    color = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'progress',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'progress-neutral',
+            primary: 'progress-primary',
+            secondary: 'progress-secondary',
+            accent: 'progress-accent',
+            info: 'progress-info',
+            success: 'progress-success',
+            warning: 'progress-warning',
+            error: 'progress-error',
+        },
+    },
+) -%}
+<progress
+    {{ attributes.defaults({
+        class: style.apply({color: color})|tailwind_classes,
+    }) }}
+></progress>

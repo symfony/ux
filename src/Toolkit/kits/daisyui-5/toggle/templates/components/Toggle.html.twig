@@ -1,0 +1,48 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the toggle.
+    color = 'default',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the toggle.
+    size = 'md',
+    ## 'input'|'label' The HTML tag to render, `label` wraps a plain `<input type="checkbox">` with icons. The content is only rendered with `label`.
+    as = 'input'
+-%}
+{%- set style = html_cva(
+    base: 'toggle',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'toggle-neutral',
+            primary: 'toggle-primary',
+            secondary: 'toggle-secondary',
+            accent: 'toggle-accent',
+            info: 'toggle-info',
+            success: 'toggle-success',
+            warning: 'toggle-warning',
+            error: 'toggle-error',
+        },
+        size: {
+            xs: 'toggle-xs',
+            sm: 'toggle-sm',
+            md: '',
+            lg: 'toggle-lg',
+            xl: 'toggle-xl',
+        },
+    },
+) -%}
+{%- if as == 'label' -%}
+    <label
+        {{ attributes.defaults({
+            class: style.apply({color: color, size: size})|tailwind_classes,
+        }) }}
+    >
+        {##- The content of the label: a plain `<input type="checkbox">` and two icons, for the checked and the unchecked state. It is not rendered when `as` is `input`. -#}
+        {%- block content %}{% endblock -%}
+    </label>
+{%- else -%}
+    <input
+        type="checkbox"
+        {{ attributes.defaults({
+            class: style.apply({color: color, size: size})|tailwind_classes,
+        }) }}
+    />
+{%- endif -%}

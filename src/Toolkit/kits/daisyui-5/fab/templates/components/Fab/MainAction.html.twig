@@ -1,0 +1,13 @@
+{%- props
+    ## 'div'|'button' The HTML tag to render: a `div` wraps a label and a button, a `button` is the button itself.
+    as = 'div'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'fab-main-action'|tailwind_classes,
+        type: as == 'button' ? 'button' : false,
+    }) }}
+>
+    {##- The main action that replaces the trigger when the FAB is open: a button, or a label and a button. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

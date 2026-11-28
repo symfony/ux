@@ -1,0 +1,33 @@
+<!--
+- Kit: daisyUI v5
+- Component: Steps
+- Code:
+```twig
+<div class="flex flex-col gap-8">
+    <twig:Steps dir="rtl">
+        <twig:Steps:Step color="primary">التسجيل</twig:Steps:Step>
+        <twig:Steps:Step color="primary">اختيار الخطة</twig:Steps:Step>
+        <twig:Steps:Step>الشراء</twig:Steps:Step>
+        <twig:Steps:Step>استلام المنتج</twig:Steps:Step>
+    </twig:Steps>
+    <twig:Steps dir="rtl">
+        <twig:Steps:Step color="primary">הרשמה</twig:Steps:Step>
+        <twig:Steps:Step color="primary">בחירת תוכנית</twig:Steps:Step>
+        <twig:Steps:Step>רכישה</twig:Steps:Step>
+        <twig:Steps:Step>קבלת המוצר</twig:Steps:Step>
+    </twig:Steps>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col gap-8">
+    <ul class="steps" dir="rtl"><li class="step step-primary">التسجيل</li>
+        <li class="step step-primary">اختيار الخطة</li>
+        <li class="step">الشراء</li>
+        <li class="step">استلام المنتج</li>
+    </ul>
+    <ul class="steps" dir="rtl"><li class="step step-primary">הרשמה</li>
+        <li class="step step-primary">בחירת תוכנית</li>
+        <li class="step">רכישה</li>
+        <li class="step">קבלת המוצר</li>
+    </ul>
+</div>

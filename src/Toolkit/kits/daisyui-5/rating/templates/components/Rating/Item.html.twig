@@ -1,0 +1,48 @@
+{%- props
+    ## 'squircle'|'heart'|'hexagon'|'hexagon-2'|'decagon'|'pentagon'|'diamond'|'circle'|'star'|'star-2'|'triangle'|'triangle-2'|'triangle-3'|'triangle-4' The shape of the item: `star-2` is a bold star.
+    shape = 'star',
+    ## 'default'|'first'|'second' The half of the shape to show, for half star ratings in a `Rating` with `half`.
+    half = 'default',
+    ## 'input'|'div' The HTML tag to render, `input` renders a radio button, use `div` for a read-only rating.
+    as = 'input'
+-%}
+{%- set style = html_cva(
+    base: 'mask',
+    variants: {
+        shape: {
+            squircle: 'mask-squircle',
+            heart: 'mask-heart',
+            hexagon: 'mask-hexagon',
+            'hexagon-2': 'mask-hexagon-2',
+            decagon: 'mask-decagon',
+            pentagon: 'mask-pentagon',
+            diamond: 'mask-diamond',
+            circle: 'mask-circle',
+            star: 'mask-star',
+            'star-2': 'mask-star-2',
+            triangle: 'mask-triangle',
+            'triangle-2': 'mask-triangle-2',
+            'triangle-3': 'mask-triangle-3',
+            'triangle-4': 'mask-triangle-4',
+        },
+        half: {
+            default: '',
+            first: 'mask-half-1',
+            second: 'mask-half-2',
+        },
+    },
+) -%}
+{%- if as == 'div' -%}
+    <div
+        {{ attributes.defaults({
+            class: style.apply({shape: shape, half: half})|tailwind_classes,
+        }) }}
+    ></div>
+{%- else -%}
+    <input
+        type="radio"
+        {{ attributes.defaults({
+            class: style.apply({shape: shape, half: half})|tailwind_classes,
+        }) }}
+    />
+{%- endif -%}

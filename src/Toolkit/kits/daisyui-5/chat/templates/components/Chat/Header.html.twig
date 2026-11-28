@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'chat-header'|tailwind_classes,
+    }) }}
+>
+    {##- The text above the bubble, such as the author name and the time. -#}
+    {%- block content %}{% endblock -%}
+</div>

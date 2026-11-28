@@ -1,0 +1,14 @@
+{%- props
+    ## boolean Whether the label floats above its field, with the `floating-label` class: it wraps the field and a `<span>` with the text.
+    floating = false,
+    ## 'label'|'span'|'p' The HTML tag to render, use `span` inside a `<label>` that wraps a field.
+    as = 'label'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: (floating ? 'floating-label' : 'label')|tailwind_classes,
+    }) }}
+>
+    {##- The text of the label, or, when `floating` is set, the field and a `<span>` with the text. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

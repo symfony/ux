@@ -1,0 +1,30 @@
+{%- props
+    ## 'start'|'center'|'end' Where the items snap in the carousel.
+    snap = 'start',
+    ## 'horizontal'|'vertical' The direction the carousel scrolls in.
+    direction = 'horizontal'
+-%}
+{%- set style = html_cva(
+    base: 'carousel',
+    variants: {
+        snap: {
+            start: '',
+            center: 'carousel-center',
+            end: 'carousel-end',
+        },
+        direction: {
+            horizontal: '',
+            vertical: 'carousel-vertical',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({snap: snap, direction: direction})|tailwind_classes,
+        'data-controller': 'carousel',
+        'data-action': 'click@document->carousel#scrollToItem'|html_attr_type('sst'),
+    }) }}
+>
+    {##- The `Carousel:Item` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

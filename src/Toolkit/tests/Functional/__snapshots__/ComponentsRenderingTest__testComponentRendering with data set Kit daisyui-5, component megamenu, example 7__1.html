@@ -1,0 +1,103 @@
+<!--
+- Kit: daisyUI v5
+- Component: Megamenu
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8" style="min-height: 400px">
+    <div class="w-full" dir="rtl">
+        <twig:Button class="sm:hidden" popovertarget="megamenu-ar">القائمة</twig:Button>
+        <twig:Megamenu id="megamenu-ar" class="w-full border border-base-300 p-2 max-sm:megamenu-vertical" popover>
+            <twig:Megamenu:Active />
+
+            <button popovertarget="megamenu-ar-1">الخدمات</button>
+            <div id="megamenu-ar-1" popover>
+                <ul class="menu">
+                    <li><button>المؤسسات</button></li>
+                    <li><button>الأمن</button></li>
+                    <li><button>الاستشارات</button></li>
+                </ul>
+            </div>
+
+            <button popovertarget="megamenu-ar-2">السحابة</button>
+            <div id="megamenu-ar-2" popover>
+                <ul class="menu">
+                    <li><button>التخزين</button></li>
+                    <li><button>قواعد البيانات</button></li>
+                </ul>
+            </div>
+        </twig:Megamenu>
+    </div>
+    <div class="w-full" dir="rtl">
+        <twig:Button class="sm:hidden" popovertarget="megamenu-he">תפריט</twig:Button>
+        <twig:Megamenu id="megamenu-he" class="w-full border border-base-300 p-2 max-sm:megamenu-vertical" popover>
+            <twig:Megamenu:Active />
+
+            <button popovertarget="megamenu-he-1">שירותים</button>
+            <div id="megamenu-he-1" popover>
+                <ul class="menu">
+                    <li><button>ארגונים</button></li>
+                    <li><button>אבטחה</button></li>
+                    <li><button>ייעוץ</button></li>
+                </ul>
+            </div>
+
+            <button popovertarget="megamenu-he-2">ענן</button>
+            <div id="megamenu-he-2" popover>
+                <ul class="menu">
+                    <li><button>אחסון</button></li>
+                    <li><button>מסדי נתונים</button></li>
+                </ul>
+            </div>
+        </twig:Megamenu>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8" style="min-height: 400px">
+    <div class="w-full" dir="rtl">
+        <button class="btn sm:hidden" type="button" popovertarget="megamenu-ar">القائمة</button>
+        <div class="megamenu w-full border border-base-300 p-2 max-sm:megamenu-vertical" id="megamenu-ar" popover=""><span aria-hidden="true" class="megamenu-active"></span>
+
+
+            <button popovertarget="megamenu-ar-1">الخدمات</button>
+            <div id="megamenu-ar-1" popover="">
+                <ul class="menu">
+                    <li><button>المؤسسات</button></li>
+                    <li><button>الأمن</button></li>
+                    <li><button>الاستشارات</button></li>
+                </ul>
+            </div>
+
+            <button popovertarget="megamenu-ar-2">السحابة</button>
+            <div id="megamenu-ar-2" popover="">
+                <ul class="menu">
+                    <li><button>التخزين</button></li>
+                    <li><button>قواعد البيانات</button></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="w-full" dir="rtl">
+        <button class="btn sm:hidden" type="button" popovertarget="megamenu-he">תפריט</button>
+        <div class="megamenu w-full border border-base-300 p-2 max-sm:megamenu-vertical" id="megamenu-he" popover=""><span aria-hidden="true" class="megamenu-active"></span>
+
+
+            <button popovertarget="megamenu-he-1">שירותים</button>
+            <div id="megamenu-he-1" popover="">
+                <ul class="menu">
+                    <li><button>ארגונים</button></li>
+                    <li><button>אבטחה</button></li>
+                    <li><button>ייעוץ</button></li>
+                </ul>
+            </div>
+
+            <button popovertarget="megamenu-he-2">ענן</button>
+            <div id="megamenu-he-2" popover="">
+                <ul class="menu">
+                    <li><button>אחסון</button></li>
+                    <li><button>מסדי נתונים</button></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

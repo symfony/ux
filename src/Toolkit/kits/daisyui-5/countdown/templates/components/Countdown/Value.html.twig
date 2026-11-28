@@ -1,0 +1,13 @@
+{%- props
+    ## number The number to show, from 0 to 999.
+    value = 0,
+    ## 1|2|3 The minimum number of digits, `2` shows `05` for `5`.
+    digits = 1
+-%}
+<span
+    aria-live="polite"
+    style="--value:{{ value }};{{ digits > 1 ? ' --digits:' ~ digits ~ ';' }}{{ attributes.render('style') }}"
+    {{ attributes.defaults({
+        'aria-label': value,
+    }) }}
+>{{ value }}</span>

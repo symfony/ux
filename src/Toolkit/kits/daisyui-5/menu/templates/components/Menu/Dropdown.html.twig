@@ -1,0 +1,20 @@
+{%- props
+    ## boolean Whether the submenu is open on initial render, set it on the `Menu:DropdownToggle` too.
+    open = false
+-%}
+{%- set style = html_cva(
+    base: 'menu-dropdown',
+    variants: {
+        open: {
+            true: 'menu-dropdown-show',
+        },
+    },
+) -%}
+<ul
+    {{ attributes.defaults({
+        class: style.apply({open: open})|tailwind_classes,
+    }) }}
+>
+    {##- The items of the submenu, shown when its `Menu:DropdownToggle` is open. Put both in the same `<li>`. -#}
+    {%- block content %}{% endblock -%}
+</ul>

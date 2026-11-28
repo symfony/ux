@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'chat-footer'|tailwind_classes,
+    }) }}
+>
+    {##- The text below the bubble, such as the delivery status. -#}
+    {%- block content %}{% endblock -%}
+</div>

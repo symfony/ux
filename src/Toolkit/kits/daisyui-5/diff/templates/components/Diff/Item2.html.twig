@@ -1,0 +1,9 @@
+<div
+    role="img"
+    {{ attributes.defaults({
+        class: 'diff-item-2'|tailwind_classes,
+    }) }}
+>
+    {##- The second item, shown on the end side of the resizer. -#}
+    {%- block content %}{% endblock -%}
+</div>

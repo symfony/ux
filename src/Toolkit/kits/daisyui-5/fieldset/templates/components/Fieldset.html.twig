@@ -1,0 +1,8 @@
+<fieldset
+    {{ attributes.defaults({
+        class: 'fieldset'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the fieldset: a `Fieldset:Legend`, form fields and their labels. -#}
+    {%- block content %}{% endblock -%}
+</fieldset>

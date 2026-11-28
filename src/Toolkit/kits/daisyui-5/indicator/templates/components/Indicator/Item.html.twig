@@ -1,0 +1,29 @@
+{%- props
+    ## 'start'|'center'|'end' The horizontal position of the item on the element.
+    horizontal = 'end',
+    ## 'top'|'middle'|'bottom' The vertical position of the item on the element.
+    vertical = 'top'
+-%}
+{%- set style = html_cva(
+    base: 'indicator-item',
+    variants: {
+        horizontal: {
+            start: 'indicator-start',
+            center: 'indicator-center',
+            end: '',
+        },
+        vertical: {
+            top: '',
+            middle: 'indicator-middle',
+            bottom: 'indicator-bottom',
+        },
+    },
+) -%}
+<span
+    {{ attributes.defaults({
+        class: style.apply({horizontal: horizontal, vertical: vertical})|tailwind_classes,
+    }) }}
+>
+    {##- The content placed on the corner of the element, such as a `Badge`. -#}
+    {%- block content %}{% endblock -%}
+</span>

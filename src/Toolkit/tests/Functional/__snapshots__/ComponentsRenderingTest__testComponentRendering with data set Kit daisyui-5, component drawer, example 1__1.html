@@ -1,0 +1,63 @@
+<!--
+- Kit: daisyUI v5
+- Component: Drawer
+- Code:
+```twig
+<div class="flex w-full" style="min-height: 320px">
+    <twig:Drawer id="drawer-2">
+        <twig:Drawer:Content class="flex flex-col">
+            <div class="navbar w-full bg-base-300">
+                <div class="flex-none lg:hidden">
+                    <twig:Drawer:Trigger>
+                        <twig:Button variant="ghost" shape="square" aria-label="open sidebar" {{ ...drawer_trigger_attrs }}>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-6 w-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </twig:Button>
+                    </twig:Drawer:Trigger>
+                </div>
+                <div class="mx-2 flex-1 px-2">Navbar Title</div>
+                <div class="hidden flex-none lg:block">
+                    <ul class="menu menu-horizontal">
+                        <li><button>Navbar Item 1</button></li>
+                        <li><button>Navbar Item 2</button></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="flex grow items-center justify-center">Content</div>
+        </twig:Drawer:Content>
+        <twig:Drawer:Side>
+            <twig:Drawer:Overlay />
+            <ul class="menu min-h-full w-80 bg-base-200 p-4">
+                <li><button>Sidebar Item 1</button></li>
+                <li><button>Sidebar Item 2</button></li>
+            </ul>
+        </twig:Drawer:Side>
+    </twig:Drawer>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full" style="min-height: 320px">
+    <div id="drawer-2" data-state="closed" class="drawer" data-controller="drawer" data-action="keydown.esc@window->drawer#close keydown.tab->drawer#trap keydown.shift+tab->drawer#trap">
+    <input id="drawer-2-toggle" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" autocomplete="off" data-drawer-target="toggle" data-action="change->drawer#sync"><div class="drawer-content flex flex-col"><div class="navbar w-full bg-base-300">
+                <div class="flex-none lg:hidden">
+                    <button class="btn btn-ghost btn-square" type="button" aria-label="open sidebar" data-drawer-target="trigger" aria-expanded="false" aria-controls="drawer-2-side" data-action="click->drawer#toggle"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-6 w-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </button>
+                                    </div>
+                <div class="mx-2 flex-1 px-2">Navbar Title</div>
+                <div class="hidden flex-none lg:block">
+                    <ul class="menu menu-horizontal">
+                        <li><button>Navbar Item 1</button></li>
+                        <li><button>Navbar Item 2</button></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="flex grow items-center justify-center">Content</div>
+        </div>
+        <div id="drawer-2-side" data-drawer-target="side" class="drawer-side"><label for="drawer-2-toggle" class="drawer-overlay" aria-label="close sidebar"></label>
+
+            <ul class="menu min-h-full w-80 bg-base-200 p-4">
+                <li><button>Sidebar Item 1</button></li>
+                <li><button>Sidebar Item 2</button></li>
+            </ul>
+        </div>
+    </div>
+</div>

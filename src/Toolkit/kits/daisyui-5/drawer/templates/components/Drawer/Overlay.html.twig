@@ -1,0 +1,8 @@
+{%- set _drawer_toggleId = inject('drawer.toggleId', null) -%}
+<label
+    for="{{ _drawer_toggleId }}"
+    {{ attributes.defaults({
+        class: 'drawer-overlay'|tailwind_classes,
+        'aria-label': 'close sidebar',
+    }) }}
+></label>

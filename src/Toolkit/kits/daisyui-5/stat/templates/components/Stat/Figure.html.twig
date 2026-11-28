@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'stat-figure'|tailwind_classes,
+    }) }}
+>
+    {##- The figure of the stat, such as an icon or an avatar. -#}
+    {%- block content %}{% endblock -%}
+</div>

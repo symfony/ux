@@ -1,0 +1,8 @@
+<ul
+    {{ attributes.defaults({
+        class: 'list'|tailwind_classes,
+    }) }}
+>
+    {##- The rows of the list, each a `List:Row`, and optionally a plain `<li>` as a header. -#}
+    {%- block content %}{% endblock -%}
+</ul>

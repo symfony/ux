@@ -1,0 +1,36 @@
+{%- props
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the menu.
+    size = 'md',
+    ## 'default'|'vertical'|'horizontal' The direction of the items: `vertical` puts them in a column, `horizontal` in a row.
+    direction = 'default',
+    ## boolean Whether the menu shows one level of submenus at a time, the open `<summary>` turning into a back button.
+    paged = false
+-%}
+{%- set style = html_cva(
+    base: 'menu',
+    variants: {
+        size: {
+            xs: 'menu-xs',
+            sm: 'menu-sm',
+            md: '',
+            lg: 'menu-lg',
+            xl: 'menu-xl',
+        },
+        direction: {
+            default: '',
+            vertical: 'menu-vertical',
+            horizontal: 'menu-horizontal',
+        },
+        paged: {
+            true: 'menu-paged',
+        },
+    },
+) -%}
+<ul
+    {{ attributes.defaults({
+        class: style.apply({size: size, direction: direction, paged: paged})|tailwind_classes,
+    }) }}
+>
+    {##- The items of the menu, each a `<li>` holding a link, a button, a `<details>` submenu or a `Menu:Title`. -#}
+    {%- block content %}{% endblock -%}
+</ul>

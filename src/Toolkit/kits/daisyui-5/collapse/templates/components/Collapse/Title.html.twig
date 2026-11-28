@@ -1,0 +1,8 @@
+<summary
+    {{ attributes.defaults({
+        class: 'collapse-title'|tailwind_classes,
+    }) }}
+>
+    {##- The title of the collapse, a click on it opens or closes the collapse. -#}
+    {%- block content %}{% endblock -%}
+</summary>

@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'dock-label'|tailwind_classes,
+    }) }}
+>
+    {##- The text of the dock item. -#}
+    {%- block content %}{% endblock -%}
+</span>

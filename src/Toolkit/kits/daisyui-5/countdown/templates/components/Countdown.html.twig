@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'countdown'|tailwind_classes,
+    }) }}
+>
+    {##- One or more `Countdown:Value`, with the text between them, such as `h` or `:`. -#}
+    {%- block content %}{% endblock -%}
+</span>

@@ -1,0 +1,25 @@
+<!--
+- Kit: daisyUI v5
+- Component: Join
+- Code:
+```twig
+<div class="flex flex-col gap-8">
+    <twig:Join dir="rtl">
+        <input class="input join-item" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" />
+        <twig:Button class="join-item rounded-e-full">اشترك</twig:Button>
+    </twig:Join>
+    <twig:Join dir="rtl">
+        <input class="input join-item" placeholder="אימייל" aria-label="אימייל" />
+        <twig:Button class="join-item rounded-e-full">הרשמה</twig:Button>
+    </twig:Join>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col gap-8">
+    <div class="join" dir="rtl"><input class="input join-item" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني">
+        <button class="btn join-item rounded-e-full" type="button">اشترك</button>
+    </div>
+    <div class="join" dir="rtl"><input class="input join-item" placeholder="אימייל" aria-label="אימייל">
+        <button class="btn join-item rounded-e-full" type="button">הרשמה</button>
+    </div>
+</div>

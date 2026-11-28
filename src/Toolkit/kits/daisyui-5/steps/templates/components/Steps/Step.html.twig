@@ -1,0 +1,28 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the step.
+    color = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'step',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'step-neutral',
+            primary: 'step-primary',
+            secondary: 'step-secondary',
+            accent: 'step-accent',
+            info: 'step-info',
+            success: 'step-success',
+            warning: 'step-warning',
+            error: 'step-error',
+        },
+    },
+) -%}
+<li
+    {{ attributes.defaults({
+        class: style.apply({color: color})|tailwind_classes,
+    }) }}
+>
+    {##- The label of the step, optionally preceded by a `Steps:Icon`. -#}
+    {%- block content %}{% endblock -%}
+</li>

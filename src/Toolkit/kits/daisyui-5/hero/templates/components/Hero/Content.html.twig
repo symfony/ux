@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'hero-content'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the hero, such as a title, a text, a figure, a form or actions. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,22 @@
+{%- props
+    ## 'default'|'horizontal'|'vertical' The direction of the stat items: `horizontal` puts them in a row, `vertical` in a column.
+    direction = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'stats',
+    variants: {
+        direction: {
+            default: '',
+            horizontal: 'stats-horizontal',
+            vertical: 'stats-vertical',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({direction: direction})|tailwind_classes,
+    }) }}
+>
+    {##- The stat items, each one a `Stat:Item`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'fab-close'|tailwind_classes,
+    }) }}
+>
+    {##- The close button that replaces the trigger when the FAB is open, with an optional label. It must not be focusable, so a click on it closes the FAB. -#}
+    {%- block content %}{% endblock -%}
+</div>

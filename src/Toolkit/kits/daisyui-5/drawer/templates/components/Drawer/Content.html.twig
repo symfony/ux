@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'drawer-content'|tailwind_classes,
+    }) }}
+>
+    {##- The page content, with a `Drawer:Trigger` that opens the sidebar. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'swap-off'|tailwind_classes,
+    }) }}
+>
+    {##- The content shown when the checkbox is not checked and the swap is not active. -#}
+    {%- block content %}{% endblock -%}
+</span>

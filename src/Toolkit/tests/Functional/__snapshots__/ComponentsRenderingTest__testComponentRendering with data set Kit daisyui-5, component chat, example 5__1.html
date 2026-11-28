@@ -1,0 +1,75 @@
+<!--
+- Kit: daisyUI v5
+- Component: Chat
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8">
+    <div dir="rtl">
+        <twig:Chat placement="start">
+            <twig:Chat:Header>
+                أوبي وان كينوبي
+                <time class="text-xs opacity-50">12:45</time>
+            </twig:Chat:Header>
+            <twig:Chat:Bubble>انتهى الأمر يا أناكين، أنا في الموقع الأعلى.</twig:Chat:Bubble>
+            <twig:Chat:Footer class="opacity-50">تم التسليم</twig:Chat:Footer>
+        </twig:Chat>
+        <twig:Chat placement="end">
+            <twig:Chat:Header>
+                أناكين
+                <time class="text-xs opacity-50">12:46</time>
+            </twig:Chat:Header>
+            <twig:Chat:Bubble color="primary">أنت تستهين بقوتي!</twig:Chat:Bubble>
+            <twig:Chat:Footer class="opacity-50">شوهدت</twig:Chat:Footer>
+        </twig:Chat>
+    </div>
+    <div dir="rtl">
+        <twig:Chat placement="start">
+            <twig:Chat:Header>
+                אובי-ואן קנובי
+                <time class="text-xs opacity-50">12:45</time>
+            </twig:Chat:Header>
+            <twig:Chat:Bubble>זה נגמר, אנקין. אני על הקרקע הגבוהה.</twig:Chat:Bubble>
+            <twig:Chat:Footer class="opacity-50">נמסרה</twig:Chat:Footer>
+        </twig:Chat>
+        <twig:Chat placement="end">
+            <twig:Chat:Header>
+                אנקין
+                <time class="text-xs opacity-50">12:46</time>
+            </twig:Chat:Header>
+            <twig:Chat:Bubble color="primary">אתה מזלזל בכוח שלי!</twig:Chat:Bubble>
+            <twig:Chat:Footer class="opacity-50">נקראה</twig:Chat:Footer>
+        </twig:Chat>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8">
+    <div dir="rtl">
+        <div class="chat chat-start"><div class="chat-header">أوبي وان كينوبي
+                <time class="text-xs opacity-50">12:45</time>
+            </div>
+            <div class="chat-bubble">انتهى الأمر يا أناكين، أنا في الموقع الأعلى.</div>
+            <div class="chat-footer opacity-50">تم التسليم</div>
+        </div>
+        <div class="chat chat-end"><div class="chat-header">أناكين
+                <time class="text-xs opacity-50">12:46</time>
+            </div>
+            <div class="chat-bubble chat-bubble-primary">أنت تستهين بقوتي!</div>
+            <div class="chat-footer opacity-50">شوهدت</div>
+        </div>
+    </div>
+    <div dir="rtl">
+        <div class="chat chat-start"><div class="chat-header">אובי-ואן קנובי
+                <time class="text-xs opacity-50">12:45</time>
+            </div>
+            <div class="chat-bubble">זה נגמר, אנקין. אני על הקרקע הגבוהה.</div>
+            <div class="chat-footer opacity-50">נמסרה</div>
+        </div>
+        <div class="chat chat-end"><div class="chat-header">אנקין
+                <time class="text-xs opacity-50">12:46</time>
+            </div>
+            <div class="chat-bubble chat-bubble-primary">אתה מזלזל בכוח שלי!</div>
+            <div class="chat-footer opacity-50">נקראה</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+{%- props
+    ## 'default'|'rotate'|'flip' The effect of the transition between the two contents.
+    variant = 'default',
+    ## boolean Whether the `Swap:On` content is shown, without a checkbox.
+    active = false,
+    ## 'label'|'div' The HTML tag to render, `label` holds a plain `<input type="checkbox">` that switches the contents on click, `div` only follows the `active` prop.
+    as = 'label'
+-%}
+{%- set style = html_cva(
+    base: 'swap has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2',
+    variants: {
+        variant: {
+            default: '',
+            rotate: 'swap-rotate',
+            flip: 'swap-flip',
+        },
+        active: {
+            true: 'swap-active',
+        },
+    },
+) -%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: style.apply({variant: variant, active: active})|tailwind_classes,
+    }) }}
+>
+    {##- A plain `<input type="checkbox">` (with `as="label"`), a `Swap:On`, a `Swap:Off` and an optional `Swap:Indeterminate`. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'chat-image'|tailwind_classes,
+    }) }}
+>
+    {##- The image of the author, typically an avatar. -#}
+    {%- block content %}{% endblock -%}
+</div>

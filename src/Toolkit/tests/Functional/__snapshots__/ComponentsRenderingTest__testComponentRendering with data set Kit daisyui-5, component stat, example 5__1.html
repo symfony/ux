@@ -1,0 +1,41 @@
+<!--
+- Kit: daisyUI v5
+- Component: Stat
+- Code:
+```twig
+<twig:Stat direction="vertical" class="shadow lg:stats-horizontal">
+    <twig:Stat:Item>
+        <twig:Stat:Title>Downloads</twig:Stat:Title>
+        <twig:Stat:Value>31K</twig:Stat:Value>
+        <twig:Stat:Desc>Jan 1st - Feb 1st</twig:Stat:Desc>
+    </twig:Stat:Item>
+
+    <twig:Stat:Item>
+        <twig:Stat:Title>New Users</twig:Stat:Title>
+        <twig:Stat:Value>4,200</twig:Stat:Value>
+        <twig:Stat:Desc>↗︎ 400 (22%)</twig:Stat:Desc>
+    </twig:Stat:Item>
+
+    <twig:Stat:Item>
+        <twig:Stat:Title>New Registers</twig:Stat:Title>
+        <twig:Stat:Value>1,200</twig:Stat:Value>
+        <twig:Stat:Desc>↘︎ 90 (14%)</twig:Stat:Desc>
+    </twig:Stat:Item>
+</twig:Stat>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="stats stats-vertical shadow lg:stats-horizontal"><div class="stat"><div class="stat-title">Downloads</div>
+        <div class="stat-value">31K</div>
+        <div class="stat-desc">Jan 1st - Feb 1st</div>
+    </div>
+
+    <div class="stat"><div class="stat-title">New Users</div>
+        <div class="stat-value">4,200</div>
+        <div class="stat-desc">↗︎ 400 (22%)</div>
+    </div>
+
+    <div class="stat"><div class="stat-title">New Registers</div>
+        <div class="stat-value">1,200</div>
+        <div class="stat-desc">↘︎ 90 (14%)</div>
+    </div>
+</div>

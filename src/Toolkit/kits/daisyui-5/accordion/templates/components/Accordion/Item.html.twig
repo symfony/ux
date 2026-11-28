@@ -1,0 +1,6 @@
+{%- set _accordion_name = inject('accordion.name') -%}
+{%- set _accordion_icon = inject('accordion.icon', 'default') -%}
+<twig:Collapse name="{{ _accordion_name }}" icon="{{ _accordion_icon }}" {{ ...attributes }}>
+    {##- An `Accordion:Title` and an `Accordion:Content`. -#}
+    {{- block(outerBlocks.content) -}}
+</twig:Collapse>

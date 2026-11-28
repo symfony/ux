@@ -1,0 +1,24 @@
+{%- props
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the key.
+    size = 'md'
+-%}
+{%- set style = html_cva(
+    base: 'kbd',
+    variants: {
+        size: {
+            xs: 'kbd-xs',
+            sm: 'kbd-sm',
+            md: '',
+            lg: 'kbd-lg',
+            xl: 'kbd-xl',
+        },
+    },
+) -%}
+<kbd
+    {{ attributes.defaults({
+        class: style.apply({size: size})|tailwind_classes,
+    }) }}
+>
+    {##- The name or the symbol of the key. -#}
+    {%- block content %}{% endblock -%}
+</kbd>

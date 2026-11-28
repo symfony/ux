@@ -1,0 +1,35 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the radio.
+    color = 'default',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the radio.
+    size = 'md'
+-%}
+{%- set style = html_cva(
+    base: 'radio',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'radio-neutral',
+            primary: 'radio-primary',
+            secondary: 'radio-secondary',
+            accent: 'radio-accent',
+            info: 'radio-info',
+            success: 'radio-success',
+            warning: 'radio-warning',
+            error: 'radio-error',
+        },
+        size: {
+            xs: 'radio-xs',
+            sm: 'radio-sm',
+            md: '',
+            lg: 'radio-lg',
+            xl: 'radio-xl',
+        },
+    },
+) -%}
+<input
+    type="radio"
+    {{ attributes.defaults({
+        class: style.apply({color: color, size: size})|tailwind_classes,
+    }) }}
+/>

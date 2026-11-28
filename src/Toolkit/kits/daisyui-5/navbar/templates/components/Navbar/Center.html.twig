@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'navbar-center'|tailwind_classes,
+    }) }}
+>
+    {##- The content at the center of the navbar. -#}
+    {%- block content %}{% endblock -%}
+</div>

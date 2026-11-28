@@ -1,0 +1,306 @@
+<!--
+- Kit: daisyUI v5
+- Component: Table
+- Code:
+```twig
+<div class="h-96 w-96 overflow-x-auto">
+    <twig:Table size="xs" pinRows pinCols>
+        <thead>
+            <tr>
+                <th></th>
+                <td>Name</td>
+                <td>Job</td>
+                <td>company</td>
+                <td>location</td>
+                <td>Last Login</td>
+                <td>Favorite Color</td>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th>1</th>
+                <td>Cy Ganderton</td>
+                <td>Quality Control Specialist</td>
+                <td>Lindgren, Schaden and Vandervort</td>
+                <td>Canada</td>
+                <td>12/16/2020</td>
+                <td>Blue</td>
+                <th>1</th>
+            </tr>
+            <tr>
+                <th>2</th>
+                <td>Henry Hagerty</td>
+                <td>Desktop Support Technician</td>
+                <td>Zemlak, Daniel and Leannon</td>
+                <td>United States</td>
+                <td>12/5/2020</td>
+                <td>Purple</td>
+                <th>2</th>
+            </tr>
+            <tr>
+                <th>3</th>
+                <td>Brice Swyre</td>
+                <td>Tax Accountant</td>
+                <td>Carroll Group</td>
+                <td>China</td>
+                <td>8/15/2020</td>
+                <td>Red</td>
+                <th>3</th>
+            </tr>
+            <tr>
+                <th>4</th>
+                <td>Marjy Ferencz</td>
+                <td>Office Assistant I</td>
+                <td>Rowe-Schoen</td>
+                <td>Russia</td>
+                <td>3/25/2021</td>
+                <td>Crimson</td>
+                <th>4</th>
+            </tr>
+            <tr>
+                <th>5</th>
+                <td>Yancy Tear</td>
+                <td>Community Outreach Specialist</td>
+                <td>Wyman-Ledner</td>
+                <td>Brazil</td>
+                <td>5/22/2020</td>
+                <td>Indigo</td>
+                <th>5</th>
+            </tr>
+            <tr>
+                <th>6</th>
+                <td>Irma Vasilik</td>
+                <td>Editor</td>
+                <td>Wiza, Bins and Emard</td>
+                <td>Venezuela</td>
+                <td>12/8/2020</td>
+                <td>Purple</td>
+                <th>6</th>
+            </tr>
+            <tr>
+                <th>7</th>
+                <td>Meghann Durtnal</td>
+                <td>Staff Accountant IV</td>
+                <td>Schuster-Schimmel</td>
+                <td>Philippines</td>
+                <td>2/17/2021</td>
+                <td>Yellow</td>
+                <th>7</th>
+            </tr>
+            <tr>
+                <th>8</th>
+                <td>Sammy Seston</td>
+                <td>Accountant I</td>
+                <td>O'Hara, Welch and Keebler</td>
+                <td>Indonesia</td>
+                <td>5/23/2020</td>
+                <td>Crimson</td>
+                <th>8</th>
+            </tr>
+            <tr>
+                <th>9</th>
+                <td>Lesya Tinham</td>
+                <td>Safety Technician IV</td>
+                <td>Turner-Kuhlman</td>
+                <td>Philippines</td>
+                <td>2/21/2021</td>
+                <td>Maroon</td>
+                <th>9</th>
+            </tr>
+            <tr>
+                <th>10</th>
+                <td>Zaneta Tewkesbury</td>
+                <td>VP Marketing</td>
+                <td>Sauer LLC</td>
+                <td>Chad</td>
+                <td>6/23/2020</td>
+                <td>Green</td>
+                <th>10</th>
+            </tr>
+            <tr>
+                <th>11</th>
+                <td>Andy Tipple</td>
+                <td>Librarian</td>
+                <td>Hilpert Group</td>
+                <td>Poland</td>
+                <td>7/9/2020</td>
+                <td>Indigo</td>
+                <th>11</th>
+            </tr>
+            <tr>
+                <th>12</th>
+                <td>Sophi Biles</td>
+                <td>Recruiting Manager</td>
+                <td>Gutmann Inc</td>
+                <td>Indonesia</td>
+                <td>2/12/2021</td>
+                <td>Maroon</td>
+                <th>12</th>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th></th>
+                <td>Name</td>
+                <td>Job</td>
+                <td>company</td>
+                <td>location</td>
+                <td>Last Login</td>
+                <td>Favorite Color</td>
+                <th></th>
+            </tr>
+        </tfoot>
+    </twig:Table>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="h-96 w-96 overflow-x-auto">
+    <table class="table table-xs table-pin-rows table-pin-cols"><thead>
+            <tr>
+                <th></th>
+                <td>Name</td>
+                <td>Job</td>
+                <td>company</td>
+                <td>location</td>
+                <td>Last Login</td>
+                <td>Favorite Color</td>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th>1</th>
+                <td>Cy Ganderton</td>
+                <td>Quality Control Specialist</td>
+                <td>Lindgren, Schaden and Vandervort</td>
+                <td>Canada</td>
+                <td>12/16/2020</td>
+                <td>Blue</td>
+                <th>1</th>
+            </tr>
+            <tr>
+                <th>2</th>
+                <td>Henry Hagerty</td>
+                <td>Desktop Support Technician</td>
+                <td>Zemlak, Daniel and Leannon</td>
+                <td>United States</td>
+                <td>12/5/2020</td>
+                <td>Purple</td>
+                <th>2</th>
+            </tr>
+            <tr>
+                <th>3</th>
+                <td>Brice Swyre</td>
+                <td>Tax Accountant</td>
+                <td>Carroll Group</td>
+                <td>China</td>
+                <td>8/15/2020</td>
+                <td>Red</td>
+                <th>3</th>
+            </tr>
+            <tr>
+                <th>4</th>
+                <td>Marjy Ferencz</td>
+                <td>Office Assistant I</td>
+                <td>Rowe-Schoen</td>
+                <td>Russia</td>
+                <td>3/25/2021</td>
+                <td>Crimson</td>
+                <th>4</th>
+            </tr>
+            <tr>
+                <th>5</th>
+                <td>Yancy Tear</td>
+                <td>Community Outreach Specialist</td>
+                <td>Wyman-Ledner</td>
+                <td>Brazil</td>
+                <td>5/22/2020</td>
+                <td>Indigo</td>
+                <th>5</th>
+            </tr>
+            <tr>
+                <th>6</th>
+                <td>Irma Vasilik</td>
+                <td>Editor</td>
+                <td>Wiza, Bins and Emard</td>
+                <td>Venezuela</td>
+                <td>12/8/2020</td>
+                <td>Purple</td>
+                <th>6</th>
+            </tr>
+            <tr>
+                <th>7</th>
+                <td>Meghann Durtnal</td>
+                <td>Staff Accountant IV</td>
+                <td>Schuster-Schimmel</td>
+                <td>Philippines</td>
+                <td>2/17/2021</td>
+                <td>Yellow</td>
+                <th>7</th>
+            </tr>
+            <tr>
+                <th>8</th>
+                <td>Sammy Seston</td>
+                <td>Accountant I</td>
+                <td>O'Hara, Welch and Keebler</td>
+                <td>Indonesia</td>
+                <td>5/23/2020</td>
+                <td>Crimson</td>
+                <th>8</th>
+            </tr>
+            <tr>
+                <th>9</th>
+                <td>Lesya Tinham</td>
+                <td>Safety Technician IV</td>
+                <td>Turner-Kuhlman</td>
+                <td>Philippines</td>
+                <td>2/21/2021</td>
+                <td>Maroon</td>
+                <th>9</th>
+            </tr>
+            <tr>
+                <th>10</th>
+                <td>Zaneta Tewkesbury</td>
+                <td>VP Marketing</td>
+                <td>Sauer LLC</td>
+                <td>Chad</td>
+                <td>6/23/2020</td>
+                <td>Green</td>
+                <th>10</th>
+            </tr>
+            <tr>
+                <th>11</th>
+                <td>Andy Tipple</td>
+                <td>Librarian</td>
+                <td>Hilpert Group</td>
+                <td>Poland</td>
+                <td>7/9/2020</td>
+                <td>Indigo</td>
+                <th>11</th>
+            </tr>
+            <tr>
+                <th>12</th>
+                <td>Sophi Biles</td>
+                <td>Recruiting Manager</td>
+                <td>Gutmann Inc</td>
+                <td>Indonesia</td>
+                <td>2/12/2021</td>
+                <td>Maroon</td>
+                <th>12</th>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th></th>
+                <td>Name</td>
+                <td>Job</td>
+                <td>company</td>
+                <td>location</td>
+                <td>Last Login</td>
+                <td>Favorite Color</td>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>

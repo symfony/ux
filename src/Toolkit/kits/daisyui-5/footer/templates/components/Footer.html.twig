@@ -1,0 +1,28 @@
+{%- props
+    ## 'default'|'vertical'|'horizontal' The direction of the footer columns: `vertical` puts them under each other, `horizontal` next to each other.
+    direction = 'default',
+    ## 'default'|'center' The placement of the footer content, `center` centers it.
+    placement = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'footer',
+    variants: {
+        direction: {
+            default: '',
+            vertical: 'footer-vertical',
+            horizontal: 'footer-horizontal',
+        },
+        placement: {
+            default: '',
+            center: 'footer-center',
+        },
+    },
+) -%}
+<footer
+    {{ attributes.defaults({
+        class: style.apply({direction: direction, placement: placement})|tailwind_classes,
+    }) }}
+>
+    {##- The columns of the footer, such as `<nav>` elements with a `Footer:Title` and links, or an `<aside>` with a logo. -#}
+    {%- block content %}{% endblock -%}
+</footer>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'carousel-item'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the item, such as an image. -#}
+    {%- block content %}{% endblock -%}
+</div>

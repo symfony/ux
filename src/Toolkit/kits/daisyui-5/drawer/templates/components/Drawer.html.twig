@@ -1,0 +1,49 @@
+{%- props
+    ## string The id of the drawer, also used to generate the ids of its checkbox and its sidebar.
+    id,
+    ## 'start'|'end' The side of the page the sidebar opens on.
+    placement = 'start',
+    ## boolean Whether the sidebar is open on initial render.
+    open = false,
+    ## boolean Whether the sidebar is always visible next to the content, with the `drawer-open` class.
+    forceOpen = false
+-%}
+{%- do provide('drawer.open', open) -%}
+{%- set _drawer_toggleId = id ~ '-toggle' -%}
+{%- do provide('drawer.toggleId', _drawer_toggleId) -%}
+{%- do provide('drawer.sideId', id ~ '-side') -%}
+{%- set style = html_cva(
+    base: 'drawer',
+    variants: {
+        placement: {
+            start: '',
+            end: 'drawer-end',
+        },
+        forceOpen: {
+            true: 'drawer-open',
+        },
+    },
+) -%}
+<div
+    id="{{ id }}"
+    data-state="{{ open ? 'open' : 'closed' }}"
+    {{ attributes.defaults({
+        class: style.apply({placement: placement, forceOpen: forceOpen})|tailwind_classes,
+        'data-controller': 'drawer',
+        'data-action': 'keydown.esc@window->drawer#close keydown.tab->drawer#trap keydown.shift+tab->drawer#trap'|html_attr_type('sst'),
+    }) }}
+>
+    <input
+        id="{{ _drawer_toggleId }}"
+        type="checkbox"
+        class="drawer-toggle"
+        tabindex="-1"
+        aria-hidden="true"
+        autocomplete="off"
+        data-drawer-target="toggle"
+        data-action="change->drawer#sync"
+        {{ open ? 'checked' }}
+    />
+    {##- A `Drawer:Content` with the page, then a `Drawer:Side` with the sidebar. -#}
+    {%- block content %}{% endblock -%}
+</div>

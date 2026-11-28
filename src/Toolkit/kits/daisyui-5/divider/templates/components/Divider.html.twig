@@ -1,0 +1,42 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the divider.
+    color = 'default',
+    ## 'default'|'vertical'|'horizontal' The direction of the divider: `vertical` divides elements on top of each other, `horizontal` divides elements next to each other.
+    direction = 'default',
+    ## 'default'|'start'|'end' The placement of the divider text, pushed to the start or to the end.
+    placement = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'divider',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'divider-neutral',
+            primary: 'divider-primary',
+            secondary: 'divider-secondary',
+            accent: 'divider-accent',
+            info: 'divider-info',
+            success: 'divider-success',
+            warning: 'divider-warning',
+            error: 'divider-error',
+        },
+        direction: {
+            default: '',
+            vertical: 'divider-vertical',
+            horizontal: 'divider-horizontal',
+        },
+        placement: {
+            default: '',
+            start: 'divider-start',
+            end: 'divider-end',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({color: color, direction: direction, placement: placement})|tailwind_classes,
+    }) }}
+>
+    {##- The optional text shown in the middle of the divider line. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,71 @@
+<!--
+- Kit: daisyUI v5
+- Component: Drawer
+- Code:
+```twig
+<div class="flex w-full" style="min-height: 320px">
+    <twig:Drawer id="drawer-4" class="lg:drawer-open">
+        <twig:Drawer:Content>
+            <nav class="navbar w-full bg-base-300">
+                <twig:Drawer:Trigger>
+                    <twig:Button variant="ghost" shape="square" aria-label="open sidebar" {{ ...drawer_trigger_attrs }}>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"></path><path d="M9 4v16"></path><path d="M14 10l2 2l-2 2"></path></svg>
+                    </twig:Button>
+                </twig:Drawer:Trigger>
+                <div class="px-4">Navbar Title</div>
+            </nav>
+            <div class="p-4">Page Content</div>
+        </twig:Drawer:Content>
+        <twig:Drawer:Side class="is-drawer-close:overflow-visible">
+            <twig:Drawer:Overlay />
+            <div class="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+                <ul class="menu w-full grow">
+                    <li>
+                        <button class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Homepage">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                            <span class="is-drawer-close:hidden">Homepage</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Settings">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>
+                            <span class="is-drawer-close:hidden">Settings</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </twig:Drawer:Side>
+    </twig:Drawer>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full" style="min-height: 320px">
+    <div id="drawer-4" data-state="closed" class="drawer lg:drawer-open" data-controller="drawer" data-action="keydown.esc@window->drawer#close keydown.tab->drawer#trap keydown.shift+tab->drawer#trap">
+    <input id="drawer-4-toggle" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" autocomplete="off" data-drawer-target="toggle" data-action="change->drawer#sync"><div class="drawer-content"><nav class="navbar w-full bg-base-300">
+                <button class="btn btn-ghost btn-square" type="button" aria-label="open sidebar" data-drawer-target="trigger" aria-expanded="false" aria-controls="drawer-4-side" data-action="click->drawer#toggle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"></path><path d="M9 4v16"></path><path d="M14 10l2 2l-2 2"></path></svg>
+                    </button>
+                                <div class="px-4">Navbar Title</div>
+            </nav>
+            <div class="p-4">Page Content</div>
+        </div>
+        <div id="drawer-4-side" data-drawer-target="side" class="drawer-side is-drawer-close:overflow-visible"><label for="drawer-4-toggle" class="drawer-overlay" aria-label="close sidebar"></label>
+
+            <div class="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+                <ul class="menu w-full grow">
+                    <li>
+                        <button class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Homepage">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                            <span class="is-drawer-close:hidden">Homepage</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Settings">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor" class="my-1.5 inline-block size-4"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>
+                            <span class="is-drawer-close:hidden">Settings</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
