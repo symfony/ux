@@ -95,4 +95,26 @@ class GridClusteringAlgorithmTest extends TestCase
         $this->assertCount(1, $clusters);
         $this->assertCount(2, $clusters[0]->getPoints());
     }
+
+    public function testDistantPointsAreNotClusteredAtHighZoom(): void
+    {
+        $point1 = new Point(0.0, -180.0);
+        $point2 = new Point(-90.0, -179.998);
+        $algorithm = new GridClusteringAlgorithm();
+
+        $clusters = $algorithm->cluster([$point1, $point2], 18.0);
+
+        $this->assertCount(2, $clusters);
+    }
+
+    public function testPointsOnTheAntimeridianAreNotClusteredWithTheNextRow(): void
+    {
+        $point1 = new Point(-90.0, 180.0);
+        $point2 = new Point(90.0, -180.0);
+        $algorithm = new GridClusteringAlgorithm();
+
+        $clusters = $algorithm->cluster([$point1, $point2], 1.0);
+
+        $this->assertCount(2, $clusters);
+    }
 }
