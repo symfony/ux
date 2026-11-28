@@ -7,6 +7,7 @@
 - [daisyUI v5] Add the `badge` recipe
 - [daisyUI v5] Add the `alert` recipe
 - [daisyUI v5] Add the `checkbox` recipe
+- [daisyUI v5] Add the `textarea` recipe
 - [Shadcn] Show the focus ring on the `Field:Label` used as a choice card when the control it contains has keyboard focus, and no longer draw a second ring on that `checkbox`, `radio-group` item or `switch`
 - [Shadcn] Keep the primary border of a checked `checkbox` marked as invalid
 - [Shadcn] Add the `Popover:Header`, `Popover:Title` and `Popover:Description` components
