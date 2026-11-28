@@ -109,6 +109,29 @@ describeRecipe('bootstrap/modal', () => {
         await expect(modal).toBeVisible();
     });
 
+    for (const { size, label, width } of [
+        { size: 'sm', label: 'Small', width: 300 },
+        { size: 'lg', label: 'Large', width: 800 },
+        { size: 'xl', label: 'Extra large', width: 1140 },
+        { size: 'xxl', label: 'Extra extra large', width: 1320 },
+    ]) {
+        testState(`opens the ${size} modal at its own width`, {
+            example: 'optional-sizes',
+            state: `open-${size}`,
+            act: async (page) => {
+                // Wide enough for the largest size, which only applies from 1400px.
+                await page.setViewportSize({ width: 1440, height: 900 });
+                const modal = page.getByRole('dialog', { name: `${label} modal`, exact: true });
+
+                await page.getByRole('button', { name: `${label} modal`, exact: true }).click();
+                await page.mouse.move(0, 0);
+
+                await expect(modal).toBeFocused();
+                await expect(modal.locator('.modal-dialog')).toHaveCSS('width', `${width}px`);
+            },
+        });
+    }
+
     testState('fills the modal from the trigger that opened it', {
         example: 'varying-modal-content',
         state: 'open-for-fat',
