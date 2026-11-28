@@ -1,0 +1,7 @@
+{%- set modal_close_attrs = {
+    command: 'close',
+    commandfor: inject('modal.id'),
+    'data-action': 'click->modal#close'|html_attr_type('sst'),
+} -%}
+{##- The close element (e.g., a `Button`) that closes the modal when clicked. -#}
+{%- block content %}{% endblock -%}
