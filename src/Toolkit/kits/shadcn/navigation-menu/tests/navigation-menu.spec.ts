@@ -276,9 +276,12 @@ describeRecipe('shadcn/navigation-menu', () => {
     }) => {
         await gotoExample('shadcn/navigation-menu/default');
         const trigger = page.getByRole('button', { name: 'Getting started' });
+        const firstLink = page.getByRole('link', { name: /Introduction/ });
         await trigger.click();
+        // A link cannot take the focus while its panel is still hidden.
+        await expect(firstLink).toBeVisible();
         await page.keyboard.press('Tab');
-        await expect(page.getByRole('link', { name: /Introduction/ })).toBeFocused();
+        await expect(firstLink).toBeFocused();
 
         await page.keyboard.press('Escape');
 
