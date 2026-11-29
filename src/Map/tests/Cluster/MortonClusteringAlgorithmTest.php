@@ -80,4 +80,29 @@ class MortonClusteringAlgorithmTest extends TestCase
         $this->assertCount(1, $clusters);
         $this->assertCount(2, $clusters[0]->getPoints());
     }
+
+    public function testPointsAreClusteredByLatitudeAndLongitude(): void
+    {
+        $point1 = new Point(10.0, 20.0);
+        $point2 = new Point(60.0, 20.0);
+        $point3 = new Point(10.0, 60.0);
+        $algorithm = new MortonClusteringAlgorithm();
+
+        $clusters = $algorithm->cluster([$point1, $point2, $point3], 2.0);
+
+        $this->assertCount(2, $clusters);
+        $this->assertSame([$point1, $point3], $clusters[0]->getPoints());
+        $this->assertSame([$point2], $clusters[1]->getPoints());
+    }
+
+    public function testDistantPointsAreNotClusteredAtHighZoom(): void
+    {
+        $point1 = new Point(0.0, -180.0);
+        $point2 = new Point(0.0, 0.0);
+        $algorithm = new MortonClusteringAlgorithm();
+
+        $clusters = $algorithm->cluster([$point1, $point2], 17.0);
+
+        $this->assertCount(2, $clusters);
+    }
 }
