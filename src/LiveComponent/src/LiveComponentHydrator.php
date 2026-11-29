@@ -698,7 +698,8 @@ final class LiveComponentHydrator
 
             $effectiveDateFormat = $dateFormat ?: \DateTimeInterface::RFC3339;
 
-            $date = $className::createFromFormat($effectiveDateFormat, $value);
+            // Without "|", createFromFormat() takes the fields missing from the format from the current time
+            $date = $className::createFromFormat($effectiveDateFormat.'|', $value);
             $errors = $className::getLastErrors();
 
             if (false === $date || (false !== $errors && $errors['warning_count'] > 0)) {
