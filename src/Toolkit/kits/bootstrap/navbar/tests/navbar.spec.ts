@@ -110,4 +110,19 @@ describeRecipe('bootstrap/navbar', () => {
         await expect(offcanvas).toBeHidden();
         await expect(toggler).toBeFocused();
     });
+
+    testState('opens the dark offcanvas navigation and its dropdown', {
+        example: 'dark-offcanvas',
+        state: 'open',
+        act: async (page) => {
+            await page.getByRole('button', { name: 'Toggle navigation' }).click();
+            const offcanvas = page.getByRole('dialog', { name: 'Dark offcanvas' });
+            await expect(offcanvas).toBeFocused();
+
+            await offcanvas.getByRole('button', { name: 'Dropdown' }).click();
+
+            await expect(offcanvas.getByRole('link', { name: 'Another action' })).toBeVisible();
+            await expect(offcanvas).toHaveCSS('color-scheme', 'dark');
+        },
+    });
 });
