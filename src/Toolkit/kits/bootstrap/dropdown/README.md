@@ -117,13 +117,13 @@ Create large and small regular or split dropdown buttons.
 
 ### Dark dropdowns
 
-Render a dark menu with a visible active item.
+Set `data-bs-theme="dark"` on the dropdown to render a dark menu. The deprecated `.dropdown-menu-dark` class is intentionally not used.
 
 ```twig {"preview":true}
 <div class="d-flex justify-content-center align-items-start align-self-stretch w-100" style="min-height: 164px">
-    <twig:Dropdown>
+    <twig:Dropdown data-bs-theme="dark">
         <twig:Dropdown:Toggle id="dark-dropdown" color="secondary">Dropdown button</twig:Dropdown:Toggle>
-        <twig:Dropdown:Menu dark labelledBy="dark-dropdown">
+        <twig:Dropdown:Menu labelledBy="dark-dropdown">
             <twig:Dropdown:Item href="#" active>Action</twig:Dropdown:Item>
             <twig:Dropdown:Item href="#">Another action</twig:Dropdown:Item>
             <twig:Dropdown:Item href="#">Something else here</twig:Dropdown:Item>
