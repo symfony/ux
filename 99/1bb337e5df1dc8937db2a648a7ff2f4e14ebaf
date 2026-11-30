@@ -1,0 +1,25 @@
+---------------------------------------------------------------------------
+
+by Kocal at 2026-11-30T08:55:06Z
+
+Btw, this PR and https://github.com/symfony/ux/pull/4400 are automatically created by Claude through a planned tasks, because I think it’s the best way to update our UX Toolkit recipes with upstream changes without having to do it ourselves. It’s easy to automate, but we still check what’s been generated before merging :)
+
+Here is the prompt:
+```
+In the Symfony UX repository, sync the UX Toolkit kits in src/Toolkit/kits with their upstream references.
+
+1. Find the previous sync commit in the git history ("[Toolkit] Sync ..." or the last commit of this routine) and use its date as the baseline.
+2. For each kit, list what changed upstream since that baseline:
+   - Shadcn UI: shadcn-ui/ui (component sources, style-nova.css, examples, docs)
+   - Bootstrap: twbs/bootstrap, branch v5-dev (docs, JS, SCSS)
+   - daisyUI: saadeghi/daisyui
+   - Flowbite: themesberg/flowbite
+3. Port every change that affects an existing recipe: markup, classes, accessibility, behavior, examples. Skip changes that are not released yet when the kit pins a released version, and say so.
+4. Follow the symfony-ux-toolkit-kit and pr-authoring skills. Keep the diff minimal and add no public API unless the existing one cannot do the job.
+5. Regenerate the rendering snapshots and the screenshots of the touched recipes, add or update the Playwright specs, and add a CHANGELOG entry under the unreleased version.
+6. Run /simplify on the diff and apply its findings.
+7. Run the Toolkit PHPUnit suite, the kit linter, oxfmt, oxlint, php-cs-fixer, twig-cs-fixer and the Playwright tests of the touched kits.
+8. Commit everything as one commit on a dedicated branch and push it. Do not open the pull request: give me the compare link against symfony/ux 3.x so I can open, review and merge it myself.
+
+Report what changed upstream, what was ported, what was left out and why, which checks ran, and which did not.
+```
