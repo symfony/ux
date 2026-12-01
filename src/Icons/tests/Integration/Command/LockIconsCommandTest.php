@@ -13,6 +13,7 @@ namespace Symfony\UX\Icons\Tests\Integration\Command;
 
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Console\Test\CommandResult;
@@ -44,6 +45,7 @@ final class LockIconsCommandTest extends KernelTestCase
         }
     }
 
+    #[Group('network')]
     public function testImportFoundIcons(): void
     {
         foreach (self::ICONS as $icon) {
@@ -62,6 +64,7 @@ final class LockIconsCommandTest extends KernelTestCase
         ;
     }
 
+    #[Group('network')]
     public function testForceImportFoundIcons(): void
     {
         $this->assertAllIconsImported($this->executeConsoleCommand('ux:icons:lock'));

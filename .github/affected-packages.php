@@ -50,6 +50,7 @@ $globalFiles = [
         'bin/*' => 'js',
         '.oxfmtrc.json' => 'none',
         '.oxlintrc.json' => 'none',
+        '.oss-scanner/*' => 'none',
     ],
     'browser' => [
         'apps/e2e/*' => 'all',
@@ -62,6 +63,7 @@ $globalFiles = [
         '.twig-cs-fixer.dist.php' => 'none',
         '.oxfmtrc.json' => 'none',
         '.oxlintrc.json' => 'none',
+        '.oss-scanner/*' => 'none',
     ],
 ];
 

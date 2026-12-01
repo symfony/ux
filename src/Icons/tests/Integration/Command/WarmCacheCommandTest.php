@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\Icons\Tests\Integration\Command;
 
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Console\Test\InteractsWithConsole;
 
@@ -21,6 +22,7 @@ final class WarmCacheCommandTest extends KernelTestCase
 {
     use InteractsWithConsole;
 
+    #[Group('network')]
     public function testCanWarmCache(): void
     {
         $this->executeConsoleCommand('ux:icons:warm-cache -v')

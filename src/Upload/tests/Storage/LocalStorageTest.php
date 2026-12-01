@@ -12,6 +12,7 @@
 namespace Symfony\UX\Upload\Tests\Storage;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
@@ -45,6 +46,7 @@ final class LocalStorageTest extends TestCase
         }
     }
 
+    #[Group('not-root')]
     public function testReadThrowsWhenFileCannotBeOpened(): void
     {
         if ('\\' === \DIRECTORY_SEPARATOR) {
