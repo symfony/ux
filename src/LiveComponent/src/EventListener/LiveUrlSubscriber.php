@@ -63,6 +63,10 @@ class LiveUrlSubscriber implements EventSubscriberInterface, ServiceSubscriberIn
 
         [$pathProps, $queryProps] = $this->extractUrlLiveProps($mounted);
 
+        if ([] === $pathProps && [] === $queryProps) {
+            return;
+        }
+
         $event->getResponse()->headers->set(self::URL_HEADER, $this->generateNewLiveUrl($previousLiveUrl, $pathProps, $queryProps));
     }
 

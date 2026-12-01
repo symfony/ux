@@ -293,6 +293,23 @@ class LiveUrlSubscriberTest extends KernelTestCase
             ->assertHeaderEquals('X-Live-Url', $expectedLocation);
     }
 
+    public function testNoLiveUrlForComponentWithoutUrlProps(): void
+    {
+        $dehydrated = $this->dehydrateComponent($this->mountComponent('component2'));
+
+        $this->browser()
+            ->throwExceptions()
+            ->post('/_components/component2/increase', [
+                'body' => ['data' => json_encode(['props' => $dehydrated->getProps()])],
+                'headers' => [
+                    'X-Live-Url' => '/route_with_prop/foo?page=2',
+                ],
+            ])
+            ->assertSuccessful()
+            ->assertHeaderEquals('X-Live-Url', null)
+        ;
+    }
+
     public function testNoLiveUrlWithRedirect(): void
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('component2'));
