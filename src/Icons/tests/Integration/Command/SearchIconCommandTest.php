@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\Icons\Tests\Integration\Command;
 
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Console\Test\InteractsWithConsole;
 
@@ -21,6 +22,7 @@ final class SearchIconCommandTest extends KernelTestCase
 {
     use InteractsWithConsole;
 
+    #[Group('network')]
     public function testSearchWithPrefix(): void
     {
         $this->consoleCommand('ux:icons:search iconoir')
@@ -39,6 +41,7 @@ final class SearchIconCommandTest extends KernelTestCase
             ->assertStatusCode(0);
     }
 
+    #[Group('network')]
     public function testSearchWithPrefixMatchingMultipleSet(): void
     {
         $this->consoleCommand('ux:icons:search box')
@@ -53,6 +56,7 @@ final class SearchIconCommandTest extends KernelTestCase
             ->assertStatusCode(0);
     }
 
+    #[Group('network')]
     public function testSearchWithPrefixName(): void
     {
         $this->consoleCommand('ux:icons:search lucide arrow')

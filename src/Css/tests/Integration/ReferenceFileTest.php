@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\Css\Tests\Integration;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Filesystem\Filesystem;
@@ -87,6 +88,7 @@ final class ReferenceFileTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->projectDir.'/config');
     }
 
+    #[Group('not-root')]
     public function testAReadOnlyConfigDirectoryIsLeftAlone(): void
     {
         new Filesystem()->chmod($this->projectDir.'/config', 0o555);

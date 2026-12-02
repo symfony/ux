@@ -13,6 +13,7 @@ namespace Symfony\UX\Icons\Tests\Integration\Command;
 
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Console\Test\InteractsWithConsole;
@@ -38,6 +39,7 @@ final class ImportIconCommandTest extends KernelTestCase
         }
     }
 
+    #[Group('network')]
     public function testCanImportIcon(): void
     {
         $this->assertFileDoesNotExist($expectedFile = self::ICON_DIR.'/uiw/dashboard.svg');
@@ -67,6 +69,7 @@ final class ImportIconCommandTest extends KernelTestCase
         ;
     }
 
+    #[Group('network')]
     public function testImportNonExistentIconSet(): void
     {
         $this->executeConsoleCommand('ux:icons:import something:invalid')
@@ -75,6 +78,7 @@ final class ImportIconCommandTest extends KernelTestCase
         ;
     }
 
+    #[Group('network')]
     public function testImportNonExistentIcon(): void
     {
         $this->executeConsoleCommand('ux:icons:import lucide:not-existing-icon')
@@ -86,6 +90,7 @@ final class ImportIconCommandTest extends KernelTestCase
         $this->assertFileDoesNotExist(self::ICON_DIR.'/not-existing-icon.svg');
     }
 
+    #[Group('network')]
     public function testImportNonExistentIconWithExistentOne(): void
     {
         $this->executeConsoleCommand('ux:icons:import lucide:circle lucide:not-existing-icon')

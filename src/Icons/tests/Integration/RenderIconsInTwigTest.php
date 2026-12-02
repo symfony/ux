@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\Icons\Tests\Integration;
 
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
 use Twig\Environment;
@@ -21,6 +22,7 @@ use Twig\Error\RuntimeError;
  */
 final class RenderIconsInTwigTest extends KernelTestCase
 {
+    #[Group('network')]
     public function testRenderIcons(): void
     {
         $output = self::getContainer()->get(Environment::class)->render('template1.html.twig');
@@ -43,6 +45,7 @@ final class RenderIconsInTwigTest extends KernelTestCase
         );
     }
 
+    #[Group('network')]
     public function testRenderAliasIcons(): void
     {
         $templateIcon = '<twig:ux:icon name="flowbite:close-outline" />';
