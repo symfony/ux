@@ -1,14 +1,14 @@
-import { bless } from "./blessing"
-import { ControllerConstructor } from "./controller"
+import { bless } from './blessing';
+import { ControllerConstructor } from './controller';
 
 export interface Definition {
-  identifier: string
-  controllerConstructor: ControllerConstructor
+    identifier: string;
+    controllerConstructor: ControllerConstructor;
 }
 
 export function blessDefinition(definition: Definition): Definition {
-  return {
-    identifier: definition.identifier,
-    controllerConstructor: bless(definition.controllerConstructor),
-  }
+    return {
+        identifier: definition.identifier,
+        controllerConstructor: bless(definition.controllerConstructor),
+    };
 }

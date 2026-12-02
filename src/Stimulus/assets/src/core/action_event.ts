@@ -1,3 +1,3 @@
 export interface ActionEvent extends Event {
-  params: { [key: string]: any }
+    params: { [key: string]: any };
 }

@@ -1,5 +1,5 @@
-import { startApplication } from "./helpers"
+import { startApplication } from './helpers';
 
-startApplication()
-addEventListener("DOMContentLoaded", startApplication)
-addEventListener("load", startApplication)
+startApplication();
+addEventListener('DOMContentLoaded', startApplication);
+addEventListener('load', startApplication);
