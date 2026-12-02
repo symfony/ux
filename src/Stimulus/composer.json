@@ -1,0 +1,57 @@
+{
+    "name": "symfony/ux-stimulus",
+    "type": "symfony-bundle",
+    "description": "Stimulus for Symfony: a fork of Stimulus maintained by Symfony UX",
+    "keywords": [
+        "symfony-ux",
+        "stimulus",
+        "javascript"
+    ],
+    "homepage": "https://symfony.com",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Hugo Alliaume",
+            "email": "hugo@alliau.me"
+        },
+        {
+            "name": "Symfony Community",
+            "homepage": "https://symfony.com/contributors"
+        }
+    ],
+    "require": {
+        "php": ">=8.4",
+        "symfony/config": "^7.4|^8.0",
+        "symfony/http-kernel": "^7.4|^8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.1|^12.0",
+        "symfony/asset-mapper": "^7.4|^8.0",
+        "symfony/dependency-injection": "^7.4|^8.0",
+        "symfony/filesystem": "^7.4|^8.0",
+        "symfony/framework-bundle": "^7.4|^8.0"
+    },
+    "conflict": {
+        "symfony/dependency-injection": "<7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Symfony\\UX\\Stimulus\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Symfony\\UX\\Stimulus\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "thanks": {
+            "name": "symfony/ux",
+            "url": "https://github.com/symfony/ux"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "dev"
+}
