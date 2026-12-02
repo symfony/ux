@@ -1,3 +1,4 @@
+/** @internal */
 export interface ElementObserverDelegate {
     matchElement(element: Element): boolean;
     matchElementsInTree(tree: Element): Element[];
@@ -7,6 +8,7 @@ export interface ElementObserverDelegate {
     elementAttributeChanged?(element: Element, attributeName: string): void;
 }
 
+/** @internal */
 export class ElementObserver {
     element: Element;
     started: boolean;

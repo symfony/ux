@@ -1,5 +1,6 @@
 import { add, del } from './set_operations';
 
+/** @internal */
 export class Multimap<K, V> {
     private valuesByKey: Map<K, Set<V>>;
 

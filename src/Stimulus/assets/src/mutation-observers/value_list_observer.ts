@@ -1,5 +1,6 @@
 import { Token, TokenListObserver, TokenListObserverDelegate } from './token_list_observer';
 
+/** @internal */
 export interface ValueListObserverDelegate<T> {
     parseValueForToken(token: Token): T | undefined;
     elementMatchedValue(element: Element, value: T): void;
@@ -11,6 +12,7 @@ interface ParseResult<T> {
     error?: Error;
 }
 
+/** @internal */
 export class ValueListObserver<T> implements TokenListObserverDelegate {
     private tokenListObserver: TokenListObserver;
     private delegate: ValueListObserverDelegate<T>;

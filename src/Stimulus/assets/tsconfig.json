@@ -1,6 +1,7 @@
 {
     "extends": "../../../tsconfig.package.json",
     "compilerOptions": {
-        "useDefineForClassFields": false
+        "useDefineForClassFields": false,
+        "removeComments": false
     }
 }

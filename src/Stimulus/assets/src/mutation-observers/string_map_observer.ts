@@ -1,3 +1,4 @@
+/** @internal */
 export interface StringMapObserverDelegate {
     getStringMapKeyForAttribute(attributeName: string): string | undefined;
     stringMapKeyAdded?(key: string, attributeName: string): void;
@@ -5,6 +6,7 @@ export interface StringMapObserverDelegate {
     stringMapKeyRemoved?(key: string, attributeName: string, oldValue: string | null): void;
 }
 
+/** @internal */
 export class StringMapObserver {
     readonly element: Element;
     readonly delegate: StringMapObserverDelegate;

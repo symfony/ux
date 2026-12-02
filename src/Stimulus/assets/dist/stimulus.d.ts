@@ -119,6 +119,7 @@ interface ActionDescriptor {
   methodName: string;
   keyFilter: string;
 }
+/** @internal */
 export interface ElementObserverDelegate {
   matchElement(element: Element): boolean;
   matchElementsInTree(tree: Element): Element[];
@@ -126,6 +127,7 @@ export interface ElementObserverDelegate {
   elementUnmatched?(element: Element): void;
   elementAttributeChanged?(element: Element, attributeName: string): void;
 }
+/** @internal */
 export declare class ElementObserver {
   element: Element;
   started: boolean;
@@ -151,11 +153,13 @@ export declare class ElementObserver {
   private addElement;
   private removeElement;
 }
+/** @internal */
 export interface AttributeObserverDelegate {
   elementMatchedAttribute?(element: Element, attributeName: string): void;
   elementAttributeValueChanged?(element: Element, attributeName: string): void;
   elementUnmatchedAttribute?(element: Element, attributeName: string): void;
 }
+/** @internal */
 export declare class AttributeObserver implements ElementObserverDelegate {
   attributeName: string;
   private delegate;
@@ -174,11 +178,13 @@ export declare class AttributeObserver implements ElementObserverDelegate {
   elementUnmatched(element: Element): void;
   elementAttributeChanged(element: Element, attributeName: string): void;
 }
+/** @internal */
 export interface SelectorObserverDelegate {
   selectorMatched(element: Element, selector: string, details: object): void;
   selectorUnmatched(element: Element, selector: string, details: object): void;
   selectorMatchElement?(element: Element, details: object): boolean;
 }
+/** @internal */
 export declare class SelectorObserver implements ElementObserverDelegate {
   private readonly elementObserver;
   private readonly delegate;
@@ -202,12 +208,14 @@ export declare class SelectorObserver implements ElementObserverDelegate {
   private selectorMatched;
   private selectorUnmatched;
 }
+/** @internal */
 export interface StringMapObserverDelegate {
   getStringMapKeyForAttribute(attributeName: string): string | undefined;
   stringMapKeyAdded?(key: string, attributeName: string): void;
   stringMapValueChanged?(value: string | null, key: string, oldValue: string | null): void;
   stringMapKeyRemoved?(key: string, attributeName: string, oldValue: string | null): void;
 }
+/** @internal */
 export declare class StringMapObserver {
   readonly element: Element;
   readonly delegate: StringMapObserverDelegate;
@@ -228,16 +236,19 @@ export declare class StringMapObserver {
   private get currentAttributeNames();
   private get recordedAttributeNames();
 }
+/** @internal */
 export interface Token {
   element: Element;
   attributeName: string;
   index: number;
   content: string;
 }
+/** @internal */
 export interface TokenListObserverDelegate {
   tokenMatched(token: Token): void;
   tokenUnmatched(token: Token): void;
 }
+/** @internal */
 export declare class TokenListObserver implements AttributeObserverDelegate {
   private attributeObserver;
   private delegate;
@@ -260,11 +271,13 @@ export declare class TokenListObserver implements AttributeObserverDelegate {
   private refreshTokensForElement;
   private readTokensForElement;
 }
+/** @internal */
 export interface ValueListObserverDelegate<T> {
   parseValueForToken(token: Token): T | undefined;
   elementMatchedValue(element: Element, value: T): void;
   elementUnmatchedValue(element: Element, value: T): void;
 }
+/** @internal */
 export declare class ValueListObserver<T> implements TokenListObserverDelegate {
   private tokenListObserver;
   private delegate;
@@ -365,6 +378,7 @@ declare class Dispatcher implements BindingObserverDelegate {
   private fetchEventListenerMapForEventTarget;
   private cacheKey;
 }
+/** @internal */
 interface Definition {
   identifier: string;
   controllerConstructor: ControllerConstructor;
@@ -383,6 +397,7 @@ declare class Module {
   getConnectedContextForElement(element: Element): Context | undefined;
   private fetchContextForScope;
 }
+/** @internal */
 export declare class Multimap<K, V> {
   private valuesByKey;
   constructor();
@@ -397,6 +412,7 @@ export declare class Multimap<K, V> {
   getValuesForKey(key: K): V[];
   getKeysForValue(value: V): K[];
 }
+/** @internal */
 export declare class IndexedMultimap<K, V> extends Multimap<K, V> {
   private keysByValue;
   constructor();
@@ -406,9 +422,13 @@ export declare class IndexedMultimap<K, V> extends Multimap<K, V> {
   hasValue(value: V): boolean;
   getKeysForValue(value: V): K[];
 }
+/** @internal */
 export declare function add<K, V>(map: Map<K, Set<V>>, key: K, value: V): void;
+/** @internal */
 export declare function del<K, V>(map: Map<K, Set<V>>, key: K, value: V): void;
+/** @internal */
 export declare function fetch<K, V>(map: Map<K, Set<V>>, key: K): Set<V>;
+/** @internal */
 export declare function prune<K, V>(map: Map<K, Set<V>>, key: K): void;
 interface TargetObserverDelegate {
   targetConnected(element: Element, name: string): void;

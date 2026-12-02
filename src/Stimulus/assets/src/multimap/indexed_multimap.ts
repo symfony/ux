@@ -1,6 +1,7 @@
 import { Multimap } from './multimap';
 import { add, del } from './set_operations';
 
+/** @internal */
 export class IndexedMultimap<K, V> extends Multimap<K, V> {
     private keysByValue: Map<V, Set<K>>;
 

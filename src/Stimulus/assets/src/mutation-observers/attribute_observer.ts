@@ -1,11 +1,13 @@
 import { ElementObserver, ElementObserverDelegate } from './element_observer';
 
+/** @internal */
 export interface AttributeObserverDelegate {
     elementMatchedAttribute?(element: Element, attributeName: string): void;
     elementAttributeValueChanged?(element: Element, attributeName: string): void;
     elementUnmatchedAttribute?(element: Element, attributeName: string): void;
 }
 
+/** @internal */
 export class AttributeObserver implements ElementObserverDelegate {
     attributeName: string;
     private delegate: AttributeObserverDelegate;

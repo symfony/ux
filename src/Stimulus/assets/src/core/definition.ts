@@ -1,6 +1,7 @@
 import { bless } from './blessing';
 import { ControllerConstructor } from './controller';
 
+/** @internal */
 export interface Definition {
     identifier: string;
     controllerConstructor: ControllerConstructor;
