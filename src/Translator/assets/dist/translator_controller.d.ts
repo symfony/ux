@@ -17,6 +17,7 @@ interface Message<Translations extends TranslationsType, Locale extends LocaleTy
 }
 type Messages = Record<MessageId, Message<TranslationsType, LocaleType>>;
 export declare function getDefaultLocale(): LocaleType;
+export declare function getPageLocale(): LocaleType | null;
 export declare function createTranslator<TMessages extends Messages>({ messages, defaultLocale, locale, localeFallbacks, throwWhenNotFound }: {
   messages: TMessages;
   defaultLocale?: LocaleType;
