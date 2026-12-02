@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.0
+
+- Dump one file per locale in `var/translations/locales/`, and a `var/translations/loader.js` file exporting `loadTranslations()`, to load only the translations of the current locale and its fallbacks
+- Export the `getPageLocale()` function
+
 ## 3.7.0
 
 - Add a `defaultLocale` option to `createTranslator()`, and export the application default locale as `defaultLocale` in the dumped translations

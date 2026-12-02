@@ -17,7 +17,7 @@ export function getDefaultLocale(): LocaleType {
     return getPageLocale() ?? 'en';
 }
 
-function getPageLocale(): LocaleType | null {
+export function getPageLocale(): LocaleType | null {
     if (typeof document === 'undefined') {
         return null;
     }
