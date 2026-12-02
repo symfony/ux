@@ -1,0 +1,7 @@
+/.git* export-ignore
+/assets/src export-ignore
+/assets/test export-ignore
+/assets/tsconfig.json export-ignore
+/doc export-ignore
+/phpunit.dist.xml export-ignore
+/tests export-ignore

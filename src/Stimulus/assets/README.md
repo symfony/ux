@@ -1,74 +1,25 @@
-# <img src="assets/logo.svg?sanitize=true" width="24" height="24" alt="Stimulus"> Stimulus
+# @symfony/ux-stimulus
 
-### A modest JavaScript framework for the HTML you already have
+JavaScript assets of the [symfony/ux-stimulus](https://packagist.org/packages/symfony/ux-stimulus) PHP package.
 
-Stimulus is a JavaScript framework with modest ambitions. It doesn't seek to take over your entire front-end—in fact, it's not concerned with rendering HTML at all. Instead, it's designed to augment your HTML with just enough behavior to make it shine. Stimulus pairs beautifully with [Turbo](https://turbo.hotwired.dev) to provide a complete solution for fast, compelling applications with a minimal amount of effort.
+## Installation
 
-How does it work? Sprinkle your HTML with controller, target, and action attributes:
+This npm package is **reserved for advanced users** who want to decouple their JavaScript dependencies from their PHP dependencies (e.g., when building Docker images, running JavaScript-only pipelines, etc.).
 
-```html
-<div data-controller="hello">
-  <input data-hello-target="name" type="text">
+We **strongly recommend not installing this package directly**, but instead install the PHP package [symfony/ux-stimulus](https://packagist.org/packages/symfony/ux-stimulus) in your Symfony application with [Flex](https://github.com/symfony/flex) enabled.
 
-  <button data-action="click->hello#greet">Greet</button>
+If you still want to install this package directly, please make sure its version exactly matches [symfony/ux-stimulus](https://packagist.org/packages/symfony/ux-stimulus) PHP package version:
 
-  <span data-hello-target="output"></span>
-</div>
+```shell
+composer require symfony/ux-stimulus:X.Y.Z
+npm add @symfony/ux-stimulus@X.Y.Z
 ```
 
-Then write a compatible controller. Stimulus brings it to life automatically:
+**Tip:** Your `package.json` file will be automatically modified by [Flex](https://github.com/symfony/flex) when installing or upgrading a PHP package. To prevent this behavior, ensure to **use at least Flex 1.22.0 or 2.5.0**, and run `composer config --json "extra.symfony/flex.synchronize_package_json" false`.
 
-```js
-// hello_controller.js
-import { Controller } from "@hotwired/stimulus"
+## Resources
 
-export default class extends Controller {
-  static targets = [ "name", "output" ]
-
-  greet() {
-    this.outputTarget.textContent =
-      `Hello, ${this.nameTarget.value}!`
-  }
-}
-```
-
-Stimulus continuously watches the page, kicking in as soon as attributes appear or disappear. It works with any update to the DOM, regardless of whether it comes from a full page load, a [Turbo](https://turbo.hotwired.dev) page change, or an Ajax request. Stimulus manages the whole lifecycle.
-
-You can write your first controller in five minutes by following along in the [Stimulus Handbook](https://stimulus.hotwired.dev/handbook/introduction).
-
-You can read more about why we created this new framework in [The Origin of Stimulus](https://stimulus.hotwired.dev/handbook/origin).
-
-## Installing Stimulus
-
-You can use Stimulus with any asset packaging systems. And if you prefer no build step at all, just drop a `<script>` tag on the page and get right down to business.
-
-See the [Installation Guide](https://stimulus.hotwired.dev/handbook/installing) for detailed instructions.
-
-## Getting Help
-
-Looking for the docs? Once you've read through the Handbook, consult the [Stimulus Reference](https://stimulus.hotwired.dev/reference/controllers) for API details.
-
-Have a question about Stimulus? Connect with other Stimulus developers on the [Hotwire Discourse](https://discuss.hotwired.dev/) community forum.
-
-## Contributing Back
-
-Find a bug? Head over to our [issue tracker](https://github.com/hotwired/stimulus/issues) and we'll do our best to help. We love pull requests, too!
-
-We expect all Stimulus contributors to abide by the terms of our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-### Development
-
-- Fork the project locally
-- `yarn install`
-- `yarn start` - to run the local dev server with examples
-- `yarn test` - to run the unit tests
-- `yarn lint` - to run the linter with ESLint
-- `yarn format` - to format changes with Prettier
-
-## Acknowledgments
-
-Stimulus is [MIT-licensed](LICENSE.md) open-source software from [Basecamp](https://basecamp.com/), the creators of [Ruby on Rails](https://rubyonrails.org).
-
----
-
-© 2024 Basecamp, LLC.
+- [Documentation](https://symfony.com/bundles/ux-stimulus/current/index.html)
+- [Report issues](https://github.com/symfony/ux/issues) and
+  [send Pull Requests](https://github.com/symfony/ux/pulls)
+  in the [main Symfony UX repository](https://github.com/symfony/ux)
