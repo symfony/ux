@@ -1,12 +1,14 @@
 import { ElementObserver, ElementObserverDelegate } from './element_observer';
 import { Multimap } from '../multimap';
 
+/** @internal */
 export interface SelectorObserverDelegate {
     selectorMatched(element: Element, selector: string, details: object): void;
     selectorUnmatched(element: Element, selector: string, details: object): void;
     selectorMatchElement?(element: Element, details: object): boolean;
 }
 
+/** @internal */
 export class SelectorObserver implements ElementObserverDelegate {
     private readonly elementObserver: ElementObserver;
     private readonly delegate: SelectorObserverDelegate;

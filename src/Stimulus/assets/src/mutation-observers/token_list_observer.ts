@@ -1,6 +1,7 @@
 import { AttributeObserver, AttributeObserverDelegate } from './attribute_observer';
 import { Multimap } from '../multimap';
 
+/** @internal */
 export interface Token {
     element: Element;
     attributeName: string;
@@ -8,11 +9,13 @@ export interface Token {
     content: string;
 }
 
+/** @internal */
 export interface TokenListObserverDelegate {
     tokenMatched(token: Token): void;
     tokenUnmatched(token: Token): void;
 }
 
+/** @internal */
 export class TokenListObserver implements AttributeObserverDelegate {
     private attributeObserver: AttributeObserver;
     private delegate: TokenListObserverDelegate;
