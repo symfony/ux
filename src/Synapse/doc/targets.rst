@@ -133,6 +133,11 @@ lifecycle hooks.
     removes a target with a matching name, Synapse skips the corresponding
     connection or disconnection callback.
 
+.. tip::
+
+    With TypeScript, ``watchTarget()`` checks the name of the target and the
+    type of the element (see :doc:`typed-controllers`).
+
 Changed Callbacks
 -----------------
 

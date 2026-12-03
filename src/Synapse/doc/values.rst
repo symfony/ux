@@ -138,6 +138,11 @@ a result of assignment to the value's setter.
       }
     }
 
+.. tip::
+
+    With TypeScript, ``watchValue()`` checks the name of the value and the
+    type of the callback parameters (see :doc:`typed-controllers`).
+
 Previous Values
 ~~~~~~~~~~~~~~~
 

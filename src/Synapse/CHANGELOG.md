@@ -3,6 +3,8 @@
 ## 3.10.0
 
 - Add component, a fork of Stimulus at hotwired/stimulus@cec6eec18dd63f178f9e2e76242d290cbb118093
+- Add `TypedController()` and `typedValue()`, to type the members of a controller from a definition object
+- Add `WatchedController()`, with `watchValue()`, `watchTarget()` and `watchOutlet()`
 
 ### Changes since Stimulus 3.2.2
 

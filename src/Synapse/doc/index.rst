@@ -72,6 +72,7 @@ Reference
 * :doc:`values` (typed data attributes)
 * :doc:`css-classes` (CSS classes by logical name)
 * :doc:`using-typescript` (typing controllers)
+* :doc:`typed-controllers` (typing controllers from a definition object)
 
 Backward Compatibility Promise
 ------------------------------

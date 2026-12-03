@@ -15,5 +15,10 @@ export default mergeConfig(configShared, {
                 return false;
             }
         },
+        typecheck: {
+            enabled: true,
+            include: ['test/types/**/*.test-d.ts'],
+            tsconfig: './test/tsconfig.json',
+        },
     },
 });
