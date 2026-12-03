@@ -27,6 +27,7 @@
 - [Bootstrap] Render the current page as a link in the `Sizing` example of `pagination`, and remove the label overflowing its bar from the `Labels` example of `progress`, which was hard to read
 - [Bootstrap] Use the `data-bs-theme="dark"` color mode instead of the deprecated dark variant classes in the `Dark dropdowns` example of `dropdown` and the `Dark offcanvas` example of `navbar`
 - [Common] Make the `sortable` controller refuse an update URL of another origin, instead of sending it the CSRF token
+- Allow a kit to ship kit-global files, like the fonts it needs, with a `copy-files` entry in its `manifest.json`: `ux:install` installs them with every recipe of the kit
 
 ## 3.8.1
 
