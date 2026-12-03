@@ -560,4 +560,94 @@ export declare class Application implements ErrorHandler {
   logDebugActivity: (identifier: string, functionName: string, detail?: object) => void;
   private logFormattedMessage;
 }
-export type { ActionEvent, ControllerConstructor, Definition, Schema };
+/** @internal */
+type ElementConstructor = new () => Element;
+/** @internal */
+type TargetDefinitions = Record<string, ElementConstructor>;
+/** @internal */
+type OutletDefinitions = Record<string, new (context: Context) => Controller>;
+type ValueConstructor = StringConstructor | NumberConstructor | BooleanConstructor | ArrayConstructor | ObjectConstructor;
+declare const valueType: unique symbol;
+/** @internal */
+type TypedValueDefinition<T> = {
+  type: ValueConstructor;
+  default?: T;
+} & {
+  readonly [valueType]: T;
+};
+type ValueDefinition = ValueConstructor | string | number | boolean | readonly unknown[] | {
+  type?: ValueConstructor;
+  default?: unknown;
+};
+/** @internal */
+type ValueDefinitions = Record<string, ValueDefinition>;
+type ListOf<E> = [E] extends [never] ? unknown[] : Widen<E>[];
+type RecordOf<T> = [keyof T] extends [never] ? Record<string, unknown> : { -readonly [K in keyof T]: Widen<T[K]>; };
+type Widen<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T extends readonly (infer E)[] ? ListOf<E> : T extends object ? RecordOf<T> : T;
+/** @internal */
+type ValueOf<D> = D extends {
+  readonly [valueType]: infer T;
+} ? T : D extends StringConstructor ? string : D extends NumberConstructor ? number : D extends BooleanConstructor ? boolean : D extends ArrayConstructor ? unknown[] : D extends ObjectConstructor ? Record<string, unknown> : D extends {
+  type: infer T;
+  default: infer A;
+} ? T extends ArrayConstructor ? A extends readonly (infer E)[] ? ListOf<E> : unknown[] : T extends ObjectConstructor ? RecordOf<A> : ValueOf<T> : D extends {
+  type: infer T;
+} ? ValueOf<T> : D extends {
+  default: infer A;
+} ? Widen<A> : Widen<D>;
+type CamelCase<S extends string> = S extends `${infer A}-${infer B}` ? CamelCase<`${A}${Capitalize<B>}`> : S extends `${infer A}_${infer B}` ? CamelCase<`${A}${Capitalize<B>}`> : S;
+/** @internal */
+type GeneratedMembers<T extends TargetDefinitions, V extends ValueDefinitions, C extends string, O extends OutletDefinitions> = { readonly [K in keyof T & string as `${K}Target`]: InstanceType<T[K]>; } & { readonly [K in keyof T & string as `${K}Targets`]: InstanceType<T[K]>[]; } & { readonly [K in keyof T & string as `has${Capitalize<K>}Target`]: boolean; } & { [K in keyof V & string as `${K}Value`]: ValueOf<V[K]>; } & { readonly [K in keyof V & string as `has${Capitalize<K>}Value`]: boolean; } & { readonly [K in C as `${K}Class`]: string; } & { readonly [K in C as `${K}Classes`]: string[]; } & { readonly [K in C as `has${Capitalize<K>}Class`]: boolean; } & { readonly [K in keyof O & string as `${CamelCase<K>}Outlet`]: InstanceType<O[K]>; } & { readonly [K in keyof O & string as `${CamelCase<K>}Outlets`]: InstanceType<O[K]>[]; } & { readonly [K in keyof O & string as `${CamelCase<K>}OutletElement`]: Element; } & { readonly [K in keyof O & string as `${CamelCase<K>}OutletElements`]: Element[]; } & { readonly [K in keyof O & string as `has${Capitalize<CamelCase<K>>}Outlet`]: boolean; };
+/** @internal */
+type TypedControllerClass<Members, El extends Element> = Omit<typeof Controller, 'prototype'> & {
+  new (context: Context): Controller<El> & Members;
+  readonly prototype: Controller<El> & Members;
+};
+/**
+ * Declares a value with a type that its constructor and its default cannot give, like `typedValue<'sm' | 'md'>(String, 'md')`.
+ */
+export declare function typedValue<T>(type: ValueConstructor, defaultValue?: T): TypedValueDefinition<T>;
+/**
+ * Builds a controller class from a definition object, and types the members Stimulus generates from it.
+ *
+ * The class only sets the static `targets`, `values`, `classes` and `outlets`, so the members behave as in `Controller`.
+ */
+export declare function TypedController<const T extends TargetDefinitions = {}, const V extends ValueDefinitions = {}, const C extends string = never, const O extends OutletDefinitions = {}, const E extends ElementConstructor = ElementConstructor>(definition?: {
+  element?: E;
+  targets?: T;
+  values?: V;
+  classes?: readonly C[];
+  outlets?: O;
+}): TypedControllerClass<GeneratedMembers<T, V, C, O>, InstanceType<E>>;
+type WatchOptions = {
+  immediate?: boolean;
+};
+/** @internal */
+interface Watchers<T extends TargetDefinitions, V extends ValueDefinitions, O extends OutletDefinitions> {
+  watchValue<K extends keyof V & string>(name: K, callback: (value: ValueOf<V[K]>, previous: ValueOf<V[K]>) => void, options?: {
+    immediate?: false;
+  }): void;
+  watchValue<K extends keyof V & string>(name: K, callback: (value: ValueOf<V[K]>, previous: ValueOf<V[K]> | undefined) => void, options: WatchOptions): void;
+  watchTarget<K extends keyof T & string>(name: K, handlers: {
+    connected?: (element: InstanceType<T[K]>) => void;
+    disconnected?: (element: InstanceType<T[K]>) => void;
+  }, options?: WatchOptions): void;
+  watchOutlet<K extends keyof O & string>(name: K, handlers: {
+    connected?: (outlet: InstanceType<O[K]>, element: Element) => void;
+    disconnected?: (outlet: InstanceType<O[K]>, element: Element) => void;
+  }, options?: WatchOptions): void;
+}
+/**
+ * Builds a controller class as `TypedController()` does, with `watchValue()`, `watchTarget()` and `watchOutlet()`.
+ *
+ * These methods replace the Stimulus callbacks found by name, and TypeScript checks their names and parameters.
+ * Watchers are added in `connect()` or later, and dropped at disconnect.
+ */
+export declare function WatchedController<const T extends TargetDefinitions = {}, const V extends ValueDefinitions = {}, const C extends string = never, const O extends OutletDefinitions = {}, const E extends ElementConstructor = ElementConstructor>(definition?: {
+  element?: E;
+  targets?: T;
+  values?: V;
+  classes?: readonly C[];
+  outlets?: O;
+}): TypedControllerClass<GeneratedMembers<T, V, C, O> & Watchers<T, V, O>, InstanceType<E>>;
+export type { ActionEvent, ControllerConstructor, Definition, ElementConstructor, GeneratedMembers, OutletDefinitions, Schema, TargetDefinitions, TypedControllerClass, TypedValueDefinition, ValueDefinitions, ValueOf, Watchers };
