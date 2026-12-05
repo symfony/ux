@@ -1,0 +1,5 @@
+---------------------------------------------------------------------------
+
+by whoalin1 at 2026-12-02T15:28:20Z
+
+The remaining `test (8.1, firefox-latest)` failure appears to be infrastructure rather than this change: the job exits before running tests with `symfony: command not found` (exit 127). Could a maintainer rerun that job when convenient?
