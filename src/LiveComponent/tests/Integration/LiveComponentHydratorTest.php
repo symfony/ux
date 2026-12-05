@@ -1718,7 +1718,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 public function hydrateDate($data)
                 {
                     return \DateTime::createFromFormat(
-                        'Y-m-d',
+                        '!Y-m-d',
                         \sprintf('%s-%s-%s', $data['year'], $data['month'], $data['day'])
                     );
                 }
@@ -1883,6 +1883,34 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 ->userUpdatesProps([
                     'createdAt' => '0', // <-- invalid date
                 ])
+            ;
+        });
+    }
+
+    public function testHydrationResetsTheTimeMissingFromTheDateFormat(): void
+    {
+        $this->executeHydrationTestCase(static function () {
+            return HydrationTest::create(new class {
+                #[LiveProp(writable: true, format: 'Y-m-d')]
+                public \DateTimeImmutable $createdAt;
+
+                public function __construct()
+                {
+                    $this->createdAt = new \DateTimeImmutable();
+                }
+            })
+                ->mountWith([
+                    'createdAt' => new \DateTimeImmutable('2023-03-05 09:23'),
+                ])
+                ->assertDehydratesTo([
+                    'createdAt' => '2023-03-05',
+                ])
+                ->userUpdatesProps([
+                    'createdAt' => '2024-04-06',
+                ])
+                ->assertObjectAfterHydration(static function (object $object) {
+                    self::assertSame('2024-04-06 00:00:00', $object->createdAt->format('Y-m-d H:i:s'));
+                })
             ;
         });
     }
