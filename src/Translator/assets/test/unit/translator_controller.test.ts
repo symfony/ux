@@ -1,11 +1,36 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { createTranslator } from '../../src/translator_controller';
+import { createTranslator, getPageLocale } from '../../src/translator_controller';
 import type { Message, NoParametersType } from '../../src/types';
 
 describe('Translator', () => {
     beforeEach(() => {
         document.documentElement.lang = '';
         document.documentElement.removeAttribute('data-symfony-ux-translator-locale');
+    });
+
+    describe('getPageLocale', () => {
+        test('returns null without a locale on the <html> element', () => {
+            const locale = getPageLocale();
+
+            expect(locale).toBeNull();
+        });
+
+        test('returns the <html lang> locale in the Symfony format', () => {
+            document.documentElement.lang = 'fr-CA';
+
+            const locale = getPageLocale();
+
+            expect(locale).toEqual('fr_CA');
+        });
+
+        test('prefers the data-symfony-ux-translator-locale attribute', () => {
+            document.documentElement.lang = 'fr-CA';
+            document.documentElement.setAttribute('data-symfony-ux-translator-locale', 'it');
+
+            const locale = getPageLocale();
+
+            expect(locale).toEqual('it');
+        });
     });
 
     describe('create translator with locale', () => {

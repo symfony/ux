@@ -254,4 +254,4 @@ function createTranslator({ messages, defaultLocale = "en", locale = getPageLoca
 		trans
 	};
 }
-export { createTranslator, getDefaultLocale };
+export { createTranslator, getDefaultLocale, getPageLocale };
