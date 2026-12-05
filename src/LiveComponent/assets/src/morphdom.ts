@@ -251,6 +251,25 @@ export function executeMorphdom(
                     return !fromEl.hasAttribute('data-live-ignore');
                 },
 
+                beforeAttributeUpdated(attributeName: string, element: Element, mutationType: 'update' | 'remove') {
+                    if (attributeName !== 'value' || mutationType !== 'remove') {
+                        return true;
+                    }
+                    if (['checkbox', 'radio'].includes((element as HTMLInputElement).type)) {
+                        return true;
+                    }
+
+                    // Idiomorph empties an <input> when the new one has no "value" attribute,
+                    // which would discard the value kept for a field modified since the request
+                    // or for the active element of a model field (see beforeNodeMorphed)
+                    const keepsItsValue =
+                        modifiedFieldElements.includes(element as HTMLElement) ||
+                        (element === document.activeElement &&
+                            null !== getModelDirectiveFromElement(element as HTMLElement, false));
+
+                    return !keepsItsValue;
+                },
+
                 beforeNodeRemoved(node: Node) {
                     if (!(node instanceof HTMLElement)) {
                         // text element
