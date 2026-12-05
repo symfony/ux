@@ -45,6 +45,7 @@ final class GridClusteringAlgorithm implements ClusteringAlgorithmInterface
         $gridResolution = 1 << (int) $zoom;
         $gridSize = 360 / $gridResolution;
         $invGridSize = 1 / $gridSize;
+        $rowSize = $gridResolution + 1;
 
         $cells = [];
 
@@ -53,7 +54,7 @@ final class GridClusteringAlgorithm implements ClusteringAlgorithmInterface
             $lat = $point->latitude;
             $gridX = (int) (($lng + 180) * $invGridSize);
             $gridY = (int) (($lat + 90) * $invGridSize);
-            $key = ($gridX << 16) | $gridY;
+            $key = $gridY * $rowSize + $gridX;
 
             if (!isset($cells[$key])) {
                 $cells[$key] = new Cluster($point);
