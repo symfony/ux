@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'collapse-content'|tailwind_classes,
+    }) }}
+>
+    {##- The content shown when the collapse is open. -#}
+    {%- block content %}{% endblock -%}
+</div>

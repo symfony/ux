@@ -1,0 +1,38 @@
+{%- props
+    ## 'squircle'|'heart'|'hexagon'|'hexagon-2'|'decagon'|'pentagon'|'diamond'|'circle'|'star'|'star-2'|'triangle'|'triangle-2'|'triangle-3'|'triangle-4' The shape the image is cropped to: `hexagon-2` is a horizontal hexagon, `star-2` a bold star, `triangle` points to the top, `triangle-2` down, `triangle-3` left and `triangle-4` right.
+    shape = 'squircle',
+    ## 'default'|'first'|'second' The half of the shape to keep, the other half of the image is cropped.
+    half = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'mask',
+    variants: {
+        shape: {
+            squircle: 'mask-squircle',
+            heart: 'mask-heart',
+            hexagon: 'mask-hexagon',
+            'hexagon-2': 'mask-hexagon-2',
+            decagon: 'mask-decagon',
+            pentagon: 'mask-pentagon',
+            diamond: 'mask-diamond',
+            circle: 'mask-circle',
+            star: 'mask-star',
+            'star-2': 'mask-star-2',
+            triangle: 'mask-triangle',
+            'triangle-2': 'mask-triangle-2',
+            'triangle-3': 'mask-triangle-3',
+            'triangle-4': 'mask-triangle-4',
+        },
+        half: {
+            default: '',
+            first: 'mask-half-1',
+            second: 'mask-half-2',
+        },
+    },
+) -%}
+<img
+    {{ attributes.defaults({
+        class: style.apply({shape: shape, half: half})|tailwind_classes,
+        alt: '',
+    }) }}
+/>

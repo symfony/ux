@@ -1,0 +1,29 @@
+{%- props
+    ## 'start'|'center'|'end' The horizontal position of the toast on the page.
+    horizontal = 'end',
+    ## 'top'|'middle'|'bottom' The vertical position of the toast on the page.
+    vertical = 'bottom'
+-%}
+{%- set style = html_cva(
+    base: 'toast',
+    variants: {
+        horizontal: {
+            start: 'toast-start',
+            center: 'toast-center',
+            end: '',
+        },
+        vertical: {
+            top: 'toast-top',
+            middle: 'toast-middle',
+            bottom: '',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({horizontal: horizontal, vertical: vertical})|tailwind_classes,
+    }) }}
+>
+    {##- The elements stacked in the corner of the page, such as `Alert` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

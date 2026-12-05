@@ -1,0 +1,12 @@
+{%- props
+    ## string The name shared by the items, only one item with this name can be open at a time.
+    name,
+    ## 'default'|'arrow'|'plus' The icon at the end of the title of each item, an arrow or a plus/minus sign.
+    icon = 'default'
+-%}
+{%- do provide('accordion.name', name) -%}
+{%- do provide('accordion.icon', icon) -%}
+<div {{ attributes }}>
+    {##- The `Accordion:Item` elements. -#}
+    {%- block content %}{% endblock -%}
+</div>

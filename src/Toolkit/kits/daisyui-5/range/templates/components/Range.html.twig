@@ -1,0 +1,40 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the range slider.
+    color = 'default',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the range slider.
+    size = 'md',
+    ## boolean Whether the range slider is vertical, with its minimum at the bottom.
+    vertical = false
+-%}
+{%- set style = html_cva(
+    base: 'range',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'range-neutral',
+            primary: 'range-primary',
+            secondary: 'range-secondary',
+            accent: 'range-accent',
+            info: 'range-info',
+            success: 'range-success',
+            warning: 'range-warning',
+            error: 'range-error',
+        },
+        size: {
+            xs: 'range-xs',
+            sm: 'range-sm',
+            md: '',
+            lg: 'range-lg',
+            xl: 'range-xl',
+        },
+        vertical: {
+            true: 'range-vertical',
+        },
+    },
+) -%}
+<input
+    type="range"
+    {{ attributes.defaults({
+        class: style.apply({color: color, size: size, vertical: vertical})|tailwind_classes,
+    }) }}
+/>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'stat-value'|tailwind_classes,
+    }) }}
+>
+    {##- The value of the stat, such as a number. -#}
+    {%- block content %}{% endblock -%}
+</div>

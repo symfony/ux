@@ -1,0 +1,12 @@
+{%- props
+    ## 'div'|'nav' The HTML tag to render, use `nav` when the navbar holds the main navigation of the page.
+    as = 'div'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'navbar'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the navbar: a `Navbar:Start`, a `Navbar:Center` and a `Navbar:End`, or any flex children. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

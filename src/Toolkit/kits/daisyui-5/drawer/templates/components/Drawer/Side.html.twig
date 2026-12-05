@@ -1,0 +1,11 @@
+{%- set _drawer_sideId = inject('drawer.sideId', null) -%}
+<div
+    id="{{ _drawer_sideId }}"
+    data-drawer-target="side"
+    {{ attributes.defaults({
+        class: 'drawer-side'|tailwind_classes,
+    }) }}
+>
+    {##- A `Drawer:Overlay`, then the sidebar content, such as a `menu` list. -#}
+    {%- block content %}{% endblock -%}
+</div>

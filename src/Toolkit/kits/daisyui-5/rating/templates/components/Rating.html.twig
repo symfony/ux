@@ -1,0 +1,29 @@
+{%- props
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the rating.
+    size = 'md',
+    ## boolean Whether each item shows half of its shape, with the `rating-half` class, for half star ratings.
+    half = false
+-%}
+{%- set style = html_cva(
+    base: 'rating',
+    variants: {
+        size: {
+            xs: 'rating-xs',
+            sm: 'rating-sm',
+            md: '',
+            lg: 'rating-lg',
+            xl: 'rating-xl',
+        },
+        half: {
+            true: 'rating-half',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({size: size, half: half})|tailwind_classes,
+    }) }}
+>
+    {##- The items of the rating: `Rating:Item` components, and optionally a `Rating:Hidden` first. -#}
+    {%- block content %}{% endblock -%}
+</div>

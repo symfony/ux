@@ -1,0 +1,79 @@
+<!--
+- Kit: daisyUI v5
+- Component: Megamenu
+- Code:
+```twig
+<div class="w-full" style="min-height: 280px">
+    <twig:Button class="sm:hidden" popovertarget="my-megamenu-1">Menu</twig:Button>
+
+    <twig:Megamenu class="w-full border border-base-300 p-2 max-sm:megamenu-vertical" id="my-megamenu-1" popover>
+        <twig:Megamenu:Active />
+
+        <button popovertarget="a1">Services</button>
+        <div id="a1" popover>
+            <ul class="menu">
+                <li><button>Enterprise</button></li>
+                <li><button>CRM software</button></li>
+                <li><button>Security</button></li>
+                <li><button>Consulting</button></li>
+            </ul>
+        </div>
+
+        <button popovertarget="a2">AI</button>
+        <div id="a2" popover>
+            <ul class="menu">
+                <li><button>AI infrastructure</button></li>
+                <li><button>Image generation</button></li>
+                <li><button>MCP servers</button></li>
+            </ul>
+        </div>
+
+        <button popovertarget="a3">Cloud Solutions</button>
+        <div id="a3" popover>
+            <ul class="menu">
+                <li><button>Cloud computing</button></li>
+                <li><button>Storage solutions</button></li>
+                <li><button>Database services</button></li>
+                <li><button>CDN performance</button></li>
+            </ul>
+        </div>
+    </twig:Megamenu>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full" style="min-height: 280px">
+    <button class="btn sm:hidden" type="button" popovertarget="my-megamenu-1">Menu</button>
+
+    <div class="megamenu w-full border border-base-300 p-2 max-sm:megamenu-vertical" id="my-megamenu-1" popover=""><span aria-hidden="true" class="megamenu-active"></span>
+
+
+        <button popovertarget="a1">Services</button>
+        <div id="a1" popover="">
+            <ul class="menu">
+                <li><button>Enterprise</button></li>
+                <li><button>CRM software</button></li>
+                <li><button>Security</button></li>
+                <li><button>Consulting</button></li>
+            </ul>
+        </div>
+
+        <button popovertarget="a2">AI</button>
+        <div id="a2" popover="">
+            <ul class="menu">
+                <li><button>AI infrastructure</button></li>
+                <li><button>Image generation</button></li>
+                <li><button>MCP servers</button></li>
+            </ul>
+        </div>
+
+        <button popovertarget="a3">Cloud Solutions</button>
+        <div id="a3" popover="">
+            <ul class="menu">
+                <li><button>Cloud computing</button></li>
+                <li><button>Storage solutions</button></li>
+                <li><button>Database services</button></li>
+                <li><button>CDN performance</button></li>
+            </ul>
+        </div>
+    </div>
+</div>

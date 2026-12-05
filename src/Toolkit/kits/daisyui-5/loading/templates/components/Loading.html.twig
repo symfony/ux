@@ -1,0 +1,33 @@
+{%- props
+    ## 'spinner'|'dots'|'ring'|'ball'|'bars'|'infinity' The animation of the loading indicator.
+    variant = 'spinner',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the loading indicator.
+    size = 'md'
+-%}
+{%- set style = html_cva(
+    base: 'loading',
+    variants: {
+        variant: {
+            spinner: 'loading-spinner',
+            dots: 'loading-dots',
+            ring: 'loading-ring',
+            ball: 'loading-ball',
+            bars: 'loading-bars',
+            infinity: 'loading-infinity',
+        },
+        size: {
+            xs: 'loading-xs',
+            sm: 'loading-sm',
+            md: '',
+            lg: 'loading-lg',
+            xl: 'loading-xl',
+        },
+    },
+) -%}
+<span
+    role="status"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant, size: size})|tailwind_classes,
+        'aria-label': 'Loading',
+    }) }}
+></span>

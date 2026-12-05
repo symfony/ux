@@ -1,0 +1,30 @@
+<!--
+- Kit: daisyUI v5
+- Component: Fieldset
+- Code:
+```twig
+<twig:Fieldset class="w-xs rounded-box border border-base-300 bg-base-200 p-4">
+    <twig:Fieldset:Legend>Page details</twig:Fieldset:Legend>
+
+    <label class="label" for="page-title">Title</label>
+    <input type="text" id="page-title" class="input" placeholder="My awesome page" />
+
+    <label class="label" for="page-slug">Slug</label>
+    <input type="text" id="page-slug" class="input" placeholder="my-awesome-page" />
+
+    <label class="label" for="page-author">Author</label>
+    <input type="text" id="page-author" class="input" placeholder="Name" />
+</twig:Fieldset>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<fieldset class="fieldset w-xs rounded-box border border-base-300 bg-base-200 p-4"><legend class="fieldset-legend">Page details</legend>
+
+    <label class="label" for="page-title">Title</label>
+    <input type="text" id="page-title" class="input" placeholder="My awesome page">
+
+    <label class="label" for="page-slug">Slug</label>
+    <input type="text" id="page-slug" class="input" placeholder="my-awesome-page">
+
+    <label class="label" for="page-author">Author</label>
+    <input type="text" id="page-author" class="input" placeholder="Name">
+</fieldset>

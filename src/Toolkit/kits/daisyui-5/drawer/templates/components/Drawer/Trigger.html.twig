@@ -1,0 +1,10 @@
+{%- set _drawer_open = inject('drawer.open', false) -%}
+{%- set _drawer_sideId = inject('drawer.sideId', null) -%}
+{%- set drawer_trigger_attrs = {
+    'data-drawer-target': 'trigger',
+    'aria-expanded': _drawer_open ? 'true' : 'false',
+    'aria-controls': _drawer_sideId,
+    'data-action': 'click->drawer#toggle'|html_attr_type('sst'),
+} -%}
+{##- The trigger element (e.g., a `Button`) that opens and closes the sidebar on click. -#}
+{%- block content %}{% endblock -%}

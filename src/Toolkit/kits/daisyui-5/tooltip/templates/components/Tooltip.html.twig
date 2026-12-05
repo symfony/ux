@@ -1,0 +1,58 @@
+{%- props
+    ## string|null The `id` of the tooltip. When it is set, the `tooltip_trigger_attrs` variable links the trigger to the text of the tooltip with `aria-describedby`.
+    id = null,
+    ## 'default'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the tooltip.
+    color = 'default',
+    ## 'top'|'bottom'|'left'|'right' The side of the element the tooltip is placed on.
+    placement = 'top',
+    ## 'start'|'center'|'end' The alignment of the tooltip on its side.
+    align = 'center',
+    ## boolean Whether the tooltip is always shown, not only on hover and focus.
+    open = false
+-%}
+{%- set style = html_cva(
+    base: 'tooltip',
+    variants: {
+        color: {
+            default: '',
+            primary: 'tooltip-primary',
+            secondary: 'tooltip-secondary',
+            accent: 'tooltip-accent',
+            info: 'tooltip-info',
+            success: 'tooltip-success',
+            warning: 'tooltip-warning',
+            error: 'tooltip-error',
+        },
+        placement: {
+            top: '',
+            bottom: 'tooltip-bottom',
+            left: 'tooltip-left',
+            right: 'tooltip-right',
+        },
+        align: {
+            start: 'tooltip-start',
+            center: '',
+            end: 'tooltip-end',
+        },
+        open: {
+            true: 'tooltip-open',
+        },
+    },
+) -%}
+{%- set _tooltip_tip = attributes.all()['data-tip'] ?? null -%}
+{%- set _tooltip_content_id = id is not null ? id ~ '-content' : null -%}
+{#- With a `data-tip`, the id belongs to the hidden copy of its text. -#}
+{%- do provide('tooltip.contentId', _tooltip_tip is empty ? _tooltip_content_id : null) -%}
+{%- set tooltip_trigger_attrs = _tooltip_content_id is not null ? {'aria-describedby': _tooltip_content_id} : {} -%}
+<div
+    {% if id is not null %}id="{{ id }}"{% endif %}
+    {{ attributes.defaults({
+        class: style.apply({color: color, placement: placement, align: align, open: open})|tailwind_classes,
+    }) }}
+>
+    {%- if _tooltip_tip is not empty and _tooltip_content_id is not null -%}
+        <span id="{{ _tooltip_content_id }}" hidden>{{ _tooltip_tip }}</span>
+    {%- endif -%}
+    {##- The element the tooltip describes, which spreads `tooltip_trigger_attrs`, and optionally a `Tooltip:Content` instead of the `data-tip` text. -#}
+    {%- block content %}{% endblock -%}
+</div>

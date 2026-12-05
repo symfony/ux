@@ -1,0 +1,24 @@
+{%- props
+    ## 'default'|'top'|'bottom'|'start'|'end' The side the stacked elements are aligned to: `bottom` is the daisyUI default, `start` and `end` align them horizontally.
+    direction = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'stack',
+    variants: {
+        direction: {
+            default: '',
+            top: 'stack-top',
+            bottom: 'stack-bottom',
+            start: 'stack-start',
+            end: 'stack-end',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({direction: direction})|tailwind_classes,
+    }) }}
+>
+    {##- The elements to put on top of each other, the first one on top. -#}
+    {%- block content %}{% endblock -%}
+</div>

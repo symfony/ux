@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'step-icon'|tailwind_classes,
+    }) }}
+>
+    {##- The custom content of the step indicator, replacing the step number. -#}
+    {%- block content %}{% endblock -%}
+</span>

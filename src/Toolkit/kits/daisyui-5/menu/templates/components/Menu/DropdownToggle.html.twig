@@ -1,0 +1,24 @@
+{%- props
+    ## boolean Whether the submenu is open on initial render, set it on the `Menu:Dropdown` too.
+    open = false
+-%}
+{%- set style = html_cva(
+    base: 'menu-dropdown-toggle',
+    variants: {
+        open: {
+            true: 'menu-dropdown-show',
+        },
+    },
+) -%}
+<button
+    aria-expanded="{{ open ? 'true' : 'false' }}"
+    {{ attributes.defaults({
+        class: style.apply({open: open})|tailwind_classes,
+        type: 'button',
+        'data-controller': 'menu',
+        'data-action': 'menu#toggle'|html_attr_type('sst'),
+    }) }}
+>
+    {##- The label of the parent item. -#}
+    {%- block content %}{% endblock -%}
+</button>

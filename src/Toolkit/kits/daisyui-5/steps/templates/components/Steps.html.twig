@@ -1,0 +1,22 @@
+{%- props
+    ## 'default'|'vertical'|'horizontal' The direction of the steps, daisyUI lays them out horizontally when no direction is set.
+    direction = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'steps',
+    variants: {
+        direction: {
+            default: '',
+            vertical: 'steps-vertical',
+            horizontal: 'steps-horizontal',
+        },
+    },
+) -%}
+<ul
+    {{ attributes.defaults({
+        class: style.apply({direction: direction})|tailwind_classes,
+    }) }}
+>
+    {##- The steps of the process, as `Steps:Step` components. -#}
+    {%- block content %}{% endblock -%}
+</ul>

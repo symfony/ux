@@ -1,0 +1,52 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the boxes.
+    color = 'default',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the boxes.
+    size = 'md',
+    ## boolean Whether the boxes are connected together.
+    joined = false,
+    ## int The number of characters, from 1 to 8, it sets the number of boxes and the default `maxlength` and `pattern` of the input.
+    length = 4
+-%}
+{%- set style = html_cva(
+    base: 'otp',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'otp-neutral',
+            primary: 'otp-primary',
+            secondary: 'otp-secondary',
+            accent: 'otp-accent',
+            info: 'otp-info',
+            success: 'otp-success',
+            warning: 'otp-warning',
+            error: 'otp-error',
+        },
+        size: {
+            xs: 'otp-xs',
+            sm: 'otp-sm',
+            md: '',
+            lg: 'otp-lg',
+            xl: 'otp-xl',
+        },
+        joined: {
+            true: 'otp-joined',
+        },
+    },
+) -%}
+{%- set length = max(1, min(8, length)) -%}
+<label class="{{ (style.apply({color: color, size: size, joined: joined}) ~ ' ' ~ attributes.render('class'))|tailwind_merge }}">
+    {%- for i in 1..length %}
+        <span></span>
+    {%- endfor %}
+    <input
+        type="text"
+        {{ attributes.without('class').defaults({
+            autocomplete: 'one-time-code',
+            inputmode: 'numeric',
+            maxlength: length,
+            pattern: '[0-9]{' ~ length ~ '}',
+            required: true,
+        }) }}
+    />
+</label>

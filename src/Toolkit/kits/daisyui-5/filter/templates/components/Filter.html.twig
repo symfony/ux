@@ -1,0 +1,16 @@
+{%- props
+    ## 'form'|'div' The HTML tag to render, use `div` when the filter cannot be a `<form>`.
+    as = 'form',
+    ## string|null The `name` of the radio inputs of the filter. With `as="div"`, `Filter:Reset` takes it to be part of their group.
+    group = null
+-%}
+{%- do provide('filter.as', as) -%}
+{%- do provide('filter.group', group) -%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'filter'|tailwind_classes,
+    }) }}
+>
+    {##- The options of the filter, `btn` radio or checkbox inputs with an `aria-label`, and a `Filter:Reset`. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

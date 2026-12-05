@@ -1,0 +1,59 @@
+<!--
+- Kit: daisyUI v5
+- Component: Radio
+- Code:
+```twig
+<div class="flex flex-col gap-8">
+    <fieldset class="fieldset w-64 rounded-box border border-base-300 bg-base-100 p-4" dir="rtl">
+        <legend class="fieldset-legend">الخطة</legend>
+        <label class="label">
+            <twig:Radio name="plan-ar" value="free" checked />
+            مجانية
+        </label>
+        <label class="label">
+            <twig:Radio name="plan-ar" value="pro" color="primary" />
+            احترافية
+        </label>
+    </fieldset>
+    <fieldset class="fieldset w-64 rounded-box border border-base-300 bg-base-100 p-4" dir="rtl">
+        <legend class="fieldset-legend">תוכנית</legend>
+        <label class="label">
+            <twig:Radio name="plan-he" value="free" checked />
+            חינמית
+        </label>
+        <label class="label">
+            <twig:Radio name="plan-he" value="pro" color="primary" />
+            מקצועית
+        </label>
+    </fieldset>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col gap-8">
+    <fieldset class="fieldset w-64 rounded-box border border-base-300 bg-base-100 p-4" dir="rtl">
+        <legend class="fieldset-legend">الخطة</legend>
+        <label class="label">
+            <input type="radio" class="radio" name="plan-ar" value="free" checked="">
+
+            مجانية
+        </label>
+        <label class="label">
+            <input type="radio" class="radio radio-primary" name="plan-ar" value="pro">
+
+            احترافية
+        </label>
+    </fieldset>
+    <fieldset class="fieldset w-64 rounded-box border border-base-300 bg-base-100 p-4" dir="rtl">
+        <legend class="fieldset-legend">תוכנית</legend>
+        <label class="label">
+            <input type="radio" class="radio" name="plan-he" value="free" checked="">
+
+            חינמית
+        </label>
+        <label class="label">
+            <input type="radio" class="radio radio-primary" name="plan-he" value="pro">
+
+            מקצועית
+        </label>
+    </fieldset>
+</div>

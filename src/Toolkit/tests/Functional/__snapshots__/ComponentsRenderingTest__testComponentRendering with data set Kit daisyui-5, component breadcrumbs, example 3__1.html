@@ -1,0 +1,37 @@
+<!--
+- Kit: daisyUI v5
+- Component: Breadcrumbs
+- Code:
+```twig
+<div class="flex flex-col gap-8">
+    <twig:Breadcrumbs class="text-sm" aria-label="مسار التنقل" dir="rtl">
+        <ul>
+            <li><a href="#">الرئيسية</a></li>
+            <li><a href="#">المستندات</a></li>
+            <li>إضافة مستند</li>
+        </ul>
+    </twig:Breadcrumbs>
+    <twig:Breadcrumbs class="text-sm" aria-label="פירורי לחם" dir="rtl">
+        <ul>
+            <li><a href="#">דף הבית</a></li>
+            <li><a href="#">מסמכים</a></li>
+            <li>הוספת מסמך</li>
+        </ul>
+    </twig:Breadcrumbs>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col gap-8">
+    <nav class="breadcrumbs text-sm" aria-label="مسار التنقل" dir="rtl"><ul>
+            <li><a href="#">الرئيسية</a></li>
+            <li><a href="#">المستندات</a></li>
+            <li>إضافة مستند</li>
+        </ul>
+    </nav>
+    <nav class="breadcrumbs text-sm" aria-label="פירורי לחם" dir="rtl"><ul>
+            <li><a href="#">דף הבית</a></li>
+            <li><a href="#">מסמכים</a></li>
+            <li>הוספת מסמך</li>
+        </ul>
+    </nav>
+</div>

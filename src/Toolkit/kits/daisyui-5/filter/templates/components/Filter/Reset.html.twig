@@ -1,0 +1,21 @@
+{%- set _filter_as = inject('filter.as', 'form') -%}
+{%- set _filter_group = inject('filter.group', null) -%}
+{%- if _filter_as == 'form' -%}
+    <input
+        type="reset"
+        {{ attributes.defaults({
+            class: 'btn btn-square'|tailwind_classes,
+            value: '×',
+            'aria-label': 'Reset',
+        }) }}
+    />
+{%- else -%}
+    <input
+        type="radio"
+        {{ attributes.defaults({
+            class: 'btn filter-reset'|tailwind_classes,
+            name: _filter_group ?? false,
+            'aria-label': 'All',
+        }) }}
+    />
+{%- endif -%}

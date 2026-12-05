@@ -1,0 +1,21 @@
+{%- props
+    ## 'start'|'end' The horizontal alignment of the chat, `start` for the other person and `end` for the current user.
+    placement = 'start'
+-%}
+{%- set style = html_cva(
+    base: 'chat',
+    variants: {
+        placement: {
+            start: 'chat-start',
+            end: 'chat-end',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({placement: placement})|tailwind_classes,
+    }) }}
+>
+    {##- The line of conversation: a `Chat:Bubble`, and optionally a `Chat:Image`, a `Chat:Header` and a `Chat:Footer`. -#}
+    {%- block content %}{% endblock -%}
+</div>

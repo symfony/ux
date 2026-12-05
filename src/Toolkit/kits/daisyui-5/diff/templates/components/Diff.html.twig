@@ -1,0 +1,9 @@
+<figure
+    {{ attributes.defaults({
+        class: 'diff'|tailwind_classes,
+        tabindex: '0',
+    }) }}
+>
+    {##- The compared items, `Diff:Item1` and `Diff:Item2`, followed by a `Diff:Resizer`. -#}
+    {%- block content %}{% endblock -%}
+</figure>

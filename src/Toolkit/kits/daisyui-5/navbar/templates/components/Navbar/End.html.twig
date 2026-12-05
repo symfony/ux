@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'navbar-end'|tailwind_classes,
+    }) }}
+>
+    {##- The content at the end of the navbar, which takes half of its width. -#}
+    {%- block content %}{% endblock -%}
+</div>

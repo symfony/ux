@@ -1,0 +1,17 @@
+{%- props
+    ## number The progress, from 0 to 100.
+    value = 0
+-%}
+<div
+    role="progressbar"
+    aria-valuenow="{{ value }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    style="--value:{{ value }};{{ attributes.render('style') }}"
+    {{ attributes.defaults({
+        class: 'radial-progress'|tailwind_classes,
+    }) }}
+>
+    {##- The text shown in the center, such as the percentage. -#}
+    {%- block content %}{% endblock -%}
+</div>

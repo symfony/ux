@@ -1,0 +1,11 @@
+{%- set _tooltip_contentId = inject('tooltip.contentId', null) -%}
+<div
+    {% if _tooltip_contentId is not null %}id="{{ _tooltip_contentId }}"{% endif %}
+    role="tooltip"
+    {{ attributes.defaults({
+        class: 'tooltip-content'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the tooltip, shown instead of the `data-tip` text. -#}
+    {%- block content %}{% endblock -%}
+</div>

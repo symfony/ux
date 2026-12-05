@@ -1,0 +1,41 @@
+{%- props
+    ## 'default'|'neutral'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error' The color of the file input.
+    color = 'default',
+    ## 'default'|'ghost' The style of the file input.
+    variant = 'default',
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the file input.
+    size = 'md'
+-%}
+{%- set style = html_cva(
+    base: 'file-input',
+    variants: {
+        color: {
+            default: '',
+            neutral: 'file-input-neutral',
+            primary: 'file-input-primary',
+            secondary: 'file-input-secondary',
+            accent: 'file-input-accent',
+            info: 'file-input-info',
+            success: 'file-input-success',
+            warning: 'file-input-warning',
+            error: 'file-input-error',
+        },
+        variant: {
+            default: '',
+            ghost: 'file-input-ghost',
+        },
+        size: {
+            xs: 'file-input-xs',
+            sm: 'file-input-sm',
+            md: '',
+            lg: 'file-input-lg',
+            xl: 'file-input-xl',
+        },
+    },
+) -%}
+<input
+    type="file"
+    {{ attributes.defaults({
+        class: style.apply({color: color, variant: variant, size: size})|tailwind_classes,
+    }) }}
+/>

@@ -1,0 +1,26 @@
+<!--
+- Kit: daisyUI v5
+- Component: Tooltip
+- Code:
+```twig
+<div class="flex flex-col items-end gap-6 pe-24">
+    <twig:Tooltip id="tooltip-7-1" placement="right" align="start" open data-tip="hello">
+        <twig:Button {{ ...tooltip_trigger_attrs }}>Right start</twig:Button>
+    </twig:Tooltip>
+    <twig:Tooltip id="tooltip-7-2" placement="right" open data-tip="hello">
+        <twig:Button {{ ...tooltip_trigger_attrs }}>Right</twig:Button>
+    </twig:Tooltip>
+    <twig:Tooltip id="tooltip-7-3" placement="right" align="end" open data-tip="hello">
+        <twig:Button {{ ...tooltip_trigger_attrs }}>Right end</twig:Button>
+    </twig:Tooltip>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col items-end gap-6 pe-24">
+    <div id="tooltip-7-1" class="tooltip tooltip-right tooltip-start tooltip-open" data-tip="hello"><span id="tooltip-7-1-content" hidden="">hello</span><button class="btn" type="button" aria-describedby="tooltip-7-1-content">Right start</button>
+    </div>
+    <div id="tooltip-7-2" class="tooltip tooltip-right tooltip-open" data-tip="hello"><span id="tooltip-7-2-content" hidden="">hello</span><button class="btn" type="button" aria-describedby="tooltip-7-2-content">Right</button>
+    </div>
+    <div id="tooltip-7-3" class="tooltip tooltip-right tooltip-end tooltip-open" data-tip="hello"><span id="tooltip-7-3-content" hidden="">hello</span><button class="btn" type="button" aria-describedby="tooltip-7-3-content">Right end</button>
+    </div>
+</div>

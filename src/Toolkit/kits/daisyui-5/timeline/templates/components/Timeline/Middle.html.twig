@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'timeline-middle'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the event shown in the middle, on the line, typically an icon. -#}
+    {%- block content %}{% endblock -%}
+</div>

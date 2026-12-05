@@ -1,0 +1,16 @@
+<!--
+- Kit: daisyUI v5
+- Component: Tooltip
+- Code:
+```twig
+<div class="py-8">
+    <twig:Tooltip id="tooltip-12" color="success" open data-tip="success">
+        <twig:Button color="success" {{ ...tooltip_trigger_attrs }}>success</twig:Button>
+    </twig:Tooltip>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="py-8">
+    <div id="tooltip-12" class="tooltip tooltip-success tooltip-open" data-tip="success"><span id="tooltip-12-content" hidden="">success</span><button class="btn btn-success" type="button" aria-describedby="tooltip-12-content">success</button>
+    </div>
+</div>

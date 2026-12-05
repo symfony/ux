@@ -1,0 +1,59 @@
+<!--
+- Kit: daisyUI v5
+- Component: Countdown
+- Code:
+```twig
+<div class="flex gap-5">
+    <div>
+        <twig:Countdown class="font-mono text-4xl">
+            <twig:Countdown:Value value="15" />
+        </twig:Countdown>
+        days
+    </div>
+    <div>
+        <twig:Countdown class="font-mono text-4xl">
+            <twig:Countdown:Value value="10" />
+        </twig:Countdown>
+        hours
+    </div>
+    <div>
+        <twig:Countdown class="font-mono text-4xl">
+            <twig:Countdown:Value value="24" />
+        </twig:Countdown>
+        min
+    </div>
+    <div>
+        <twig:Countdown class="font-mono text-4xl">
+            <twig:Countdown:Value value="59" />
+        </twig:Countdown>
+        sec
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex gap-5">
+    <div>
+        <span class="countdown font-mono text-4xl"><span aria-live="polite" style="--value:15;" aria-label="15">15</span>
+
+        </span>
+        days
+    </div>
+    <div>
+        <span class="countdown font-mono text-4xl"><span aria-live="polite" style="--value:10;" aria-label="10">10</span>
+
+        </span>
+        hours
+    </div>
+    <div>
+        <span class="countdown font-mono text-4xl"><span aria-live="polite" style="--value:24;" aria-label="24">24</span>
+
+        </span>
+        min
+    </div>
+    <div>
+        <span class="countdown font-mono text-4xl"><span aria-live="polite" style="--value:59;" aria-label="59">59</span>
+
+        </span>
+        sec
+    </div>
+</div>

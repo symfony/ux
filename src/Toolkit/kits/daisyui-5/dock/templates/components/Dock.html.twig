@@ -1,0 +1,24 @@
+{%- props
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the dock.
+    size = 'md'
+-%}
+{%- set style = html_cva(
+    base: 'dock',
+    variants: {
+        size: {
+            xs: 'dock-xs',
+            sm: 'dock-sm',
+            md: '',
+            lg: 'dock-lg',
+            xl: 'dock-xl',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({size: size})|tailwind_classes,
+    }) }}
+>
+    {##- The items of the dock, each a `<button>` or a link with an icon and a `Dock:Label`; `aria-current="page"` or the `dock-active` class marks the active one. -#}
+    {%- block content %}{% endblock -%}
+</div>

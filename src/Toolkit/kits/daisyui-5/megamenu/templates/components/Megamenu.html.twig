@@ -1,0 +1,39 @@
+{%- props
+    ## 'xs'|'sm'|'md'|'lg'|'xl' The size of the items.
+    size = 'md',
+    ## boolean Whether each popover is as wide as the megamenu.
+    wide = false,
+    ## boolean Whether each popover fills the entire width of the page.
+    full = false,
+    ## boolean Whether the megamenu is vertical and hidden until it opens as a popover, for small screens.
+    vertical = false
+-%}
+{%- set style = html_cva(
+    base: 'megamenu',
+    variants: {
+        size: {
+            xs: 'megamenu-xs',
+            sm: 'megamenu-sm',
+            md: '',
+            lg: 'megamenu-lg',
+            xl: 'megamenu-xl',
+        },
+        wide: {
+            true: 'megamenu-wide',
+        },
+        full: {
+            true: 'megamenu-full',
+        },
+        vertical: {
+            true: 'megamenu-vertical',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({size: size, wide: wide, full: full, vertical: vertical})|tailwind_classes,
+    }) }}
+>
+    {##- A `Megamenu:Active` first, then the items: each `<button popovertarget="...">` followed by the `<div popover>` it opens, or a link or a button without a popover. -#}
+    {%- block content %}{% endblock -%}
+</div>

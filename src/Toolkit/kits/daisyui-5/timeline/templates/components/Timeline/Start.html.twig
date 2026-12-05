@@ -1,0 +1,20 @@
+{%- props
+    ## boolean Whether the content has a box style, with the `timeline-box` class.
+    box = false
+-%}
+{%- set style = html_cva(
+    base: 'timeline-start',
+    variants: {
+        box: {
+            true: 'timeline-box',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({box: box})|tailwind_classes,
+    }) }}
+>
+    {##- The content of the event shown before the middle (above it, or on its start side when vertical). -#}
+    {%- block content %}{% endblock -%}
+</div>

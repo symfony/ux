@@ -1,0 +1,16 @@
+<!--
+- Kit: daisyUI v5
+- Component: Fieldset
+- Code:
+```twig
+<twig:Fieldset class="w-xs rounded-box border border-base-300 bg-base-200 p-4">
+    <twig:Fieldset:Legend>Page title</twig:Fieldset:Legend>
+    <input type="text" class="input" placeholder="My awesome page" aria-label="Page title" />
+    <p class="label">You can edit page title later on from settings</p>
+</twig:Fieldset>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<fieldset class="fieldset w-xs rounded-box border border-base-300 bg-base-200 p-4"><legend class="fieldset-legend">Page title</legend>
+    <input type="text" class="input" placeholder="My awesome page" aria-label="Page title">
+    <p class="label">You can edit page title later on from settings</p>
+</fieldset>

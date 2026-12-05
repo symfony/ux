@@ -1,0 +1,73 @@
+<!--
+- Kit: daisyUI v5
+- Component: Rating
+- Code:
+```twig
+<div class="flex flex-col gap-8">
+    <twig:Fieldset dir="rtl">
+        <twig:Fieldset:Legend>قيّم هذا المنتج</twig:Fieldset:Legend>
+        <twig:Rating size="lg" half>
+            <twig:Rating:Hidden name="rating-ar" aria-label="مسح" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-ar" class="bg-orange-400" aria-label="نصف نجمة" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-ar" class="bg-orange-400" aria-label="نجمة واحدة" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-ar" class="bg-orange-400" aria-label="نجمة ونصف" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-ar" class="bg-orange-400" aria-label="نجمتان" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-ar" class="bg-orange-400" aria-label="نجمتان ونصف" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-ar" class="bg-orange-400" aria-label="ثلاث نجوم" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-ar" class="bg-orange-400" aria-label="ثلاث نجوم ونصف" checked />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-ar" class="bg-orange-400" aria-label="أربع نجوم" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-ar" class="bg-orange-400" aria-label="أربع نجوم ونصف" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-ar" class="bg-orange-400" aria-label="خمس نجوم" />
+        </twig:Rating>
+    </twig:Fieldset>
+    <twig:Fieldset dir="rtl">
+        <twig:Fieldset:Legend>דרגו את המוצר</twig:Fieldset:Legend>
+        <twig:Rating size="lg" half>
+            <twig:Rating:Hidden name="rating-he" aria-label="ניקוי" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-he" class="bg-orange-400" aria-label="חצי כוכב" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-he" class="bg-orange-400" aria-label="כוכב אחד" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-he" class="bg-orange-400" aria-label="כוכב וחצי" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-he" class="bg-orange-400" aria-label="שני כוכבים" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-he" class="bg-orange-400" aria-label="שני כוכבים וחצי" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-he" class="bg-orange-400" aria-label="שלושה כוכבים" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-he" class="bg-orange-400" aria-label="שלושה כוכבים וחצי" checked />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-he" class="bg-orange-400" aria-label="ארבעה כוכבים" />
+            <twig:Rating:Item shape="star-2" half="first" name="rating-he" class="bg-orange-400" aria-label="ארבעה כוכבים וחצי" />
+            <twig:Rating:Item shape="star-2" half="second" name="rating-he" class="bg-orange-400" aria-label="חמישה כוכבים" />
+        </twig:Rating>
+    </twig:Fieldset>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-col gap-8">
+    <fieldset class="fieldset" dir="rtl"><legend class="fieldset-legend">قيّم هذا المنتج</legend>
+        <div class="rating rating-lg rating-half"><input type="radio" class="rating-hidden" aria-label="مسح" name="rating-ar">
+
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-ar" aria-label="نصف نجمة">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-ar" aria-label="نجمة واحدة">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-ar" aria-label="نجمة ونصف">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-ar" aria-label="نجمتان">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-ar" aria-label="نجمتان ونصف">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-ar" aria-label="ثلاث نجوم">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-ar" aria-label="ثلاث نجوم ونصف" checked="">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-ar" aria-label="أربع نجوم">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-ar" aria-label="أربع نجوم ونصف">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-ar" aria-label="خمس نجوم">
+        </div>
+    </fieldset>
+    <fieldset class="fieldset" dir="rtl"><legend class="fieldset-legend">דרגו את המוצר</legend>
+        <div class="rating rating-lg rating-half"><input type="radio" class="rating-hidden" aria-label="ניקוי" name="rating-he">
+
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-he" aria-label="חצי כוכב">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-he" aria-label="כוכב אחד">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-he" aria-label="כוכב וחצי">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-he" aria-label="שני כוכבים">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-he" aria-label="שני כוכבים וחצי">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-he" aria-label="שלושה כוכבים">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-he" aria-label="שלושה כוכבים וחצי" checked="">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-he" aria-label="ארבעה כוכבים">
+            <input type="radio" class="mask mask-star-2 mask-half-1 bg-orange-400" name="rating-he" aria-label="ארבעה כוכבים וחצי">
+            <input type="radio" class="mask mask-star-2 mask-half-2 bg-orange-400" name="rating-he" aria-label="חמישה כוכבים">
+        </div>
+    </fieldset>
+</div>

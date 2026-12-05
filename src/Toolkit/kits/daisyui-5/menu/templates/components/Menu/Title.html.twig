@@ -1,0 +1,12 @@
+{%- props
+    ## 'li'|'h2' The HTML tag to render: a `li` is an item of its own, a `h2` titles the submenu that follows it in the same `<li>`.
+    as = 'li'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'menu-title'|tailwind_classes,
+    }) }}
+>
+    {##- The text of the title. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

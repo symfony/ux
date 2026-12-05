@@ -1,0 +1,27 @@
+{%- props
+    ## 'default'|'online'|'offline' The presence indicator of the avatar, a green dot for `online` and a gray dot for `offline`.
+    presence = 'default',
+    ## boolean Whether the avatar shows letters instead of an image, it centers the content of the inner `<div>`.
+    placeholder = false
+-%}
+{%- set style = html_cva(
+    base: 'avatar',
+    variants: {
+        presence: {
+            default: '',
+            online: 'avatar-online',
+            offline: 'avatar-offline',
+        },
+        placeholder: {
+            true: 'avatar-placeholder',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({presence: presence, placeholder: placeholder})|tailwind_classes,
+    }) }}
+>
+    {##- The inner `<div>` that sizes and shapes the avatar, with an `<img>` or, with `placeholder`, a `<span>` with letters. -#}
+    {%- block content %}{% endblock -%}
+</div>

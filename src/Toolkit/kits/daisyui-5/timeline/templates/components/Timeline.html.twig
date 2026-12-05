@@ -1,0 +1,32 @@
+{%- props
+    ## 'default'|'vertical'|'horizontal' The direction of the timeline, daisyUI lays it out horizontally when no direction is set.
+    direction = 'default',
+    ## boolean Whether the icon of each event snaps to the start instead of the middle, with the `timeline-snap-icon` class. It applies to vertical timelines.
+    snapIcon = false,
+    ## boolean Whether all the events are on one side, with the `timeline-compact` class.
+    compact = false
+-%}
+{%- set style = html_cva(
+    base: 'timeline',
+    variants: {
+        direction: {
+            default: '',
+            vertical: 'timeline-vertical',
+            horizontal: 'timeline-horizontal',
+        },
+        snapIcon: {
+            true: 'timeline-snap-icon',
+        },
+        compact: {
+            true: 'timeline-compact',
+        },
+    },
+) -%}
+<ul
+    {{ attributes.defaults({
+        class: style.apply({direction: direction, snapIcon: snapIcon, compact: compact})|tailwind_classes,
+    }) }}
+>
+    {##- The events of the timeline: `<li>` elements holding a `Timeline:Start`, a `Timeline:Middle`, a `Timeline:End` and `<hr>` connectors. -#}
+    {%- block content %}{% endblock -%}
+</ul>

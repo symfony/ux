@@ -1,0 +1,22 @@
+{%- props
+    ## boolean Whether to animate the color of the text instead of the background, with the `skeleton-text` class.
+    text = false,
+    ## 'div'|'span' The HTML tag to render, use `span` for an animated text inside a line of text.
+    as = 'div'
+-%}
+{%- set style = html_cva(
+    base: 'skeleton',
+    variants: {
+        text: {
+            true: 'skeleton-text',
+        },
+    },
+) -%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: style.apply({text: text})|tailwind_classes,
+    }) }}
+>
+    {##- The text animated by `text`, empty for a placeholder shape. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

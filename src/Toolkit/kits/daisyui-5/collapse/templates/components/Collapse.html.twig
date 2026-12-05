@@ -1,0 +1,22 @@
+{%- props
+    ## 'default'|'arrow'|'plus' The icon at the end of the title, an arrow or a plus/minus sign.
+    icon = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'collapse',
+    variants: {
+        icon: {
+            default: '',
+            arrow: 'collapse-arrow',
+            plus: 'collapse-plus',
+        },
+    },
+) -%}
+<details
+    {{ attributes.defaults({
+        class: style.apply({icon: icon})|tailwind_classes,
+    }) }}
+>
+    {##- A `Collapse:Title` and a `Collapse:Content`. -#}
+    {%- block content %}{% endblock -%}
+</details>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'stat-desc'|tailwind_classes,
+    }) }}
+>
+    {##- The description of the stat. -#}
+    {%- block content %}{% endblock -%}
+</div>

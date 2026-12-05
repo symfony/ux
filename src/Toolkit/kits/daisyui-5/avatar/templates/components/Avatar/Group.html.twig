@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'avatar-group'|tailwind_classes,
+    }) }}
+>
+    {##- The `Avatar` components of the group. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,9 @@
+<nav
+    {{ attributes.defaults({
+        class: 'breadcrumbs'|tailwind_classes,
+        'aria-label': 'Breadcrumb',
+    }) }}
+>
+    {##- A `<ul>` (or `<ol>`) with one `<li>` per step, each holding a link or a text. -#}
+    {%- block content %}{% endblock -%}
+</nav>

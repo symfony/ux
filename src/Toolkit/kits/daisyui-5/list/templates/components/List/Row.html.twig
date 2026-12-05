@@ -1,0 +1,8 @@
+<li
+    {{ attributes.defaults({
+        class: 'list-row'|tailwind_classes,
+    }) }}
+>
+    {##- The columns of the row: by default the second child fills the remaining space, give `list-col-grow` or `list-col-wrap` to another child to change it. -#}
+    {%- block content %}{% endblock -%}
+</li>

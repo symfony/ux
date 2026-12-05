@@ -1,0 +1,22 @@
+{%- props
+    ## boolean Whether the buttons open in a quarter circle instead of a vertical stack.
+    flower = false
+-%}
+{%- set style = html_cva(
+    base: 'fab',
+    variants: {
+        flower: {
+            true: 'fab-flower',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({flower: flower})|tailwind_classes,
+        'data-controller': 'fab',
+        'data-action': 'focusin->fab#sync focusout->fab#sync keydown.esc->fab#close'|html_attr_type('sst'),
+    }) }}
+>
+    {##- A `Fab:Trigger` first, then an optional `Fab:Close` or `Fab:MainAction`, then the buttons shown when the FAB is open. -#}
+    {%- block content %}{% endblock -%}
+</div>

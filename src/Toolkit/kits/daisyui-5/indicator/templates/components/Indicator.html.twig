@@ -1,0 +1,12 @@
+{%- props
+    ## 'div'|'a' The HTML tag to render, use `a` when the indicator is a link, such as a tab.
+    as = 'div'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'indicator'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the indicator: one or more `Indicator:Item` and the element they are placed on. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'hero'|tailwind_classes,
+    }) }}
+>
+    {##- The content of the hero: a `Hero:Content`, optionally after a `Hero:Overlay`. -#}
+    {%- block content %}{% endblock -%}
+</div>
