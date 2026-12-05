@@ -10,9 +10,8 @@
     aria-valuenow="{{ value }}"
     {{ attributes.defaults({class: 'relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted'|tailwind_classes}) }}
 >
-    <div
-        data-slot="progress-indicator"
-        class="size-full flex-1 bg-primary transition-all"
-        style="transform: translateX(-{{ 100 - value }}%)"
-    ></div>
+    {#- The width is an SVG attribute, not an inline style, so a Content-Security-Policy without 'unsafe-inline' in style-src keeps it -#}
+    <svg data-slot="progress-indicator" class="block size-full" aria-hidden="true" focusable="false">
+        <rect width="{{ value }}%" height="100%" class="fill-primary transition-all" />
+    </svg>
 </div>
