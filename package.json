@@ -31,7 +31,7 @@
     },
     "devDependencies": {
         "@playwright/test": "^1.65.1",
-        "@puppeteer/browsers": "^3.2.7",
+        "@puppeteer/browsers": "^3.3.0",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/user-event": "^14.6.13",
@@ -39,7 +39,7 @@
         "@types/google.maps": "^3.55.9",
         "@types/hotwired__turbo": "^8.0.4",
         "@types/leaflet": "^1.9.12",
-        "@types/node": "^22.20.5",
+        "@types/node": "^22.20.7",
         "@types/node-fetch": "^2.6.13",
         "@types/react": "^18.0 || ^19.0",
         "@types/react-dom": "^18.0 || ^19.0",
@@ -51,9 +51,9 @@
         "jsdom": "^29.1.1",
         "lightningcss": "^1.33.0",
         "node-fetch": "^3.3.2",
-        "oxc-parser": "^0.159.0",
-        "oxfmt": "^0.79.0",
-        "oxlint": "^1.94.0",
+        "oxc-parser": "^0.160.0",
+        "oxfmt": "^0.80.0",
+        "oxlint": "^1.95.0",
         "pkg-types": "^2.4.0",
         "proxy-agent": "^8.0.3",
         "resize-observer-polyfill": "^1.5.1",
@@ -61,10 +61,10 @@
         "tsdown": "^0.23.7",
         "tslib": "^2.9.1",
         "typescript": "^6.0.3",
-        "vitest": "^5.1.1",
+        "vitest": "^5.1.2",
         "vitest-canvas-mock": "^1.2.0",
         "vitest-fetch-mock": "^0.4.5",
-        "web-features": "^3.47.0",
+        "web-features": "^3.48.0",
         "yaml": "^2.9.1"
     }
 }
