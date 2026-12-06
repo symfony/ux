@@ -27,6 +27,11 @@ Every option of the bundle, with its default value:
         # Minimum widths, replacing the default breakpoints
         breakpoints: {}
 
+        # Properties that css() does not know, with a "class_name" and the
+        # "values" they take. One with the name of a default property is merged
+        # into it
+        utilities: {}
+
         # Only accept tokens for properties bound to a token category; other
         # values must be written between brackets
         strict_tokens: true
@@ -95,6 +100,32 @@ breakpoints
 Breakpoint names and their minimum widths. When set, the list replaces the
 default breakpoints (``sm``, ``md``, ``lg``, ``xl``, ``2xl``). See
 :doc:`conditions`.
+
+utilities
+---------
+
+**type**: ``array`` **default**: ``[]``
+
+Properties to add to the ones ``css()`` knows, by name in camelCase. Each one
+takes:
+
+``class_name``
+    The start of its class names: with ``class_name: stg``, the class of
+    ``scrollTargetGroup: 'auto'`` is ``stg_auto``. The property name in
+    kebab-case when not set.
+
+``values``
+    What it accepts. Any value when not set. One of:
+
+    * a list of values, like ``[none, auto]``;
+    * a token category, like ``spacing``: the property takes the tokens of
+      that category, as ``p`` does;
+    * a map of names to CSS values, like ``{ on: auto, off: none }``: the
+      template uses the name and the stylesheet gets the value.
+
+A property with the name of a default one, like ``padding``, only replaces
+the keys it sets. The other ones, like its ``p`` shorthand, are kept. See
+:doc:`css-function`.
 
 strict_tokens
 -------------

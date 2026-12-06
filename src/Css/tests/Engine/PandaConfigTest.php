@@ -46,6 +46,19 @@ final class PandaConfigTest extends TestCase
         $this->assertSame('&:is(:hover, [data-hover])', $config['conditions']['hover']);
     }
 
+    public function testProjectUtilitiesAreAddedOrMergedIntoTheDefaultOnes(): void
+    {
+        $config = PandaConfig::create(['utilities' => [
+            'scrollTargetGroup' => ['values' => ['none', 'auto']],
+            'display' => ['values' => ['flex', 'grid']],
+        ]]);
+
+        $this->assertSame(['values' => ['none', 'auto']], $config['utilities']['scrollTargetGroup']);
+        $this->assertSame('d', $config['utilities']['display']['className']);
+        $this->assertSame(['flex', 'grid'], $config['utilities']['display']['values']);
+        $this->assertSame('c', $config['utilities']['color']['className']);
+    }
+
     public function testProjectBreakpointsReplaceTheDefaultOnes(): void
     {
         $config = PandaConfig::create(['theme' => ['breakpoints' => ['tablet' => '48rem']]]);

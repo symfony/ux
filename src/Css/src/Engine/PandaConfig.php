@@ -15,7 +15,7 @@ namespace Symfony\UX\Css\Engine;
  * Panda's default presets, `preset-base` and `preset-panda` without their tokens, merged with a project config.
  *
  * The merge follows `mergeConfigs()` (packages/config/src/merge-config.ts) on the keys a project can set:
- * a project condition is added or replaces the default one, a project theme key replaces the default one.
+ * a project condition is added or replaces the default one, a project utility is added or merged into the default one, a project theme key replaces the default one.
  *
  * @author Hugo Alliaume <hugo@alliau.me>
  *
@@ -31,7 +31,7 @@ final class PandaConfig
     private static ?array $preset = null;
 
     /**
-     * @param array{conditions?: array<string, string|list<string>>, theme?: array<string, mixed>, preflight?: bool|array{scope: string, level: string}} $project
+     * @param array{conditions?: array<string, string|list<string>>, utilities?: array<string, array<string, mixed>>, theme?: array<string, mixed>, preflight?: bool|array{scope: string, level: string}} $project
      *
      * @return array<string, mixed>
      */
@@ -39,8 +39,14 @@ final class PandaConfig
     {
         $preset = self::$preset ??= json_decode(file_get_contents(self::PRESET), true, flags: \JSON_THROW_ON_ERROR);
 
+        $utilities = $preset['utilities'];
+        foreach ($project['utilities'] ?? [] as $name => $utility) {
+            $utilities[$name] = [...$utilities[$name] ?? [], ...$utility];
+        }
+
         return [
             ...$preset,
+            'utilities' => $utilities,
             'conditions' => ($project['conditions'] ?? []) + $preset['conditions'],
             'theme' => ($project['theme'] ?? []) + $preset['theme'],
             'preflight' => $project['preflight'] ?? false,

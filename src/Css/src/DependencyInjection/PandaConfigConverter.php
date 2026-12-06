@@ -84,15 +84,19 @@ final class PandaConfigConverter
     }
 
     /**
-     * @param array{tokens: array<string, mixed>, semantic_tokens: array<string, mixed>, conditions: array<string, string|list<string>>, breakpoints: array<string, string>, preflight?: array{enabled: bool, scope?: string, level?: string}} $config
+     * @param array{tokens: array<string, mixed>, semantic_tokens: array<string, mixed>, conditions: array<string, string|list<string>>, breakpoints: array<string, string>, utilities?: array<string, array{class_name?: string, values?: mixed}>, preflight?: array{enabled: bool, scope?: string, level?: string}} $config
      *
-     * @return array{conditions: array<string, string|list<string>>, theme: array<string, mixed>, preflight: bool|array{scope: string, level: string}}
+     * @return array{conditions: array<string, string|list<string>>, utilities: array<string, array{className?: string, values?: string|array<array-key, string|int|float>}>, theme: array<string, mixed>, preflight: bool|array{scope: string, level: string}}
      *
      * @throws InvalidConfigurationException
      */
     public static function convert(array $config): array
     {
-        $preset = PandaConfig::create([]);
+        $utilities = [];
+        foreach ($config['utilities'] ?? [] as $name => $utility) {
+            $utilities[$name] = self::convertUtility($name, $utility);
+        }
+        $preset = PandaConfig::create(['utilities' => $utilities]);
 
         foreach ($config['conditions'] as $name => $condition) {
             foreach ((array) $condition as $part) {
@@ -153,6 +157,7 @@ final class PandaConfigConverter
 
         return [
             'conditions' => $config['conditions'],
+            'utilities' => $utilities,
             'theme' => array_filter([
                 'tokens' => $tokens,
                 'semanticTokens' => $semanticTokens,
@@ -174,6 +179,45 @@ final class PandaConfigConverter
         }
 
         return ['scope' => $preflight['scope'], 'level' => $preflight['level'] ?? 'parent'];
+    }
+
+    /**
+     * @param array{class_name?: string, values?: mixed} $utility
+     *
+     * @return array{className?: string, values?: string|array<array-key, string|int|float>}
+     */
+    private static function convertUtility(string $name, array $utility): array
+    {
+        $converted = [];
+        if (isset($utility['class_name'])) {
+            $converted['className'] = $utility['class_name'];
+        }
+        if (!isset($utility['values'])) {
+            return $converted;
+        }
+
+        $values = $utility['values'];
+        if (\is_string($values) && !\in_array($values, self::CATEGORIES, true)) {
+            $message = \sprintf('The "%s" utility takes its values from the unknown token category "%s".', $name, $values);
+            $suggestion = Suggestion::didYouMean($values, self::CATEGORIES);
+
+            throw new InvalidConfigurationException($message.$suggestion);
+        }
+
+        $isCssValue = static fn (mixed $value): bool => \is_string($value) || \is_int($value) || \is_float($value);
+        $hasOnlyCssValues = \is_array($values) && array_all($values, $isCssValue);
+        if (!\is_string($values) && !$hasOnlyCssValues) {
+            $message = \sprintf(
+                'The values of the "%s" utility must be a token category, a list of values or a map of names to values, %s given.',
+                $name,
+                json_encode($values, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+            );
+
+            throw new InvalidConfigurationException($message);
+        }
+        $converted['values'] = $values;
+
+        return $converted;
     }
 
     /**

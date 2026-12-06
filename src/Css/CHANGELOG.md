@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.0
+
+- Add the `utilities` option, to declare a CSS property that `css()` does not know, like `scrollTargetGroup`
+
 ## 3.8
 
 - Allow a component caller to override the classes of `css()` per property, e.g. `<twig:Button class="{{ css({ px: '5' }) }}">` replaces the `px` of the component (requires `symfony/ux-twig-component` 3.8+)

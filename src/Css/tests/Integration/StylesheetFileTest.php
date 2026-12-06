@@ -54,6 +54,25 @@ final class StylesheetFileTest extends TestCase
         $this->assertStringContainsString('.hover\:bg_fg:is(:hover, [data-hover]){background:var(--colors-fg)}', $css);
     }
 
+    public function testCacheWarmupWritesTheStylesOfAUtilityAndAConditionOfTheProject(): void
+    {
+        $this->writeTemplate('toc.html.twig', <<<'TWIG'
+            <nav class="{{ css({ scrollTargetGroup: 'auto' }) }}">
+                <a href="#intro" class="{{ css({ _targetCurrent: { fontWeight: 'bold' } }) }}">Introduction</a>
+            </nav>
+            TWIG);
+        $config = self::CONFIG + [
+            'conditions' => ['targetCurrent' => '&:target-current'],
+            'utilities' => ['scrollTargetGroup' => ['values' => ['none', 'auto']]],
+        ];
+        $this->bootKernel(debug: false, config: $config);
+
+        $css = $this->readStylesheet();
+
+        $this->assertStringContainsString('.scroll-target-group_auto{scroll-target-group:auto}', $css);
+        $this->assertStringContainsString('.targetCurrent\:fw_bold:target-current{font-weight:bold}', $css);
+    }
+
     public function testCacheWarmupWritesThePreflightFirstWhenItIsEnabled(): void
     {
         $this->bootKernel(debug: false, config: self::CONFIG + ['preflight' => true]);

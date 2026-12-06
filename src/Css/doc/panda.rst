@@ -37,6 +37,10 @@ What differs on purpose
   the template like the build step. That way, they always have their CSS.
 * The configuration is written in YAML or PHP, under ``ux_css``. A token is
   written as its value. Panda's ``{ value: ... }`` form is accepted too.
+* ``conditions`` and ``utilities`` work like Panda's ``extend`` key: they add
+  to the defaults, or change the entry with the same name. There is no
+  ``extend`` key, and no way to remove a default. The ``className`` of a
+  utility is written ``class_name``.
 * ``css()`` takes a single hash. Panda's ``css(a, b)``, which merges several
   style objects, is not supported.
 * When the default value of a semantic color uses the ``/`` opacity syntax,
@@ -66,7 +70,8 @@ These features of Panda CSS have no equivalent yet:
   (``stack``, ``grid``...);
 * text styles, layer styles and animation styles;
 * themes, and the ``hash`` option for class names;
-* global CSS, keyframes and custom utilities in the configuration;
+* global CSS and keyframes in the configuration;
+* utilities with a ``transform``, a ``shorthand`` or a ``property``;
 * importing tokens from a W3C design tokens file.
 
 .. _`Panda CSS`: https://panda-css.com/
