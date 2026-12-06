@@ -215,6 +215,69 @@ You can then use translation keys as simple strings, exactly as you would in you
 
 You will get autocompletion and type-safety for translation keys, parameters, domains, and locales.
 
+Loading only the translations of the current locale
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 3.9
+
+    The ``var/translations/loader.js`` file and the per-locale files were
+    introduced in Symfony UX 3.9.
+
+The ``var/translations/index.js`` file holds the translations of all your
+locales. Next to it, one file per locale is dumped into the
+``var/translations/locales/`` directory (e.g. ``var/translations/locales/fr.js``).
+Each file holds the messages of its locale, and the messages of its fallback
+locales that it doesn't translate.
+
+The ``var/translations/loader.js`` file exports a ``loadTranslations()``
+function, which imports the file of a locale on demand. It returns the same
+``messages``, ``localeFallbacks`` and ``defaultLocale`` as
+``var/translations/index.js``. Use it in your ``assets/translator.js`` file to
+download only the translations of the visitor's locale:
+
+.. code-block:: javascript
+
+    // assets/translator.js
+    import { createTranslator } from '@symfony/ux-translator';
+    import { loadTranslations } from '../var/translations/loader.js';
+
+    const { messages, localeFallbacks, defaultLocale } = await loadTranslations();
+
+    const translator = createTranslator({
+        messages,
+        localeFallbacks,
+        defaultLocale,
+    });
+
+    export const { trans } = translator;
+
+Without argument, ``loadTranslations()`` loads the locale of the page (see
+`Configuring the default locale`_).
+
+When the locale has no file, its parent locale is loaded (``de`` for ``de_AT``),
+then the default locale of your application. The returned ``localeFallbacks``
+make the page locale fall back to the one that was loaded.
+
+You can also pass a locale. Give the same one to ``createTranslator()``:
+
+.. code-block:: javascript
+
+    const { messages, localeFallbacks, defaultLocale } = await loadTranslations('de_AT');
+
+    const translator = createTranslator({
+        messages,
+        localeFallbacks,
+        defaultLocale,
+        locale: 'de_AT',
+    });
+
+.. note::
+
+    A translator created this way only knows the messages of one locale and of
+    its fallbacks. Passing another locale to ``trans()`` or to ``setLocale()``
+    returns the translation key. To change the locale, load its translations
+    and create a new translator.
+
 Q&A
 ---
 
@@ -227,6 +290,10 @@ which means they will be included in your final JavaScript bundle).
 However, modern build tools, caching strategies, and compression techniques (Brotli, gzip)
 make this negligible in 2025. You can use the ``keys_patterns`` configuration option
 to filter dumped translations by pattern if you need to further reduce bundle size.
+
+If your application has many locales, you can also download only the
+translations of the visitor's locale (see
+`Loading only the translations of the current locale`_).
 
 Backward Compatibility promise
 ------------------------------
