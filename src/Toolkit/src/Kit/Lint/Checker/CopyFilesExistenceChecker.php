@@ -16,9 +16,10 @@ use Symfony\UX\Toolkit\Kit\Kit;
 use Symfony\UX\Toolkit\Kit\Lint\KitCheckerInterface;
 use Symfony\UX\Toolkit\Kit\Lint\LintIssue;
 use Symfony\UX\Toolkit\Kit\Lint\LintSeverity;
+use Symfony\UX\Toolkit\Recipe\Recipe;
 
 /**
- * Verifies every `copy-files` source path exists on disk and is non-empty.
+ * Verifies every `copy-files` source path, of the kit and of its recipes, exists on disk and is non-empty.
  *
  * @author Hugo Alliaume <hugo@alliau.me>
  *
@@ -28,30 +29,42 @@ final class CopyFilesExistenceChecker implements KitCheckerInterface
 {
     public function check(Kit $kit): iterable
     {
+        yield from $this->checkCopyFiles($kit);
+
         foreach ($kit->getRecipes() as $recipe) {
-            foreach ($recipe->manifest->copyFiles as $source => $destination) {
-                $sourcePath = Path::join($recipe->absolutePath, $source);
+            yield from $this->checkCopyFiles($recipe);
+        }
+    }
 
-                if (!file_exists($sourcePath)) {
-                    yield new LintIssue(
-                        severity: LintSeverity::Error,
-                        category: 'copy-files.missing',
-                        message: \sprintf('copy-files source "%s" does not exist.', $source),
-                        recipe: $recipe->name,
-                        file: $source,
-                    );
-                    continue;
-                }
+    /**
+     * @return iterable<LintIssue>
+     */
+    private function checkCopyFiles(Kit|Recipe $owner): iterable
+    {
+        $recipe = $owner instanceof Recipe ? $owner->name : null;
 
-                if (is_dir($sourcePath) && [] === array_diff(scandir($sourcePath) ?: [], ['.', '..'])) {
-                    yield new LintIssue(
-                        severity: LintSeverity::Warning,
-                        category: 'copy-files.empty',
-                        message: \sprintf('copy-files source directory "%s" is empty.', $source),
-                        recipe: $recipe->name,
-                        file: $source,
-                    );
-                }
+        foreach ($owner->manifest->copyFiles as $source => $destination) {
+            $sourcePath = Path::join($owner->absolutePath, $source);
+
+            if (!file_exists($sourcePath)) {
+                yield new LintIssue(
+                    severity: LintSeverity::Error,
+                    category: 'copy-files.missing',
+                    message: \sprintf('copy-files source "%s" does not exist.', $source),
+                    recipe: $recipe,
+                    file: $source,
+                );
+                continue;
+            }
+
+            if (is_dir($sourcePath) && [] === array_diff(scandir($sourcePath) ?: [], ['.', '..'])) {
+                yield new LintIssue(
+                    severity: LintSeverity::Warning,
+                    category: 'copy-files.empty',
+                    message: \sprintf('copy-files source directory "%s" is empty.', $source),
+                    recipe: $recipe,
+                    file: $source,
+                );
             }
         }
     }
