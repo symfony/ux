@@ -17,6 +17,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\UX\Css\Engine\ClassNameGenerator;
 use Symfony\UX\Css\Engine\Engine;
+use Symfony\UX\Css\Exception\InvalidStyleException;
 use Symfony\UX\Css\Tests\Fixtures\TestKernel;
 
 final class ConfigurationTest extends KernelTestCase
@@ -375,6 +376,77 @@ final class ConfigurationTest extends KernelTestCase
         $this->assertStringContainsString('--borders-none: none;', $css);
     }
 
+    public static function provideUtilities(): iterable
+    {
+        yield 'list of values' => [
+            ['utilities' => ['scrollTargetGroup' => ['values' => ['none', 'auto']]]],
+            ['scrollTargetGroup' => 'auto'],
+            'scroll-target-group_auto',
+            'scroll-target-group: auto;',
+        ];
+        yield 'class name' => [
+            ['utilities' => ['scrollTargetGroup' => ['class_name' => 'stg']]],
+            ['scrollTargetGroup' => 'auto'],
+            'stg_auto',
+            'scroll-target-group: auto;',
+        ];
+        yield 'map of names to CSS values' => [
+            ['utilities' => ['scrollTargetGroup' => ['values' => ['on' => 'auto', 'off' => 'none']]]],
+            ['scrollTargetGroup' => 'on'],
+            'scroll-target-group_on',
+            'scroll-target-group: auto;',
+        ];
+        yield 'token category' => [
+            [
+                'tokens' => ['borderWidths' => ['thin' => '1px']],
+                'utilities' => ['rowRuleWidth' => ['values' => 'borderWidths']],
+            ],
+            ['rowRuleWidth' => 'thin'],
+            'row-rule-width_thin',
+            'row-rule-width: var(--border-widths-thin);',
+        ];
+    }
+
+    #[DataProvider('provideUtilities')]
+    public function testAUtilityAddsAPropertyToTheValidatorTheRuntimeAndTheStylesheet(array $config, array $styles, string $class, string $declaration): void
+    {
+        self::bootKernel(['ux_css' => $config]);
+        $validator = self::getContainer()->get('ux_css.validator');
+        $classNameGenerator = self::getContainer()->get('ux_css.class_name_generator');
+        $cssGenerator = self::getContainer()->get('ux_css.css_generator');
+
+        $validator->validate($styles);
+        $classes = $classNameGenerator->generate($styles);
+        $css = $cssGenerator->generate([$styles]);
+
+        $this->assertSame($class, $classes);
+        $this->assertStringContainsString(\sprintf("  .%s {\n    %s\n}", $class, $declaration), $css);
+    }
+
+    public function testAUtilityOnlyAcceptsTheValuesItLists(): void
+    {
+        self::bootKernel(['ux_css' => ['utilities' => ['scrollTargetGroup' => ['values' => ['none', 'auto']]]]]);
+        $validator = self::getContainer()->get('ux_css.validator');
+
+        $this->expectException(InvalidStyleException::class);
+        $this->expectExceptionMessage('Invalid value "nope" for "scrollTargetGroup". Did you mean "none"?');
+
+        $validator->validate(['scrollTargetGroup' => 'nope']);
+    }
+
+    public function testAUtilityWithTheNameOfADefaultOneOnlyReplacesTheKeysItSets(): void
+    {
+        self::bootKernel(['ux_css' => ['utilities' => ['display' => ['values' => ['flex', 'grid']]]]]);
+        $classNameGenerator = self::getContainer()->get('ux_css.class_name_generator');
+        $validator = self::getContainer()->get('ux_css.validator');
+        $styles = ['display' => 'grid'];
+
+        $validator->validate($styles);
+        $classes = $classNameGenerator->generate($styles);
+
+        $this->assertSame('d_grid', $classes);
+    }
+
     public static function provideInvalidConfigs(): iterable
     {
         yield 'preflight level without a scope' => [
@@ -457,6 +529,22 @@ final class ConfigurationTest extends KernelTestCase
         yield 'breakpoint named like a shorthand' => [
             ['breakpoints' => ['p' => '40rem']],
             'The "p" breakpoint has the same name as a CSS property or shorthand.',
+        ];
+        yield 'breakpoint named like a utility of the project' => [
+            ['utilities' => ['tablet' => []], 'breakpoints' => ['tablet' => '48rem']],
+            'The "tablet" breakpoint has the same name as a CSS property or shorthand.',
+        ];
+        yield 'breakpoint named like the shorthand of a default utility the project changes' => [
+            ['utilities' => ['padding' => ['class_name' => 'pad']], 'breakpoints' => ['p' => '48rem']],
+            'The "p" breakpoint has the same name as a CSS property or shorthand.',
+        ];
+        yield 'utility values from an unknown token category' => [
+            ['utilities' => ['rowRuleWidth' => ['values' => 'borderWidth']]],
+            'The "rowRuleWidth" utility takes its values from the unknown token category "borderWidth". Did you mean "borderWidths"?',
+        ];
+        yield 'utility values that are not a list or a map of values' => [
+            ['utilities' => ['scrollTargetGroup' => ['values' => ['on' => ['auto']]]]],
+            'The values of the "scrollTargetGroup" utility must be a token category, a list of values or a map of names to values, {"on":["auto"]} given.',
         ];
     }
 

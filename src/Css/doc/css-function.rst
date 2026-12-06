@@ -43,6 +43,35 @@ Shorthand                           Property
 
 A CSS variable can be set as a property too: ``'--card-gap': '[1rem]'``.
 
+Properties that css() does not know
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``css()`` refuses a property that is not in its list, which can happen with a
+recent one like ``scroll-target-group``. Declare it in ``utilities`` to use it:
+
+.. code-block:: yaml
+
+    # config/packages/ux_css.yaml
+    ux_css:
+        utilities:
+            scrollTargetGroup:
+                values: [none, auto]
+
+.. code-block:: html+twig
+
+    <nav class="{{ css({ scrollTargetGroup: 'auto' }) }}">
+
+The name is written in camelCase, like the other properties. This gives the
+``scroll-target-group_auto`` class, with ``scroll-target-group: auto`` as its
+rule.
+
+With ``strict_tokens`` enabled, the default, the property only accepts the
+values it lists, the CSS-wide keywords and a value between square brackets.
+
+``values`` can also be a token category or a map of names to CSS values, and
+``class_name`` changes the start of the class names. See the ``utilities``
+option in :doc:`configuration`.
+
 Values
 ------
 

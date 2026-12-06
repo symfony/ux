@@ -95,6 +95,18 @@ final class ReferenceDumperTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/^ \*     (?!aspectRatio\?)\w+\?: AspectRatioValue\|/m', $reference);
     }
 
+    public function testAUtilityOfTheProjectIsListedWithItsValues(): void
+    {
+        $project = self::PROJECT;
+        $project['utilities'] = ['scrollTargetGroup' => ['values' => ['none', 'auto']]];
+        $dumper = new ReferenceDumper(new StyleValidator(Engine::fromProjectConfig($project)));
+
+        $reference = $dumper->dump();
+
+        $this->assertStringContainsString(" * @psalm-type ScrollTargetGroupValue = 'auto'|'none'|string\n", $reference);
+        $this->assertStringContainsString(' *     scrollTargetGroup?: ScrollTargetGroupValue|', $reference);
+    }
+
     public function testTokenNamesThatPhpDocCannotHoldAreLeftToString(): void
     {
         $dumper = new ReferenceDumper(new StyleValidator(Engine::fromProjectConfig(self::projectWithOddTokenNames())));
