@@ -3,6 +3,7 @@
 ## 3.9.0
 
 - Add support for MercureBundle ^0.7 and Mercure ^0.10
+- Render the error responses (4xx and 5xx, except 422) to Turbo Frame requests as a full page visit instead of "Content missing" inside the frame, and add the `turbo.frame.break_out_on_error` option to disable it
 
 ## 3.7.0
 
