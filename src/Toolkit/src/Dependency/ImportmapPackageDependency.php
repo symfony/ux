@@ -27,6 +27,7 @@ final class ImportmapPackageDependency implements DependencyInterface
      */
     public function __construct(
         public readonly string $package,
+        public readonly ?ConstraintVersion $constraintVersion = null,
     ) {
         Assert::importmapPackageName($package);
     }
@@ -40,13 +41,22 @@ final class ImportmapPackageDependency implements DependencyInterface
         return $this->package === $dependency->package;
     }
 
+    public function isHigherThan(self $dependency): bool
+    {
+        if (null === $this->constraintVersion || null === $dependency->constraintVersion) {
+            return false;
+        }
+
+        return $this->constraintVersion->isHigherThan($dependency->constraintVersion);
+    }
+
     public function toDebug(): string
     {
-        return \sprintf('Importmap package "%s"', $this->package);
+        return \sprintf('Importmap package "%s"', $this->__toString());
     }
 
     public function __toString(): string
     {
-        return $this->package;
+        return $this->package.(null !== $this->constraintVersion ? '@'.$this->constraintVersion : '');
     }
 }

@@ -97,6 +97,10 @@ final class Pool
 
     public function addImportmapPackageDependency(ImportmapPackageDependency $dependency): void
     {
+        if (isset($this->importmapPackageDependencies[$dependency->package]) && !$dependency->isHigherThan($this->importmapPackageDependencies[$dependency->package])) {
+            return;
+        }
+
         $this->importmapPackageDependencies[$dependency->package] = $dependency;
     }
 

@@ -7,7 +7,7 @@
     "color": "hsl(221,79%,48%)",
     "icon": "icon.svg",
     "dependencies": {
-        "npm": ["flowbite"],
-        "importmap": ["flowbite", "flowbite/dist/flowbite.min.css"]
+        "npm": ["flowbite@^4"],
+        "importmap": ["flowbite@^4", "flowbite/dist/flowbite.min.css@^4"]
     }
 }

@@ -70,20 +70,8 @@ final class DependencyParser
                 throw new \InvalidArgumentException(\sprintf('The dependency #%d of type "npm" must be a non-empty string.', $i));
             }
 
-            // format: "package@version", "@scope/package", "@scope/package@version"
-            $name = $package;
-            $version = null;
-            $versionPos = strrpos($package, '@');
-            if (false !== $versionPos && 0 !== $versionPos) {
-                $name = substr($package, 0, $versionPos);
-                $version = substr($package, $versionPos + 1);
-            }
-
-            if (null !== $version) {
-                $parsed[] = new NpmPackageDependency($name, new ConstraintVersion($version));
-            } else {
-                $parsed[] = new NpmPackageDependency($name);
-            }
+            [$name, $version] = self::splitVersion($package);
+            $parsed[] = new NpmPackageDependency($name, null !== $version ? new ConstraintVersion($version) : null);
         }
 
         foreach ($dependencies['importmap'] ?? [] as $i => $package) {
@@ -91,7 +79,8 @@ final class DependencyParser
                 throw new \InvalidArgumentException(\sprintf('The dependency #%d of type "importmap" must be a non-empty string.', $i));
             }
 
-            $parsed[] = new ImportmapPackageDependency($package);
+            [$name, $version] = self::splitVersion($package);
+            $parsed[] = new ImportmapPackageDependency($name, null !== $version ? new ConstraintVersion($version) : null);
         }
 
         unset($dependencies['composer'], $dependencies['npm'], $dependencies['importmap']);
@@ -101,5 +90,20 @@ final class DependencyParser
         }
 
         return $parsed;
+    }
+
+    /**
+     * Splits "package@version", "@scope/package" or "@scope/package@version" into its name and its version.
+     *
+     * @return array{string, ?string}
+     */
+    private static function splitVersion(string $package): array
+    {
+        $versionPos = strrpos($package, '@');
+        if (false === $versionPos || 0 === $versionPos) {
+            return [$package, null];
+        }
+
+        return [substr($package, 0, $versionPos), substr($package, $versionPos + 1)];
     }
 }

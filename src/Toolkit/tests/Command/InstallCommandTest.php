@@ -144,8 +144,8 @@ class InstallCommandTest extends KernelTestCase
         $this->consoleCommand('ux:install button --kit=flowbite-4 --destination='.$destination)
             ->execute()
             ->assertSuccessful()
-            ->assertOutputContains('npm install --save flowbite')
-            ->assertOutputContains('php bin/console importmap:require flowbite')
+            ->assertOutputContains('npm install --save flowbite@^4')
+            ->assertOutputContains('php bin/console importmap:require flowbite@^4 flowbite/dist/flowbite.min.css@^4')
         ;
     }
 

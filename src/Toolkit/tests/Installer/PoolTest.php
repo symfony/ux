@@ -153,4 +153,15 @@ final class PoolTest extends TestCase
 
         $this->assertCount(1, $pool->getImportmapPackageDependencies());
     }
+
+    public function testKeepsTheHighestConstraintVersionOfAnImportmapPackageDependency(): void
+    {
+        $pool = new Pool();
+
+        $pool->addImportmapPackageDependency(new ImportmapPackageDependency('flowbite', new ConstraintVersion('^4.0')));
+        $pool->addImportmapPackageDependency(new ImportmapPackageDependency('flowbite', new ConstraintVersion('^3.0')));
+        $pool->addImportmapPackageDependency(new ImportmapPackageDependency('flowbite'));
+
+        $this->assertSame(['flowbite' => 'flowbite@^4.0'], array_map(strval(...), $pool->getImportmapPackageDependencies()));
+    }
 }
