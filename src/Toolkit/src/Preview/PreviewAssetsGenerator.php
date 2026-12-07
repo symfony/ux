@@ -72,11 +72,17 @@ final class PreviewAssetsGenerator
 
     private function generateStylesheet(Kit $kit): string
     {
-        $lines = ['@import "tailwindcss";'];
+        $lines = [
+            '@layer theme, base, components, utilities;',
+            '@import "tailwindcss/theme.css" layer(theme);',
+            '@import "tailwindcss/preflight.css" layer(base);',
+        ];
         foreach ($this->getStylesheetPackages($kit) as $package) {
             $stylesheet = $this->remotePackageStorage->getDownloadPath($package, ImportMapType::CSS);
             $lines[] = \sprintf('@import %s;', self::cssString($stylesheet));
         }
+        // Imported last, so that the utilities of a prebuilt stylesheet do not override the ones of the kit.
+        $lines[] = '@import "tailwindcss/utilities.css" layer(utilities);';
         $lines[] = \sprintf('@import %s;', self::cssString(Path::join($kit->absolutePath, 'kit.css')));
 
         foreach (self::getImportmapPackages($kit->manifest->dependencies) as $package) {

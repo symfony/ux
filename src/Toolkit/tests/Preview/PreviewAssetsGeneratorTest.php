@@ -50,9 +50,12 @@ final class PreviewAssetsGeneratorTest extends TestCase
         $this->createGenerator()->generate('preview', $kit, $this->workDir.'/output');
 
         $expected = <<<CSS
-            @import "tailwindcss";
+            @layer theme, base, components, utilities;
+            @import "tailwindcss/theme.css" layer(theme);
+            @import "tailwindcss/preflight.css" layer(base);
             @import "/project/assets/vendor/tw-animate-css/dist/tw-animate.css";
             @import "/project/assets/vendor/widget-lib/dist/widget.css";
+            @import "tailwindcss/utilities.css" layer(utilities);
             @import "{$this->workDir}/kits/preview/kit.css";
             @source "/project/assets/vendor/flowbite";
             @source "{$this->workDir}/kits/preview";
