@@ -67,6 +67,7 @@
 - [Flowbite v4] Use the border color of the active tab on hover in the `line` variant of `tabs`
 - [Flowbite v4] Fix the vertical `button-group` shifting its buttons sideways and doubling the border between them
 - [Flowbite v4] Fix the `pagination` arrows pointing the wrong way in right-to-left, and the current page losing its color on hover
+- [Flowbite v4] Install Flowbite v4 in the installation commands, which have installed Flowbite v5 since its release
 - [Bootstrap] Require Bootstrap 5.3.9, and add the `xxl` size to `modal`
 - [Bootstrap] Add the `Nested collapse` example to `collapse`
 - [Bootstrap] Render the current page as a link in the `Sizing` example of `pagination`, and remove the label overflowing its bar from the `Labels` example of `progress`, which was hard to read
@@ -74,6 +75,7 @@
 - [Common] Make the `sortable` controller refuse an update URL of another origin, instead of sending it the CSRF token
 - [Common] Add `password-strength` recipe
 - Allow a kit to ship kit-global files, like the fonts it needs, with a `copy-files` entry in its `manifest.json`: `ux:install` installs them with every recipe of the kit
+- Add version constraints to the `importmap` dependencies of a kit or a recipe, e.g. `flowbite@^4`
 
 ## 3.8.1
 

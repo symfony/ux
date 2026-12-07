@@ -15,14 +15,14 @@ This kit requires TailwindCSS and Flowbite v4 to work:
 
 ## Installation
 
-1. Install Flowbite, either with `importmap:require` for AssetMapper, or `npm` for Webpack Encore:
+1. Install Flowbite v4, either with `importmap:require` for AssetMapper, or `npm` for Webpack Encore:
 
 ```
 # With AssetMapper
-php bin/console importmap:require flowbite
+php bin/console importmap:require flowbite@^4
 
 # With npm
-npm install flowbite
+npm install flowbite@^4
 ```
 
 2. Modify the file `assets/styles/app.css` with the following content:

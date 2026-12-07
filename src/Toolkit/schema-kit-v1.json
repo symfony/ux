@@ -59,7 +59,7 @@
                     "type": "array",
                     "items": {
                         "type": "string",
-                        "description": "A dependency on an Importmap package, e.g., 'flowbite' or 'bootstrap/dist/css/bootstrap.min.css'"
+                        "description": "A dependency on an Importmap package, e.g., 'flowbite', 'bootstrap/dist/css/bootstrap.min.css' or 'bootstrap/dist/css/bootstrap.min.css@^5.3'"
                     }
                 }
             }

@@ -32,7 +32,7 @@ final class DependencyParserTest extends TestCase
         $dependencies = DependencyParser::parse([
             'composer' => ['tales-from-a-dev/twig-tailwind-extra:^1.0.0'],
             'npm' => ['tailwindcss@^4.0.0', '@tailwindplus/elements'],
-            'importmap' => ['flowbite'],
+            'importmap' => ['flowbite', 'flowbite/dist/flowbite.min.css@^4', '@hotwired/stimulus'],
         ], allowRecipe: false);
 
         $this->assertEquals([
@@ -40,6 +40,8 @@ final class DependencyParserTest extends TestCase
             new NpmPackageDependency('tailwindcss', new ConstraintVersion('^4.0.0')),
             new NpmPackageDependency('@tailwindplus/elements'),
             new ImportmapPackageDependency('flowbite'),
+            new ImportmapPackageDependency('flowbite/dist/flowbite.min.css', new ConstraintVersion('^4')),
+            new ImportmapPackageDependency('@hotwired/stimulus'),
         ], $dependencies);
     }
 

@@ -13,6 +13,7 @@ namespace Symfony\UX\Toolkit\Tests\Dependency;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\UX\Toolkit\Dependency\ConstraintVersion;
 use Symfony\UX\Toolkit\Dependency\ImportmapPackageDependency;
 
 class ImportmapPackageDependencyTest extends TestCase
@@ -28,6 +29,15 @@ class ImportmapPackageDependencyTest extends TestCase
         $this->assertSame('bootstrap/dist/css/bootstrap.min.css', $dependency->package);
         $this->assertSame('Importmap package "bootstrap/dist/css/bootstrap.min.css"', $dependency->toDebug());
         $this->assertSame('bootstrap/dist/css/bootstrap.min.css', (string) $dependency);
+    }
+
+    public function testShouldAppendTheConstraintVersion(): void
+    {
+        $dependency = new ImportmapPackageDependency('flowbite/dist/flowbite.min.css', new ConstraintVersion('^4'));
+
+        $this->assertSame('flowbite/dist/flowbite.min.css', $dependency->package);
+        $this->assertSame('Importmap package "flowbite/dist/flowbite.min.css@^4"', $dependency->toDebug());
+        $this->assertSame('flowbite/dist/flowbite.min.css@^4', (string) $dependency);
     }
 
     #[DataProvider('provideInvalidPackages')]
