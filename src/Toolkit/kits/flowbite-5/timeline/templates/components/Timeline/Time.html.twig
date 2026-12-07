@@ -1,0 +1,21 @@
+{%- props
+    ## 'default'|'gray'|'brand' The visual style variant.
+    variant = 'default'
+-%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: 'text-sm font-normal leading-none text-body',
+            gray: 'bg-neutral-secondary-medium border border-default-medium text-heading text-xs font-medium px-1.5 py-0.5 rounded',
+            brand: 'bg-brand-softer border border-brand-subtle text-fg-brand-strong text-xs font-medium px-1.5 py-0.5 rounded',
+        },
+    },
+) -%}
+<time
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+    }) }}
+>
+    {##- The date or time of the item. -#}
+    {%- block content %}{% endblock -%}
+</time>

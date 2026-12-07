@@ -1,0 +1,22 @@
+{%- props
+    ## 'default'|'clean' The visual style of the bubble, clean has a transparent background.
+    variant = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'flex flex-col w-full max-w-[320px] leading-1.5',
+    variants: {
+        variant: {
+            default: 'p-4 bg-neutral-secondary-soft rounded-e-base rounded-es-base',
+            clean: '',
+        },
+    },
+) -%}
+<div
+    data-variant="{{ variant }}"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+    }) }}
+>
+    {##- The content of the bubble, typically `ChatBubble:Header`, the message body and `ChatBubble:Status`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,50 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast class="block space-y-4">
+        <div class="inline-flex items-center justify-center shrink-0 w-9 h-9 text-fg-brand bg-neutral-primary-medium rounded">
+            <twig:ux:icon name="flowbite:cloud-arrow-up-outline" class="w-5 h-5" aria-hidden="true" />
+            <span class="sr-only">Refresh icon</span>
+        </div>
+        <div class="text-sm font-normal text-body">
+            <span class="mb-1 text-base font-medium text-heading">Uploading in progress</span>
+            <div class="mb-4 mt-1">Please wait while your file is being uploaded. This may take a moment.</div>
+            <div class="flex items-center space-x-2 mb-4">
+                <div class="w-full bg-neutral-quaternary rounded-full h-1.5">
+                    <div class="bg-brand h-1.5 rounded-full" style="width: 75%"></div>
+                </div>
+                <div class="text-xs font-medium text-heading">75%</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <twig:Button variant="secondary" size="xs" class="w-full">Cancel upload</twig:Button>
+                <twig:Button size="xs" class="w-full">Go to uploads</twig:Button>
+            </div>
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base items-center text-body bg-neutral-primary-soft shadow-xs border border-default block space-y-4" data-controller="toast"><div class="inline-flex items-center justify-center shrink-0 w-9 h-9 text-fg-brand bg-neutral-primary-medium rounded">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h3a3 3 0 0 0 0-6h-.025a6 6 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0l-2 2m2-2l2 2"></path></svg>
+            <span class="sr-only">Refresh icon</span>
+        </div>
+        <div class="text-sm font-normal text-body">
+            <span class="mb-1 text-base font-medium text-heading">Uploading in progress</span>
+            <div class="mb-4 mt-1">Please wait while your file is being uploaded. This may take a moment.</div>
+            <div class="flex items-center space-x-2 mb-4">
+                <div class="w-full bg-neutral-quaternary rounded-full h-1.5">
+                    <div class="bg-brand h-1.5 rounded-full" style="width: 75%"></div>
+                </div>
+                <div class="text-xs font-medium text-heading">75%</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base w-full">Cancel upload</button>
+                <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-xs px-3 py-1.5 rounded-base w-full">Go to uploads</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+<!--
+- Kit: Flowbite v5
+- Component: File Input
+- Code:
+```twig
+<div class="w-full">
+    <twig:Label for="file_input_help_example" class="mb-2.5">Upload file</twig:Label>
+    <twig:FileInput id="file_input_help_example" aria-describedby="file_input_help" />
+    <p class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="file_input_help">SVG, PNG, JPG or GIF (MAX. 800x400px).</p>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full">
+    <label class="block text-sm font-medium text-heading mb-2.5" for="file_input_help_example">Upload file</label>
+    <input type="file" class="cursor-pointer bg-neutral-secondary-medium border border-default-medium text-heading rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body text-sm" id="file_input_help_example" aria-describedby="file_input_help">
+
+    <p class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="file_input_help">SVG, PNG, JPG or GIF (MAX. 800x400px).</p>
+</div>

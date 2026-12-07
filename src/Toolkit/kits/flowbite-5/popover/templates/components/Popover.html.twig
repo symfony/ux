@@ -1,0 +1,24 @@
+{%- props
+    ## string Unique identifier used to generate the ID of the popover panel.
+    id,
+    ## 'top'|'top-start'|'top-end'|'bottom'|'bottom-start'|'bottom-end'|'left'|'left-start'|'left-end'|'right'|'right-start'|'right-end' The popover placement relative to the trigger.
+    placement = 'top',
+    ## 'hover'|'click'|'none' The event that opens the popover.
+    triggerType = 'hover',
+    ## int The distance in pixels between the trigger and the popover.
+    offset = 10
+-%}
+{%- set _popover_id = 'popover-' ~ id -%}
+{%- do provide('popover.id', _popover_id) -%}
+<div
+    data-flowbite-popover-placement-value="{{ placement }}"
+    data-flowbite-popover-trigger-type-value="{{ triggerType }}"
+    data-flowbite-popover-offset-value="{{ offset }}"
+    {{ attributes.defaults({
+        class: 'contents'|tailwind_classes,
+        'data-controller': 'flowbite-popover',
+    }) }}
+>
+    {##- The popover structure, typically includes `Popover:Trigger` and `Popover:Content`. -#}
+    {%- block content %}{% endblock -%}
+</div>

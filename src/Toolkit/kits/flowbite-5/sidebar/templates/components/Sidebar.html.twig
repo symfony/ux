@@ -1,0 +1,8 @@
+{%- props
+    ## string Unique identifier used to generate internal Sidebar IDs.
+    id
+-%}
+<twig:Drawer id="{{ id }}" {{ ...attributes }}>
+    {##- The sidebar structure, typically includes `Sidebar:Toggle` and `Sidebar:Content`. -#}
+    {{- block(outerBlocks.content) -}}
+</twig:Drawer>

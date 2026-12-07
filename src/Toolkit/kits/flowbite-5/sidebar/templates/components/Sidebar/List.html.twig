@@ -1,0 +1,8 @@
+<ul
+    {{ attributes.defaults({
+        class: 'space-y-2 font-medium'|tailwind_classes,
+    }) }}
+>
+    {##- The list of menu entries, typically `Sidebar:Item` and `Sidebar:Group`. -#}
+    {%- block content %}{% endblock -%}
+</ul>

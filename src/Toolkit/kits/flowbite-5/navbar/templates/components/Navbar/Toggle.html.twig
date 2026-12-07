@@ -1,0 +1,19 @@
+{%- props
+    ## string The accessible label of the hamburger button.
+    label = 'Open main menu'
+-%}
+{%- set _navbar_alwaysCollapsed = inject('navbar.alwaysCollapsed', false) -%}
+{%- set _navbar_toggle_attributes = attributes -%}
+<twig:Collapse:Trigger>
+    <button
+        type="button"
+        data-navbar-target="toggle"
+        {{ html_attr(collapse_trigger_attrs) }}
+        {{ _navbar_toggle_attributes.defaults({
+            class: html_classes('inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-body rounded-base hover:bg-neutral-secondary-soft hover:text-heading focus:outline-none focus:ring-2 focus:ring-neutral-tertiary', {'md:hidden': not _navbar_alwaysCollapsed})|tailwind_classes,
+        }) }}
+    >
+        <span class="sr-only">{{ label }}</span>
+        <twig:ux:icon name="flowbite:bars-outline" class="w-6 h-6" aria-hidden="true" />
+    </button>
+</twig:Collapse:Trigger>

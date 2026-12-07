@@ -1,0 +1,29 @@
+<!--
+- Kit: Flowbite v5
+- Component: File Input
+- Code:
+```twig
+<div class="w-full space-y-6">
+    <div>
+        <twig:Label for="small_size" class="mb-2.5">Base file input</twig:Label>
+        <twig:FileInput id="small_size" />
+    </div>
+    <div>
+        <twig:Label for="large_size" class="mb-2.5">Large file input</twig:Label>
+        <twig:FileInput id="large_size" size="lg" />
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full space-y-6">
+    <div>
+        <label class="block text-sm font-medium text-heading mb-2.5" for="small_size">Base file input</label>
+        <input type="file" class="cursor-pointer bg-neutral-secondary-medium border border-default-medium text-heading rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body text-sm" id="small_size">
+
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-heading mb-2.5" for="large_size">Large file input</label>
+        <input type="file" class="cursor-pointer bg-neutral-secondary-medium border border-default-medium text-heading rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body text-lg" id="large_size">
+
+    </div>
+</div>

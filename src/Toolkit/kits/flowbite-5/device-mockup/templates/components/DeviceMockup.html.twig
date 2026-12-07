@@ -1,0 +1,86 @@
+{%- props
+    ## 'phone'|'iphone'|'android'|'tablet'|'laptop'|'desktop'|'smartwatch' The device to mock up.
+    device = 'phone',
+    ## 'neutral'|'brand' The color of the device frame and buttons.
+    color = 'neutral'
+-%}
+{%- set _border = color == 'brand' ? 'border-brand' : 'border-default-strong' -%}
+{%- set _bg = color == 'brand' ? 'bg-brand' : 'bg-neutral-quaternary' -%}
+{%- set _ring = color == 'brand' ? 'ring-brand/20' : 'ring-brand/10' -%}
+{%- set _screen -%}
+    {##- The screen content, typically a light and a dark screenshot (`dark:hidden` and `hidden dark:block`). -#}
+    {%- block content %}{% endblock -%}
+{%- endset -%}
+{%- if device == 'phone' or device == 'iphone' or device == 'android' -%}
+    <div
+        {{ attributes.defaults({
+            class: ('relative mx-auto ' ~ _border ~ ' ' ~ _bg ~ ' border-[14px] h-[600px] w-[300px] shadow-lg ring-1 ' ~ _ring ~ (device == 'android' ? ' rounded-base' : ' rounded-[calc(var(--radius-base)+1.75rem)]'))|tailwind_classes,
+        }) }}
+    >
+        {%- if device != 'phone' %}
+        <div class="w-[148px] h-[18px] {{ _bg }} top-0 rounded-b-lg left-1/2 -translate-x-1/2 absolute"></div>
+        {%- endif %}
+        {%- if device != 'iphone' %}
+        <div class="h-[32px] w-[3px] {{ _bg }} absolute -start-[17px] top-[72px] rounded-s-lg"></div>
+        {%- endif %}
+        <div class="h-[46px] w-[3px] {{ _bg }} absolute -start-[17px] top-[124px] rounded-s-lg"></div>
+        <div class="h-[46px] w-[3px] {{ _bg }} absolute -start-[17px] top-[178px] rounded-s-lg"></div>
+        <div class="h-[64px] w-[3px] {{ _bg }} absolute -end-[17px] top-[142px] rounded-e-lg"></div>
+        <div class="{{ device == 'android' ? 'rounded-base' : 'rounded-[calc(var(--radius-base)+1.25rem)]' }} overflow-hidden w-[272px] h-[572px] bg-neutral-primary">
+            {{- _screen -}}
+        </div>
+    </div>
+{%- elseif device == 'tablet' -%}
+    <div
+        {{ attributes.defaults({
+            class: ('relative mx-auto ' ~ _border ~ ' ' ~ _bg ~ ' border-[14px] rounded-[calc(var(--radius-base)+1.75rem)] h-[454px] max-w-[341px] md:h-[682px] md:max-w-[512px] shadow-lg ring-1 ' ~ _ring)|tailwind_classes,
+        }) }}
+    >
+        <div class="h-[32px] w-[3px] {{ _bg }} absolute -start-[17px] top-[72px] rounded-s-lg"></div>
+        <div class="h-[46px] w-[3px] {{ _bg }} absolute -start-[17px] top-[124px] rounded-s-lg"></div>
+        <div class="h-[46px] w-[3px] {{ _bg }} absolute -start-[17px] top-[178px] rounded-s-lg"></div>
+        <div class="h-[64px] w-[3px] {{ _bg }} absolute -end-[17px] top-[142px] rounded-e-lg"></div>
+        <div class="rounded-[calc(var(--radius-base)+1.25rem)] overflow-hidden h-[426px] md:h-[654px] bg-neutral-primary">
+            {{- _screen -}}
+        </div>
+    </div>
+{%- elseif device == 'laptop' -%}
+    <div
+        {{ attributes.defaults({
+            class: ('relative mx-auto ' ~ _border ~ ' ' ~ _bg ~ ' border-[8px] rounded-t-base h-[172px] max-w-[301px] md:h-[294px] md:max-w-[512px] shadow-lg ring-1 ' ~ _ring)|tailwind_classes,
+        }) }}
+    >
+        <div class="rounded-lg overflow-hidden h-[156px] md:h-[278px] bg-neutral-primary">
+            {{- _screen -}}
+        </div>
+    </div>
+    <div class="relative mx-auto {{ _bg }} rounded-b-base rounded-t-sm h-[17px] max-w-[351px] md:h-[21px] md:max-w-[597px]">
+        <div class="absolute left-1/2 top-0 -translate-x-1/2 rounded-b-base w-[56px] h-[5px] md:w-[96px] md:h-[8px] {{ _bg }}"></div>
+    </div>
+{%- elseif device == 'desktop' -%}
+    <div
+        {{ attributes.defaults({
+            class: ('relative mx-auto ' ~ _border ~ ' ' ~ _bg ~ ' border-[16px] rounded-t-base h-[172px] max-w-[301px] md:h-[294px] md:max-w-[512px] shadow-lg ring-1 ' ~ _ring)|tailwind_classes,
+        }) }}
+    >
+        <div class="rounded-base overflow-hidden h-[140px] md:h-[262px]">
+            {{- _screen -}}
+        </div>
+    </div>
+    <div class="relative mx-auto {{ _bg }} rounded-b-base h-[24px] max-w-[301px] md:h-[42px] md:max-w-[512px]"></div>
+    <div class="relative mx-auto {{ _bg }} rounded-b-base h-[55px] max-w-[83px] md:h-[95px] md:max-w-[142px]"></div>
+{%- else -%}
+    <div class="relative mx-auto {{ _bg }} rounded-t-[calc(var(--radius-base)+1.75rem)] h-[63px] max-w-[133px]"></div>
+    <div
+        {{ attributes.defaults({
+            class: ('relative mx-auto ' ~ _bg ~ ' ' ~ _border ~ ' border-[10px] rounded-[calc(var(--radius-base)+1.75rem)] h-[213px] w-[208px] shadow-lg ring-1 ' ~ _ring)|tailwind_classes,
+        }) }}
+    >
+        <div class="h-[41px] w-[6px] {{ _bg }} absolute -end-[16px] top-[40px] rounded-e-lg"></div>
+        <div class="h-[32px] w-[6px] {{ _bg }} absolute -end-[16px] top-[88px] rounded-e-lg"></div>
+        <div class="rounded-[calc(var(--radius-base)+1.25rem)] overflow-hidden h-[193px] w-[188px]">
+            {{- _screen -}}
+        </div>
+    </div>
+    <div class="relative mx-auto {{ _bg }} rounded-b-[calc(var(--radius-base)+1.75rem)] h-[63px] max-w-[133px]"></div>
+{%- endif -%}

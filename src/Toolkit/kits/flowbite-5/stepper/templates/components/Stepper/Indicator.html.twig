@@ -1,0 +1,35 @@
+{%- set _stepper_variant = inject('stepper.variant', 'default') -%}
+{%- set _stepper_state = inject('stepper.state', 'upcoming') -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: '',
+            progress: 'flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0',
+            detailed: 'flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0',
+            vertical: '',
+            breadcrumb: 'flex items-center justify-center w-5 h-5 me-2 text-xs border rounded-full shrink-0',
+            timeline: 'absolute flex items-center justify-center w-8 h-8 rounded-full -start-4 ring-4 ring-buffer',
+        },
+        state: {
+            completed: '',
+            current: '',
+            upcoming: '',
+        },
+    },
+    compound_variants: [
+        {variant: ['progress', 'detailed'], state: ['completed', 'current'], class: 'bg-brand-softer text-fg-brand'},
+        {variant: ['progress', 'detailed'], state: ['upcoming'], class: 'bg-neutral-tertiary text-body'},
+        {variant: ['breadcrumb'], state: ['completed', 'current'], class: 'border-brand'},
+        {variant: ['breadcrumb'], state: ['upcoming'], class: 'border-body'},
+        {variant: ['timeline'], state: ['completed', 'current'], class: 'text-fg-success-strong bg-success-soft'},
+        {variant: ['timeline'], state: ['upcoming'], class: 'bg-neutral-tertiary text-body'},
+    ],
+) -%}
+<span
+    {{ attributes.defaults({
+        class: style.apply({variant: _stepper_variant, state: _stepper_state})|tailwind_classes,
+    }) }}
+>
+    {##- The marker of the step, typically an icon or the number of the step. -#}
+    {%- block content %}{% endblock -%}
+</span>

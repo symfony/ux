@@ -1,0 +1,38 @@
+<!--
+- Kit: Flowbite v5
+- Component: Search Input
+- Code:
+```twig
+<form class="flex items-center max-w-lg mx-auto space-x-2">
+    <twig:Label for="voice-search" class="sr-only">Search</twig:Label>
+    <twig:SearchInput id="voice-search" type="text" placeholder="Search Mockups, Logos, Templates..." class="pe-3" required>
+        <twig:block name="trailing">
+            <button type="button" class="absolute inset-y-0 end-0 flex items-center pe-3">
+                <twig:ux:icon name="flowbite:microphone-outline" class="w-4 h-4 text-body hover:text-heading" aria-hidden="true" />
+                <span class="sr-only">Voice search</span>
+            </button>
+        </twig:block>
+    </twig:SearchInput>
+    <twig:Button type="submit">
+        <twig:ux:icon name="flowbite:search-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+        Search
+    </twig:Button>
+</form>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<form class="flex items-center max-w-lg mx-auto space-x-2">
+    <label class="block text-sm font-medium text-heading sr-only" for="voice-search">Search</label>
+    <div class="relative w-full">
+    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m21 21l-3.5-3.5M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0Z"></path></svg>
+    </div>
+    <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong pe-3" type="text" id="voice-search" placeholder="Search Mockups, Logos, Templates..." required="">
+            <button type="button" class="absolute inset-y-0 end-0 flex items-center pe-3">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body hover:text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9v3a5.006 5.006 0 0 1-5 5h-4a5.006 5.006 0 0 1-5-5V9m7 9v3m-3 0h6M11 3h2a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3"></path></svg>
+                <span class="sr-only">Voice search</span>
+            </button>
+        </div>
+    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" type="submit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m21 21l-3.5-3.5M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0Z"></path></svg>
+        Search
+    </button>
+</form>

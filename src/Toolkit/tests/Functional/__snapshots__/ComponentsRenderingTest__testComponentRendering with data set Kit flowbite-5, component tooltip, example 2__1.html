@@ -1,0 +1,53 @@
+<!--
+- Kit: Flowbite v5
+- Component: Tooltip
+- Code:
+```twig
+<div class="flex flex-wrap justify-center py-8">
+    <twig:Tooltip id="tooltip-placement-top" placement="top">
+        <twig:Tooltip:Trigger>
+            <twig:Button class="mb-2 md:mb-0" {{ ...tooltip_trigger_attrs }}>Tooltip top</twig:Button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content>Tooltip on top</twig:Tooltip:Content>
+    </twig:Tooltip>
+
+    <twig:Tooltip id="tooltip-placement-right" placement="right">
+        <twig:Tooltip:Trigger>
+            <twig:Button class="ms-3 mb-2 md:mb-0" {{ ...tooltip_trigger_attrs }}>Tooltip right</twig:Button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content>Tooltip on right</twig:Tooltip:Content>
+    </twig:Tooltip>
+
+    <twig:Tooltip id="tooltip-placement-bottom" placement="bottom">
+        <twig:Tooltip:Trigger>
+            <twig:Button class="ms-3 mb-2 md:mb-0" {{ ...tooltip_trigger_attrs }}>Tooltip bottom</twig:Button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content>Tooltip on bottom</twig:Tooltip:Content>
+    </twig:Tooltip>
+
+    <twig:Tooltip id="tooltip-placement-left" placement="left">
+        <twig:Tooltip:Trigger>
+            <twig:Button class="ms-3 mb-2 md:mb-0" {{ ...tooltip_trigger_attrs }}>Tooltip left</twig:Button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content>Tooltip on left</twig:Tooltip:Content>
+    </twig:Tooltip>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex flex-wrap justify-center py-8">
+    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base mb-2 md:mb-0" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-tooltip-placement-top">Tooltip top</button>
+                <div id="tooltip-tooltip-placement-top" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Tooltip on top<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+    </div>
+
+    <div data-flowbite-tooltip-placement-value="right" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base ms-3 mb-2 md:mb-0" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-tooltip-placement-right">Tooltip right</button>
+                <div id="tooltip-tooltip-placement-right" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Tooltip on right<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+    </div>
+
+    <div data-flowbite-tooltip-placement-value="bottom" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base ms-3 mb-2 md:mb-0" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-tooltip-placement-bottom">Tooltip bottom</button>
+                <div id="tooltip-tooltip-placement-bottom" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Tooltip on bottom<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+    </div>
+
+    <div data-flowbite-tooltip-placement-value="left" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base ms-3 mb-2 md:mb-0" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-tooltip-placement-left">Tooltip left</button>
+                <div id="tooltip-tooltip-placement-left" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Tooltip on left<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+    </div>
+</div>

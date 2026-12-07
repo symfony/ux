@@ -1,0 +1,7 @@
+{%- set _drawer_id = inject('drawer.id') -%}
+{%- set sidebar_toggle_attrs = {
+    'data-action': 'click->flowbite-drawer#toggle'|html_attr_type('sst'),
+    'aria-controls': _drawer_id,
+} -%}
+{##- The trigger element that opens and closes the sidebar on small screens. -#}
+{%- block content %}{% endblock -%}

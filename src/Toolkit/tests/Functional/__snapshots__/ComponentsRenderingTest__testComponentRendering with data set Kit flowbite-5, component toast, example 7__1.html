@@ -1,0 +1,43 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast class="block space-y-4 max-w-sm p-3">
+        <div class="flex items-start">
+            <img src="https://flowbite.com/docs/images/illustrations/smartphone-application-features.svg" class="dark:hidden w-24 h-auto max-w-full" alt="Smartphone application features" />
+            <img src="https://flowbite.com/docs/images/illustrations/smartphone-application-features-dark.svg" class="hidden w-24 h-auto dark:block" alt="Smartphone application features" />
+            <div class="ms-4 text-sm font-normal text-body">
+                <span class="mb-1 text-base font-medium text-heading">Connect your wallet</span>
+                <div class="mb-3">Connect your wallet by clicking the bottom-right blue button.</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <twig:Button variant="secondary" size="xs" class="w-full" data-action="click->toast#close">Not now</twig:Button>
+                    <twig:Button size="xs" class="w-full">
+                        <twig:ux:icon name="flowbite:fingerprint-outline" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true" />
+                        Connect
+                    </twig:Button>
+                </div>
+            </div>
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full rounded-base items-center text-body bg-neutral-primary-soft shadow-xs border border-default block space-y-4 max-w-sm p-3" data-controller="toast"><div class="flex items-start">
+            <img src="https://flowbite.com/docs/images/illustrations/smartphone-application-features.svg" class="dark:hidden w-24 h-auto max-w-full" alt="Smartphone application features">
+            <img src="https://flowbite.com/docs/images/illustrations/smartphone-application-features-dark.svg" class="hidden w-24 h-auto dark:block" alt="Smartphone application features">
+            <div class="ms-4 text-sm font-normal text-body">
+                <span class="mb-1 text-base font-medium text-heading">Connect your wallet</span>
+                <div class="mb-3">Connect your wallet by clicking the bottom-right blue button.</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base w-full" data-action="click->toast#close">Not now</button>
+                    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-xs px-3 py-1.5 rounded-base w-full"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a28.1 28.1 0 0 1-1.091 9M7.231 4.37a8.994 8.994 0 0 1 12.88 3.73M2.958 15S3 14.577 3 12a8.95 8.95 0 0 1 1.735-5.307m12.84 3.088A6 6 0 0 1 18 12a30 30 0 0 1-.464 6.232M6 12a6 6 0 0 1 9.352-4.974M4 21a5.96 5.96 0 0 1 1.01-3.328a5.15 5.15 0 0 0 .786-1.926m8.66 2.486a14 14 0 0 1-.962 2.683M7.5 19.336C9 17.092 9 14.845 9 12a3 3 0 1 1 6 0c0 .749 0 1.521-.031 2.311M12 12c0 3 0 6-2 9"></path></svg>
+                        Connect
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

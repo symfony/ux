@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'absolute top-0 start-0 w-full h-full bg-neutral-primary/95 z-10 gap-2 flex items-center justify-center flex-col'|tailwind_classes,
+    }) }}
+>
+    {##- The state shown over the QR code, such as a loading, success or expired message. -#}
+    {%- block content %}{% endblock -%}
+</div>

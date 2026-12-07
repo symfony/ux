@@ -1,0 +1,26 @@
+{%- props
+    ## int The number of items of the carousel.
+    count,
+    ## int The position of the indicator displayed as active on initial render.
+    active = 0
+-%}
+<div
+    {{ attributes.defaults({
+        class: 'absolute z-30 flex -translate-x-1/2 bottom-5 left-1/2 space-x-3'|tailwind_classes,
+    }) }}
+>
+    {##- The indicators, one button per item by default. Each button needs the `data-carousel-target="indicator"` attribute. -#}
+    {%- block content -%}
+        {%- if count > 0 -%}
+            {%- for position in 0..(count - 1) -%}
+                <button
+                    type="button"
+                    data-carousel-target="indicator"
+                    aria-current="{{ position == active ? 'true' : 'false' }}"
+                    aria-label="Slide {{ position + 1 }}"
+                    class="{{ html_classes('w-3 h-3 rounded-base', position == active ? 'bg-white dark:bg-gray-800' : 'bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800') }}"
+                ></button>
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endblock -%}
+</div>

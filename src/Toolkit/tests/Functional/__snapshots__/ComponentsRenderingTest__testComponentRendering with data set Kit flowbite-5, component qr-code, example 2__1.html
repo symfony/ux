@@ -1,0 +1,37 @@
+<!--
+- Kit: Flowbite v5
+- Component: QR Code
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Card class="max-w-sm">
+        <a href="#">
+            <div class="rounded-base bg-brand flex justify-center items-center">
+                <twig:QrCode class="w-56 h-56">
+                    <img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code to open the app" class="size-full">
+                </twig:QrCode>
+            </div>
+        </a>
+        <a href="#">
+            <h5 class="mt-6 mb-2 text-2xl font-semibold tracking-tight text-heading">Start listening instantly</h5>
+        </a>
+        <p class="mb-6 text-body">Use your phone’s camera to scan the QR code and instantly open our app and explore trending tracks.</p>
+        <twig:Button variant="secondary" as="a" href="#">What's a QR code?</twig:Button>
+    </twig:Card>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div class="bg-neutral-primary-soft text-body block p-6 border border-default rounded-base shadow-xs max-w-sm"><a href="#">
+            <div class="rounded-base bg-brand flex justify-center items-center">
+                <div class="relative w-56 h-56"><img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code to open the app" class="size-full">
+                </div>
+            </div>
+        </a>
+        <a href="#">
+            <h5 class="mt-6 mb-2 text-2xl font-semibold tracking-tight text-heading">Start listening instantly</h5>
+        </a>
+        <p class="mb-6 text-body">Use your phone’s camera to scan the QR code and instantly open our app and explore trending tracks.</p>
+        <a class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" href="#">What's a QR code?</a>
+    </div>
+</div>

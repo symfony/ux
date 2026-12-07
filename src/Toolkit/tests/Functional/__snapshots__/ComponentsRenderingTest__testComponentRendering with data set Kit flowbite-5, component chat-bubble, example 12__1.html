@@ -1,0 +1,30 @@
+<!--
+- Kit: Flowbite v5
+- Component: Chat Bubble
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:ChatBubble>
+        <twig:ChatBubble:Avatar src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green image" />
+        <twig:ChatBubble:Bubble variant="clean">
+            <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
+            <p class="text-sm py-2 text-heading">That's awesome. I think our users will really appreciate the improvements.</p>
+            <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>
+        </twig:ChatBubble:Bubble>
+    </twig:ChatBubble>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div class="flex items-start gap-2.5"><img class="w-8 h-8 rounded-full" alt="Bonnie Green image" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg">
+
+        <div data-variant="clean" class="flex flex-col w-full max-w-[320px] leading-1.5"><div class="flex items-center space-x-1.5">
+    <span class="text-sm font-semibold text-heading">Bonnie Green</span>
+    <span class="text-sm text-body">11:46</span>
+</div>
+
+            <p class="text-sm py-2 text-heading">That's awesome. I think our users will really appreciate the improvements.</p>
+            <span class="text-sm text-body">Delivered</span>
+        </div>
+    </div>
+</div>

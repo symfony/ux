@@ -1,0 +1,18 @@
+<!--
+- Kit: Flowbite v5
+- Component: Floating Label
+- Code:
+```twig
+<div class="w-full">
+    <twig:FloatingLabel id="floating_helper" variant="filled" aria-describedby="floating_helper_text">Floating helper</twig:FloatingLabel>
+    <p id="floating_helper_text" class="mt-2.5 text-xs text-body">Remember, contributions to this topic should follow our <a href="#" class="text-fg-brand hover:underline">Community Guidelines</a>.</p>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full">
+    <div class="relative">
+    <input id="floating_helper" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer rounded-t-base border-0 border-b-2 px-2.5 pb-2.5 pt-5 bg-neutral-secondary-medium border-default-medium focus:border-brand" aria-describedby="floating_helper_text">
+    <label for="floating_helper" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-4 top-4 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-4">Floating helper</label>
+</div>
+    <p id="floating_helper_text" class="mt-2.5 text-xs text-body">Remember, contributions to this topic should follow our <a href="#" class="text-fg-brand hover:underline">Community Guidelines</a>.</p>
+</div>

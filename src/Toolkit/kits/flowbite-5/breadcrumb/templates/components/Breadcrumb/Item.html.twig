@@ -1,0 +1,37 @@
+{%- props
+    ## string|null The URL of the link, no link is rendered when it is null.
+    href = null,
+    ## boolean Whether the item is the current page, rendered as plain text when there is no link.
+    current = false,
+    ## boolean Whether the item is the first one of the trail, which renders no separator.
+    first = false
+-%}
+{##- The label of the item, or any element such as a `Dropdown`. -#}
+{%- set _breadcrumbItem_content = block('content') -%}
+{%- set _breadcrumbItem_inner -%}
+    {%- if href -%}
+        <a href="{{ href }}" class="inline-flex items-center text-sm font-medium text-body hover:text-fg-brand">{{ _breadcrumbItem_content|raw }}</a>
+    {%- elseif current -%}
+        <span class="inline-flex items-center text-sm font-medium text-body-subtle">{{ _breadcrumbItem_content|raw }}</span>
+    {%- else -%}
+        {{ _breadcrumbItem_content|raw }}
+    {%- endif -%}
+{%- endset -%}
+<li
+    aria-current="{{ current ? 'page' : 'false' }}"
+    {{ attributes.defaults({
+        class: (first ? 'inline-flex items-center' : '')|tailwind_classes,
+    }) }}
+>
+    {%- if first -%}
+        {{ _breadcrumbItem_inner }}
+    {%- else -%}
+        <div class="flex items-center space-x-1.5">
+            {##- The separator displayed before the item, a chevron that mirrors in right-to-left layouts by default. -#}
+            {%- block separator -%}
+                <twig:ux:icon name="flowbite:angle-right-outline" class="w-3.5 h-3.5 rtl:rotate-180 text-body" aria-hidden="true" />
+            {%- endblock -%}
+            {{ _breadcrumbItem_inner }}
+        </div>
+    {%- endif -%}
+</li>

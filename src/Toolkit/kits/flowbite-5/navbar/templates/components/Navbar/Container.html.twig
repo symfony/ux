@@ -1,0 +1,22 @@
+{%- props
+    ## string|null Unique identifier of the collapsible menu, set it to enable the hamburger toggle.
+    id = null,
+    ## boolean Whether the menu stays collapsed on every screen size instead of expanding from the `md` breakpoint.
+    alwaysCollapsed = false
+-%}
+{%- do provide('navbar.alwaysCollapsed', alwaysCollapsed) -%}
+<div
+    {{ attributes.defaults({
+        class: 'max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4'|tailwind_classes,
+    }) }}
+>
+    {%- if id -%}
+        <twig:Collapse id="{{ id }}" class="contents">
+            {##- The container content, typically a `Navbar:Brand`, a `Navbar:Toggle` and a `Navbar:Menu`. -#}
+            {{- block(outerBlocks.content) -}}
+        </twig:Collapse>
+    {%- else -%}
+        {##- The container content, typically a `Navbar:Brand` and some links. -#}
+        {{- block(outerBlocks.content) -}}
+    {%- endif -%}
+</div>

@@ -1,0 +1,8 @@
+<div class="relative w-full">
+    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+        <twig:ux:icon name="flowbite:search-outline" class="w-4 h-4 text-body" aria-hidden="true" />
+    </div>
+    <twig:Input type="search" class="px-3 py-2.5 ps-9" {{ ...attributes }} />
+    {##- The content displayed over the input, typically a submit or voice button. -#}
+    {%- block trailing %}{% endblock -%}
+</div>

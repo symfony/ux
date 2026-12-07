@@ -1,0 +1,23 @@
+{%- set _numberInput_variant = inject('numberInput.variant', 'default') -%}
+{%- set style = html_cva(
+    base: 'text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none',
+    variants: {
+        variant: {
+            default: 'font-medium leading-5 rounded-s-base px-3 h-10',
+            rounded: 'flex items-center justify-center rounded-full h-6 w-6',
+        },
+    },
+) -%}
+<button
+    data-number-input-target="decrement"
+    {{ attributes.defaults({
+        class: style.apply({variant: _numberInput_variant})|tailwind_classes,
+        type: 'button',
+        'aria-label': 'Decrease value',
+    }) }}
+>
+    {##- The button content, a minus icon by default. -#}
+    {%- block content -%}
+        <twig:ux:icon name="flowbite:minus-outline" class="{{ 'rounded' == _numberInput_variant ? 'w-3 h-3' : 'w-4 h-4' }} text-heading" aria-hidden="true" />
+    {%- endblock -%}
+</button>

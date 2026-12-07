@@ -1,0 +1,61 @@
+<!--
+- Kit: Flowbite v5
+- Component: Timeline
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8">
+    <twig:Timeline dir="rtl">
+        <twig:Timeline:Item class="ms-4">
+            <twig:Timeline:Point />
+            <twig:Timeline:Time>فبراير 2022</twig:Timeline:Time>
+            <twig:Timeline:Title>إطلاق النسخة الأولى</twig:Timeline:Title>
+            <twig:Timeline:Body>تم إطلاق النسخة الأولى من المنتج مع مجموعة من المكونات الجاهزة.</twig:Timeline:Body>
+        </twig:Timeline:Item>
+        <twig:Timeline:Item class="ms-4">
+            <twig:Timeline:Point />
+            <twig:Timeline:Time>مارس 2022</twig:Timeline:Time>
+            <twig:Timeline:Title>تصميم الواجهة</twig:Timeline:Title>
+            <twig:Timeline:Body>تم تصميم جميع الصفحات والمكونات أولاً في أداة التصميم.</twig:Timeline:Body>
+        </twig:Timeline:Item>
+    </twig:Timeline>
+    <twig:Timeline dir="rtl">
+        <twig:Timeline:Item class="ms-4">
+            <twig:Timeline:Point />
+            <twig:Timeline:Time>פברואר 2022</twig:Timeline:Time>
+            <twig:Timeline:Title>השקת הגרסה הראשונה</twig:Timeline:Title>
+            <twig:Timeline:Body>הגרסה הראשונה של המוצר הושקה עם מגוון רכיבים מוכנים.</twig:Timeline:Body>
+        </twig:Timeline:Item>
+        <twig:Timeline:Item class="ms-4">
+            <twig:Timeline:Point />
+            <twig:Timeline:Time>מרץ 2022</twig:Timeline:Time>
+            <twig:Timeline:Title>עיצוב הממשק</twig:Timeline:Title>
+            <twig:Timeline:Body>כל הדפים והרכיבים עוצבו קודם כול בכלי העיצוב.</twig:Timeline:Body>
+        </twig:Timeline:Item>
+    </twig:Timeline>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8">
+    <ol data-orientation="vertical" class="relative border-s border-default" dir="rtl"><li class="mb-10 last:mb-0 ms-4"><div class="absolute w-3 h-3 bg-neutral-quaternary rounded-full mt-1.5 -start-1.5 border border-buffer"></div>
+            <time class="text-sm font-normal leading-none text-body">فبراير 2022</time>
+            <h3 class="text-lg font-semibold text-heading my-2">إطلاق النسخة الأولى</h3>
+            <p class="text-base font-normal text-body">تم إطلاق النسخة الأولى من المنتج مع مجموعة من المكونات الجاهزة.</p>
+        </li>
+        <li class="mb-10 last:mb-0 ms-4"><div class="absolute w-3 h-3 bg-neutral-quaternary rounded-full mt-1.5 -start-1.5 border border-buffer"></div>
+            <time class="text-sm font-normal leading-none text-body">مارس 2022</time>
+            <h3 class="text-lg font-semibold text-heading my-2">تصميم الواجهة</h3>
+            <p class="text-base font-normal text-body">تم تصميم جميع الصفحات والمكونات أولاً في أداة التصميم.</p>
+        </li>
+    </ol>
+    <ol data-orientation="vertical" class="relative border-s border-default" dir="rtl"><li class="mb-10 last:mb-0 ms-4"><div class="absolute w-3 h-3 bg-neutral-quaternary rounded-full mt-1.5 -start-1.5 border border-buffer"></div>
+            <time class="text-sm font-normal leading-none text-body">פברואר 2022</time>
+            <h3 class="text-lg font-semibold text-heading my-2">השקת הגרסה הראשונה</h3>
+            <p class="text-base font-normal text-body">הגרסה הראשונה של המוצר הושקה עם מגוון רכיבים מוכנים.</p>
+        </li>
+        <li class="mb-10 last:mb-0 ms-4"><div class="absolute w-3 h-3 bg-neutral-quaternary rounded-full mt-1.5 -start-1.5 border border-buffer"></div>
+            <time class="text-sm font-normal leading-none text-body">מרץ 2022</time>
+            <h3 class="text-lg font-semibold text-heading my-2">עיצוב הממשק</h3>
+            <p class="text-base font-normal text-body">כל הדפים והרכיבים עוצבו קודם כול בכלי העיצוב.</p>
+        </li>
+    </ol>
+</div>

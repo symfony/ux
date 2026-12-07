@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'grid h-full max-w-lg mx-auto'|tailwind_classes,
+    }) }}
+>
+    {##- The menu items, typically several `BottomNavigation:Item` components, laid out with a `grid-cols-*` class. -#}
+    {%- block content %}{% endblock -%}
+</div>

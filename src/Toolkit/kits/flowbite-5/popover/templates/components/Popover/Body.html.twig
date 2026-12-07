@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'px-3 py-2'|tailwind_classes,
+    }) }}
+>
+    {##- The popover body. -#}
+    {%- block content %}{% endblock -%}
+</div>

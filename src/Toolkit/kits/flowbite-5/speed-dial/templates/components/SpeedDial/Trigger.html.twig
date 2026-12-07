@@ -1,0 +1,8 @@
+{%- set _speedDial_contentId = inject('speedDial.contentId') -%}
+{%- set speed_dial_trigger_attrs = {
+    'data-speed-dial-target': 'trigger',
+    'aria-controls': _speedDial_contentId,
+    'aria-expanded': 'false',
+} -%}
+{##- The trigger element (e.g., a `button`) that shows the actions menu. -#}
+{%- block content %}{% endblock -%}

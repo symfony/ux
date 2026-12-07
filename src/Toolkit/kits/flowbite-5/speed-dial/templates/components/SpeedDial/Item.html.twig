@@ -1,0 +1,10 @@
+<li>
+    <a
+        {{ attributes.defaults({
+            class: 'inline-flex items-center w-full p-2 hover:bg-neutral-tertiary-medium hover:text-heading rounded'|tailwind_classes,
+        }) }}
+    >
+        {##- The item content, typically an icon and a label. -#}
+        {%- block content %}{% endblock -%}
+    </a>
+</li>

@@ -1,0 +1,77 @@
+<!--
+- Kit: Flowbite v5
+- Component: Number Input
+- Code:
+```twig
+<form class="max-w-xs mx-auto">
+    <twig:Label for="advanced-bedrooms-input" class="sr-only">Choose bedrooms number:</twig:Label>
+    <twig:NumberInput min="1" max="5" class="mb-2">
+        <twig:NumberInput:Decrement />
+        <twig:NumberInput:Input id="advanced-bedrooms-input" class="text-heading block pb-6 text-xs" value="2" required />
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <twig:ux:icon name="flowbite:bed-outline" class="w-3 h-3 text-body-subtle" aria-hidden="true" />
+            <span>Bedrooms</span>
+        </div>
+        <twig:NumberInput:Increment />
+    </twig:NumberInput>
+    <twig:Label for="advanced-nights-input" class="sr-only">Choose number of nights:</twig:Label>
+    <twig:NumberInput min="1" max="30" class="mb-2">
+        <twig:NumberInput:Decrement />
+        <twig:NumberInput:Input id="advanced-nights-input" class="text-heading block pb-6 text-xs" value="7" required />
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <twig:ux:icon name="flowbite:calendar-month-outline" class="w-3 h-3 text-body-subtle" aria-hidden="true" />
+            <span>Night stays</span>
+        </div>
+        <twig:NumberInput:Increment />
+    </twig:NumberInput>
+    <twig:Label for="advanced-guests-input" class="sr-only">Choose guests:</twig:Label>
+    <twig:NumberInput min="1" max="5">
+        <twig:NumberInput:Decrement />
+        <twig:NumberInput:Input id="advanced-guests-input" class="text-heading block pb-6 text-xs" value="3" required />
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <twig:ux:icon name="flowbite:users-group-outline" class="w-3 h-3 text-body-subtle" aria-hidden="true" />
+            <span>Guests</span>
+        </div>
+        <twig:NumberInput:Increment />
+    </twig:NumberInput>
+</form>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<form class="max-w-xs mx-auto">
+    <label class="block text-sm font-medium text-heading sr-only" for="advanced-bedrooms-input">Choose bedrooms number:</label>
+    <div data-number-input-min-value="1" data-number-input-max-value="5" class="relative flex items-center mb-2" data-controller="number-input"><button data-number-input-target="decrement" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-s-base px-3 h-10" type="button" aria-label="Decrease value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg></button>
+
+        <input data-number-input-target="input" class="border-x-0 h-10 text-center w-full bg-neutral-secondary-medium border-default-medium py-2.5 placeholder:text-body text-heading block pb-6 text-xs" type="text" id="advanced-bedrooms-input" value="2" required="">
+
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 text-body-subtle" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 17v2M12 5.5V10m-6 7v2m15-2v-4a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v4zm-2-7V8a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2z"></path></svg>
+            <span>Bedrooms</span>
+        </div>
+        <button data-number-input-target="increment" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-e-base px-3 h-10" type="button" aria-label="Increase value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg></button>
+
+    </div>
+    <label class="block text-sm font-medium text-heading sr-only" for="advanced-nights-input">Choose number of nights:</label>
+    <div data-number-input-min-value="1" data-number-input-max-value="30" class="relative flex items-center mb-2" data-controller="number-input"><button data-number-input-target="decrement" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-s-base px-3 h-10" type="button" aria-label="Decrease value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg></button>
+
+        <input data-number-input-target="input" class="border-x-0 h-10 text-center w-full bg-neutral-secondary-medium border-default-medium py-2.5 placeholder:text-body text-heading block pb-6 text-xs" type="text" id="advanced-nights-input" value="7" required="">
+
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 text-body-subtle" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1m3-7h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16zm-8 4h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16z"></path></svg>
+            <span>Night stays</span>
+        </div>
+        <button data-number-input-target="increment" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-e-base px-3 h-10" type="button" aria-label="Increase value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg></button>
+
+    </div>
+    <label class="block text-sm font-medium text-heading sr-only" for="advanced-guests-input">Choose guests:</label>
+    <div data-number-input-min-value="1" data-number-input-max-value="5" class="relative flex items-center" data-controller="number-input"><button data-number-input-target="decrement" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-s-base px-3 h-10" type="button" aria-label="Decrease value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg></button>
+
+        <input data-number-input-target="input" class="border-x-0 h-10 text-center w-full bg-neutral-secondary-medium border-default-medium py-2.5 placeholder:text-body text-heading block pb-6 text-xs" type="text" id="advanced-guests-input" value="3" required="">
+
+        <div class="absolute bottom-1 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center text-xs text-body space-x-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 text-body-subtle" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4.5 17H4a1 1 0 0 1-1-1a3 3 0 0 1 3-3h1m0-3.05A2.5 2.5 0 1 1 9 5.5M19.5 17h.5a1 1 0 0 0 1-1a3 3 0 0 0-3-3h-1m0-3.05a2.5 2.5 0 1 0-2-4.45m.5 13.5h-7a1 1 0 0 1-1-1a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3a1 1 0 0 1-1 1Zm-1-9.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Z"></path></svg>
+            <span>Guests</span>
+        </div>
+        <button data-number-input-target="increment" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-e-base px-3 h-10" type="button" aria-label="Increase value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg></button>
+
+    </div>
+</form>

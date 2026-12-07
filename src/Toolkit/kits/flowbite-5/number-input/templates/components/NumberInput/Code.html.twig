@@ -1,0 +1,9 @@
+<div
+    {{ attributes.defaults({
+        class: 'flex space-x-2'|tailwind_classes,
+        'data-controller': 'number-input-code',
+    }) }}
+>
+    {##- The code digits, several `NumberInput:Digit` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

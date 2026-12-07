@@ -1,0 +1,8 @@
+<ul
+    {{ attributes.defaults({
+        class: 'flex flex-wrap items-center text-sm font-medium text-body'|tailwind_classes,
+    }) }}
+>
+    {##- The list of `Footer:Link` elements. -#}
+    {%- block content %}{% endblock -%}
+</ul>

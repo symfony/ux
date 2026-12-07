@@ -1,0 +1,110 @@
+<!--
+- Kit: Flowbite v5
+- Component: Chat Bubble
+- Code:
+```twig
+<div class="flex items-start justify-center" style="min-height: 380px">
+    <twig:ChatBubble>
+        <twig:ChatBubble:Avatar src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green image" />
+        <twig:ChatBubble:Bubble class="gap-2.5">
+            <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
+            <div class="flex items-center space-x-1.5">
+                <button type="button" class="inline-flex self-center items-center text-body hover:text-heading">
+                    <twig:ux:icon name="flowbite:circle-pause-outline" class="w-6 h-6" aria-hidden="true" />
+                    <span class="sr-only">Pause voice note</span>
+                </button>
+                <twig:ChatBubble:Waveform />
+                <span class="inline-flex self-center items-center text-sm font-medium text-heading">3:42</span>
+            </div>
+            <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>
+        </twig:ChatBubble:Bubble>
+        <twig:ChatBubble:Menu id="menu-voice" class="shrink-0">
+            <twig:Dropdown:Item href="#">Reply</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Forward</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Copy</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Report</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Delete</twig:Dropdown:Item>
+        </twig:ChatBubble:Menu>
+    </twig:ChatBubble>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex items-start justify-center" style="min-height: 380px">
+    <div class="flex items-start gap-2.5"><img class="w-8 h-8 rounded-full" alt="Bonnie Green image" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg">
+
+        <div data-variant="default" class="flex flex-col w-full max-w-[320px] leading-1.5 p-4 bg-neutral-secondary-soft rounded-e-base rounded-es-base gap-2.5"><div class="flex items-center space-x-1.5">
+    <span class="text-sm font-semibold text-heading">Bonnie Green</span>
+    <span class="text-sm text-body">11:46</span>
+</div>
+
+            <div class="flex items-center space-x-1.5">
+                <button type="button" class="inline-flex self-center items-center text-body hover:text-heading">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    <span class="sr-only">Pause voice note</span>
+                </button>
+                <svg aria-hidden="true" viewBox="0 0 185 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-[145px] md:w-[185px] md:h-[40px] text-fg-brand">
+    <rect y="17" width="3" height="6" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="7" y="15.5" width="3" height="9" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="21" y="6.5" width="3" height="27" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="14" y="6.5" width="3" height="27" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="28" y="3" width="3" height="34" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="35" y="3" width="3" height="34" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="42" y="5.5" width="3" height="29" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="49" y="10" width="3" height="20" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="56" y="13.5" width="3" height="13" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="63" y="16" width="3" height="8" rx="1.5" fill="#6B7280" class="dark:fill-white"></rect>
+    <rect x="70" y="12.5" width="3" height="15" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="77" y="3" width="3" height="34" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="84" y="3" width="3" height="34" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="91" y="0.5" width="3" height="39" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="98" y="0.5" width="3" height="39" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="105" y="2" width="3" height="36" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="112" y="6.5" width="3" height="27" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="119" y="9" width="3" height="22" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="126" y="11.5" width="3" height="17" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="133" y="2" width="3" height="36" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="140" y="2" width="3" height="36" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="147" y="7" width="3" height="26" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="154" y="9" width="3" height="22" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="161" y="9" width="3" height="22" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="168" y="13.5" width="3" height="13" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="175" y="16" width="3" height="8" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="182" y="17.5" width="3" height="5" rx="1.5" fill="#E5E7EB" class="dark:fill-quaternary"></rect>
+    <rect x="66" y="16" width="8" height="8" rx="4" fill="currentColor"></rect>
+</svg>
+
+                <span class="inline-flex self-center items-center text-sm font-medium text-heading">3:42</span>
+            </div>
+            <span class="text-sm text-body">Delivered</span>
+        </div>
+        <div data-dropdown-placement-value="bottom-start" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-menu-voice-trigger" aria-expanded="false" aria-controls="dropdown-menu-voice" class="inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M12 6h.01M12 12h.01M12 18h.01"></path></svg>
+            <span class="sr-only">More actions</span>
+        </button>
+        
+<div id="dropdown-menu-voice" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-menu-voice-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-40 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Reply</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Forward</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Copy</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Report</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Delete</a>
+</li>
+        </ul>
+    </div>
+</div>
+    </div>
+</div>

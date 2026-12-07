@@ -1,0 +1,41 @@
+{%- set _drawer_id = inject('drawer.id') -%}
+{%- set _drawer_title_id = inject('drawer.titleId') -%}
+{%- set _drawer_placement = inject('drawer.placement', 'left') -%}
+{%- set _drawer_open = inject('drawer.open', false) -%}
+{%- set _drawer_edge = inject('drawer.edge', false) -%}
+{%- set _drawer_edgeOffset = inject('drawer.edgeOffset', '') -%}
+{%- set style = html_cva(
+    base: 'fixed z-40 p-4 overflow-y-auto transition-transform bg-neutral-primary-soft',
+    variants: {
+        placement: {
+            left: 'top-0 left-0 h-screen w-80 border-e border-default',
+            right: 'top-0 right-0 h-screen w-80 border-s border-default',
+            top: 'top-0 left-0 right-0 w-full border-b border-default',
+            bottom: 'bottom-0 left-0 right-0 w-full border-t border-default',
+        },
+        position: {
+            open: 'transform-none',
+            closed_left: '-translate-x-full',
+            closed_right: 'translate-x-full',
+            closed_top: '-translate-y-full',
+            closed_bottom: 'translate-y-full',
+            closed_edge: 'translate-y-full',
+        },
+    },
+) -%}
+{%- set _drawer_position = _drawer_open ? 'open' : (_drawer_edge ? 'closed_edge' : 'closed_' ~ _drawer_placement) -%}
+<div
+    id="{{ _drawer_id }}"
+    role="dialog"
+    tabindex="-1"
+    aria-labelledby="{{ _drawer_title_id }}"
+    aria-hidden="{{ _drawer_open ? 'false' : 'true' }}"
+    aria-modal="{{ _drawer_open ? 'true' : 'false' }}"
+    data-flowbite-drawer-target="panel"
+    {{ attributes.defaults({
+        class: (style.apply({placement: _drawer_placement, position: _drawer_position}) ~ (_drawer_edge and not _drawer_open ? ' ' ~ _drawer_edgeOffset : ''))|tailwind_classes,
+    }) }}
+>
+    {##- The drawer panel content, typically includes `Drawer:Header`. -#}
+    {%- block content %}{% endblock -%}
+</div>

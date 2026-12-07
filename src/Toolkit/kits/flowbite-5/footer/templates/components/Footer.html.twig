@@ -1,0 +1,8 @@
+<footer
+    {{ attributes.defaults({
+        class: 'bg-neutral-primary-soft'|tailwind_classes,
+    }) }}
+>
+    {##- The footer content, typically includes `Footer:Copyright` and `Footer:Links`. -#}
+    {%- block content %}{% endblock -%}
+</footer>

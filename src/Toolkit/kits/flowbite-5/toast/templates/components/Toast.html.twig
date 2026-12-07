@@ -1,0 +1,24 @@
+{%- props
+    ## 'default'|'danger'|'warning' The visual style variant.
+    variant = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'w-full max-w-xs p-4 rounded-base',
+    variants: {
+        variant: {
+            default: 'flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default',
+            danger: 'text-sm text-fg-danger-strong bg-danger-soft border border-danger-subtle',
+            warning: 'text-sm text-fg-warning bg-warning-soft border border-warning-subtle',
+        },
+    },
+) -%}
+<div
+    role="alert"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+        'data-controller': 'toast',
+    }) }}
+>
+    {##- The toast content, typically includes an icon, a message, actions and `Toast:Close`. -#}
+    {%- block content %}{% endblock -%}
+</div>

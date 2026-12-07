@@ -1,0 +1,20 @@
+{%- props
+    ## 'sm'|'default'|'lg' The range size.
+    size = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer',
+    variants: {
+        size: {
+            sm: 'h-1 range-sm',
+            default: 'h-2',
+            lg: 'h-3 range-lg',
+        },
+    },
+) -%}
+<input
+    type="range"
+    {{ attributes.defaults({
+        class: style.apply({size: size})|tailwind_classes,
+    }) }}
+>

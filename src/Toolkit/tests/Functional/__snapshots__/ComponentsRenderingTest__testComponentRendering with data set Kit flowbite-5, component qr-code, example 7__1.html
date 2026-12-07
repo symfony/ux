@@ -1,0 +1,35 @@
+<!--
+- Kit: Flowbite v5
+- Component: QR Code
+- Code:
+```twig
+<div class="flex w-full flex-col items-center gap-8">
+    <twig:QrCode dir="rtl">
+        <twig:QrCode:Overlay>
+            <twig:ux:icon name="flowbite:check-circle-outline" class="w-6 h-6 text-fg-success" aria-hidden="true" />
+            <span class="font-medium text-heading text-sm">تم المسح</span>
+        </twig:QrCode:Overlay>
+        <img src="https://flowbite.com/docs/images/qr-code.svg" alt="رمز الاستجابة السريعة" class="size-full">
+    </twig:QrCode>
+    <twig:QrCode dir="rtl">
+        <twig:QrCode:Overlay>
+            <twig:ux:icon name="flowbite:check-circle-outline" class="w-6 h-6 text-fg-success" aria-hidden="true" />
+            <span class="font-medium text-heading text-sm">נסרק</span>
+        </twig:QrCode:Overlay>
+        <img src="https://flowbite.com/docs/images/qr-code.svg" alt="קוד QR" class="size-full">
+    </twig:QrCode>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col items-center gap-8">
+    <div class="relative w-48 h-48" dir="rtl"><div class="absolute top-0 start-0 w-full h-full bg-neutral-primary/95 z-10 gap-2 flex items-center justify-center flex-col"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-fg-success" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.5 11.5L11 14l4-4m6 2a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+            <span class="font-medium text-heading text-sm">تم المسح</span>
+        </div>
+        <img src="https://flowbite.com/docs/images/qr-code.svg" alt="رمز الاستجابة السريعة" class="size-full">
+    </div>
+    <div class="relative w-48 h-48" dir="rtl"><div class="absolute top-0 start-0 w-full h-full bg-neutral-primary/95 z-10 gap-2 flex items-center justify-center flex-col"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-fg-success" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.5 11.5L11 14l4-4m6 2a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+            <span class="font-medium text-heading text-sm">נסרק</span>
+        </div>
+        <img src="https://flowbite.com/docs/images/qr-code.svg" alt="קוד QR" class="size-full">
+    </div>
+</div>

@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'py-8 px-4 mx-auto max-w-screen-xl lg:py-16'|tailwind_classes,
+    }) }}
+>
+    {##- The jumbotron body, typically includes `Jumbotron:Title`, `Jumbotron:Description` and `Jumbotron:Actions`. -#}
+    {%- block content %}{% endblock -%}
+</div>

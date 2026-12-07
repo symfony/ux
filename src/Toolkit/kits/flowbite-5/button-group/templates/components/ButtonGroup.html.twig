@@ -1,0 +1,24 @@
+{%- props
+    ## 'horizontal'|'vertical' The layout direction of the button group.
+    orientation = 'horizontal'
+-%}
+{%- set style = html_cva(
+    base: 'inline-flex rounded-base shadow-xs [&>*]:rounded-none',
+    variants: {
+        orientation: {
+            horizontal: '-space-x-px [&>*:first-child]:rounded-s-base [&>*:last-child]:rounded-e-base',
+            vertical: 'flex-col -space-y-px [&>*:first-child]:rounded-t-base [&>*:last-child]:rounded-b-base',
+        },
+    },
+) -%}
+
+<div
+    role="group"
+    data-orientation="{{ orientation }}"
+    {{ attributes.defaults({
+        class: style.apply({orientation: orientation})|tailwind_classes,
+    }) }}
+>
+    {##- The grouped buttons and/or separators. -#}
+    {%- block content %}{% endblock -%}
+</div>

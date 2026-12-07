@@ -1,0 +1,17 @@
+{%- set _timeline_orientation = inject('timeline.orientation', 'vertical') -%}
+{%- set style = html_cva(
+    variants: {
+        orientation: {
+            vertical: 'mb-10 ms-6 last:mb-0',
+            horizontal: 'relative mb-6 sm:mb-0',
+        },
+    },
+) -%}
+<li
+    {{ attributes.defaults({
+        class: style.apply({orientation: _timeline_orientation})|tailwind_classes,
+    }) }}
+>
+    {##- The item content, typically `Timeline:Point`, `Timeline:Time`, `Timeline:Title` and `Timeline:Body`. -#}
+    {%- block content %}{% endblock -%}
+</li>

@@ -1,0 +1,83 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div style="min-height: 256px">
+    <twig:BottomNavigation class="max-w-lg -translate-x-1/2 border rounded-full bottom-4 left-1/2">
+        <twig:BottomNavigation:Menu class="grid-cols-5">
+            <twig:Tooltip id="application-home">
+                <twig:Tooltip:Trigger>
+                    <twig:BottomNavigation:Item icon="flowbite:home-outline" labelHidden class="rounded-s-full" {{ ...tooltip_trigger_attrs }}>Home</twig:BottomNavigation:Item>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Home</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="application-wallet">
+                <twig:Tooltip:Trigger>
+                    <twig:BottomNavigation:Item icon="flowbite:wallet-outline" labelHidden {{ ...tooltip_trigger_attrs }}>Wallet</twig:BottomNavigation:Item>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Wallet</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <div class="flex items-center justify-center">
+                <twig:Tooltip id="application-new">
+                    <twig:Tooltip:Trigger>
+                        <twig:Button size="icon-xs" shape="pill" {{ ...tooltip_trigger_attrs }}>
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-6 h-6" aria-hidden="true" />
+                            <span class="sr-only">New item</span>
+                        </twig:Button>
+                    </twig:Tooltip:Trigger>
+                    <twig:Tooltip:Content>Create new item</twig:Tooltip:Content>
+                </twig:Tooltip>
+            </div>
+            <twig:Tooltip id="application-settings">
+                <twig:Tooltip:Trigger>
+                    <twig:BottomNavigation:Item icon="flowbite:adjustments-vertical-outline" labelHidden {{ ...tooltip_trigger_attrs }}>Settings</twig:BottomNavigation:Item>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Settings</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="application-profile">
+                <twig:Tooltip:Trigger>
+                    <twig:BottomNavigation:Item icon="flowbite:user-circle-outline" labelHidden class="rounded-e-full" {{ ...tooltip_trigger_attrs }}>Profile</twig:BottomNavigation:Item>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Profile</twig:Tooltip:Content>
+            </twig:Tooltip>
+        </twig:BottomNavigation:Menu>
+    </twig:BottomNavigation>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 256px">
+    <div class="fixed z-50 w-full h-16 bg-neutral-primary-soft border-default max-w-lg -translate-x-1/2 border rounded-full bottom-4 left-1/2"><div class="grid h-full max-w-lg mx-auto grid-cols-5"><div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group rounded-s-full" type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-application-home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l8-8l8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path></svg>
+    <span class="sr-only">Home</span>
+</button>
+                                <div id="tooltip-application-home" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Home<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-application-wallet">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8H5m12 0a1 1 0 0 1 1 1v2.6M17 8l-4-4M5 8a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.6M5 8l4-4l4 4m6 4h-4a2 2 0 1 0 0 4h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path></svg>
+    <span class="sr-only">Wallet</span>
+</button>
+                                <div id="tooltip-application-wallet" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Wallet<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div class="flex items-center justify-center">
+                <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium w-8 h-8 rounded-full" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-application-new"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                            <span class="sr-only">New item</span>
+                        </button>
+                                        <div id="tooltip-application-new" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Create new item<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                </div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-application-settings">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2"></path></svg>
+    <span class="sr-only">Settings</span>
+</button>
+                                <div id="tooltip-application-settings" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Settings<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group rounded-e-full" type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-application-profile">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18m0 0a8.95 8.95 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.95 8.95 0 0 0 12 21m3-11a3 3 0 1 1-6 0a3 3 0 0 1 6 0"></path></svg>
+    <span class="sr-only">Profile</span>
+</button>
+                                <div id="tooltip-application-profile" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Profile<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+        </div>
+    </div>
+</div>

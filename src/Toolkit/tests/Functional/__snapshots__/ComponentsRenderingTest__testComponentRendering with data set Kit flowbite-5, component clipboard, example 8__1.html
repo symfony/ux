@@ -1,0 +1,84 @@
+<!--
+- Kit: Flowbite v5
+- Component: Clipboard
+- Code:
+```twig
+<div class="bg-neutral-primary flex justify-center items-center h-full" style="min-height: 580px">
+    <twig:Modal id="course-modal">
+        <twig:Modal:Trigger>
+            <twig:Button variant="secondary" {{ ...modal_trigger_attrs }}>
+                <twig:ux:icon name="flowbite:share-nodes-outline" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true" />
+                Share course
+            </twig:Button>
+        </twig:Modal:Trigger>
+        <twig:Modal:Content class="w-full max-w-lg">
+            <twig:Modal:Header>
+                <twig:Modal:Title>Share course</twig:Modal:Title>
+            </twig:Modal:Header>
+            <twig:Modal:Body>
+                <twig:Label for="course-url" class="mb-2.5">Share the course link below with your friends:</twig:Label>
+                <twig:Clipboard id="course-url" class="relative mb-4">
+                    <twig:Clipboard:Target>
+                        <twig:Input {{ ...clipboard_target_attrs }} type="text" class="col-span-6 text-body px-3 py-2.5" value="https://flowbite.com/docs/components/alerts/" disabled readonly />
+                    </twig:Clipboard:Target>
+                    <twig:Tooltip id="course-url">
+                        <twig:Tooltip:Trigger>
+                            <twig:Clipboard:Trigger>
+                                <button type="button" {{ html_attr(tooltip_trigger_attrs) }} {{ html_attr(clipboard_trigger_attrs) }} class="absolute end-1.5 top-1/2 -translate-y-1/2 text-body bg-neutral-secondary-medium hover:bg-neutral-quaternary hover:text-heading rounded p-2 inline-flex items-center justify-center">
+                                    <twig:Clipboard:Default>
+                                        <twig:ux:icon name="flowbite:clipboard-outline" class="w-4 h-4" aria-hidden="true" />
+                                        <span class="sr-only">Copy course link</span>
+                                    </twig:Clipboard:Default>
+                                    <twig:Clipboard:Success>
+                                        <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-4 h-4 text-fg-brand" aria-hidden="true" />
+                                        <span class="sr-only">Copied!</span>
+                                    </twig:Clipboard:Success>
+                                </button>
+                            </twig:Clipboard:Trigger>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>
+                            <twig:Clipboard:Default>Copy to clipboard</twig:Clipboard:Default>
+                            <twig:Clipboard:Success>Copied!</twig:Clipboard:Success>
+                        </twig:Tooltip:Content>
+                    </twig:Tooltip>
+                </twig:Clipboard>
+                <twig:Modal:Close>
+                    <twig:Button variant="secondary" {{ ...modal_close_attrs }}>Close</twig:Button>
+                </twig:Modal:Close>
+            </twig:Modal:Body>
+        </twig:Modal:Content>
+    </twig:Modal>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="bg-neutral-primary flex justify-center items-center h-full" style="min-height: 580px">
+    <div data-flowbite-modal-open-value="false" data-controller="flowbite-modal">
+    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-modal#open" data-flowbite-modal-target="trigger" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M7.926 10.898L15 7.727m-7.074 5.39L15 16.29M8 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm12 5.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm0-11a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Z"></path></svg>
+                Share course
+            </button>
+                <dialog id="modal-course-modal" aria-labelledby="modal-course-modal-title" tabindex="-1" aria-hidden="true" class="relative bg-neutral-primary-soft text-body border border-default rounded-base shadow-sm p-4 md:p-6 m-auto z-50 backdrop:transition-discrete backdrop:duration-150 open:backdrop:bg-dark-backdrop/70 w-full max-w-lg" data-flowbite-modal-target="modal" data-action="keydown.esc->flowbite-modal#close:prevent click->flowbite-modal#closeOnClickOutside"><header class="flex items-center justify-between border-b border-default pb-4 md:pb-5"><h3 id="modal-course-modal-title" class="text-lg font-medium text-heading">Share course</h3>
+            </header>
+            <div class="space-y-4 md:space-y-6 py-4 md:py-6"><label class="block text-sm font-medium text-heading mb-2.5" for="course-url">Share the course link below with your friends:</label>
+                <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="relative mb-4"><input class="bg-neutral-secondary-medium border border-default-medium text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong col-span-6 text-body px-3 py-2.5" id="course-url" data-clipboard-target="source" type="text" value="https://flowbite.com/docs/components/alerts/" disabled="" readonly="">
+
+                                        <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-course-url" data-clipboard-target="trigger" class="absolute end-1.5 top-1/2 -translate-y-1/2 text-body bg-neutral-secondary-medium hover:bg-neutral-quaternary hover:text-heading rounded p-2 inline-flex items-center justify-center">
+                                    <span data-clipboard-target="default"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3z"></path></svg>
+                                        <span class="sr-only">Copy course link</span>
+                                    </span>
+                                    <span data-clipboard-target="success" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+                                        <span class="sr-only">Copied!</span>
+                                    </span>
+                                </button>
+                                                                            <div id="tooltip-course-url" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark"><span data-clipboard-target="default">Copy to clipboard</span>
+                            <span data-clipboard-target="success" class="hidden">Copied!</span>
+                        <div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                </div>
+                <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-modal#close">Close</button>
+                            </div>
+                <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none text-heading bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-8 h-8 rounded-base absolute top-4 right-4" type="button" data-action="click->flowbite-modal#close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+            <span class="sr-only">Close</span>
+        </button>
+    </dialog>
+    </div>
+</div>

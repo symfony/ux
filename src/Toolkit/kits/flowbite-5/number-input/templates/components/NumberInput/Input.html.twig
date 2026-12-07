@@ -1,0 +1,16 @@
+{%- set _numberInput_variant = inject('numberInput.variant', 'default') -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: 'border-x-0 h-10 placeholder:text-heading text-center w-full bg-neutral-secondary-medium border-default-medium py-2.5 placeholder:text-body',
+            rounded: 'shrink-0 text-heading border-0 bg-transparent text-sm font-normal focus:outline-none focus:ring-0 max-w-[2.5rem] text-center',
+        },
+    },
+) -%}
+<input
+    data-number-input-target="input"
+    {{ attributes.defaults({
+        class: style.apply({variant: _numberInput_variant})|tailwind_classes,
+        type: 'text',
+    }) }}
+>

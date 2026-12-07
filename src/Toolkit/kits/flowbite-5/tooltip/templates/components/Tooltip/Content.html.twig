@@ -1,0 +1,29 @@
+{%- props
+    ## boolean Whether the tooltip displays an arrow pointing to its trigger.
+    arrow = true
+-%}
+{%- set _tooltip_contentId = inject('tooltip.contentId') -%}
+{%- set _tooltip_variant = inject('tooltip.variant', 'dark') -%}
+{%- set style = html_cva(
+    base: 'absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip',
+    variants: {
+        variant: {
+            dark: 'text-white bg-dark',
+            light: 'text-heading bg-neutral-primary-medium border border-default',
+        },
+    },
+) -%}
+<div
+    id="{{ _tooltip_contentId }}"
+    role="tooltip"
+    data-flowbite-tooltip-target="content"
+    {{ attributes.defaults({
+        class: style.apply({variant: _tooltip_variant})|tailwind_classes,
+    }) }}
+>
+    {##- The tooltip text. -#}
+    {%- block content %}{% endblock -%}
+    {%- if arrow -%}
+        <div class="tooltip-arrow" data-popper-arrow></div>
+    {%- endif -%}
+</div>

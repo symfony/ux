@@ -1,0 +1,323 @@
+<!--
+- Kit: Flowbite v5
+- Component: Timepicker
+- Code:
+```twig
+{% set days = {monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thu', friday: 'Fri'} %}
+<div style="min-height: 880px">
+    <twig:Drawer id="timepicker">
+        <div class="text-center">
+            <twig:Drawer:Trigger>
+                <twig:Button {{ ...drawer_trigger_attrs }}>Set time schedule</twig:Button>
+            </twig:Drawer:Trigger>
+        </div>
+        <twig:Drawer:Content class="w-96 border-e-0">
+            <twig:Drawer:Header>
+                <twig:Drawer:Title>
+                    <twig:ux:icon name="flowbite:clock-outline" class="w-5 h-5 me-1.5" aria-hidden="true" />
+                    Time schedule
+                </twig:Drawer:Title>
+                <twig:Drawer:Close>
+                    <button type="button" {{ html_attr(drawer_close_attrs) }} class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <twig:ux:icon name="flowbite:close-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                </twig:Drawer:Close>
+            </twig:Drawer:Header>
+            <form>
+                <div class="rounded-lg border border-default-medium bg-neutral-secondary-medium p-4 mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-heading text-base font-medium">Business hours</span>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" value="" class="sr-only peer">
+                            <div class="relative w-9 h-5 bg-neutral-quaternary peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-soft dark:peer-focus:ring-brand-soft rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-buffer after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
+                            <span class="sr-only select-none">Business hours</span>
+                        </label>
+                    </div>
+                    <p class="text-sm text-body font-normal">Enable or disable business working hours for all weekly working days</p>
+                </div>
+                <div class="pb-6 mb-6 border-b border-default">
+                    <twig:Label for="timezone" class="mb-2.5">Select a timezone</twig:Label>
+                    <twig:Select id="timezone">
+                        <option selected value>Choose a timezone</option>
+                        <option value="America/New_York">EST (Eastern Standard Time) - GMT-5 (New York)</option>
+                        <option value="America/Los_Angeles">PST (Pacific Standard Time) - GMT-8 (Los Angeles)</option>
+                        <option value="Europe/London">GMT (Greenwich Mean Time) - GMT+0 (London)</option>
+                        <option value="Europe/Paris">CET (Central European Time) - GMT+1 (Paris)</option>
+                        <option value="Asia/Tokyo">JST (Japan Standard Time) - GMT+9 (Tokyo)</option>
+                        <option value="Australia/Sydney">AEDT (Australian Eastern Daylight Time) - GMT+11 (Sydney)</option>
+                        <option value="Canada/Mountain">MST (Mountain Standard Time) - GMT-7 (Canada)</option>
+                        <option value="Canada/Central">CST (Central Standard Time) - GMT-6 (Canada)</option>
+                        <option value="Canada/Eastern">EST (Eastern Standard Time) - GMT-5 (Canada)</option>
+                        <option value="Europe/Berlin">CET (Central European Time) - GMT+1 (Berlin)</option>
+                        <option value="Asia/Dubai">GST (Gulf Standard Time) - GMT+4 (Dubai)</option>
+                        <option value="Asia/Singapore">SGT (Singapore Standard Time) - GMT+8 (Singapore)</option>
+                    </twig:Select>
+                </div>
+                {% for day, label in days %}
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <twig:Checkbox id="{{ day }}" name="days" value="{{ day }}" checked="{{ day in ['monday', 'wednesday'] }}" />
+                                <twig:Label for="{{ day }}" class="ms-2">{{ label }}</twig:Label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <twig:Label for="start-time-{{ day }}" class="sr-only">Start time:</twig:Label>
+                                <twig:Timepicker id="start-time-{{ day }}" name="start-time-{{ day }}" min="09:00" max="18:00" value="00:00" required />
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <twig:Label for="end-time-{{ day }}" class="sr-only">End time:</twig:Label>
+                                <twig:Timepicker id="end-time-{{ day }}" name="end-time-{{ day }}" min="09:00" max="18:00" value="00:00" required />
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <twig:ux:icon name="flowbite:trash-bin-outline" class="w-5 h-5" aria-hidden="true" />
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                <twig:Button variant="secondary" type="button" class="w-full">
+                    <twig:ux:icon name="flowbite:plus-outline" class="w-4 h-4 me-1" aria-hidden="true" />
+                    Add interval
+                </twig:Button>
+                <div class="grid grid-cols-2 gap-4 bottom-4 left-0 w-full md:px-4 md:absolute">
+                    <twig:Drawer:Close>
+                        <twig:Button variant="secondary" type="button" {{ ...drawer_close_attrs }}>Close</twig:Button>
+                    </twig:Drawer:Close>
+                    <twig:Button type="submit">Save all</twig:Button>
+                </div>
+            </form>
+        </twig:Drawer:Content>
+    </twig:Drawer>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 880px">
+    <div data-flowbite-drawer-placement-value="left" data-flowbite-drawer-open-value="false" data-flowbite-drawer-backdrop-value="true" data-flowbite-drawer-body-scrolling-value="false" data-flowbite-drawer-edge-value="false" data-flowbite-drawer-edge-offset-value="bottom-[60px]" class="contents" data-controller="flowbite-drawer"><div class="text-center">
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-drawer#show" aria-controls="drawer-timepicker">Set time schedule</button>
+                    </div>
+        <div id="drawer-timepicker" role="dialog" tabindex="-1" aria-labelledby="drawer-timepicker-title" aria-hidden="true" aria-modal="false" data-flowbite-drawer-target="panel" class="fixed z-40 p-4 overflow-y-auto transition-transform bg-neutral-primary-soft top-0 left-0 h-screen border-default -translate-x-full w-96 border-e-0"><div class="border-b border-default pb-4 mb-5 flex items-center"><h5 id="drawer-timepicker-title" class="inline-flex items-center text-lg font-medium text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    Time schedule
+                </h5>
+                <button type="button" data-action="click->flowbite-drawer#hide" aria-controls="drawer-timepicker" class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                            </div>
+            <form>
+                <div class="rounded-lg border border-default-medium bg-neutral-secondary-medium p-4 mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-heading text-base font-medium">Business hours</span>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" value="" class="sr-only peer">
+                            <div class="relative w-9 h-5 bg-neutral-quaternary peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-soft dark:peer-focus:ring-brand-soft rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-buffer after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand"></div>
+                            <span class="sr-only select-none">Business hours</span>
+                        </label>
+                    </div>
+                    <p class="text-sm text-body font-normal">Enable or disable business working hours for all weekly working days</p>
+                </div>
+                <div class="pb-6 mb-6 border-b border-default">
+                    <label class="block text-sm font-medium text-heading mb-2.5" for="timezone">Select a timezone</label>
+                    <select class="block w-full px-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand shadow-xs placeholder:text-body disabled:text-fg-disabled" id="timezone"><option selected="" value="">Choose a timezone</option>
+                        <option value="America/New_York">EST (Eastern Standard Time) - GMT-5 (New York)</option>
+                        <option value="America/Los_Angeles">PST (Pacific Standard Time) - GMT-8 (Los Angeles)</option>
+                        <option value="Europe/London">GMT (Greenwich Mean Time) - GMT+0 (London)</option>
+                        <option value="Europe/Paris">CET (Central European Time) - GMT+1 (Paris)</option>
+                        <option value="Asia/Tokyo">JST (Japan Standard Time) - GMT+9 (Tokyo)</option>
+                        <option value="Australia/Sydney">AEDT (Australian Eastern Daylight Time) - GMT+11 (Sydney)</option>
+                        <option value="Canada/Mountain">MST (Mountain Standard Time) - GMT-7 (Canada)</option>
+                        <option value="Canada/Central">CST (Central Standard Time) - GMT-6 (Canada)</option>
+                        <option value="Canada/Eastern">EST (Eastern Standard Time) - GMT-5 (Canada)</option>
+                        <option value="Europe/Berlin">CET (Central European Time) - GMT+1 (Berlin)</option>
+                        <option value="Asia/Dubai">GST (Gulf Standard Time) - GMT+4 (Dubai)</option>
+                        <option value="Asia/Singapore">SGT (Singapore Standard Time) - GMT+8 (Singapore)</option>
+                    </select>
+                </div>
+                                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="monday" name="days" value="monday" checked="">
+
+                                <label class="block text-sm font-medium text-heading ms-2" for="monday">Mon</label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="start-time-monday">Start time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="start-time-monday" name="start-time-monday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="end-time-monday">End time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="end-time-monday" name="end-time-monday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="tuesday" name="days" value="tuesday">
+
+                                <label class="block text-sm font-medium text-heading ms-2" for="tuesday">Tue</label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="start-time-tuesday">Start time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="start-time-tuesday" name="start-time-tuesday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="end-time-tuesday">End time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="end-time-tuesday" name="end-time-tuesday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="wednesday" name="days" value="wednesday" checked="">
+
+                                <label class="block text-sm font-medium text-heading ms-2" for="wednesday">Wed</label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="start-time-wednesday">Start time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="start-time-wednesday" name="start-time-wednesday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="end-time-wednesday">End time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="end-time-wednesday" name="end-time-wednesday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="thursday" name="days" value="thursday">
+
+                                <label class="block text-sm font-medium text-heading ms-2" for="thursday">Thu</label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="start-time-thursday">Start time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="start-time-thursday" name="start-time-thursday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="end-time-thursday">End time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="end-time-thursday" name="end-time-thursday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center min-w-[4rem]">
+                                <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="friday" name="days" value="friday">
+
+                                <label class="block text-sm font-medium text-heading ms-2" for="friday">Fri</label>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="start-time-friday">Start time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="start-time-friday" name="start-time-friday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div class="w-full max-w-[7rem]">
+                                <label class="block text-sm font-medium text-heading sr-only" for="end-time-friday">End time:</label>
+                                <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+        </div>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong p-2.5" type="time" id="end-time-friday" name="end-time-friday" min="09:00" max="18:00" value="00:00" required="">
+
+    </div>
+                            </div>
+                            <div>
+                                <button type="button" class="inline-flex items-center p-1.5 text-sm font-medium text-center rounded-base focus:outline-none text-body hover:bg-neutral-tertiary hover:text-heading">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                    <span class="sr-only">Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                                <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base w-full" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                    Add interval
+                </button>
+                <div class="grid grid-cols-2 gap-4 bottom-4 left-0 w-full md:px-4 md:absolute">
+                    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" type="button" data-action="click->flowbite-drawer#hide" aria-controls="drawer-timepicker">Close</button>
+                                        <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" type="submit">Save all</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

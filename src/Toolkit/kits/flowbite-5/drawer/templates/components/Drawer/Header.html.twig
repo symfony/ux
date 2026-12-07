@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'border-b border-default pb-4 mb-5 flex items-center'|tailwind_classes,
+    }) }}
+>
+    {##- The header of the drawer, typically includes `Drawer:Title` and `Drawer:Close`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,17 @@
+{%- props
+    ## string Unique identifier of the full-width panel, referenced by the trigger.
+    id,
+    ## boolean Whether the panel is visible on initial render.
+    open = false
+-%}
+{%- do provide('megaMenu.id', id) -%}
+{%- do provide('megaMenu.open', open) -%}
+<div
+    {{ attributes.defaults({
+        class: 'contents'|tailwind_classes,
+        'data-controller': 'mega-menu',
+    }) }}
+>
+    {##- The mega menu structure, typically a `Navbar` holding a `MegaMenu:Trigger` and a `MegaMenu:Content`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'text-sm text-body sm:text-center'|tailwind_classes,
+    }) }}
+>
+    {##- The copyright notice. -#}
+    {%- block content %}{% endblock -%}
+</span>

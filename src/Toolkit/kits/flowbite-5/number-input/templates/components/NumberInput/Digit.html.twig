@@ -1,0 +1,19 @@
+{%- props
+    ## string Unique identifier of the digit input.
+    id,
+    ## string The accessible label of the digit, hidden visually.
+    label
+-%}
+<div>
+    <label for="{{ id }}" class="sr-only">{{ label }}</label>
+    <input
+        id="{{ id }}"
+        data-number-input-code-target="digit"
+        {{ attributes.defaults({
+            class: 'block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body'|tailwind_classes,
+            type: 'text',
+            maxlength: '1',
+            'data-action': 'input->number-input-code#next keydown->number-input-code#previous paste->number-input-code#paste',
+        }) }}
+    >
+</div>

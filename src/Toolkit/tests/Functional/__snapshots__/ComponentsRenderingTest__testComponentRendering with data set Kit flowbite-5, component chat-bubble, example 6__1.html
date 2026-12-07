@@ -1,0 +1,69 @@
+<!--
+- Kit: Flowbite v5
+- Component: Chat Bubble
+- Code:
+```twig
+<div class="flex items-start justify-center" style="min-height: 370px">
+    <twig:ChatBubble>
+        <twig:ChatBubble:Avatar src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green image" />
+        <twig:ChatBubble:Message class="w-full max-w-[320px]">
+            <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
+            <twig:ChatBubble:Bubble>
+                <p class="text-sm text-body">That's awesome. I think our users will really appreciate the improvements.</p>
+            </twig:ChatBubble:Bubble>
+            <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>
+        </twig:ChatBubble:Message>
+        <twig:ChatBubble:Menu id="menu-outline">
+            <twig:Dropdown:Item href="#">Reply</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Forward</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Copy</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Report</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Delete</twig:Dropdown:Item>
+        </twig:ChatBubble:Menu>
+    </twig:ChatBubble>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex items-start justify-center" style="min-height: 370px">
+    <div class="flex items-start gap-2.5"><img class="w-8 h-8 rounded-full" alt="Bonnie Green image" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg">
+
+        <div class="flex flex-col gap-1 w-full max-w-[320px]"><div class="flex items-center space-x-1.5">
+    <span class="text-sm font-semibold text-heading">Bonnie Green</span>
+    <span class="text-sm text-body">11:46</span>
+</div>
+
+            <div data-variant="default" class="flex flex-col w-full max-w-[320px] leading-1.5 p-4 bg-neutral-secondary-soft rounded-e-base rounded-es-base"><p class="text-sm text-body">That's awesome. I think our users will really appreciate the improvements.</p>
+            </div>
+            <span class="text-sm text-body">Delivered</span>
+        </div>
+        <div data-dropdown-placement-value="bottom-start" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-menu-outline-trigger" aria-expanded="false" aria-controls="dropdown-menu-outline" class="inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M12 6h.01M12 12h.01M12 18h.01"></path></svg>
+            <span class="sr-only">More actions</span>
+        </button>
+        
+<div id="dropdown-menu-outline" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-menu-outline-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-40 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Reply</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Forward</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Copy</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Report</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Delete</a>
+</li>
+        </ul>
+    </div>
+</div>
+    </div>
+</div>

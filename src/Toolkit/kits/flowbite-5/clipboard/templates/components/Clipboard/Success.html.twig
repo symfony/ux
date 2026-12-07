@@ -1,0 +1,9 @@
+<span
+    data-clipboard-target="success"
+    {{ attributes.defaults({
+        class: 'hidden'|tailwind_classes,
+    }) }}
+>
+    {##- The content shown for a short time once the text is copied. -#}
+    {%- block content %}{% endblock -%}
+</span>

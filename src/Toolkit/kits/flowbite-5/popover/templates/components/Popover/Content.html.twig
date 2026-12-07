@@ -1,0 +1,20 @@
+{%- props
+    ## boolean Whether the popover renders an arrow pointing to the trigger.
+    arrow = true
+-%}
+{%- set _popover_id = inject('popover.id') -%}
+<div
+    data-popover
+    id="{{ _popover_id }}"
+    data-flowbite-popover-target="content"
+    role="tooltip"
+    {{ attributes.defaults({
+        class: 'absolute z-10 invisible inline-block w-64 text-sm text-body transition-opacity duration-300 bg-neutral-primary-soft border border-default rounded-base shadow-xs opacity-0'|tailwind_classes,
+    }) }}
+>
+    {##- The popover content, typically includes `Popover:Header` and `Popover:Body`. -#}
+    {%- block content %}{% endblock -%}
+    {%- if arrow -%}
+        <div data-popper-arrow></div>
+    {%- endif -%}
+</div>

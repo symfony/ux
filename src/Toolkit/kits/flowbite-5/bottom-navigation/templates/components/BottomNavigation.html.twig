@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'fixed bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default'|tailwind_classes,
+    }) }}
+>
+    {##- The bar content, typically a `BottomNavigation:Menu`. -#}
+    {%- block content %}{% endblock -%}
+</div>

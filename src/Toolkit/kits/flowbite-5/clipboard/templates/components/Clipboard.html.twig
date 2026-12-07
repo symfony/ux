@@ -1,0 +1,19 @@
+{%- props
+    ## string Unique identifier, also used as the ID of the element holding the text to copy.
+    id,
+    ## 'input'|'innerHTML'|'textContent' How the text to copy is read from its element.
+    contentType = 'input',
+    ## boolean Whether the HTML entities of the text are decoded before copying.
+    htmlEntities = false
+-%}
+{%- do provide('clipboard.id', id) -%}
+<div
+    data-clipboard-content-type-value="{{ contentType }}"
+    data-clipboard-html-entities-value="{{ htmlEntities ? 'true' : 'false' }}"
+    {{ attributes.defaults({
+        'data-controller': 'clipboard',
+    }) }}
+>
+    {##- The clipboard structure, typically includes `Clipboard:Target`, `Clipboard:Trigger` and the `Clipboard:Default` and `Clipboard:Success` feedback. -#}
+    {%- block content %}{% endblock -%}
+</div>

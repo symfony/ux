@@ -1,0 +1,62 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<div class="p-4">
+    <twig:Stepper variant="timeline" aria-label="Steps">
+        <twig:Stepper:Item state="completed">
+            <twig:Stepper:Indicator>
+                <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-hidden="true" />
+            </twig:Stepper:Indicator>
+            <h3 class="font-medium leading-tight">Personal Info</h3>
+            <p class="text-sm">Step details here</p>
+        </twig:Stepper:Item>
+        <twig:Stepper:Item>
+            <twig:Stepper:Indicator>
+                <twig:ux:icon name="flowbite:profile-card-outline" class="w-5 h-5" aria-hidden="true" />
+            </twig:Stepper:Indicator>
+            <h3 class="font-medium leading-tight">Account Info</h3>
+            <p class="text-sm">Step details here</p>
+        </twig:Stepper:Item>
+        <twig:Stepper:Item>
+            <twig:Stepper:Indicator>
+                <twig:ux:icon name="flowbite:clipboard-list-outline" class="w-5 h-5" aria-hidden="true" />
+            </twig:Stepper:Indicator>
+            <h3 class="font-medium leading-tight">Review</h3>
+            <p class="text-sm">Step details here</p>
+        </twig:Stepper:Item>
+        <twig:Stepper:Item>
+            <twig:Stepper:Indicator>
+                <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-5 h-5" aria-hidden="true" />
+            </twig:Stepper:Indicator>
+            <h3 class="font-medium leading-tight">Confirmation</h3>
+            <p class="text-sm">Step details here</p>
+        </twig:Stepper:Item>
+    </twig:Stepper>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="p-4">
+    <ol data-variant="timeline" class="relative text-body border-s border-default" aria-label="Steps"><li data-state="completed" aria-current="false" class="mb-10 ms-7 last:mb-0"><span class="absolute flex items-center justify-center w-8 h-8 rounded-full -start-4 ring-4 ring-buffer text-fg-success-strong bg-success-soft"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+            </span>
+            <h3 class="font-medium leading-tight">Personal Info</h3>
+            <p class="text-sm">Step details here</p>
+        </li>
+        <li data-state="upcoming" aria-current="false" class="mb-10 ms-7 last:mb-0"><span class="absolute flex items-center justify-center w-8 h-8 rounded-full -start-4 ring-4 ring-buffer bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9h3m-3 3h3m-3 3h3m-6 1c-.306-.613-.933-1-1.618-1H7.618c-.685 0-1.312.387-1.618 1M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m7 5a2 2 0 1 1-4 0a2 2 0 0 1 4 0"></path></svg>
+            </span>
+            <h3 class="font-medium leading-tight">Account Info</h3>
+            <p class="text-sm">Step details here</p>
+        </li>
+        <li data-state="upcoming" aria-current="false" class="mb-10 ms-7 last:mb-0"><span class="absolute flex items-center justify-center w-8 h-8 rounded-full -start-4 ring-4 ring-buffer bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-3 5h3m-6 0h.01M12 16h3m-6 0h.01M10 3v4h4V3z"></path></svg>
+            </span>
+            <h3 class="font-medium leading-tight">Review</h3>
+            <p class="text-sm">Step details here</p>
+        </li>
+        <li data-state="upcoming" aria-current="false" class="mb-10 ms-7 last:mb-0"><span class="absolute flex items-center justify-center w-8 h-8 rounded-full -start-4 ring-4 ring-buffer bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+            </span>
+            <h3 class="font-medium leading-tight">Confirmation</h3>
+            <p class="text-sm">Step details here</p>
+        </li>
+    </ol>
+</div>

@@ -1,0 +1,28 @@
+{%- props
+    ## 'dot'|'icon'|'avatar'|null The marker style, a dot for a vertical timeline and an icon for a horizontal one when not set.
+    variant = null
+-%}
+{%- set _timeline_orientation = inject('timeline.orientation', 'vertical') -%}
+{%- set _horizontal = 'horizontal' == _timeline_orientation -%}
+{%- set _variant = _horizontal ? 'horizontal' : (variant ?? 'dot') -%}
+{%- set _tag = 'icon' == _variant or 'avatar' == _variant ? 'span' : 'div' -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            dot: 'absolute w-3 h-3 bg-neutral-quaternary rounded-full mt-1.5 -start-1.5 border border-buffer',
+            icon: 'absolute flex items-center justify-center w-6 h-6 bg-brand-softer rounded-full -start-3 ring-8 ring-buffer',
+            avatar: 'absolute flex items-center justify-center w-6 h-6 rounded-full -start-3 ring-8 ring-buffer',
+            horizontal: 'z-10 flex items-center justify-center w-6 h-6 bg-brand-softer rounded-full ring-0 ring-buffer sm:ring-8 shrink-0',
+        },
+    },
+) -%}
+{%- if _horizontal -%}<div class="flex items-center">{%- endif -%}
+<{{ _tag }}
+    {{ attributes.defaults({
+        class: style.apply({variant: _variant})|tailwind_classes,
+    }) }}
+>
+    {##- The marker content, typically an icon or an image. -#}
+    {%- block content %}{% endblock -%}
+</{{ _tag }}>
+{%- if _horizontal -%}<div class="hidden sm:flex w-full bg-neutral-quaternary h-px"></div></div>{%- endif -%}

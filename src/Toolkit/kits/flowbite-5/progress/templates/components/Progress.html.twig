@@ -1,0 +1,54 @@
+{%- props
+    ## number The completion rate, from 0 to 100.
+    value = 0,
+    ## 'sm'|'default'|'lg' The height of the bar.
+    size = 'default',
+    ## 'dark'|'brand'|'success'|'danger'|'warning' The color of the indicator.
+    color = 'brand',
+    ## boolean Whether the completion rate is written inside the bar, which ignores the size.
+    labelInside = false
+-%}
+{%- set _value = max(0, min(100, value)) -%}
+{%- set _size = labelInside ? 'inside' : size -%}
+{%- set trackStyle = html_cva(
+    base: 'w-full bg-neutral-quaternary rounded-full',
+    variants: {
+        size: {
+            sm: 'h-1.5',
+            default: 'h-2',
+            lg: 'h-2.5',
+            inside: '',
+        },
+    },
+) -%}
+{%- set indicatorStyle = html_cva(
+    base: 'rounded-full',
+    variants: {
+        size: {
+            sm: 'h-1.5',
+            default: 'h-2',
+            lg: 'h-2.5',
+            inside: 'text-xs font-medium text-white text-center p-0.5 leading-none h-4 flex items-center justify-center',
+        },
+        color: {
+            dark: 'bg-dark',
+            brand: 'bg-brand',
+            success: 'bg-success',
+            danger: 'bg-danger',
+            warning: 'bg-warning',
+        },
+    },
+) -%}
+<div
+    role="progressbar"
+    aria-valuenow="{{ _value }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    {{ attributes.defaults({
+        class: trackStyle.apply({size: _size})|tailwind_classes,
+    }) }}
+>
+    <div class="{{ indicatorStyle.apply({size: _size, color: color}) }}" style="width: {{ _value }}%">
+        {%- if labelInside %}{{ _value }}%{% endif -%}
+    </div>
+</div>

@@ -1,0 +1,49 @@
+<!--
+- Kit: Flowbite v5
+- Component: Floating Label
+- Code:
+```twig
+<div class="w-full">
+    <div class="grid items-end gap-6 mb-6 md:grid-cols-3">
+        <twig:FloatingLabel id="small_filled" variant="filled" size="sm">Small filled</twig:FloatingLabel>
+        <twig:FloatingLabel id="small_outlined" variant="outlined" size="sm">Small outlined</twig:FloatingLabel>
+        <twig:FloatingLabel id="small_standard" variant="standard" size="sm">Small standard</twig:FloatingLabel>
+    </div>
+    <div class="grid items-end gap-6 md:grid-cols-3">
+        <twig:FloatingLabel id="default_filled" variant="filled">Default filled</twig:FloatingLabel>
+        <twig:FloatingLabel id="default_outlined" variant="outlined">Default outlined</twig:FloatingLabel>
+        <twig:FloatingLabel id="default_standard" variant="standard">Default standard</twig:FloatingLabel>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full">
+    <div class="grid items-end gap-6 mb-6 md:grid-cols-3">
+        <div class="relative">
+    <input id="small_filled" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer rounded-t-base border-0 border-b-2 px-2.5 pb-1.5 pt-4 bg-neutral-secondary-medium border-default-medium focus:border-brand">
+    <label for="small_filled" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-3 top-3 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-3">Small filled</label>
+</div>
+        <div class="relative">
+    <input id="small_outlined" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent rounded-base border-1 px-2.5 pb-1.5 pt-3 border-default-medium focus:border-brand">
+    <label for="small_outlined" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-3 top-1 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-1 peer-focus:-translate-y-3 start-1">Small outlined</label>
+</div>
+        <div class="relative z-0">
+    <input id="small_standard" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent border-0 border-b-2 px-0 py-2 border-default-medium focus:border-brand">
+    <label for="small_standard" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-6 top-3 -z-10 peer-focus:start-0 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-6">Small standard</label>
+</div>
+    </div>
+    <div class="grid items-end gap-6 md:grid-cols-3">
+        <div class="relative">
+    <input id="default_filled" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer rounded-t-base border-0 border-b-2 px-2.5 pb-2.5 pt-5 bg-neutral-secondary-medium border-default-medium focus:border-brand">
+    <label for="default_filled" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-4 top-4 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-4">Default filled</label>
+</div>
+        <div class="relative">
+    <input id="default_outlined" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent rounded-base border-1 px-2.5 pb-2.5 pt-4 border-default-medium focus:border-brand">
+    <label for="default_outlined" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-4 top-2 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:-translate-y-4 start-1">Default outlined</label>
+</div>
+        <div class="relative z-0">
+    <input id="default_standard" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent border-0 border-b-2 py-2.5 px-0 border-default-medium focus:border-brand">
+    <label for="default_standard" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand -translate-y-6 top-3 -z-10 peer-focus:start-0 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-6">Default standard</label>
+</div>
+    </div>
+</div>

@@ -1,0 +1,7 @@
+{%- set _popover_id = inject('popover.id') -%}
+{%- set popover_trigger_attrs = {
+    'data-flowbite-popover-target': 'trigger',
+    'aria-describedby': _popover_id,
+} -%}
+{##- The trigger element (e.g., a `Button`) that opens the popover. -#}
+{%- block content %}{% endblock -%}

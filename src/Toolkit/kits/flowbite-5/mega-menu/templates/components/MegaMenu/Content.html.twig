@@ -1,0 +1,12 @@
+{%- set _megaMenu_id = inject('megaMenu.id') -%}
+{%- set _megaMenu_open = inject('megaMenu.open', false) -%}
+<div
+    id="{{ _megaMenu_id }}"
+    data-mega-menu-target="panel"
+    {{ attributes.defaults({
+        class: html_classes('mt-1 bg-neutral-primary-soft border-default shadow-xs border-y', {hidden: not _megaMenu_open})|tailwind_classes,
+    }) }}
+>
+    {##- The panel content, typically a grid of links. -#}
+    {%- block content %}{% endblock -%}
+</div>

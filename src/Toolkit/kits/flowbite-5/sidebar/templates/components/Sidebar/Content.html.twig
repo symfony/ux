@@ -1,0 +1,14 @@
+{%- set _drawer_id = inject('drawer.id') -%}
+<aside
+    id="{{ _drawer_id }}"
+    data-flowbite-drawer-target="panel"
+    {{ attributes.defaults({
+        class: 'fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0'|tailwind_classes,
+        'aria-label': 'Sidebar',
+    }) }}
+>
+    <div class="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default">
+        {##- The sidebar content, typically includes `Sidebar:Brand` and `Sidebar:List`. -#}
+        {%- block content %}{% endblock -%}
+    </div>
+</aside>

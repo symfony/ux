@@ -1,0 +1,31 @@
+<!--
+- Kit: Flowbite v5
+- Component: Range
+- Code:
+```twig
+<div class="max-w-sm space-y-8">
+    <div dir="rtl">
+        <twig:Label for="range-ar" class="mb-2.5">النطاق الافتراضي</twig:Label>
+        <twig:Range id="range-ar" value="50" />
+    </div>
+
+    <div dir="rtl">
+        <twig:Label for="range-he" class="mb-2.5">טווח ברירת מחדל</twig:Label>
+        <twig:Range id="range-he" value="50" />
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="max-w-sm space-y-8">
+    <div dir="rtl">
+        <label class="block text-sm font-medium text-heading mb-2.5" for="range-ar">النطاق الافتراضي</label>
+        <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-2" id="range-ar" value="50">
+
+    </div>
+
+    <div dir="rtl">
+        <label class="block text-sm font-medium text-heading mb-2.5" for="range-he">טווח ברירת מחדל</label>
+        <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-2" id="range-he" value="50">
+
+    </div>
+</div>

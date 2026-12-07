@@ -1,0 +1,14 @@
+{%- props
+    ## string The name of the sender.
+    name,
+    ## string The time at which the message was sent.
+    time
+-%}
+<div
+    {{ attributes.defaults({
+        class: 'flex items-center space-x-1.5'|tailwind_classes,
+    }) }}
+>
+    <span class="text-sm font-semibold text-heading">{{ name }}</span>
+    <span class="text-sm text-body">{{ time }}</span>
+</div>

@@ -1,0 +1,49 @@
+{%- props
+    ## 'icon'|'text-inside'|'text-outside' The layout of the action content.
+    variant = 'icon',
+    ## string|null The text of the tooltip shown next to the action, no tooltip when null.
+    tooltip = null,
+    ## 'top'|'right'|'bottom'|'left' The position of the tooltip relative to the action.
+    tooltipPlacement = 'left'
+-%}
+{%- set _speedDial_id = inject('speedDial.id', '') -%}
+{%- set style = html_cva(
+    base: 'text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none',
+    variants: {
+        variant: {
+            icon: 'flex justify-center items-center w-[52px] h-[52px]',
+            'text-inside': 'w-[56px] h-[56px]',
+            'text-outside': 'relative w-[56px] h-[56px]',
+        },
+    },
+) -%}
+{%- set _speedDial_action_classes = style.apply({variant: variant}) -%}
+{%- set _speedDial_action_content -%}
+    {##- The action content, typically an icon and a label. -#}
+    {%- block content %}{% endblock -%}
+{%- endset -%}
+{%- if tooltip -%}
+    <twig:Tooltip id="{{ _speedDial_id ~ '-' ~ tooltip|lower|replace({' ': '-'}) }}" placement="{{ tooltipPlacement }}" class="block">
+        <twig:Tooltip:Trigger>
+            <button
+                {{ html_attr(tooltip_trigger_attrs) }}
+                {{ attributes.defaults({
+                    class: _speedDial_action_classes|tailwind_classes,
+                    type: 'button',
+                }) }}
+            >
+                {{- _speedDial_action_content -}}
+            </button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content>{{ tooltip }}</twig:Tooltip:Content>
+    </twig:Tooltip>
+{%- else -%}
+    <button
+        {{ attributes.defaults({
+            class: _speedDial_action_classes|tailwind_classes,
+            type: 'button',
+        }) }}
+    >
+        {{- _speedDial_action_content -}}
+    </button>
+{%- endif -%}

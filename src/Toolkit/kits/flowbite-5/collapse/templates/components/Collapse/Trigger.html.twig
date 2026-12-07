@@ -1,0 +1,9 @@
+{%- set _collapse_id = inject('collapse.id') -%}
+{%- set _collapse_open = inject('collapse.open', false) -%}
+{%- set collapse_trigger_attrs = {
+    'data-collapse-target': 'trigger',
+    'aria-controls': _collapse_id,
+    'aria-expanded': _collapse_open ? 'true' : 'false',
+} -%}
+{##- The trigger element (e.g., a `Button`) that shows or hides the content when clicked. -#}
+{%- block content %}{% endblock -%}

@@ -1,0 +1,8 @@
+{%- set _tooltip_contentId = inject('tooltip.contentId') -%}
+{%- set _tooltip_variant = inject('tooltip.variant', 'dark') -%}
+{%- set tooltip_trigger_attrs = {
+    'data-flowbite-tooltip-target': 'trigger',
+    'aria-describedby': _tooltip_contentId,
+}|merge('light' == _tooltip_variant ? {'data-tooltip-style': 'light'} : {}) -%}
+{##- The trigger element (e.g., a `Button`) that shows the tooltip, it must be directly followed by `Tooltip:Content`. -#}
+{%- block content %}{% endblock -%}

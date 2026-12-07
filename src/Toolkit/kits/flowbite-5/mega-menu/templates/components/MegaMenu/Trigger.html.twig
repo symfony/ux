@@ -1,0 +1,9 @@
+{%- set _megaMenu_id = inject('megaMenu.id') -%}
+{%- set _megaMenu_open = inject('megaMenu.open', false) -%}
+{%- set mega_menu_trigger_attrs = {
+    'data-mega-menu-target': 'trigger',
+    'aria-controls': _megaMenu_id,
+    'aria-expanded': _megaMenu_open ? 'true' : 'false',
+} -%}
+{##- The trigger element that shows or hides the panel when clicked. -#}
+{%- block content %}{% endblock -%}

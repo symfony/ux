@@ -1,0 +1,65 @@
+<!--
+- Kit: Flowbite v5
+- Component: Accordion
+- Code:
+```twig
+<twig:Accordion id="accordion-card" variant="separated" class="w-full">
+    <twig:Accordion:Item value="1" open>
+        <twig:Accordion:Trigger>What is Flowbite?</twig:Accordion:Trigger>
+        <twig:Accordion:Content>
+            <p class="mb-2">Flowbite is an open-source library of interactive components built on top of Tailwind CSS including buttons, dropdowns, modals, navbars, and more.</p>
+            <p>Check out this guide to learn how to <a href="https://flowbite.com/docs/getting-started/introduction/" class="text-fg-brand hover:underline">get started</a> and start developing websites even faster with components on top of Tailwind CSS.</p>
+        </twig:Accordion:Content>
+    </twig:Accordion:Item>
+    <twig:Accordion:Item value="2">
+        <twig:Accordion:Trigger>Is there a Figma file available?</twig:Accordion:Trigger>
+        <twig:Accordion:Content>
+            <p class="mb-2">Flowbite is first conceptualized and designed using the Figma software so everything you see in the library has a design equivalent in our Figma file.</p>
+            <p>Check out the <a href="https://flowbite.com/figma/" class="text-fg-brand hover:underline">Figma design system</a> based on the utility classes from Tailwind CSS and components from Flowbite.</p>
+        </twig:Accordion:Content>
+    </twig:Accordion:Item>
+    <twig:Accordion:Item value="3">
+        <twig:Accordion:Trigger>What are the differences between Flowbite and Tailwind UI?</twig:Accordion:Trigger>
+        <twig:Accordion:Content>
+            <p class="mb-2">The main difference is that the core components from Flowbite are open source under the MIT license, whereas Tailwind UI is a paid product. Another difference is that Flowbite relies on smaller and standalone components, whereas Tailwind UI offers sections of pages.</p>
+            <p class="mb-2">However, we actually recommend using both Flowbite, Flowbite Pro, and even Tailwind UI as there is no technical reason stopping you from using the best of two worlds.</p>
+            <p class="mb-2">Learn more about these technologies:</p>
+            <ul class="ps-5 list-disc">
+                <li><a href="https://flowbite.com/pro/" class="text-fg-brand hover:underline">Flowbite Pro</a></li>
+                <li><a href="https://tailwindui.com/" rel="nofollow" class="text-fg-brand hover:underline">Tailwind UI</a></li>
+            </ul>
+        </twig:Accordion:Content>
+    </twig:Accordion:Item>
+</twig:Accordion>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div id="accordion-card" data-accordion-always-open-value="false" data-accordion-active-classes-value="bg-neutral-secondary-medium text-heading" data-accordion-inactive-classes-value="bg-neutral-primary text-body" data-variant="separated" class="w-full" data-controller="accordion"><div class="mt-4 first:mt-0"><h2>
+    <button type="button" id="accordion-card-1-trigger" data-accordion-target="trigger" aria-expanded="true" aria-controls="accordion-card-1-content" class="flex items-center justify-between w-full font-medium rtl:text-right gap-3 p-5 rounded-base shadow-xs border border-default hover:text-heading hover:bg-neutral-secondary-medium aria-expanded:rounded-b-none aria-expanded:shadow-none bg-neutral-secondary-medium text-heading">
+        <span class="flex items-center">What is Flowbite?</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" data-accordion-target="icon" class="w-5 h-5 shrink-0" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 15l7-7l7 7"></path></svg></button>
+</h2>
+        <div id="accordion-card-1-content" role="region" aria-labelledby="accordion-card-1-trigger" class="text-body p-4 md:p-5 border border-t-0 border-default rounded-b-base shadow-xs"><p class="mb-2">Flowbite is an open-source library of interactive components built on top of Tailwind CSS including buttons, dropdowns, modals, navbars, and more.</p>
+            <p>Check out this guide to learn how to <a href="https://flowbite.com/docs/getting-started/introduction/" class="text-fg-brand hover:underline">get started</a> and start developing websites even faster with components on top of Tailwind CSS.</p>
+        </div>
+    </div>
+    <div class="mt-4 first:mt-0"><h2>
+    <button type="button" id="accordion-card-2-trigger" data-accordion-target="trigger" aria-expanded="false" aria-controls="accordion-card-2-content" class="flex items-center justify-between w-full font-medium rtl:text-right gap-3 p-5 rounded-base shadow-xs border border-default hover:text-heading hover:bg-neutral-secondary-medium aria-expanded:rounded-b-none aria-expanded:shadow-none bg-neutral-primary text-body">
+        <span class="flex items-center">Is there a Figma file available?</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" data-accordion-target="icon" class="w-5 h-5 shrink-0 rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 15l7-7l7 7"></path></svg></button>
+</h2>
+        <div id="accordion-card-2-content" role="region" aria-labelledby="accordion-card-2-trigger" class="text-body p-4 md:p-5 border border-t-0 border-default rounded-b-base shadow-xs hidden"><p class="mb-2">Flowbite is first conceptualized and designed using the Figma software so everything you see in the library has a design equivalent in our Figma file.</p>
+            <p>Check out the <a href="https://flowbite.com/figma/" class="text-fg-brand hover:underline">Figma design system</a> based on the utility classes from Tailwind CSS and components from Flowbite.</p>
+        </div>
+    </div>
+    <div class="mt-4 first:mt-0"><h2>
+    <button type="button" id="accordion-card-3-trigger" data-accordion-target="trigger" aria-expanded="false" aria-controls="accordion-card-3-content" class="flex items-center justify-between w-full font-medium rtl:text-right gap-3 p-5 rounded-base shadow-xs border border-default hover:text-heading hover:bg-neutral-secondary-medium aria-expanded:rounded-b-none aria-expanded:shadow-none bg-neutral-primary text-body">
+        <span class="flex items-center">What are the differences between Flowbite and Tailwind UI?</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" data-accordion-target="icon" class="w-5 h-5 shrink-0 rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 15l7-7l7 7"></path></svg></button>
+</h2>
+        <div id="accordion-card-3-content" role="region" aria-labelledby="accordion-card-3-trigger" class="text-body p-4 md:p-5 border border-t-0 border-default rounded-b-base shadow-xs hidden"><p class="mb-2">The main difference is that the core components from Flowbite are open source under the MIT license, whereas Tailwind UI is a paid product. Another difference is that Flowbite relies on smaller and standalone components, whereas Tailwind UI offers sections of pages.</p>
+            <p class="mb-2">However, we actually recommend using both Flowbite, Flowbite Pro, and even Tailwind UI as there is no technical reason stopping you from using the best of two worlds.</p>
+            <p class="mb-2">Learn more about these technologies:</p>
+            <ul class="ps-5 list-disc">
+                <li><a href="https://flowbite.com/pro/" class="text-fg-brand hover:underline">Flowbite Pro</a></li>
+                <li><a href="https://tailwindui.com/" rel="nofollow" class="text-fg-brand hover:underline">Tailwind UI</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

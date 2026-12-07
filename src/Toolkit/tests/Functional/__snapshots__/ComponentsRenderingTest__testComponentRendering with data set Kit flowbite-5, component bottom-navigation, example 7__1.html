@@ -1,0 +1,186 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div style="min-height: 256px">
+    <twig:BottomNavigation class="grid grid-cols-1 px-8 h-24 md:grid-cols-3">
+        <div class="items-center justify-center hidden me-auto md:flex">
+            <img class="h-8 me-3 rounded-sm" src="https://flowbite.com/docs/images/misc/flowbite-yt-screenshot.png" alt="Video preview">
+            <span class="text-sm text-body">Flowbite Crash Course</span>
+        </div>
+        <div class="flex items-center w-full">
+            <div class="w-full">
+                <div class="flex items-center justify-center mx-auto mb-1">
+                    <twig:Tooltip id="video-shuffle">
+                        <twig:Tooltip:Trigger>
+                            <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <twig:ux:icon name="flowbite:shuffle-outline" class="w-5 h-5" aria-hidden="true" />
+                                <span class="sr-only">Shuffle video</span>
+                            </button>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>Shuffle video</twig:Tooltip:Content>
+                    </twig:Tooltip>
+                    <twig:Tooltip id="video-previous">
+                        <twig:Tooltip:Trigger>
+                            <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <twig:ux:icon name="flowbite:backward-step-outline" class="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+                                <span class="sr-only">Previous video</span>
+                            </button>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>Previous video</twig:Tooltip:Content>
+                    </twig:Tooltip>
+                    <twig:Tooltip id="video-pause">
+                        <twig:Tooltip:Trigger>
+                            <twig:Button shape="pill" class="mx-2 p-2.5" {{ ...tooltip_trigger_attrs }}>
+                                <twig:ux:icon name="flowbite:pause-solid" class="w-4 h-4" aria-hidden="true" />
+                                <span class="sr-only">Pause video</span>
+                            </twig:Button>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>Pause video</twig:Tooltip:Content>
+                    </twig:Tooltip>
+                    <twig:Tooltip id="video-next">
+                        <twig:Tooltip:Trigger>
+                            <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <twig:ux:icon name="flowbite:forward-step-outline" class="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+                                <span class="sr-only">Next video</span>
+                            </button>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>Next video</twig:Tooltip:Content>
+                    </twig:Tooltip>
+                    <twig:Tooltip id="video-restart">
+                        <twig:Tooltip:Trigger>
+                            <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <twig:ux:icon name="flowbite:refresh-outline" class="w-5 h-5" aria-hidden="true" />
+                                <span class="sr-only">Restart video</span>
+                            </button>
+                        </twig:Tooltip:Trigger>
+                        <twig:Tooltip:Content>Restart video</twig:Tooltip:Content>
+                    </twig:Tooltip>
+                </div>
+                <div class="flex items-center justify-between space-x-2">
+                    <span class="text-sm font-medium text-body">3:45</span>
+                    <div class="w-full bg-neutral-quaternary rounded-full h-1.5">
+                        <div class="bg-brand h-1.5 rounded-full" style="width: 65%"></div>
+                    </div>
+                    <span class="text-sm font-medium text-body">5:00</span>
+                </div>
+            </div>
+        </div>
+        <div class="items-center justify-center hidden ms-auto md:flex">
+            <twig:Tooltip id="video-playlist">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:list-music-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">View playlist</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>View playlist</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="video-captions">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:caption-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Captions</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Toggle captions</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="video-expand">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:expand-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Expand</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Full screen</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="video-volume">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:volume-up-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Adjust volume</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Adjust volume</twig:Tooltip:Content>
+            </twig:Tooltip>
+        </div>
+    </twig:BottomNavigation>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 256px">
+    <div class="fixed bottom-0 left-0 z-50 w-full bg-neutral-primary-soft border-t border-default grid grid-cols-1 px-8 h-24 md:grid-cols-3"><div class="items-center justify-center hidden me-auto md:flex">
+            <img class="h-8 me-3 rounded-sm" src="https://flowbite.com/docs/images/misc/flowbite-yt-screenshot.png" alt="Video preview">
+            <span class="text-sm text-body">Flowbite Crash Course</span>
+        </div>
+        <div class="flex items-center w-full">
+            <div class="w-full">
+                <div class="flex items-center justify-center mx-auto mb-1">
+                    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-shuffle" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.484 9.166L15 7h5m0 0l-3-3m3 3l-3 3M4 17h4l1.577-2.253M4 7h4l7 10h5m0 0l-3 3m3-3l-3-3"></path></svg>
+                                <span class="sr-only">Shuffle video</span>
+                            </button>
+                                                <div id="tooltip-video-shuffle" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Shuffle video<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-previous" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6v12m8-12v12l-8-6z"></path></svg>
+                                <span class="sr-only">Previous video</span>
+                            </button>
+                                                <div id="tooltip-video-previous" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Previous video<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm rounded-full mx-2 p-2.5" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm7 0a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" clip-rule="evenodd"></path></svg>
+                                <span class="sr-only">Pause video</span>
+                            </button>
+                                                <div id="tooltip-video-pause" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Pause video<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-next" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 6v12M8 6v12l8-6z"></path></svg>
+                                <span class="sr-only">Next video</span>
+                            </button>
+                                                <div id="tooltip-video-next" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Next video<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-restart" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.651 7.65a7.131 7.131 0 0 0-12.68 3.15M18.001 4v4h-4m-7.652 8.35a7.13 7.13 0 0 0 12.68-3.15M6 20v-4h4"></path></svg>
+                                <span class="sr-only">Restart video</span>
+                            </button>
+                                                <div id="tooltip-video-restart" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Restart video<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between space-x-2">
+                    <span class="text-sm font-medium text-body">3:45</span>
+                    <div class="w-full bg-neutral-quaternary rounded-full h-1.5">
+                        <div class="bg-brand h-1.5 rounded-full" style="width: 65%"></div>
+                    </div>
+                    <span class="text-sm font-medium text-body">5:00</span>
+                </div>
+            </div>
+        </div>
+        <div class="items-center justify-center hidden ms-auto md:flex">
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-playlist" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 15.5V5s3 1 3 4m-7-3H4m9 4H4m4 4H4m13 2.4c0 1.326-1.343 2.4-3 2.4s-3-1.075-3-2.4s1.343-2.4 3-2.4s3 1.075 3 2.4"></path></svg>
+                        <span class="sr-only">View playlist</span>
+                    </button>
+                                <div id="tooltip-video-playlist" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">View playlist<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-captions" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.855 14.322a2.475 2.475 0 1 1 .133-4.241m6.053 4.241a2.475 2.475 0 1 1 .133-4.241M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1"></path></svg>
+                        <span class="sr-only">Captions</span>
+                    </button>
+                                <div id="tooltip-video-captions" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Toggle captions<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-expand" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H4m0 0v4m0-4l5 5m7-5h4m0 0v4m0-4l-5 5M8 20H4m0 0v-4m0 4l5-5m7 5h4m0 0v-4m0 4l-5-5"></path></svg>
+                        <span class="sr-only">Expand</span>
+                    </button>
+                                <div id="tooltip-video-expand" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Full screen<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-video-volume" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.5 8.43A5 5 0 0 1 17 12a4.98 4.98 0 0 1-1.43 3.5m2.794 2.864A8.97 8.97 0 0 0 21 12a8.97 8.97 0 0 0-2.636-6.364M12 6.135v11.73a1 1 0 0 1-1.64.768L6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l4.36-3.633a1 1 0 0 1 1.64.768"></path></svg>
+                        <span class="sr-only">Adjust volume</span>
+                    </button>
+                                <div id="tooltip-video-volume" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Adjust volume<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+        </div>
+    </div>
+</div>

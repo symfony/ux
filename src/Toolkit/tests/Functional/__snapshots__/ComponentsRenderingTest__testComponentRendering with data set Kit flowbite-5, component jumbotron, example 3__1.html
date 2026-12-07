@@ -1,0 +1,80 @@
+<!--
+- Kit: Flowbite v5
+- Component: Jumbotron
+- Code:
+```twig
+<twig:Jumbotron>
+    <twig:Jumbotron:Container class="grid lg:grid-cols-2 gap-8 lg:gap-16">
+        <div class="flex flex-col justify-center">
+            <twig:Jumbotron:Title>We invest in the world’s potential</twig:Jumbotron:Title>
+            <twig:Jumbotron:Description>Here at Flowbite we focus on markets where technology, innovation, and capital can unlock long-term value and drive economic growth.</twig:Jumbotron:Description>
+            <a href="#" class="text-fg-brand hover:underline font-medium text-lg inline-flex items-center">
+                Read more about our app
+                <twig:ux:icon name="flowbite:arrow-right-outline" class="w-6 h-6 rtl:rotate-180 ms-1.5" aria-hidden="true" />
+            </a>
+        </div>
+        <div>
+            <div class="w-full bg-neutral-primary-soft p-6 border border-default rounded-base shadow-xs">
+                <form action="#">
+                    <h5 class="text-xl font-semibold text-heading mb-6">Sign in to our platform</h5>
+                    <div class="mb-4">
+                        <twig:Label for="email" class="mb-2.5">Your email</twig:Label>
+                        <twig:Input type="email" id="email" class="px-3 py-2.5" placeholder="example@company.com" required />
+                    </div>
+                    <div>
+                        <twig:Label for="password" class="mb-2.5">Your password</twig:Label>
+                        <twig:Input type="password" id="password" class="px-3 py-2.5" placeholder="•••••••••" required />
+                    </div>
+                    <div class="flex items-start my-6">
+                        <div class="flex items-center">
+                            <twig:Checkbox id="checkbox-remember" value="" />
+                            <twig:Label for="checkbox-remember" class="ms-2">Remember me</twig:Label>
+                        </div>
+                        <a href="#" class="ms-auto text-sm font-medium text-fg-brand hover:underline">Lost Password?</a>
+                    </div>
+                    <twig:Button type="submit" class="w-full mb-3">Login to your account</twig:Button>
+                    <div class="text-sm font-medium text-body">Not registered? <a href="#" class="text-fg-brand hover:underline">Create account</a></div>
+                </form>
+            </div>
+        </div>
+    </twig:Jumbotron:Container>
+</twig:Jumbotron>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<section class="bg-neutral-primary"><div class="py-8 px-4 mx-auto max-w-screen-xl lg:py-16 grid lg:grid-cols-2 gap-8 lg:gap-16"><div class="flex flex-col justify-center">
+            <h1 class="mb-6 text-4xl font-bold tracking-tighter text-heading md:text-5xl lg:text-6xl">We invest in the world’s potential</h1>
+            <p class="mb-8 text-base font-normal text-body md:text-xl">Here at Flowbite we focus on markets where technology, innovation, and capital can unlock long-term value and drive economic growth.</p>
+            <a href="#" class="text-fg-brand hover:underline font-medium text-lg inline-flex items-center">
+                Read more about our app
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 rtl:rotate-180 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+            </a>
+        </div>
+        <div>
+            <div class="w-full bg-neutral-primary-soft p-6 border border-default rounded-base shadow-xs">
+                <form action="#">
+                    <h5 class="text-xl font-semibold text-heading mb-6">Sign in to our platform</h5>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-heading mb-2.5" for="email">Your email</label>
+                        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="email" id="email" placeholder="example@company.com" required="">
+
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-heading mb-2.5" for="password">Your password</label>
+                        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="password" id="password" placeholder="•••••••••" required="">
+
+                    </div>
+                    <div class="flex items-start my-6">
+                        <div class="flex items-center">
+                            <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="checkbox-remember" value="">
+
+                            <label class="block text-sm font-medium text-heading ms-2" for="checkbox-remember">Remember me</label>
+                        </div>
+                        <a href="#" class="ms-auto text-sm font-medium text-fg-brand hover:underline">Lost Password?</a>
+                    </div>
+                    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base w-full mb-3" type="submit">Login to your account</button>
+                    <div class="text-sm font-medium text-body">Not registered? <a href="#" class="text-fg-brand hover:underline">Create account</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

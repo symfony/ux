@@ -1,0 +1,10 @@
+<li>
+    <a
+        {{ attributes.defaults({
+            class: 'hover:underline me-4 md:me-6'|tailwind_classes,
+        }) }}
+    >
+        {##- The link label. -#}
+        {%- block content %}{% endblock -%}
+    </a>
+</li>

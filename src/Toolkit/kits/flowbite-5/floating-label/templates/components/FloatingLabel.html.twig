@@ -1,0 +1,65 @@
+{%- props
+    ## string The id of the input, used to link the label to it.
+    id,
+    ## 'filled'|'outlined'|'standard' The style of the input field.
+    variant = 'outlined',
+    ## 'default'|'sm' The size of the input field.
+    size = 'default',
+    ## 'default'|'success'|'error' The validation state of the input field.
+    state = 'default'
+-%}
+{%- set input_style = html_cva(
+    base: 'block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer',
+    variants: {
+        variant: {
+            filled: 'rounded-t-base border-0 border-b-2',
+            outlined: 'bg-transparent rounded-base border-1',
+            standard: 'bg-transparent border-0 border-b-2',
+        },
+    },
+    compound_variants: [
+        {variant: ['filled'], size: ['default'], class: 'px-2.5 pb-2.5 pt-5'},
+        {variant: ['filled'], size: ['sm'], class: 'px-2.5 pb-1.5 pt-4'},
+        {variant: ['outlined'], size: ['default'], class: 'px-2.5 pb-2.5 pt-4'},
+        {variant: ['outlined'], size: ['sm'], class: 'px-2.5 pb-1.5 pt-3'},
+        {variant: ['standard'], size: ['default'], class: 'py-2.5 px-0'},
+        {variant: ['standard'], size: ['sm'], class: 'px-0 py-2'},
+        {variant: ['filled'], state: ['default'], class: 'bg-neutral-secondary-medium border-default-medium focus:border-brand'},
+        {variant: ['filled'], state: ['success'], class: 'bg-success-soft border-success focus:border-success'},
+        {variant: ['filled'], state: ['error'], class: 'bg-danger-soft border-danger focus:border-danger'},
+        {variant: ['outlined', 'standard'], state: ['default'], class: 'border-default-medium focus:border-brand'},
+        {variant: ['outlined', 'standard'], state: ['success'], class: 'border-success focus:border-success'},
+        {variant: ['outlined', 'standard'], state: ['error'], class: 'border-danger focus:border-danger'},
+    ],
+) -%}
+{%- set label_style = html_cva(
+    base: 'inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto',
+    variants: {
+        state: {
+            default: 'text-body peer-disabled:text-fg-disabled peer-focus:text-fg-brand',
+            success: 'text-fg-success-strong',
+            error: 'text-fg-danger-strong',
+        },
+    },
+    compound_variants: [
+        {variant: ['filled'], size: ['default'], class: '-translate-y-4 top-4 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-4'},
+        {variant: ['filled'], size: ['sm'], class: '-translate-y-3 top-3 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-3'},
+        {variant: ['outlined'], size: ['default'], class: '-translate-y-4 top-2 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:-translate-y-4 start-1'},
+        {variant: ['outlined'], size: ['sm'], class: '-translate-y-3 top-1 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-1 peer-focus:-translate-y-3 start-1'},
+        {variant: ['standard'], class: '-translate-y-6 top-3 -z-10 peer-focus:start-0 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-6'},
+    ],
+) -%}
+<div class="{{ variant == 'standard' ? 'relative z-0' : 'relative' }}">
+    <input
+        id="{{ id }}"
+        placeholder=" "
+        {{ attributes.defaults({
+            type: 'text',
+            class: input_style.apply({variant: variant, size: size, state: state})|tailwind_classes,
+        }) }}
+    >
+    <label for="{{ id }}" class="{{ label_style.apply({variant: variant, size: size, state: state}) }}">
+        {##- The label text, floating above the input when it is focused or filled. -#}
+        {%- block content %}{% endblock -%}
+    </label>
+</div>

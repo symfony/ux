@@ -1,0 +1,53 @@
+<!--
+- Kit: Flowbite v5
+- Component: Clipboard
+- Code:
+```twig
+<div class="flex justify-center items-center h-full">
+    <div class="w-full max-w-[18rem]">
+        <twig:Clipboard id="npm-install-copy-text" class="relative">
+            <label for="npm-install-copy-text" class="sr-only">Label</label>
+            <twig:Clipboard:Target>
+                <twig:Input {{ ...clipboard_target_attrs }} type="text" class="col-span-6 text-body px-3 py-2.5" value="npm install flowbite" disabled readonly />
+            </twig:Clipboard:Target>
+            <twig:Clipboard:Trigger>
+                <button type="button" {{ html_attr(clipboard_trigger_attrs) }} class="absolute flex items-center end-1.5 top-1/2 -translate-y-1/2 text-body bg-neutral-primary-strong border border-default-strong hover:bg-neutral-secondary-strong/70 hover:text-heading focus:ring-4 focus:ring-neutral-tertiary-soft font-medium leading-5 rounded text-xs px-3 py-1.5 focus:outline-none">
+                    <twig:Clipboard:Default>
+                        <span class="flex items-center">
+                            <twig:ux:icon name="flowbite:clipboard-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                            <span class="text-xs font-semibold">Copy</span>
+                        </span>
+                    </twig:Clipboard:Default>
+                    <twig:Clipboard:Success>
+                        <span class="flex items-center">
+                            <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-4 h-4 text-fg-brand me-1.5" aria-hidden="true" />
+                            <span class="text-xs font-semibold text-fg-brand">Copied</span>
+                        </span>
+                    </twig:Clipboard:Success>
+                </button>
+            </twig:Clipboard:Trigger>
+        </twig:Clipboard>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center items-center h-full">
+    <div class="w-full max-w-[18rem]">
+        <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="relative"><label for="npm-install-copy-text" class="sr-only">Label</label>
+            <input class="bg-neutral-secondary-medium border border-default-medium text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong col-span-6 text-body px-3 py-2.5" id="npm-install-copy-text" data-clipboard-target="source" type="text" value="npm install flowbite" disabled="" readonly="">
+
+                        <button type="button" data-clipboard-target="trigger" class="absolute flex items-center end-1.5 top-1/2 -translate-y-1/2 text-body bg-neutral-primary-strong border border-default-strong hover:bg-neutral-secondary-strong/70 hover:text-heading focus:ring-4 focus:ring-neutral-tertiary-soft font-medium leading-5 rounded text-xs px-3 py-1.5 focus:outline-none">
+                    <span data-clipboard-target="default"><span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3z"></path></svg>
+                            <span class="text-xs font-semibold">Copy</span>
+                        </span>
+                    </span>
+                    <span data-clipboard-target="success" class="hidden"><span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-fg-brand me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+                            <span class="text-xs font-semibold text-fg-brand">Copied</span>
+                        </span>
+                    </span>
+                </button>
+                    </div>
+    </div>
+</div>

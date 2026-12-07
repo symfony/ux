@@ -1,0 +1,39 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<twig:Stepper aria-label="Steps">
+    <twig:Stepper:Item state="completed">
+        <span class="flex items-center after:content-['/'] sm:after:hidden after:mx-2 after:text-fg-disabled">
+            <twig:ux:icon name="flowbite:check-circle-outline" class="w-5 h-5 me-1.5" aria-hidden="true" />
+            Personal <span class="hidden sm:inline-flex sm:ms-2">Info</span>
+        </span>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <span class="flex items-center after:content-['/'] sm:after:hidden after:mx-2 after:text-fg-disabled">
+            <span class="me-2">2</span>
+            Account <span class="hidden sm:inline-flex sm:ms-2">Info</span>
+        </span>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <span class="me-2">3</span>
+        Confirmation
+    </twig:Stepper:Item>
+</twig:Stepper>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ol data-variant="default" class="flex items-center w-full text-sm font-medium text-center text-body sm:text-base" aria-label="Steps"><li data-state="completed" aria-current="false" class="flex md:w-full items-center after:content-[''] after:w-full after:h-1 after:border-b after:border-default after:hidden sm:after:inline-block after:mx-6 xl:after:mx-10 md:last:w-auto last:after:content-none text-fg-brand"><span class="flex items-center after:content-['/'] sm:after:hidden after:mx-2 after:text-fg-disabled">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.5 11.5L11 14l4-4m6 2a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+            Personal <span class="hidden sm:inline-flex sm:ms-2">Info</span>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex md:w-full items-center after:content-[''] after:w-full after:h-1 after:border-b after:border-default after:hidden sm:after:inline-block after:mx-6 xl:after:mx-10 md:last:w-auto last:after:content-none"><span class="flex items-center after:content-['/'] sm:after:hidden after:mx-2 after:text-fg-disabled">
+            <span class="me-2">2</span>
+            Account <span class="hidden sm:inline-flex sm:ms-2">Info</span>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex md:w-full items-center after:content-[''] after:w-full after:h-1 after:border-b after:border-default after:hidden sm:after:inline-block after:mx-6 xl:after:mx-10 md:last:w-auto last:after:content-none"><span class="me-2">3</span>
+        Confirmation
+    </li>
+</ol>

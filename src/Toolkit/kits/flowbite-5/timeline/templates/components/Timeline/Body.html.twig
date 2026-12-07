@@ -1,0 +1,8 @@
+<p
+    {{ attributes.defaults({
+        class: 'text-base font-normal text-body'|tailwind_classes,
+    }) }}
+>
+    {##- The description of the item. -#}
+    {%- block content %}{% endblock -%}
+</p>

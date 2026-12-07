@@ -1,0 +1,103 @@
+<!--
+- Kit: Flowbite v5
+- Component: Drawer
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8" style="min-height: 640px">
+    <twig:Drawer id="rtl-ar" placement="right" dir="rtl">
+        <div class="text-center">
+            <twig:Drawer:Trigger>
+                <twig:Button {{ ...drawer_trigger_attrs }}>عرض اللوحة</twig:Button>
+            </twig:Drawer:Trigger>
+        </div>
+
+        <twig:Drawer:Content class="w-96">
+            <twig:Drawer:Header>
+                <twig:Drawer:Title>
+                    <twig:ux:icon name="flowbite:info-circle-outline" class="w-5 h-5 me-1.5" aria-hidden="true" />
+                    عنوان اللوحة
+                </twig:Drawer:Title>
+                <twig:Drawer:Close>
+                    <button type="button" {{ html_attr(drawer_close_attrs) }} class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <twig:ux:icon name="flowbite:close-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                </twig:Drawer:Close>
+            </twig:Drawer:Header>
+            <p class="mb-5 text-sm text-body">قم بترقية أدوات التصميم الخاصة بك بنظام تصميم متكامل يضم المتغيرات ودليل الأنماط.</p>
+            <twig:Button>
+                احصل على الوصول
+                <twig:ux:icon name="flowbite:arrow-right-outline" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" />
+            </twig:Button>
+        </twig:Drawer:Content>
+    </twig:Drawer>
+
+    <twig:Drawer id="rtl-he" placement="right" dir="rtl">
+        <div class="text-center">
+            <twig:Drawer:Trigger>
+                <twig:Button {{ ...drawer_trigger_attrs }}>הצגת הלוח</twig:Button>
+            </twig:Drawer:Trigger>
+        </div>
+
+        <twig:Drawer:Content class="w-96">
+            <twig:Drawer:Header>
+                <twig:Drawer:Title>
+                    <twig:ux:icon name="flowbite:info-circle-outline" class="w-5 h-5 me-1.5" aria-hidden="true" />
+                    כותרת הלוח
+                </twig:Drawer:Title>
+                <twig:Drawer:Close>
+                    <button type="button" {{ html_attr(drawer_close_attrs) }} class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <twig:ux:icon name="flowbite:close-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                </twig:Drawer:Close>
+            </twig:Drawer:Header>
+            <p class="mb-5 text-sm text-body">שדרגו את ערכת העיצוב שלכם עם מערכת עיצוב מלאה הכוללת וריאנטים ומדריך סגנונות.</p>
+            <twig:Button>
+                קבלת גישה
+                <twig:ux:icon name="flowbite:arrow-right-outline" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" />
+            </twig:Button>
+        </twig:Drawer:Content>
+    </twig:Drawer>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8" style="min-height: 640px">
+    <div data-flowbite-drawer-placement-value="right" data-flowbite-drawer-open-value="false" data-flowbite-drawer-backdrop-value="true" data-flowbite-drawer-body-scrolling-value="false" data-flowbite-drawer-edge-value="false" data-flowbite-drawer-edge-offset-value="bottom-[60px]" class="contents" data-controller="flowbite-drawer" dir="rtl"><div class="text-center">
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-drawer#show" aria-controls="drawer-rtl-ar">عرض اللوحة</button>
+                    </div>
+
+        <div id="drawer-rtl-ar" role="dialog" tabindex="-1" aria-labelledby="drawer-rtl-ar-title" aria-hidden="true" aria-modal="false" data-flowbite-drawer-target="panel" class="fixed z-40 p-4 overflow-y-auto transition-transform bg-neutral-primary-soft top-0 right-0 h-screen border-s border-default translate-x-full w-96"><div class="border-b border-default pb-4 mb-5 flex items-center"><h5 id="drawer-rtl-ar-title" class="inline-flex items-center text-lg font-medium text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    عنوان اللوحة
+                </h5>
+                <button type="button" data-action="click->flowbite-drawer#hide" aria-controls="drawer-rtl-ar" class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                            </div>
+            <p class="mb-5 text-sm text-body">قم بترقية أدوات التصميم الخاصة بك بنظام تصميم متكامل يضم المتغيرات ودليل الأنماط.</p>
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base">احصل على الوصول
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div data-flowbite-drawer-placement-value="right" data-flowbite-drawer-open-value="false" data-flowbite-drawer-backdrop-value="true" data-flowbite-drawer-body-scrolling-value="false" data-flowbite-drawer-edge-value="false" data-flowbite-drawer-edge-offset-value="bottom-[60px]" class="contents" data-controller="flowbite-drawer" dir="rtl"><div class="text-center">
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-drawer#show" aria-controls="drawer-rtl-he">הצגת הלוח</button>
+                    </div>
+
+        <div id="drawer-rtl-he" role="dialog" tabindex="-1" aria-labelledby="drawer-rtl-he-title" aria-hidden="true" aria-modal="false" data-flowbite-drawer-target="panel" class="fixed z-40 p-4 overflow-y-auto transition-transform bg-neutral-primary-soft top-0 right-0 h-screen border-s border-default translate-x-full w-96"><div class="border-b border-default pb-4 mb-5 flex items-center"><h5 id="drawer-rtl-he-title" class="inline-flex items-center text-lg font-medium text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    כותרת הלוח
+                </h5>
+                <button type="button" data-action="click->flowbite-drawer#hide" aria-controls="drawer-rtl-he" class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                            </div>
+            <p class="mb-5 text-sm text-body">שדרגו את ערכת העיצוב שלכם עם מערכת עיצוב מלאה הכוללת וריאנטים ומדריך סגנונות.</p>
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base">קבלת גישה
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+            </button>
+        </div>
+    </div>
+</div>

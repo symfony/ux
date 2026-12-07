@@ -1,0 +1,65 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<twig:Stepper variant="vertical" aria-label="Steps">
+    <twig:Stepper:Item state="completed">
+        <div class="flex items-center justify-between">
+            <h3 class="font-medium">1. User info</h3>
+            <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-hidden="true" />
+        </div>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item state="completed">
+        <div class="flex items-center justify-between">
+            <h3 class="font-medium">2. Account info</h3>
+            <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-hidden="true" />
+        </div>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item state="current">
+        <div class="flex items-center justify-between">
+            <h3 class="font-medium">3. Social accounts</h3>
+            <twig:ux:icon name="flowbite:arrow-right-outline" class="w-5 h-5" aria-hidden="true" />
+        </div>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <div class="flex items-center justify-between">
+            <h3 class="font-medium">4. Review</h3>
+            <twig:ux:icon name="flowbite:arrow-right-outline" class="w-5 h-5" aria-hidden="true" />
+        </div>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <div class="flex items-center justify-between">
+            <h3 class="font-medium">5. Confirmation</h3>
+            <twig:ux:icon name="flowbite:arrow-right-outline" class="w-5 h-5" aria-hidden="true" />
+        </div>
+    </twig:Stepper:Item>
+</twig:Stepper>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ol data-variant="vertical" class="space-y-4 w-72" aria-label="Steps"><li data-state="completed" aria-current="false"><div class="w-full p-4 border rounded-base bg-success-soft border-success-subtle text-fg-success-strong"><div class="flex items-center justify-between">
+            <h3 class="font-medium">1. User info</h3>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+        </div>
+    </div></li>
+    <li data-state="completed" aria-current="false"><div class="w-full p-4 border rounded-base bg-success-soft border-success-subtle text-fg-success-strong"><div class="flex items-center justify-between">
+            <h3 class="font-medium">2. Account info</h3>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+        </div>
+    </div></li>
+    <li data-state="current" aria-current="step"><div class="w-full p-4 border rounded-base bg-brand-softer border-brand-subtle text-fg-brand-strong"><div class="flex items-center justify-between">
+            <h3 class="font-medium">3. Social accounts</h3>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+        </div>
+    </div></li>
+    <li data-state="upcoming" aria-current="false"><div class="w-full p-4 border rounded-base bg-neutral-secondary-soft border-default text-body"><div class="flex items-center justify-between">
+            <h3 class="font-medium">4. Review</h3>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+        </div>
+    </div></li>
+    <li data-state="upcoming" aria-current="false"><div class="w-full p-4 border rounded-base bg-neutral-secondary-soft border-default text-body"><div class="flex items-center justify-between">
+            <h3 class="font-medium">5. Confirmation</h3>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+        </div>
+    </div></li>
+</ol>

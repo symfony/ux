@@ -1,0 +1,9 @@
+<nav
+    {{ attributes.defaults({
+        class: 'bg-neutral-primary'|tailwind_classes,
+        'data-controller': 'navbar',
+    }) }}
+>
+    {##- The navbar structure, typically a `Navbar:Container`. -#}
+    {%- block content %}{% endblock -%}
+</nav>

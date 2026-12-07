@@ -1,0 +1,11 @@
+{%- props
+    ## 'show'|'toggle' Whether a click on the trigger only shows the drawer or toggles it.
+    action = 'show'
+-%}
+{%- set _drawer_id = inject('drawer.id') -%}
+{%- set drawer_trigger_attrs = {
+    'data-action': ('click->flowbite-drawer#' ~ action)|html_attr_type('sst'),
+    'aria-controls': _drawer_id,
+} -%}
+{##- The trigger element (e.g., a `Button`) that shows the drawer when clicked. -#}
+{%- block content %}{% endblock -%}

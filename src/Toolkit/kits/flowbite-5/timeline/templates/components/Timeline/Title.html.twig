@@ -1,0 +1,8 @@
+<h3
+    {{ attributes.defaults({
+        class: 'text-lg font-semibold text-heading my-2'|tailwind_classes,
+    }) }}
+>
+    {##- The title of the item. -#}
+    {%- block content %}{% endblock -%}
+</h3>

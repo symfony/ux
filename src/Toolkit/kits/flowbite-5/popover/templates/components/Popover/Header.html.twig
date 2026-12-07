@@ -1,0 +1,10 @@
+<div
+    {{ attributes.defaults({
+        class: 'px-3 py-2 bg-neutral-tertiary border-b border-default rounded-t-base'|tailwind_classes,
+    }) }}
+>
+    <h3 class="font-medium text-heading">
+        {##- The popover title. -#}
+        {%- block content %}{% endblock -%}
+    </h3>
+</div>
