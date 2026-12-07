@@ -1006,9 +1006,9 @@ In TypeScript, use the ``ComponentHooks`` type to type a hook callback that is d
 DOM Events
 ~~~~~~~~~~
 
-.. versionadded:: 3.8
+.. versionadded:: 3.9
 
-    The ``live:render:started`` and ``live:render:finished`` DOM events were added in LiveComponent 3.8.
+    The ``live:render:started`` and ``live:render:finished`` DOM events were added in LiveComponent 3.9.
 
 The ``connect``, ``disconnect``, ``render:started`` and ``render:finished`` JavaScript
 hooks are also re-emitted as bubbling DOM events on the component's root element,
@@ -1023,9 +1023,23 @@ prefixed with ``live:``. This lets external code subscribe via plain
         // event.detail.controller: the Stimulus controller
     });
 
-The ``live:render:started`` event additionally carries ``html``, ``backendResponse``
-and ``controls`` in its ``detail``, matching the JS hook signature. Like the
+These events are informational: their ``detail`` only carries ``component`` and
+``controller``. To change or cancel a render, use the JavaScript hooks. Like the
 hooks, both render events are only dispatched when the component is re-rendered.
+
+Because the events bubble, a listener on an element also receives the events of
+the child components nested inside it. Compare ``event.target`` with the element
+to only handle the events of the component itself:
+
+.. code-block:: javascript
+
+    element.addEventListener('live:render:finished', (event) => {
+        if (event.target !== element) {
+            return;
+        }
+
+        // ...
+    });
 
 The following DOM events are dispatched:
 
@@ -1531,6 +1545,10 @@ Call ``backendResponse.isRenderSkipped()`` in a hook to know that the render was
             // the HTML of the component was not updated
         }
     });
+
+The ``live:render:started`` and ``live:render:finished`` DOM events fire as well,
+but their ``detail`` does not tell whether the render was skipped: use the
+``render:started`` hook for that.
 
 .. _working-with-files:
 

@@ -74,14 +74,13 @@ describe('LiveController rendering Tests', () => {
 
         expect(started.target).toBe(test.element);
         expect(started.bubbles).toBe(true);
-        expect(started.detail.html).toContain('Name: Kevin');
-        expect(started.detail.backendResponse.response.status).toBe(200);
-        expect(started.detail.controls).toEqual({ shouldRender: true });
+        expect(Object.keys(started.detail).sort()).toEqual(['component', 'controller']);
         expect(started.detail.component.element).toBe(test.element);
         expect(started.detail.controller.component).toBe(test.component);
 
         expect(finished.target).toBe(test.element);
         expect(finished.bubbles).toBe(true);
+        expect(Object.keys(finished.detail).sort()).toEqual(['component', 'controller']);
         expect(finished.detail.component.element).toBe(test.element);
         expect(finished.detail.controller.component).toBe(test.component);
     });
