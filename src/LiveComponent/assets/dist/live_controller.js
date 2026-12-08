@@ -369,12 +369,29 @@ function getAllModelDirectiveFromElements(element) {
 	});
 	return directives;
 }
+function isCsrfProtectionInput(element) {
+	if (!(element instanceof HTMLInputElement) || element.type !== "hidden") return false;
+	const controllers = (element.getAttribute("data-controller") || "").split(/\s+/);
+	const name = element.getAttribute("name") || "";
+	return controllers.includes("csrf-protection") || name === "_csrf_token" || /(?:^|\[)_token\]$/.test(name);
+}
 function getModelDirectiveFromElement(element, throwOnMissing = true) {
 	const dataModelDirectives = getAllModelDirectiveFromElements(element);
-	if (dataModelDirectives.length > 0) return dataModelDirectives[0];
+	if (dataModelDirectives.length > 0) {
+		const directive = dataModelDirectives[0];
+		if (directive.action !== "*") return directive;
+		if (isCsrfProtectionInput(element)) return null;
+		if (!(element instanceof HTMLFormElement) && element.getAttribute("name")) {
+			directive.action = normalizeModelName(element.getAttribute("name"));
+			return directive;
+		}
+		if (!throwOnMissing) return null;
+		throw new Error(`The wildcard model on "${getElementAsTagText(element)}" cannot be used directly: use it on a form to bind its fields, or add a "name" attribute to the element.`);
+	}
 	if (element.getAttribute("name")) {
 		const formElement = element.closest("form");
 		if (formElement && "model" in formElement.dataset) {
+			if (isCsrfProtectionInput(element)) return null;
 			const directive = parseDirectives(formElement.dataset.model || "*")[0];
 			if (directive.args.length > 0) throw new Error(`The data-model="${formElement.dataset.model}" format is invalid: it does not support passing arguments to the model.`);
 			directive.action = normalizeModelName(element.getAttribute("name"));

@@ -145,10 +145,48 @@ export function getAllModelDirectiveFromElements(element: HTMLElement): Directiv
     return directives;
 }
 
+function isCsrfProtectionInput(element: HTMLElement): boolean {
+    if (!(element instanceof HTMLInputElement) || element.type !== 'hidden') {
+        return false;
+    }
+
+    const controllers = (element.getAttribute('data-controller') || '').split(/\s+/);
+    const name = element.getAttribute('name') || '';
+
+    return controllers.includes('csrf-protection') || name === '_csrf_token' || /(?:^|\[)_token\]$/.test(name);
+}
+
 export function getModelDirectiveFromElement(element: HTMLElement, throwOnMissing = true): null | Directive {
     const dataModelDirectives = getAllModelDirectiveFromElements(element);
     if (dataModelDirectives.length > 0) {
-        return dataModelDirectives[0];
+        const directive = dataModelDirectives[0];
+        if (directive.action !== '*') {
+            return directive;
+        }
+
+        if (isCsrfProtectionInput(element)) {
+            return null;
+        }
+
+        // A wildcard is a delegation mechanism: it means that the model name
+        // must be inferred from the element's name. On a form, it activates
+        // automatic binding for the form's fields, but the form itself is not
+        // a concrete model.
+        if (!(element instanceof HTMLFormElement) && element.getAttribute('name')) {
+            directive.action = normalizeModelName(element.getAttribute('name') as string);
+
+            return directive;
+        }
+
+        if (!throwOnMissing) {
+            return null;
+        }
+
+        throw new Error(
+            `The wildcard model on "${getElementAsTagText(
+                element
+            )}" cannot be used directly: use it on a form to bind its fields, or add a "name" attribute to the element.`
+        );
     }
 
     if (element.getAttribute('name')) {
@@ -156,6 +194,10 @@ export function getModelDirectiveFromElement(element: HTMLElement, throwOnMissin
         // require a <form data-model="*"> around elements in order to
         // activate automatic "data binding" via the "name" attribute
         if (formElement && 'model' in formElement.dataset) {
+            if (isCsrfProtectionInput(element)) {
+                return null;
+            }
+
             const directives = parseDirectives(formElement.dataset.model || '*');
             const directive = directives[0];
 
