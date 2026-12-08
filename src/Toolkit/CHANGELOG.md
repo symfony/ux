@@ -76,6 +76,7 @@
 - [Common] Add `password-strength` recipe
 - Allow a kit to ship kit-global files, like the fonts it needs, with a `copy-files` entry in its `manifest.json`: `ux:install` installs them with every recipe of the kit
 - Add version constraints to the `importmap` dependencies of a kit or a recipe, e.g. `flowbite@^4`
+- Fix the utilities of a prebuilt stylesheet, like `flowbite/dist/flowbite.min.css`, overriding the ones of the kit in its preview
 
 ## 3.8.1
 
