@@ -153,7 +153,12 @@ function isCsrfProtectionInput(element: HTMLElement): boolean {
     const controllers = (element.getAttribute('data-controller') || '').split(/\s+/);
     const name = element.getAttribute('name') || '';
 
-    return controllers.includes('csrf-protection') || name === '_csrf_token' || /(?:^|\[)_token\]$/.test(name);
+    return (
+        controllers.includes('csrf-protection') ||
+        name === '_token' ||
+        name === '_csrf_token' ||
+        /(?:^|\[)_token\]$/.test(name)
+    );
 }
 
 export function getModelDirectiveFromElement(element: HTMLElement, throwOnMissing = true): null | Directive {

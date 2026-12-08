@@ -373,7 +373,7 @@ function isCsrfProtectionInput(element) {
 	if (!(element instanceof HTMLInputElement) || element.type !== "hidden") return false;
 	const controllers = (element.getAttribute("data-controller") || "").split(/\s+/);
 	const name = element.getAttribute("name") || "";
-	return controllers.includes("csrf-protection") || name === "_csrf_token" || /(?:^|\[)_token\]$/.test(name);
+	return controllers.includes("csrf-protection") || name === "_token" || name === "_csrf_token" || /(?:^|\[)_token\]$/.test(name);
 }
 function getModelDirectiveFromElement(element, throwOnMissing = true) {
 	const dataModelDirectives = getAllModelDirectiveFromElements(element);

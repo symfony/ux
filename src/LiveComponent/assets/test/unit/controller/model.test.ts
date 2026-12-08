@@ -207,6 +207,7 @@ describe('LiveController data-model Tests', () => {
                 <form data-model="norender|*">
                     <input name="form[name]" value="${data.form.name}">
                     <input type="hidden" name="form[_token]" value="csrf-token">
+                    <input type="hidden" name="_token" value="csrf-token">
                     <input type="hidden" name="_csrf_token" value="csrf-token">
                     <input type="hidden" name="_csrf_token" data-model="norender|*" value="csrf-token">
                     <input type="hidden" name="form[csrf]" data-controller="csrf-protection" value="csrf-token">
