@@ -391,9 +391,9 @@ function getAllModelDirectiveFromElements(element) {
 	return directives;
 }
 function getModelDirectiveFromElement(element, throwOnMissing = true) {
-	const dataModelDirectives = getAllModelDirectiveFromElements(element);
-	if (dataModelDirectives.length > 0) return dataModelDirectives[0];
-	if (element.getAttribute("name")) {
+	const ownDirective = getAllModelDirectiveFromElements(element)[0];
+	if (ownDirective && ownDirective.action !== "*") return ownDirective;
+	if (element.getAttribute("name") && !(element instanceof HTMLFormElement) && !isCsrfTokenElement(element)) {
 		const formElement = element.closest("form");
 		if (formElement && "model" in formElement.dataset) {
 			const directive = parseDirectives(formElement.dataset.model || "*")[0];
@@ -402,7 +402,7 @@ function getModelDirectiveFromElement(element, throwOnMissing = true) {
 			return directive;
 		}
 	}
-	if (!throwOnMissing) return null;
+	if (!throwOnMissing || ownDirective) return null;
 	throw new Error(`Cannot determine the model name for "${getElementAsTagText(element)}": the element must either have a "data-model" (or "name" attribute living inside a <form data-model="*">).`);
 }
 function elementBelongsToThisComponent(element, component) {
@@ -454,7 +454,7 @@ function isNumericalInputElement(element) {
 	return element instanceof HTMLInputElement && ["number", "range"].includes(element.type);
 }
 function isCsrfTokenElement(element) {
-	return element.matches("input[data-controller~=\"csrf-protection\"]");
+	return element.matches("input[data-controller~=\"csrf-protection\"], input[name=\"_csrf_token\"]");
 }
 var HookManager_default = class {
 	hooks = /* @__PURE__ */ new Map();
@@ -2705,7 +2705,6 @@ var LiveControllerDefault = class LiveControllerDefault extends Controller {
 			if (element.files?.length) this.pendingFiles[key] = element;
 			else if (this.pendingFiles[key]) delete this.pendingFiles[key];
 		}
-		if (!element.dataset.model && isCsrfTokenElement(element)) return;
 		const modelDirective = getModelDirectiveFromElement(element, false);
 		if (!modelDirective) return;
 		const modelBinding = get_model_binding_default(modelDirective);

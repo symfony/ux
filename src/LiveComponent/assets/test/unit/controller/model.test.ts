@@ -9,7 +9,7 @@
 
 import { getByLabelText, getByTestId, getByText, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTest, initComponent, shutdownTests } from '../../tools';
 
 const user = userEvent.setup({ delay: null });
@@ -126,6 +126,29 @@ describe('LiveController data-model Tests', () => {
 
         await waitFor(() => expect(test.component.valueStore.get('token')).toEqual('generated-token'));
     });
+
+    it.each(['form', 'input[type="hidden"]'])(
+        'ignores a change event on %s with a wildcard data-model',
+        async (selector) => {
+            const test = await createTest(
+                { form: { _token: 'csrf-token', name: 'Ryan' } },
+                (data: any) => `
+            <div ${initComponent(data)}>
+                <form name="form" data-model="norender|*">
+                    <input name="form[name]" value="${data.form.name}">
+                    <input type="hidden" name="form[_token]" value="csrf-token" data-controller="csrf-protection" data-model="norender|*">
+                </form>
+            </div>
+        `
+            );
+            const setModel = vi.spyOn(test.component, 'set');
+            const element = test.element.querySelector(selector) as HTMLElement;
+
+            element.dispatchEvent(new Event('change', { bubbles: true }));
+
+            expect(setModel).not.toHaveBeenCalled();
+        }
+    );
 
     it('waits to update data and rerender until change event with on(change)', async () => {
         const test = await createTest(

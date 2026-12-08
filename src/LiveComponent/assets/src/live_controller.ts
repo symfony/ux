@@ -16,7 +16,6 @@ import {
     elementBelongsToThisComponent,
     getModelDirectiveFromElement,
     getValueFromElement,
-    isCsrfTokenElement,
     isNumericalInputElement,
     isTextareaElement,
     isTextualInputElement,
@@ -415,12 +414,6 @@ export default class LiveControllerDefault extends Controller<HTMLElement> imple
             } else if (this.pendingFiles[key]) {
                 delete this.pendingFiles[key];
             }
-        }
-
-        // live requests accept the form token rendered by the server, but reject a generated one once its cookie is removed;
-        // a token with its own data-model is checked by the app, which may need the generated one
-        if (!element.dataset.model && isCsrfTokenElement(element)) {
-            return;
         }
 
         const modelDirective = getModelDirectiveFromElement(element, false);

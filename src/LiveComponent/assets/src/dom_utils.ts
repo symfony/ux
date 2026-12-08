@@ -150,12 +150,13 @@ export function getAllModelDirectiveFromElements(element: HTMLElement): Directiv
 }
 
 export function getModelDirectiveFromElement(element: HTMLElement, throwOnMissing = true): null | Directive {
-    const dataModelDirectives = getAllModelDirectiveFromElements(element);
-    if (dataModelDirectives.length > 0) {
-        return dataModelDirectives[0];
+    const ownDirective = getAllModelDirectiveFromElements(element)[0];
+    if (ownDirective && ownDirective.action !== '*') {
+        return ownDirective;
     }
 
-    if (element.getAttribute('name')) {
+    // live requests accept the form token rendered by the server, but reject a generated one once its cookie is removed
+    if (element.getAttribute('name') && !(element instanceof HTMLFormElement) && !isCsrfTokenElement(element)) {
         const formElement = element.closest('form');
         // require a <form data-model="*"> around elements in order to
         // activate automatic "data binding" via the "name" attribute
@@ -176,7 +177,8 @@ export function getModelDirectiveFromElement(element: HTMLElement, throwOnMissin
         }
     }
 
-    if (!throwOnMissing) {
+    // a wildcard names no model by itself
+    if (!throwOnMissing || ownDirective) {
         return null;
     }
 
@@ -296,5 +298,5 @@ export function isNumericalInputElement(element: Element): element is HTMLInputE
  * Checks whether the given element is a CSRF field handled by the "csrf-protection" script of the StimulusBundle recipe.
  */
 export function isCsrfTokenElement(element: Element): element is HTMLInputElement {
-    return element.matches('input[data-controller~="csrf-protection"]');
+    return element.matches('input[data-controller~="csrf-protection"], input[name="_csrf_token"]');
 }
