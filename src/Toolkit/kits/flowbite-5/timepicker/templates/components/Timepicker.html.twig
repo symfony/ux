@@ -1,0 +1,20 @@
+{%- props
+    ## 'default'|'attached' The layout of the field: a clock icon inside the input, or a bare input to attach an addon, a select or a button to.
+    variant = 'default'
+-%}
+{%- if 'attached' == variant -%}
+    <twig:Input
+        type="time"
+        {{ ...attributes.defaults({class: 'rounded-none rounded-s-lg flex-1 p-2.5'|tailwind_classes}) }}
+    />
+{%- else -%}
+    <div class="relative">
+        <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+            <twig:ux:icon name="flowbite:clock-outline" class="w-4 h-4 text-body" aria-hidden="true" />
+        </div>
+        <twig:Input
+            type="time"
+            {{ ...attributes.defaults({class: 'p-2.5'|tailwind_classes}) }}
+        />
+    </div>
+{%- endif -%}

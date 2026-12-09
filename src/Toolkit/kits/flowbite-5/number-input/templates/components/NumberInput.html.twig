@@ -1,0 +1,20 @@
+{%- props
+    ## 'default'|'rounded' The visual style variant.
+    variant = 'default',
+    ## int|null The minimum value of the counter.
+    min = null,
+    ## int|null The maximum value of the counter.
+    max = null
+-%}
+{%- do provide('numberInput.variant', variant) -%}
+<div
+    {% if min is not null %}data-number-input-min-value="{{ min }}"{% endif %}
+    {% if max is not null %}data-number-input-max-value="{{ max }}"{% endif %}
+    {{ attributes.defaults({
+        class: 'relative flex items-center'|tailwind_classes,
+        'data-controller': 'number-input',
+    }) }}
+>
+    {##- The counter structure, typically `NumberInput:Decrement`, `NumberInput:Input` and `NumberInput:Increment`. -#}
+    {%- block content %}{% endblock -%}
+</div>

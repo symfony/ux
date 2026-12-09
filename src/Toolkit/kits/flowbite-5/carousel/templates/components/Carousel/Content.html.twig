@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'relative h-56 overflow-hidden rounded-base md:h-96'|tailwind_classes,
+    }) }}
+>
+    {##- The carousel items, typically several `Carousel:Item` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

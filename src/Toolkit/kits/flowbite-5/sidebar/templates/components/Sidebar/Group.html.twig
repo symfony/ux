@@ -1,0 +1,23 @@
+{%- props
+    ## string Unique identifier of the collapsible submenu, referenced by its trigger.
+    id
+-%}
+{%- set _sidebar_group_label -%}
+    {##- The label of the group, typically an icon followed by a text. -#}
+    {%- block label %}{% endblock -%}
+{%- endset -%}
+{%- set _sidebar_group_content -%}
+    {##- The submenu items, typically `Sidebar:Item`. -#}
+    {%- block content %}{% endblock -%}
+{%- endset -%}
+<twig:Collapse id="{{ id }}" as="li" {{ ...attributes }}>
+    <twig:Collapse:Trigger>
+        <button type="button" {{ html_attr(collapse_trigger_attrs) }} class="flex items-center w-full justify-between px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+            {{- _sidebar_group_label -}}
+            <twig:ux:icon name="flowbite:angle-down-outline" class="w-5 h-5" aria-hidden="true" />
+        </button>
+    </twig:Collapse:Trigger>
+    <twig:Collapse:Content as="ul" class="py-2 space-y-2">
+        {{- _sidebar_group_content -}}
+    </twig:Collapse:Content>
+</twig:Collapse>

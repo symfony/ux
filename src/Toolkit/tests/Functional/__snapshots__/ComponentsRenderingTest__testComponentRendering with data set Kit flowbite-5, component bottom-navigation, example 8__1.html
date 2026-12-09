@@ -1,0 +1,71 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8">
+    <div class="relative h-24">
+        <twig:BottomNavigation dir="rtl" class="absolute">
+            <twig:BottomNavigation:Menu class="grid-cols-4 font-medium">
+                <twig:BottomNavigation:Item icon="flowbite:home-outline">الرئيسية</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:wallet-outline">المحفظة</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:adjustments-vertical-outline">الإعدادات</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:user-circle-outline">الملف الشخصي</twig:BottomNavigation:Item>
+            </twig:BottomNavigation:Menu>
+        </twig:BottomNavigation>
+    </div>
+    <div class="relative h-24">
+        <twig:BottomNavigation dir="rtl" class="absolute">
+            <twig:BottomNavigation:Menu class="grid-cols-4 font-medium">
+                <twig:BottomNavigation:Item icon="flowbite:home-outline">בית</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:wallet-outline">ארנק</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:adjustments-vertical-outline">הגדרות</twig:BottomNavigation:Item>
+                <twig:BottomNavigation:Item icon="flowbite:user-circle-outline">פרופיל</twig:BottomNavigation:Item>
+            </twig:BottomNavigation:Menu>
+        </twig:BottomNavigation>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8">
+    <div class="relative h-24">
+        <div class="bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default absolute" dir="rtl"><div class="grid h-full max-w-lg mx-auto grid-cols-4 font-medium"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l8-8l8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">الرئيسية</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8H5m12 0a1 1 0 0 1 1 1v2.6M17 8l-4-4M5 8a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.6M5 8l4-4l4 4m6 4h-4a2 2 0 1 0 0 4h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">المحفظة</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">الإعدادات</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18m0 0a8.95 8.95 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.95 8.95 0 0 0 12 21m3-11a3 3 0 1 1-6 0a3 3 0 0 1 6 0"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">الملف الشخصي</span>
+</button>
+            </div>
+        </div>
+    </div>
+    <div class="relative h-24">
+        <div class="bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default absolute" dir="rtl"><div class="grid h-full max-w-lg mx-auto grid-cols-4 font-medium"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l8-8l8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">בית</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8H5m12 0a1 1 0 0 1 1 1v2.6M17 8l-4-4M5 8a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.6M5 8l4-4l4 4m6 4h-4a2 2 0 1 0 0 4h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">ארנק</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">הגדרות</span>
+</button>
+                <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18m0 0a8.95 8.95 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.95 8.95 0 0 0 12 21m3-11a3 3 0 1 1-6 0a3 3 0 0 1 6 0"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">פרופיל</span>
+</button>
+            </div>
+        </div>
+    </div>
+</div>

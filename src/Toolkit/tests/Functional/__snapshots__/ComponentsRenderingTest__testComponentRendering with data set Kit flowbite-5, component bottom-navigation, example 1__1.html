@@ -1,0 +1,37 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div style="min-height: 256px">
+    <twig:BottomNavigation>
+        <twig:BottomNavigation:Menu class="grid-cols-4 font-medium">
+            <twig:BottomNavigation:Item icon="flowbite:home-outline" class="border-default border-x">Home</twig:BottomNavigation:Item>
+            <twig:BottomNavigation:Item icon="flowbite:wallet-outline" class="border-e border-default">Wallet</twig:BottomNavigation:Item>
+            <twig:BottomNavigation:Item icon="flowbite:adjustments-vertical-outline">Settings</twig:BottomNavigation:Item>
+            <twig:BottomNavigation:Item icon="flowbite:user-circle-outline" class="border-default border-x">Profile</twig:BottomNavigation:Item>
+        </twig:BottomNavigation:Menu>
+    </twig:BottomNavigation>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 256px">
+    <div class="fixed bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default"><div class="grid h-full max-w-lg mx-auto grid-cols-4 font-medium"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group border-default border-x" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l8-8l8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Home</span>
+</button>
+            <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group border-e border-default" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8H5m12 0a1 1 0 0 1 1 1v2.6M17 8l-4-4M5 8a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.6M5 8l4-4l4 4m6 4h-4a2 2 0 1 0 0 4h4a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Wallet</span>
+</button>
+            <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Settings</span>
+</button>
+            <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group border-default border-x" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18m0 0a8.95 8.95 0 0 0 4.951-1.488A3.987 3.987 0 0 0 13 16h-2a3.987 3.987 0 0 0-3.951 3.512A8.95 8.95 0 0 0 12 21m3-11a3 3 0 1 1-6 0a3 3 0 0 1 6 0"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Profile</span>
+</button>
+        </div>
+    </div>
+</div>

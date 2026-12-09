@@ -1,0 +1,23 @@
+{%- props
+    ## 'default'|'plain' The visual style of the list, `plain` has no box around it on small screens.
+    variant = 'default'
+-%}
+{%- set _navbar_alwaysCollapsed = inject('navbar.alwaysCollapsed', false) -%}
+{%- set style = html_cva(
+    base: 'flex flex-col font-medium mt-4',
+    variants: {
+        variant: {
+            default: 'p-4 md:p-0 border border-default rounded-base bg-neutral-secondary-soft md:flex-row md:space-x-8 md:mt-0 md:border-0 md:bg-neutral-primary',
+            plain: 'md:flex-row md:mt-0 md:space-x-8',
+            collapsed: 'pt-4 bg-neutral-secondary-soft space-y-2 border-t border-default',
+        },
+    },
+) -%}
+<ul
+    {{ attributes.defaults({
+        class: style.apply({variant: _navbar_alwaysCollapsed ? 'collapsed' : variant})|tailwind_classes,
+    }) }}
+>
+    {##- The list of `Navbar:Item` elements. -#}
+    {%- block content %}{% endblock -%}
+</ul>

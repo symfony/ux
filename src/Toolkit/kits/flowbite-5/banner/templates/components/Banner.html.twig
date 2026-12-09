@@ -1,0 +1,23 @@
+{%- props
+    ## 'top'|'bottom' The side of the viewport the banner sticks to.
+    position = 'top'
+-%}
+{%- set style = html_cva(
+    base: 'fixed start-0 z-50 flex justify-between w-full p-4 border-default bg-neutral-primary-soft',
+    variants: {
+        position: {
+            top: 'top-0 border-b',
+            bottom: 'bottom-0 border-t',
+        },
+    },
+) -%}
+<div
+    tabindex="-1"
+    {{ attributes.defaults({
+        class: style.apply({position: position})|tailwind_classes,
+        'data-controller': 'banner',
+    }) }}
+>
+    {##- The banner content, typically includes a message, actions and `Banner:Close`. -#}
+    {%- block content %}{% endblock -%}
+</div>

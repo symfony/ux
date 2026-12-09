@@ -1,0 +1,58 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<twig:Stepper variant="detailed" aria-label="Steps">
+    <twig:Stepper:Item state="completed">
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-hidden="true" />
+        </twig:Stepper:Indicator>
+        <span>
+            <h3 class="font-medium leading-tight">User info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:profile-card-outline" class="w-5 h-5" aria-hidden="true" />
+        </twig:Stepper:Indicator>
+        <span>
+            <h3 class="font-medium leading-tight">Company info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:credit-card-outline" class="w-5 h-5" aria-hidden="true" />
+        </twig:Stepper:Indicator>
+        <span>
+            <h3 class="font-medium leading-tight">Payment info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </twig:Stepper:Item>
+</twig:Stepper>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ol data-variant="detailed" class="items-center w-full space-y-4 sm:flex sm:space-x-8 sm:space-y-0" aria-label="Steps"><li data-state="completed" aria-current="false" class="flex items-center space-x-3 text-fg-brand"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-brand-softer text-fg-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+        </span>
+        <span>
+            <h3 class="font-medium leading-tight">User info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex items-center space-x-3 text-body"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9h3m-3 3h3m-3 3h3m-6 1c-.306-.613-.933-1-1.618-1H7.618c-.685 0-1.312.387-1.618 1M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m7 5a2 2 0 1 1-4 0a2 2 0 0 1 4 0"></path></svg>
+        </span>
+        <span>
+            <h3 class="font-medium leading-tight">Company info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex items-center space-x-3 text-body"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M6 14h2m3 0h5M3 7v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1"></path></svg>
+        </span>
+        <span>
+            <h3 class="font-medium leading-tight">Payment info</h3>
+            <p class="text-sm">Step details here</p>
+        </span>
+    </li>
+</ol>

@@ -1,0 +1,73 @@
+<!--
+- Kit: Flowbite v5
+- Component: Phone Input
+- Code:
+```twig
+<div style="min-height: 360px">
+    <form class="max-w-sm mx-auto">
+        <div class="flex items-center -space-x-px shadow-xs rounded-base">
+            <twig:Dropdown id="phone-country-code" class="contents">
+                <twig:Dropdown:Trigger>
+                    <button type="button" {{ html_attr(dropdown_trigger_attrs) }} class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-s-base text-sm px-4 py-2.5 focus:outline-none -me-px">
+                        +1
+                        <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                    </button>
+                </twig:Dropdown:Trigger>
+                <twig:Dropdown:Content class="w-54 min-w-0">
+                    <twig:Dropdown:Group>
+                        <twig:Dropdown:Item href="#" class="rounded-md">United States (+1)</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#" class="rounded-md">Australia (+61)</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#" class="rounded-md">United Kingdom (+44)</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#" class="rounded-md">France (+33)</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#" class="rounded-md">Canada (+1)</twig:Dropdown:Item>
+                    </twig:Dropdown:Group>
+                </twig:Dropdown:Content>
+            </twig:Dropdown>
+            <twig:Label for="phone-input-country-code" class="mb-2.5 sr-only">Phone number:</twig:Label>
+            <div class="relative w-full">
+                <input type="tel" id="phone-input-country-code" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            </div>
+        </div>
+    </form>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 360px">
+    <form class="max-w-sm mx-auto">
+        <div class="flex items-center -space-x-px shadow-xs rounded-base">
+            <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-phone-country-code-trigger" aria-expanded="false" aria-controls="dropdown-phone-country-code" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-s-base text-sm px-4 py-2.5 focus:outline-none -me-px">
+                        +1
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                    </button>
+                                
+<div id="dropdown-phone-country-code" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-phone-country-code-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-54 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">United States (+1)</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">Australia (+61)</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">United Kingdom (+44)</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">France (+33)</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">Canada (+1)</a>
+</li>
+                    </ul>
+                </div>
+            </div>
+            <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="phone-input-country-code">Phone number:</label>
+            <div class="relative w-full">
+                <input type="tel" id="phone-input-country-code" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required="">
+            </div>
+        </div>
+    </form>
+</div>

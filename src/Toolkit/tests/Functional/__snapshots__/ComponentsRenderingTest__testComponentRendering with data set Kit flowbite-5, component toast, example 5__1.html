@@ -1,0 +1,53 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast class="block space-y-4 p-3">
+        <div class="flex items-center bg-neutral-tertiary py-2 px-2.5 rounded">
+            <span class="text-sm font-medium text-heading">New notification</span>
+        </div>
+        <div class="flex">
+            <div class="relative inline-block shrink-0">
+                <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Jese Leos image" />
+            </div>
+            <div class="ms-3 text-sm font-normal text-body">
+                <div class="text-base font-medium text-heading">Bonnie Green</div>
+                <div>commented on your photo</div>
+                <span class="text-xs text-fg-brand">a few seconds ago</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <twig:Button variant="secondary" size="xs" class="w-full" data-action="click->toast#close">Close</twig:Button>
+            <twig:Button size="xs" class="w-full">
+                <twig:ux:icon name="flowbite:reply-outline" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true" />
+                Reply
+            </twig:Button>
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full max-w-xs rounded-base items-center text-body bg-neutral-primary-soft shadow-xs border border-default block space-y-4 p-3" data-controller="toast"><div class="flex items-center bg-neutral-tertiary py-2 px-2.5 rounded">
+            <span class="text-sm font-medium text-heading">New notification</span>
+        </div>
+        <div class="flex">
+            <div class="relative inline-block shrink-0">
+                <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Jese Leos image">
+            </div>
+            <div class="ms-3 text-sm font-normal text-body">
+                <div class="text-base font-medium text-heading">Bonnie Green</div>
+                <div>commented on your photo</div>
+                <span class="text-xs text-fg-brand">a few seconds ago</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base w-full" data-action="click->toast#close">Close</button>
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-xs px-3 py-1.5 rounded-base w-full"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.5 8.046H11V6.119c0-.921-.9-1.446-1.524-.894l-5.108 4.49a1.2 1.2 0 0 0 0 1.739l5.108 4.49c.624.556 1.524.027 1.524-.893v-1.928h2a3.023 3.023 0 0 1 3 3.046V19a5.593 5.593 0 0 0-1.5-10.954"></path></svg>
+                Reply
+            </button>
+        </div>
+    </div>
+</div>

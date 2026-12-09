@@ -1,0 +1,17 @@
+{%- props
+    ## boolean Whether the item is displayed on initial render.
+    active = false
+-%}
+<div
+    data-carousel-target="item"
+    data-active="{{ active ? 'true' : 'false' }}"
+    {{ attributes.defaults({
+        class: html_classes('duration-700 ease-in-out', {
+            hidden: not active,
+            'absolute inset-0 transition-transform transform translate-x-0 z-30': active,
+        })|tailwind_classes,
+    }) }}
+>
+    {##- The content of the item, typically an image. -#}
+    {%- block content %}{% endblock -%}
+</div>

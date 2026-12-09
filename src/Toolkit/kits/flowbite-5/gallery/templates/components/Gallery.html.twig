@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'grid gap-4'|tailwind_classes,
+    }) }}
+>
+    {##- The gallery content, typically several `Gallery:Image` components or nested `Gallery` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

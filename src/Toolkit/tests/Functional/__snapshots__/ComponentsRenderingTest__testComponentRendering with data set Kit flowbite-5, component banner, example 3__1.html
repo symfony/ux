@@ -1,0 +1,38 @@
+<!--
+- Kit: Flowbite v5
+- Component: Banner
+- Code:
+```twig
+<div style="min-height: 288px">
+    <twig:Banner>
+        <div class="flex items-center shrink-0 w-full mx-auto sm:w-auto">
+            <form class="flex flex-col items-center w-full md:flex-row md:space-x-4 space-y-4 md:space-y-0">
+                <twig:Label for="newsletter-banner-email" class="shrink-0 mb-4 me-auto md:mb-0 md:me-4 md:m-0">Sign up now</twig:Label>
+                <twig:Input type="email" id="newsletter-banner-email" class="md:w-64 px-3 py-2.5" placeholder="Enter your email" required />
+                <twig:Button type="submit" class="w-full md:w-auto">Subscribe</twig:Button>
+            </form>
+        </div>
+        <div class="flex items-center absolute top-2.5 end-2.5 md:relative md:top-auto md:end-auto">
+            <twig:Banner:Close />
+        </div>
+    </twig:Banner>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 288px">
+    <div tabindex="-1" class="fixed start-0 z-50 flex justify-between w-full p-4 border-default bg-neutral-primary-soft top-0 border-b" data-controller="banner"><div class="flex items-center shrink-0 w-full mx-auto sm:w-auto">
+            <form class="flex flex-col items-center w-full md:flex-row md:space-x-4 space-y-4 md:space-y-0">
+                <label class="block text-sm font-medium text-heading shrink-0 mb-4 me-auto md:m-0" for="newsletter-banner-email">Sign up now</label>
+                <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong md:w-64 px-3 py-2.5" type="email" id="newsletter-banner-email" placeholder="Enter your email" required="">
+
+                <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base w-full md:w-auto" type="submit">Subscribe</button>
+            </form>
+        </div>
+        <div class="flex items-center absolute top-2.5 end-2.5 md:relative md:top-auto md:end-auto">
+            <button class="shrink-0 inline-flex justify-center text-sm w-7 h-7 items-center text-body hover:bg-neutral-tertiary hover:text-heading rounded-sm" type="button" data-action="click->banner#close">        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+    <span class="sr-only">Close banner</span>
+</button>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+<section
+    {{ attributes.defaults({
+        class: 'bg-neutral-primary'|tailwind_classes,
+    }) }}
+>
+    {##- The jumbotron content, typically includes `Jumbotron:Container`. -#}
+    {%- block content %}{% endblock -%}
+</section>

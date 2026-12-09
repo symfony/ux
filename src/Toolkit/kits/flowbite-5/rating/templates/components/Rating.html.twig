@@ -1,0 +1,28 @@
+{%- props
+    ## number The score, which is the number of filled stars.
+    value = 0,
+    ## number The total number of stars.
+    max = 5,
+    ## 'sm'|'md'|'lg' The size of the stars.
+    size = 'sm'
+-%}
+{%- set style = html_cva(
+    variants: {
+        size: {
+            sm: 'w-5 h-5',
+            md: 'w-6 h-6',
+            lg: 'w-7 h-7',
+        },
+    },
+) -%}
+<div
+    role="img"
+    {{ attributes.defaults({
+        class: 'flex items-center space-x-1'|tailwind_classes,
+        'aria-label': '%s out of %s'|format(value, max),
+    }) }}
+>
+    {%- for star in 1..max %}
+        <twig:ux:icon name="flowbite:star-solid" class="{{ style.apply({size: size}) }} {{ star <= value ? 'text-fg-yellow' : 'text-fg-disabled' }}" aria-hidden="true" />
+    {%- endfor %}
+</div>

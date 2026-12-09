@@ -1,0 +1,8 @@
+<video
+    {{ attributes.defaults({
+        class: 'w-full rounded-base'|tailwind_classes,
+    }) }}
+>
+    {##- The video sources (`<source>` elements) and the fallback text. -#}
+    {%- block content %}{% endblock -%}
+</video>

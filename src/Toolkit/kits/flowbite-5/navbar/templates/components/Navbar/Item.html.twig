@@ -1,0 +1,27 @@
+{%- props
+    ## boolean Whether the item is the current page.
+    active = false,
+    ## 'default'|'bordered' The visual style of the item, `bordered` underlines it on small screens.
+    variant = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'block py-2 px-3',
+    variants: {
+        variant: {
+            default: 'text-heading rounded hover:bg-neutral-tertiary md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 md:dark:hover:bg-transparent',
+            active: 'text-white bg-brand rounded md:bg-transparent md:text-fg-brand md:p-0',
+            bordered: 'text-heading hover:text-fg-brand border-b border-light hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0',
+        },
+    },
+) -%}
+<li>
+    <a
+        aria-current="{{ active ? 'page' : 'false' }}"
+        {{ attributes.defaults({
+            class: style.apply({variant: active and 'default' == variant ? 'active' : variant})|tailwind_classes,
+        }) }}
+    >
+        {##- The link label. -#}
+        {%- block content %}{% endblock -%}
+    </a>
+</li>

@@ -1,0 +1,19 @@
+{%- props
+    ## 'default'|'lg' The size of the file input.
+    size = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'cursor-pointer bg-neutral-secondary-medium border border-default-medium text-heading rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body',
+    variants: {
+        size: {
+            default: 'text-sm',
+            lg: 'text-lg',
+        },
+    },
+) -%}
+<input
+    type="file"
+    {{ attributes.defaults({
+        class: style.apply({size: size})|tailwind_classes,
+    }) }}
+>

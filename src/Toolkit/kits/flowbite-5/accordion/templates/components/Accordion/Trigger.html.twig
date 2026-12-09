@@ -1,0 +1,37 @@
+{%- set _accordion_variant = inject('accordion.variant', 'default') -%}
+{%- set _accordion_activeClasses = inject('accordion.activeClasses', '') -%}
+{%- set _accordion_inactiveClasses = inject('accordion.inactiveClasses', '') -%}
+{%- set _accordionItem_triggerId = inject('accordionItem.triggerId') -%}
+{%- set _accordionItem_contentId = inject('accordionItem.contentId') -%}
+{%- set _accordionItem_open = inject('accordionItem.open', false) -%}
+{%- set style = html_cva(
+    base: 'flex items-center justify-between w-full font-medium rtl:text-right text-body gap-3',
+    variants: {
+        variant: {
+            default: 'p-5 border-default aria-expanded:border-b hover:text-heading hover:bg-neutral-secondary-medium',
+            separated: 'p-5 rounded-base shadow-xs border border-default hover:text-heading hover:bg-neutral-secondary-medium aria-expanded:rounded-b-none aria-expanded:shadow-none',
+            flush: 'py-5 border-b border-default',
+        },
+    },
+) -%}
+<h2>
+    <button
+        type="button"
+        id="{{ _accordionItem_triggerId }}"
+        data-accordion-target="trigger"
+        aria-expanded="{{ _accordionItem_open ? 'true' : 'false' }}"
+        aria-controls="{{ _accordionItem_contentId }}"
+        {{ attributes.defaults({
+            class: (style.apply({variant: _accordion_variant}) ~ ' ' ~ (_accordionItem_open ? _accordion_activeClasses : _accordion_inactiveClasses))|tailwind_classes,
+        }) }}
+    >
+        <span class="flex items-center">
+            {##- The label of the item. -#}
+            {%- block content %}{% endblock -%}
+        </span>
+        {##- The icon placed after the label, a chevron that rotates with the item by default. -#}
+        {%- block icon -%}
+            <twig:ux:icon name="flowbite:angle-up-outline" data-accordion-target="icon" class="{{ html_classes('w-5 h-5 shrink-0', {'rotate-180': not _accordionItem_open}) }}" aria-hidden="true" />
+        {%- endblock -%}
+    </button>
+</h2>

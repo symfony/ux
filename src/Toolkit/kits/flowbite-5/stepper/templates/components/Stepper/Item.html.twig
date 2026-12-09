@@ -1,0 +1,52 @@
+{%- props
+    ## 'completed'|'current'|'upcoming' The progress state of the step, the current step being marked with aria-current.
+    state = 'upcoming'
+-%}
+{%- set _stepper_variant = inject('stepper.variant', 'default') -%}
+{%- do provide('stepper.state', state) -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: "flex md:w-full items-center after:content-[''] after:w-full after:h-1 after:border-b after:border-default after:hidden sm:after:inline-block after:mx-6 xl:after:mx-10 md:last:w-auto last:after:content-none",
+            progress: "flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none",
+            detailed: 'flex items-center space-x-3',
+            vertical: '',
+            breadcrumb: 'flex items-center',
+            timeline: 'mb-10 ms-7 last:mb-0',
+        },
+        state: {
+            completed: '',
+            current: '',
+            upcoming: '',
+        },
+    },
+    compound_variants: [
+        {variant: ['default', 'breadcrumb'], state: ['completed', 'current'], class: 'text-fg-brand'},
+        {variant: ['progress'], state: ['completed', 'current'], class: 'text-fg-brand after:border-brand-subtle'},
+        {variant: ['progress'], state: ['upcoming'], class: 'after:border-default'},
+        {variant: ['detailed'], state: ['completed', 'current'], class: 'text-fg-brand'},
+        {variant: ['detailed'], state: ['upcoming'], class: 'text-body'},
+    ],
+) -%}
+{%- set panelStyle = html_cva(
+    base: 'w-full p-4 border rounded-base',
+    variants: {
+        state: {
+            completed: 'bg-success-soft border-success-subtle text-fg-success-strong',
+            current: 'bg-brand-softer border-brand-subtle text-fg-brand-strong',
+            upcoming: 'bg-neutral-secondary-soft border-default text-body',
+        },
+    },
+) -%}
+<li
+    data-state="{{ state }}"
+    aria-current="{{ 'current' == state ? 'step' : 'false' }}"
+    {{ attributes.defaults({
+        class: style.apply({variant: _stepper_variant, state: state})|tailwind_classes,
+    }) }}
+>
+    {%- if 'vertical' == _stepper_variant -%}<div class="{{ panelStyle.apply({state: state}) }}">{%- endif -%}
+    {##- The content of the step. -#}
+    {%- block content %}{% endblock -%}
+    {%- if 'vertical' == _stepper_variant -%}</div>{%- endif -%}
+</li>

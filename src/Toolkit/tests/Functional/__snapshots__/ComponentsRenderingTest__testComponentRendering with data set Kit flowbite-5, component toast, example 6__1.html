@@ -1,0 +1,47 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast class="block space-y-4 p-3">
+        <div class="flex">
+            <div class="inline-flex items-center justify-center shrink-0 w-9 h-9 text-fg-brand bg-neutral-primary-medium rounded">
+                <twig:ux:icon name="flowbite:cloud-arrow-up-outline" class="w-5 h-5" aria-hidden="true" />
+                <span class="sr-only">Refresh icon</span>
+            </div>
+            <div class="ms-3 text-sm font-normal text-body">
+                <span class="mb-1 text-base font-medium text-heading">Update available</span>
+                <div class="mb-3">A new software version is available for download.</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <twig:Button variant="secondary" size="xs" class="w-full" data-action="click->toast#close">Not now</twig:Button>
+                    <twig:Button size="xs" class="w-full">
+                        <twig:ux:icon name="flowbite:download-outline" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true" />
+                        Update
+                    </twig:Button>
+                </div>
+            </div>
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full max-w-xs rounded-base items-center text-body bg-neutral-primary-soft shadow-xs border border-default block space-y-4 p-3" data-controller="toast"><div class="flex">
+            <div class="inline-flex items-center justify-center shrink-0 w-9 h-9 text-fg-brand bg-neutral-primary-medium rounded">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h3a3 3 0 0 0 0-6h-.025a6 6 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0l-2 2m2-2l2 2"></path></svg>
+                <span class="sr-only">Refresh icon</span>
+            </div>
+            <div class="ms-3 text-sm font-normal text-body">
+                <span class="mb-1 text-base font-medium text-heading">Update available</span>
+                <div class="mb-3">A new software version is available for download.</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base w-full" data-action="click->toast#close">Not now</button>
+                    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-xs px-3 py-1.5 rounded-base w-full"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13V4M7 14H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2m-1-5l-4 5l-4-5m9 8h.01"></path></svg>
+                        Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+{%- props
+    ## string Unique identifier of the carousel.
+    id,
+    ## 'static'|'slide' Whether the carousel stays still or cycles through its items automatically.
+    mode = 'static',
+    ## int The delay in milliseconds between two slides when the mode is slide.
+    interval = 3000
+-%}
+<div
+    id="{{ id }}"
+    data-carousel-mode-value="{{ mode }}"
+    data-carousel-interval-value="{{ interval }}"
+    {{ attributes.defaults({
+        class: 'relative w-full'|tailwind_classes,
+        'data-controller': 'carousel',
+    }) }}
+>
+    {##- The carousel structure, typically a `Carousel:Content`, a `Carousel:Indicators`, a `Carousel:Previous` and a `Carousel:Next`. -#}
+    {%- block content %}{% endblock -%}
+</div>

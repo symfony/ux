@@ -1,0 +1,13 @@
+{
+    "$schema": "../../schema-kit-v1.json",
+    "name": "Flowbite v5",
+    "description": "Component based on the Flowbite (v5) library, popular open-source library of interactive UI components built with the utility classes from Tailwind CSS.",
+    "license": "MIT",
+    "homepage": "https://ux.symfony.com/toolkit/kits/flowbite-5",
+    "color": "hsl(221,79%,48%)",
+    "icon": "icon.svg",
+    "dependencies": {
+        "npm": ["flowbite@^5"],
+        "importmap": ["flowbite@^5", "flowbite/dist/flowbite.min.css@^5"]
+    }
+}

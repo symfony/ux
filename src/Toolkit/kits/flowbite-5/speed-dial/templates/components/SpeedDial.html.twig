@@ -1,0 +1,18 @@
+{%- props
+    ## string Unique identifier used to generate the ID of the actions menu.
+    id,
+    ## 'hover'|'click'|'none' The event that shows the actions menu.
+    triggerType = 'hover'
+-%}
+{%- do provide('speedDial.id', id) -%}
+{%- do provide('speedDial.contentId', 'speed-dial-menu-' ~ id) -%}
+<div
+    data-speed-dial-trigger-type-value="{{ triggerType }}"
+    {{ attributes.defaults({
+        class: 'fixed group'|tailwind_classes,
+        'data-controller': 'speed-dial',
+    }) }}
+>
+    {##- The speed dial structure, typically includes `SpeedDial:Trigger` and `SpeedDial:Content`. -#}
+    {%- block content %}{% endblock -%}
+</div>

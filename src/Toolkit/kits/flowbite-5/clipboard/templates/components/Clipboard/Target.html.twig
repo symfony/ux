@@ -1,0 +1,7 @@
+{%- set _clipboard_id = inject('clipboard.id') -%}
+{%- set clipboard_target_attrs = {
+    id: _clipboard_id,
+    'data-clipboard-target': 'source',
+} -%}
+{##- The element holding the text to copy (e.g., an `Input`, a `code` or an `address`), it receives the ID of the clipboard. -#}
+{%- block content %}{% endblock -%}

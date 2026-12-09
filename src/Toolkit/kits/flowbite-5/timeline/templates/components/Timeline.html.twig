@@ -1,0 +1,22 @@
+{%- props
+    ## 'vertical'|'horizontal' The direction in which the items are laid out.
+    orientation = 'vertical'
+-%}
+{%- do provide('timeline.orientation', orientation) -%}
+{%- set style = html_cva(
+    variants: {
+        orientation: {
+            vertical: 'relative border-s border-default',
+            horizontal: 'items-center sm:flex',
+        },
+    },
+) -%}
+<ol
+    data-orientation="{{ orientation }}"
+    {{ attributes.defaults({
+        class: style.apply({orientation: orientation})|tailwind_classes,
+    }) }}
+>
+    {##- The timeline items, typically several `Timeline:Item` components. -#}
+    {%- block content %}{% endblock -%}
+</ol>

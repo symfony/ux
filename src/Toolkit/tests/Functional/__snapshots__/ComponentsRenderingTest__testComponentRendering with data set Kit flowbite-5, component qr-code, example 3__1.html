@@ -1,0 +1,33 @@
+<!--
+- Kit: Flowbite v5
+- Component: QR Code
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Card class="max-w-sm">
+        <div class="flex flex-col items-center justify-center gap-2">
+            <img class="w-10 h-10 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Rounded avatar">
+            <span class="text-heading font-semibold text-2xl">Jese Leos</span>
+        </div>
+        <a href="#" class="block mx-auto flex justify-center items-center">
+            <twig:QrCode class="w-56 h-56">
+                <img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code of the profile of Jese Leos" class="size-full">
+            </twig:QrCode>
+        </a>
+        <p class="text-body text-center">Share your QR code and make it easy for others to follow you.</p>
+    </twig:Card>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div class="bg-neutral-primary-soft text-body block p-6 border border-default rounded-base shadow-xs max-w-sm"><div class="flex flex-col items-center justify-center gap-2">
+            <img class="w-10 h-10 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Rounded avatar">
+            <span class="text-heading font-semibold text-2xl">Jese Leos</span>
+        </div>
+        <a href="#" class="block mx-auto flex justify-center items-center">
+            <div class="relative w-56 h-56"><img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code of the profile of Jese Leos" class="size-full">
+            </div>
+        </a>
+        <p class="text-body text-center">Share your QR code and make it easy for others to follow you.</p>
+    </div>
+</div>

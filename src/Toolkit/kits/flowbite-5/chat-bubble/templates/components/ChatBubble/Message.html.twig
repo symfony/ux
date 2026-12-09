@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'flex flex-col gap-1'|tailwind_classes,
+    }) }}
+>
+    {##- The message column, typically `ChatBubble:Header`, `ChatBubble:Bubble` and `ChatBubble:Status`. -#}
+    {%- block content %}{% endblock -%}
+</div>

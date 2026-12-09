@@ -1,0 +1,27 @@
+<!--
+- Kit: Flowbite v5
+- Component: Number Input
+- Code:
+```twig
+<form class="max-w-xs mx-auto">
+    <twig:Label for="limits-input">Choose quantity:</twig:Label>
+    <twig:NumberInput min="1" max="50" class="max-w-[8rem]">
+        <twig:NumberInput:Decrement />
+        <twig:NumberInput:Input id="limits-input" aria-describedby="helper-text-limits" placeholder="999" value="5" required />
+        <twig:NumberInput:Increment />
+    </twig:NumberInput>
+    <p id="helper-text-limits" class="mt-2.5 text-sm text-body">Please select a 5 digit number from 0 to 9.</p>
+</form>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<form class="max-w-xs mx-auto">
+    <label class="block text-sm font-medium text-heading" for="limits-input">Choose quantity:</label>
+    <div data-number-input-min-value="1" data-number-input-max-value="50" class="relative flex items-center max-w-[8rem]" data-controller="number-input"><button data-number-input-target="decrement" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-s-base px-3 h-10" type="button" aria-label="Decrease value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg></button>
+
+        <input data-number-input-target="input" class="border-x-0 h-10 text-center w-full bg-neutral-secondary-medium border-default-medium py-2.5 placeholder:text-body" type="text" id="limits-input" aria-describedby="helper-text-limits" placeholder="999" value="5" required="">
+
+        <button data-number-input-target="increment" class="text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary text-sm focus:outline-none font-medium leading-5 rounded-e-base px-3 h-10" type="button" aria-label="Increase value"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-heading" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg></button>
+
+    </div>
+    <p id="helper-text-limits" class="mt-2.5 text-sm text-body">Please select a 5 digit number from 0 to 9.</p>
+</form>

@@ -1,0 +1,20 @@
+{%- props
+    ## string The name of the icon displayed above the label.
+    icon,
+    ## boolean Whether the label is only exposed to assistive technologies.
+    labelHidden = false,
+    ## 'button'|'a' The HTML tag to render.
+    as = 'button'
+-%}
+{%- set _attributes_defaults = 'button' == as ? {type: 'button'} : {} -%}
+<{{ as }}
+    {{ attributes.defaults(_attributes_defaults).defaults({
+        class: 'inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group'|tailwind_classes,
+    }) }}
+>
+    <twig:ux:icon name="{{ icon }}" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true" />
+    <span class="{{ labelHidden ? 'sr-only' : 'text-sm text-body group-hover:text-fg-brand' }}">
+        {##- The label of the item. -#}
+        {%- block content %}{% endblock -%}
+    </span>
+</{{ as }}>

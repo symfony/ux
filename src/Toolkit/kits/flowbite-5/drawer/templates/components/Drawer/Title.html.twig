@@ -1,0 +1,10 @@
+{%- set _drawer_title_id = inject('drawer.titleId') -%}
+<h5
+    id="{{ _drawer_title_id }}"
+    {{ attributes.without('id').defaults({
+        class: 'inline-flex items-center text-lg font-medium text-body'|tailwind_classes,
+    }) }}
+>
+    {##- The title of the drawer, can include an icon. -#}
+    {%- block content %}{% endblock -%}
+</h5>

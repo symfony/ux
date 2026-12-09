@@ -1,0 +1,20 @@
+<!--
+- Kit: Flowbite v5
+- Component: Tooltip
+- Code:
+```twig
+<div class="flex justify-center pt-8">
+    <twig:Tooltip id="tooltip-no-arrow">
+        <twig:Tooltip:Trigger>
+            <twig:Button {{ ...tooltip_trigger_attrs }}>Default tooltip</twig:Button>
+        </twig:Tooltip:Trigger>
+        <twig:Tooltip:Content arrow="{{ false }}">Tooltip content</twig:Tooltip:Content>
+    </twig:Tooltip>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center pt-8">
+    <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-tooltip-no-arrow">Default tooltip</button>
+                <div id="tooltip-tooltip-no-arrow" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Tooltip content</div>
+    </div>
+</div>

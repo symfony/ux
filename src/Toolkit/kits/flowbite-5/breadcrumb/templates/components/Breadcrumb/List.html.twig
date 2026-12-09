@@ -1,0 +1,8 @@
+<ol
+    {{ attributes.defaults({
+        class: 'inline-flex items-center space-x-1 md:space-x-2'|tailwind_classes,
+    }) }}
+>
+    {##- The list of `Breadcrumb:Item` elements. -#}
+    {%- block content %}{% endblock -%}
+</ol>

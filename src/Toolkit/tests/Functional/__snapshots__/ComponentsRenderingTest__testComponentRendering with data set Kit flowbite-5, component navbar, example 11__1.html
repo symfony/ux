@@ -1,0 +1,53 @@
+<!--
+- Kit: Flowbite v5
+- Component: Navbar
+- Code:
+```twig
+<div style="min-height: 320px">
+    <twig:Navbar class="bg-neutral-secondary-soft fixed w-full z-20 top-0 start-0 border-b border-default">
+        <twig:Navbar:Container id="navbar-hamburger" alwaysCollapsed>
+            <twig:Navbar:Brand href="#">
+                <img src="https://flowbite.com/docs/images/logo.svg" class="h-7" alt="Flowbite Logo" />
+                <span class="self-center text-xl text-heading font-semibold whitespace-nowrap">Flowbite</span>
+            </twig:Navbar:Brand>
+            <twig:Navbar:Toggle class="hover:bg-neutral-tertiary" />
+            <twig:Navbar:Menu>
+                <twig:Navbar:List>
+                    <twig:Navbar:Item href="#" active>Home</twig:Navbar:Item>
+                    <twig:Navbar:Item href="#">Services</twig:Navbar:Item>
+                    <twig:Navbar:Item href="#">Pricing</twig:Navbar:Item>
+                    <twig:Navbar:Item href="#">Contact</twig:Navbar:Item>
+                </twig:Navbar:List>
+            </twig:Navbar:Menu>
+        </twig:Navbar:Container>
+    </twig:Navbar>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 320px">
+    <nav class="bg-neutral-secondary-soft fixed w-full z-20 top-0 start-0 border-b border-default" data-controller="navbar"><div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4"><div data-controller="collapse" class="contents"><a class="flex items-center space-x-3" href="#"><img src="https://flowbite.com/docs/images/logo.svg" class="h-7" alt="Flowbite Logo">
+                <span class="self-center text-xl text-heading font-semibold whitespace-nowrap">Flowbite</span>
+            </a>
+            <button type="button" data-navbar-target="toggle" data-collapse-target="trigger" aria-controls="navbar-hamburger" aria-expanded="false" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-body rounded-base hover:text-heading focus:outline-none focus:ring-2 focus:ring-neutral-tertiary hover:bg-neutral-tertiary">
+        <span class="sr-only">Open main menu</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"></path></svg>
+    </button>
+
+            <div id="navbar-hamburger" data-collapse-target="content" class="hidden w-full"><ul class="flex flex-col font-medium mt-4 pt-4 bg-neutral-secondary-soft space-y-2 border-t border-default"><li>
+    <a aria-current="page" class="block py-2 px-3 text-white bg-brand rounded md:bg-transparent md:text-fg-brand md:p-0" href="#">Home</a>
+</li>
+                    <li>
+    <a aria-current="false" class="block py-2 px-3 text-heading rounded hover:bg-neutral-tertiary md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 md:dark:hover:bg-transparent" href="#">Services</a>
+</li>
+                    <li>
+    <a aria-current="false" class="block py-2 px-3 text-heading rounded hover:bg-neutral-tertiary md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 md:dark:hover:bg-transparent" href="#">Pricing</a>
+</li>
+                    <li>
+    <a aria-current="false" class="block py-2 px-3 text-heading rounded hover:bg-neutral-tertiary md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 md:dark:hover:bg-transparent" href="#">Contact</a>
+</li>
+                </ul>
+            </div>
+        </div>
+</div>
+    </nav>
+</div>

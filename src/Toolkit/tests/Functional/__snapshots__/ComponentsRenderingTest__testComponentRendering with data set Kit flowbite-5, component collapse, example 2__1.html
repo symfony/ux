@@ -1,0 +1,59 @@
+<!--
+- Kit: Flowbite v5
+- Component: Collapse
+- Code:
+```twig
+<ul class="w-64 space-y-2 font-medium p-3 bg-neutral-primary-soft border border-default rounded-base">
+    <li>
+        <a href="#" class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+            <twig:ux:icon name="flowbite:home-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+            <span class="ms-3">Dashboard</span>
+        </a>
+    </li>
+    <twig:Collapse id="collapse-menu" as="li">
+        <twig:Collapse:Trigger>
+            <button type="button" {{ html_attr(collapse_trigger_attrs) }} class="flex items-center w-full justify-between px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+                <twig:ux:icon name="flowbite:cart-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">E-commerce</span>
+                <twig:ux:icon name="flowbite:angle-down-outline" class="w-5 h-5" aria-hidden="true" />
+            </button>
+        </twig:Collapse:Trigger>
+        <twig:Collapse:Content as="ul" class="py-2 space-y-2">
+            <li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Products</a>
+            </li>
+            <li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Billing</a>
+            </li>
+            <li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Invoice</a>
+            </li>
+        </twig:Collapse:Content>
+    </twig:Collapse>
+</ul>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ul class="w-64 space-y-2 font-medium p-3 bg-neutral-primary-soft border border-default rounded-base">
+    <li>
+        <a href="#" class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l8-8l8 8M6 10.5V19a1 1 0 0 0 1 1h3v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h3a1 1 0 0 0 1-1v-8.5"></path></svg>
+            <span class="ms-3">Dashboard</span>
+        </a>
+    </li>
+    <li data-controller="collapse"><button type="button" data-collapse-target="trigger" aria-controls="collapse-menu" aria-expanded="false" class="flex items-center w-full justify-between px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4a2 2 0 0 0 0-4m8 0a2 2 0 1 0 0 4a2 2 0 0 0 0-4m-8.5-3h9.25L19 7H7.312"></path></svg>
+                <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">E-commerce</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+            </button>
+                <ul id="collapse-menu" data-collapse-target="content" class="hidden py-2 space-y-2"><li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Products</a>
+            </li>
+            <li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Billing</a>
+            </li>
+            <li>
+                <a href="#" class="pl-10 flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group">Invoice</a>
+            </li>
+        </ul>
+    </li>
+</ul>

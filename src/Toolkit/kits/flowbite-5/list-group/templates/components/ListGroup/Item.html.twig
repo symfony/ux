@@ -1,0 +1,40 @@
+{%- props
+    ## 'li'|'a'|'button' The HTML tag to render.
+    as = 'li',
+    ## boolean Whether the item is the current one.
+    active = false,
+    ## boolean Whether the item is disabled.
+    disabled = false
+-%}
+{%- set style = html_cva(
+    base: 'w-full px-4 py-2 border-b border-default first:rounded-t-base last:rounded-b-base last:border-b-0',
+    variants: {
+        as: {
+            li: '',
+            a: 'block cursor-pointer',
+            button: 'font-medium text-left rtl:text-right cursor-pointer',
+        },
+        state: {
+            default: '',
+            active: 'text-fg-brand bg-neutral-secondary-medium',
+            disabled: 'cursor-not-allowed text-fg-disabled',
+        },
+    },
+    compound_variants: [
+        {as: ['button'], state: ['active'], class: 'focus:outline-none'},
+    ],
+) -%}
+{%- set _state = disabled ? 'disabled' : (active ? 'active' : 'default') -%}
+{%- set _interactive = 'li' != as and 'default' == _state -%}
+{%- set _attributes_defaults = 'button' == as ? {type: 'button'} : {} -%}
+<{{ as }}
+    aria-current="{{ active ? 'true' : 'false' }}"
+    aria-disabled="{{ disabled ? 'true' : 'false' }}"
+    {{ ('button' == as and disabled) ? 'disabled' }}
+    {{ attributes.defaults(_attributes_defaults).defaults({
+        class: (style.apply({as: as, state: _state}) ~ (_interactive ? ' hover:bg-neutral-secondary-medium hover:text-fg-brand focus:outline-none focus:ring-2 focus:ring-brand focus:text-fg-brand' : ''))|tailwind_classes,
+    }) }}
+>
+    {##- The item content. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

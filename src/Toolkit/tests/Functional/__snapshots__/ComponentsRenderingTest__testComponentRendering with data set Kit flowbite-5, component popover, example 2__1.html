@@ -1,0 +1,152 @@
+<!--
+- Kit: Flowbite v5
+- Component: Popover
+- Code:
+```twig
+<div class="flex justify-center pt-80">
+    <twig:Popover id="company-profile">
+        <twig:Popover:Trigger>
+            <twig:Button type="button" {{ ...popover_trigger_attrs }}>Company profile</twig:Button>
+        </twig:Popover:Trigger>
+
+        <twig:Popover:Content class="w-80">
+            <div class="p-3">
+                <div class="flex">
+                    <div class="me-3 shrink-0">
+                        <a href="#" class="block w-10 h-10 flex items-center justify-center p-2 bg-neutral-tertiary rounded">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/logo.svg" alt="Flowbite logo">
+                        </a>
+                    </div>
+                    <div>
+                        <p class="text-base font-semibold text-heading">
+                            <a href="#" class="hover:underline">Flowbite</a>
+                        </p>
+                        <p class="mb-3 text-sm font-normal">
+                            Tech company
+                        </p>
+                        <p class="mb-3 text-sm">Breaking news alerts and the most talked about stories.</p>
+                        <ul class="text-sm">
+                            <li class="flex items-center mb-2">
+                                <span class="me-2 font-semibold text-body">
+                                    <twig:ux:icon name="flowbite:link-outline" class="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <a href="#" class="font-medium text-fg-brand hover:underline">https://flowbite.com/</a>
+                            </li>
+                            <li class="flex items-start mb-2">
+                                <span class="me-2 text-body">
+                                    <twig:ux:icon name="flowbite:heart-outline" class="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <span class="-mt-1">102,567,936 people like this including 5 of your friends</span>
+                            </li>
+                        </ul>
+                        <div class="flex mb-4 -space-x-3">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="">
+                            <a class="flex items-center justify-center w-8 h-8 text-xs font-medium text-heading bg-neutral-tertiary border-2 border-buffer-medium rounded-full hover:bg-neutral-quaternary" href="#">+3</a>
+                        </div>
+                        <div class="flex space-x-2">
+                            <twig:Button type="button" variant="secondary" size="sm" class="flex w-full bg-neutral-primary-medium hover:bg-neutral-secondary-strong hover:border-default-strong focus:ring-neutral-tertiary-soft">
+                                <twig:ux:icon name="flowbite:thumbs-up-outline" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true" />
+                                Like page
+                            </twig:Button>
+                            <twig:Dropdown id="company-profile-menu" placement="right" class="contents">
+                                <twig:Dropdown:Trigger>
+                                    <twig:Button type="button" variant="secondary" size="icon-sm" class="bg-neutral-primary-medium hover:bg-neutral-secondary-strong hover:border-default-strong focus:ring-neutral-tertiary-soft shrink-0" {{ ...dropdown_trigger_attrs }}>
+                                        <twig:ux:icon name="flowbite:dots-horizontal-outline" class="w-4 h-4" aria-hidden="true" />
+                                        <span class="sr-only">More options</span>
+                                    </twig:Button>
+                                </twig:Dropdown:Trigger>
+
+                                <twig:Dropdown:Content class="w-44">
+                                    <twig:Dropdown:Group>
+                                        <twig:Dropdown:Item href="#">Report this page</twig:Dropdown:Item>
+                                        <twig:Dropdown:Item href="#">Add to favorites</twig:Dropdown:Item>
+                                        <twig:Dropdown:Item href="#">Block this page</twig:Dropdown:Item>
+                                        <twig:Dropdown:Item href="#">Invite users</twig:Dropdown:Item>
+                                    </twig:Dropdown:Group>
+                                </twig:Dropdown:Content>
+                            </twig:Dropdown>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </twig:Popover:Content>
+    </twig:Popover>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center pt-80">
+    <div data-flowbite-popover-placement-value="top" data-flowbite-popover-trigger-type-value="hover" data-flowbite-popover-offset-value="10" class="contents" data-controller="flowbite-popover"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" type="button" data-flowbite-popover-target="trigger" aria-describedby="popover-company-profile">Company profile</button>
+        
+        <div data-popover="" id="popover-company-profile" data-flowbite-popover-target="content" role="tooltip" class="absolute z-10 invisible inline-block text-sm text-body transition-opacity duration-300 bg-neutral-primary-soft border border-default rounded-base shadow-xs opacity-0 w-80"><div class="p-3">
+                <div class="flex">
+                    <div class="me-3 shrink-0">
+                        <a href="#" class="block w-10 h-10 flex items-center justify-center p-2 bg-neutral-tertiary rounded">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/logo.svg" alt="Flowbite logo">
+                        </a>
+                    </div>
+                    <div>
+                        <p class="text-base font-semibold text-heading">
+                            <a href="#" class="hover:underline">Flowbite</a>
+                        </p>
+                        <p class="mb-3 text-sm font-normal">
+                            Tech company
+                        </p>
+                        <p class="mb-3 text-sm">Breaking news alerts and the most talked about stories.</p>
+                        <ul class="text-sm">
+                            <li class="flex items-center mb-2">
+                                <span class="me-2 font-semibold text-body">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.213 9.787a3.39 3.39 0 0 0-4.795 0l-3.425 3.426a3.39 3.39 0 0 0 4.795 4.794l.321-.304m-.321-4.49a3.39 3.39 0 0 0 4.795 0l3.424-3.426a3.39 3.39 0 0 0-4.794-4.795l-1.028.961"></path></svg>
+                                </span>
+                                <a href="#" class="font-medium text-fg-brand hover:underline">https://flowbite.com/</a>
+                            </li>
+                            <li class="flex items-start mb-2">
+                                <span class="me-2 text-body">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.01 6.001C6.5 1 1 8 5.782 13.001L12.011 20l6.23-7C23 8 17.5 1 12.01 6.002Z"></path></svg>
+                                </span>
+                                <span class="-mt-1">102,567,936 people like this including 5 of your friends</span>
+                            </li>
+                        </ul>
+                        <div class="flex mb-4 -space-x-3">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="">
+                            <img class="w-8 h-8 border-2 border-buffer-medium rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="">
+                            <a class="flex items-center justify-center w-8 h-8 text-xs font-medium text-heading bg-neutral-tertiary border-2 border-buffer-medium rounded-full hover:bg-neutral-quaternary" href="#">+3</a>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body border-default-medium hover:text-heading text-sm px-3 py-2 rounded-base flex w-full bg-neutral-primary-medium hover:bg-neutral-secondary-strong hover:border-default-strong focus:ring-neutral-tertiary-soft" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11c.889-.086 1.416-.543 2.156-1.057a22.3 22.3 0 0 0 3.958-5.084a1.6 1.6 0 0 1 .582-.628a1.55 1.55 0 0 1 1.466-.087c.205.095.388.233.537.406a1.64 1.64 0 0 1 .384 1.279l-1.388 4.114M7 11H4v6.5A1.5 1.5 0 0 0 5.5 19v0A1.5 1.5 0 0 0 7 17.5zm6.5-1h4.915c.286 0 .372.014.626.15s.472.332.637.572a1.87 1.87 0 0 1 .215 1.673l-2.098 6.4C17.538 19.52 17.368 20 16.12 20c-2.303 0-4.79-.943-6.67-1.475"></path></svg>
+                                Like page
+                            </button>
+                            <div data-dropdown-placement-value="right" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body border-default-medium hover:text-heading w-9 h-9 rounded-base bg-neutral-primary-medium hover:bg-neutral-secondary-strong hover:border-default-strong focus:ring-neutral-tertiary-soft shrink-0" type="button" data-dropdown-target="trigger" id="dropdown-company-profile-menu-trigger" aria-expanded="false" aria-controls="dropdown-company-profile-menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M6 12h.01m6 0h.01m5.99 0h.01"></path></svg>
+                                        <span class="sr-only">More options</span>
+                                    </button>
+                                
+                                
+<div id="dropdown-company-profile-menu" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-company-profile-menu-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-44">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Report this page</a>
+</li>
+                                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Add to favorites</a>
+</li>
+                                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Block this page</a>
+</li>
+                                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Invite users</a>
+</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <div data-popper-arrow=""></div></div>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+<!--
+- Kit: Flowbite v5
+- Component: Range
+- Code:
+```twig
+<div class="relative mb-6 max-w-sm">
+    <twig:Label for="labels-range-input" class="sr-only">Labels range</twig:Label>
+    <twig:Range id="labels-range-input" value="1000" min="100" max="1500" />
+    <span class="text-sm text-body absolute start-0 -bottom-6">Min ($100)</span>
+    <span class="text-sm text-body absolute start-1/3 -translate-x-1/2 rtl:translate-x-1/2 -bottom-6">$500</span>
+    <span class="text-sm text-body absolute start-2/3 -translate-x-1/2 rtl:translate-x-1/2 -bottom-6">$1000</span>
+    <span class="text-sm text-body absolute end-0 -bottom-6">Max ($1500)</span>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="relative mb-6 max-w-sm">
+    <label class="block text-sm font-medium text-heading sr-only" for="labels-range-input">Labels range</label>
+    <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-2" id="labels-range-input" value="1000" min="100" max="1500">
+
+    <span class="text-sm text-body absolute start-0 -bottom-6">Min ($100)</span>
+    <span class="text-sm text-body absolute start-1/3 -translate-x-1/2 rtl:translate-x-1/2 -bottom-6">$500</span>
+    <span class="text-sm text-body absolute start-2/3 -translate-x-1/2 rtl:translate-x-1/2 -bottom-6">$1000</span>
+    <span class="text-sm text-body absolute end-0 -bottom-6">Max ($1500)</span>
+</div>

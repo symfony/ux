@@ -1,0 +1,148 @@
+<!--
+- Kit: Flowbite v5
+- Component: List Group
+- Code:
+```twig
+{% set users = [
+    {id: 'neil', name: 'Neil Sims', email: 'neil@windster.com', picture: 1},
+    {id: 'bonnie', name: 'Bonnie Green', email: 'bonnie@flowbite.com', picture: 3},
+    {id: 'michael', name: 'Michael Gough', email: 'michael@themesberg.com', picture: 2},
+    {id: 'lana', name: 'Lana Byrd', email: 'lana@apple.com', picture: 4},
+    {id: 'thomas', name: 'Thomas Lean', email: 'thomas@google.com', picture: 5},
+] %}
+<div class="w-full max-w-sm p-6 bg-neutral-primary-soft border border-default rounded-base shadow-xs">
+    <h5 class="text-xl font-semibold text-heading mb-6">Latest users</h5>
+    <div class="flow-root">
+        <ul role="list" class="divide-y divide-default">
+            {% for user in users %}
+                <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-{{ user.picture }}.jpg" alt="{{ user.name }}">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">{{ user.name }}</p>
+                            <p class="text-sm text-body truncate">{{ user.email }}</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <twig:Button variant="secondary" size="xs" class="shrink-0">Follow</twig:Button>
+                            <twig:Tooltip id="list-group-remove-{{ user.id }}">
+                                <twig:Tooltip:Trigger>
+                                    <twig:Button variant="ghost" size="icon-sm" class="text-fg-danger" {{ ...tooltip_trigger_attrs }}>
+                                        <twig:ux:icon name="flowbite:trash-bin-outline" class="w-5 h-5" aria-hidden="true" />
+                                        <span class="sr-only">Remove {{ user.name }}</span>
+                                    </twig:Button>
+                                </twig:Tooltip:Trigger>
+                                <twig:Tooltip:Content>Remove</twig:Tooltip:Content>
+                            </twig:Tooltip>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full max-w-sm p-6 bg-neutral-primary-soft border border-default rounded-base shadow-xs">
+    <h5 class="text-xl font-semibold text-heading mb-6">Latest users</h5>
+    <div class="flow-root">
+        <ul role="list" class="divide-y divide-default">
+                            <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-1.jpg" alt="Neil Sims">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">Neil Sims</p>
+                            <p class="text-sm text-body truncate">neil@windster.com</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base shrink-0">Follow</button>
+                            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-9 h-9 rounded-base text-fg-danger" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-list-group-remove-neil"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                        <span class="sr-only">Remove Neil Sims</span>
+                                    </button>
+                                                                <div id="tooltip-list-group-remove-neil" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Remove<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                            <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">Bonnie Green</p>
+                            <p class="text-sm text-body truncate">bonnie@flowbite.com</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base shrink-0">Follow</button>
+                            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-9 h-9 rounded-base text-fg-danger" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-list-group-remove-bonnie"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                        <span class="sr-only">Remove Bonnie Green</span>
+                                    </button>
+                                                                <div id="tooltip-list-group-remove-bonnie" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Remove<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                            <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="Michael Gough">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">Michael Gough</p>
+                            <p class="text-sm text-body truncate">michael@themesberg.com</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base shrink-0">Follow</button>
+                            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-9 h-9 rounded-base text-fg-danger" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-list-group-remove-michael"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                        <span class="sr-only">Remove Michael Gough</span>
+                                    </button>
+                                                                <div id="tooltip-list-group-remove-michael" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Remove<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                            <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-4.jpg" alt="Lana Byrd">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">Lana Byrd</p>
+                            <p class="text-sm text-body truncate">lana@apple.com</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base shrink-0">Follow</button>
+                            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-9 h-9 rounded-base text-fg-danger" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-list-group-remove-lana"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                        <span class="sr-only">Remove Lana Byrd</span>
+                                    </button>
+                                                                <div id="tooltip-list-group-remove-lana" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Remove<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                            <li class="py-4 first:pt-0 last:pb-0">
+                    <div class="flex items-center gap-2">
+                        <div class="shrink-0">
+                            <img class="w-8 h-8 rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Thomas Lean">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-heading truncate">Thomas Lean</p>
+                            <p class="text-sm text-body truncate">thomas@google.com</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5">
+                            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-xs px-3 py-1.5 rounded-base shrink-0">Follow</button>
+                            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-9 h-9 rounded-base text-fg-danger" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-list-group-remove-thomas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"></path></svg>
+                                        <span class="sr-only">Remove Thomas Lean</span>
+                                    </button>
+                                                                <div id="tooltip-list-group-remove-thomas" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Remove<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                    </ul>
+    </div>
+</div>

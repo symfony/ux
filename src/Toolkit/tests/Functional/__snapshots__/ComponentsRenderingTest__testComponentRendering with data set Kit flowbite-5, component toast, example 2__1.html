@@ -1,0 +1,23 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast class="max-w-sm">
+        <twig:ux:icon name="flowbite:paper-plane-outline" class="w-5 h-5 text-fg-brand" aria-hidden="true" />
+        <div class="ms-2.5 text-sm border-s border-default ps-3.5">Message sent successfully.</div>
+        <twig:Toast:Close />
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default max-w-sm" data-controller="toast"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 18l-7 3l7-18l7 18zm0 0v-5"></path></svg>
+        <div class="ms-2.5 text-sm border-s border-default ps-3.5">Message sent successfully.</div>
+        <button class="ms-auto flex items-center justify-center text-body hover:text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium rounded text-sm h-8 w-8 focus:outline-none" type="button" aria-label="Close" data-action="click->toast#close">
+    <span class="sr-only">Close</span>        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+    </button>
+
+    </div>
+</div>

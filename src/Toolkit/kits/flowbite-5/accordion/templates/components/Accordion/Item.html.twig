@@ -1,0 +1,29 @@
+{%- props
+    ## string Unique value of the item, used to generate its IDs.
+    value,
+    ## boolean Whether the item is open on initial render.
+    open = false
+-%}
+{%- set _accordion_id = inject('accordion.id') -%}
+{%- set _accordion_variant = inject('accordion.variant', 'default') -%}
+{%- set _accordion_item_id = _accordion_id ~ '-' ~ value -%}
+{%- do provide('accordionItem.triggerId', _accordion_item_id ~ '-trigger') -%}
+{%- do provide('accordionItem.contentId', _accordion_item_id ~ '-content') -%}
+{%- do provide('accordionItem.open', open) -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: 'border-b border-default last:border-b-0',
+            separated: 'mt-4 first:mt-0',
+            flush: '',
+        },
+    },
+) -%}
+<div
+    {{ attributes.defaults({
+        class: style.apply({variant: _accordion_variant})|tailwind_classes,
+    }) }}
+>
+    {##- The item structure, typically an `Accordion:Trigger` and an `Accordion:Content`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,35 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast variant="danger" class="mb-4">
+        <h3 class="font-semibold">Whoops! Something went wrong</h3>
+        <div class="mt-2 mb-4">
+            The file format is not supported. Please upload a valid file type <span class="font-medium">(PDF, JPG, PNG)</span>.
+        </div>
+        <div class="flex items-center space-x-3">
+            <twig:Button variant="danger" size="xs">
+                <twig:ux:icon name="flowbite:upload-outline" class="w-3.5 h-3.5 me-1.5" aria-hidden="true" />
+                Try again
+            </twig:Button>
+            <twig:Button variant="danger" size="xs" class="text-fg-danger bg-transparent border-danger hover:border-danger-strong hover:text-white" data-action="click->toast#close">Close</twig:Button>
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base text-sm text-fg-danger-strong bg-danger-soft border border-danger-subtle mb-4" data-controller="toast"><h3 class="font-semibold">Whoops! Something went wrong</h3>
+        <div class="mt-2 mb-4">
+            The file format is not supported. Please upload a valid file type <span class="font-medium">(PDF, JPG, PNG)</span>.
+        </div>
+        <div class="flex items-center space-x-3">
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-danger hover:bg-danger-strong focus:ring-danger-medium text-xs px-3 py-1.5 rounded-base"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v9m-5 0H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2M8 9l4-5l4 5m1 8h.01"></path></svg>
+                Try again
+            </button>
+            <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs hover:bg-danger-strong focus:ring-danger-medium text-xs px-3 py-1.5 rounded-base text-fg-danger bg-transparent border-danger hover:border-danger-strong hover:text-white" data-action="click->toast#close">Close</button>
+        </div>
+    </div>
+</div>

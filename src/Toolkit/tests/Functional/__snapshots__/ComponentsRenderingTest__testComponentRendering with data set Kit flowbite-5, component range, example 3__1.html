@@ -1,0 +1,16 @@
+<!--
+- Kit: Flowbite v5
+- Component: Range
+- Code:
+```twig
+<div class="max-w-sm">
+    <twig:Label for="steps-range" class="mb-2.5">Range steps</twig:Label>
+    <twig:Range id="steps-range" min="0" max="5" value="2.5" step="0.5" />
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="max-w-sm">
+    <label class="block text-sm font-medium text-heading mb-2.5" for="steps-range">Range steps</label>
+    <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-2" id="steps-range" min="0" max="5" value="2.5" step="0.5">
+
+</div>

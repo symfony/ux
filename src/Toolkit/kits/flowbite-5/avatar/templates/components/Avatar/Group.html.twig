@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'group/avatar-group flex -space-x-4 *:border-2 *:border-buffer'|tailwind_classes,
+    }) }}
+>
+    {##- The grouped avatars, typically multiple `Avatar` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

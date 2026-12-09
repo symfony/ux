@@ -1,0 +1,8 @@
+<p
+    {{ attributes.defaults({
+        class: 'mb-8 text-base font-normal text-body md:text-xl'|tailwind_classes,
+    }) }}
+>
+    {##- The marketing message below the headline. -#}
+    {%- block content %}{% endblock -%}
+</p>

@@ -68,6 +68,7 @@
 - [Flowbite v4] Fix the vertical `button-group` shifting its buttons sideways and doubling the border between them
 - [Flowbite v4] Fix the `pagination` arrows pointing the wrong way in right-to-left, and the current page losing its color on hover
 - [Flowbite v4] Install Flowbite v4 in the installation commands, which have installed Flowbite v5 since its release
+- [Flowbite v5] Add the `flowbite-5` kit, with the 22 recipes of the `flowbite-4` kit and 35 new ones: `accordion`, `banner`, `bottom-navigation`, `breadcrumb`, `carousel`, `chat-bubble`, `clipboard`, `collapse`, `datepicker`, `device-mockup`, `drawer`, `file-input`, `floating-label`, `footer`, `gallery`, `jumbotron`, `list-group`, `mega-menu`, `navbar`, `number-input`, `phone-input`, `popover`, `progress`, `qr-code`, `range`, `rating`, `search-input`, `sidebar`, `speed-dial`, `stepper`, `timeline`, `timepicker`, `toast`, `tooltip` and `video`
 - [Bootstrap] Require Bootstrap 5.3.9, and add the `xxl` size to `modal`
 - [Bootstrap] Add the `Nested collapse` example to `collapse`
 - [Bootstrap] Render the current page as a link in the `Sizing` example of `pagination`, and remove the label overflowing its bar from the `Labels` example of `progress`, which was hard to read

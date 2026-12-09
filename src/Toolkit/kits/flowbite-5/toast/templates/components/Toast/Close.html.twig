@@ -1,0 +1,14 @@
+<button
+    {{ attributes.defaults({
+        class: 'ms-auto flex items-center justify-center text-body hover:text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded text-sm h-8 w-8 focus:outline-none'|tailwind_classes,
+        type: 'button',
+        'aria-label': 'Close',
+        'data-action': 'click->toast#close'|html_attr_type('sst'),
+    }) }}
+>
+    <span class="sr-only">Close</span>
+    {##- The close button icon, defaults to a cross. -#}
+    {%- block content %}
+        <twig:ux:icon name="flowbite:close-outline" class="w-5 h-5" aria-hidden="true" />
+    {% endblock -%}
+</button>

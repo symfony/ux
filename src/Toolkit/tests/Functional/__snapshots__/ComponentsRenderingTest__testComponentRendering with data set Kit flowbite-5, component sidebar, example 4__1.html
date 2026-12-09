@@ -1,0 +1,177 @@
+<!--
+- Kit: Flowbite v5
+- Component: Sidebar
+- Code:
+```twig
+<div class="w-full" style="min-height: 640px">
+    <twig:Sidebar id="logo-sidebar">
+        <twig:Sidebar:Toggle>
+            <button type="button" {{ html_attr(sidebar_toggle_attrs) }} class="text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-base ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
+                <span class="sr-only">Open sidebar</span>
+                <twig:ux:icon name="flowbite:bars-from-left-outline" class="w-6 h-6" aria-hidden="true" />
+            </button>
+        </twig:Sidebar:Toggle>
+
+        <twig:Sidebar:Content>
+            <twig:Sidebar:Brand href="https://flowbite.com/">
+                <img src="https://flowbite.com/docs/images/logo.svg" class="h-6 me-3" alt="Flowbite Logo" />
+                <span class="self-center text-lg text-heading font-semibold whitespace-nowrap">Flowbite</span>
+            </twig:Sidebar:Brand>
+            <twig:Sidebar:List>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:chart-pie-outline" class="w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="ms-3">Dashboard</span>
+                </twig:Sidebar:Item>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:column-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="flex-1 ms-3 whitespace-nowrap">Kanban</span>
+                    <span class="bg-neutral-secondary-medium border border-default-medium text-heading text-xs font-medium px-1.5 py-0.5 rounded-sm">Pro</span>
+                </twig:Sidebar:Item>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:inbox-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="flex-1 ms-3 whitespace-nowrap">Inbox</span>
+                    <span class="inline-flex items-center justify-center w-4.5 h-4.5 ms-2 text-xs font-medium text-fg-danger-strong bg-danger-soft border border-danger-subtle rounded-full">2</span>
+                </twig:Sidebar:Item>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:users-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="flex-1 ms-3 whitespace-nowrap">Users</span>
+                </twig:Sidebar:Item>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:shopping-bag-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="flex-1 ms-3 whitespace-nowrap">Products</span>
+                </twig:Sidebar:Item>
+                <twig:Sidebar:Item href="#">
+                    <twig:ux:icon name="flowbite:arrow-left-to-bracket-outline" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true" />
+                    <span class="flex-1 ms-3 whitespace-nowrap">Sign In</span>
+                </twig:Sidebar:Item>
+            </twig:Sidebar:List>
+        </twig:Sidebar:Content>
+
+        <div class="p-4 sm:ml-64">
+            <div class="p-4 border-1 border-default border-dashed rounded-base">
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center h-48 rounded-base bg-neutral-secondary-soft mb-4">
+                    <p class="text-fg-disabled">
+                        <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5" aria-hidden="true" />
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </twig:Sidebar>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full" style="min-height: 640px">
+    <div data-flowbite-drawer-placement-value="left" data-flowbite-drawer-open-value="false" data-flowbite-drawer-backdrop-value="true" data-flowbite-drawer-body-scrolling-value="false" data-flowbite-drawer-edge-value="false" data-flowbite-drawer-edge-offset-value="bottom-[60px]" class="contents" data-controller="flowbite-drawer"><button type="button" data-action="click->flowbite-drawer#toggle" aria-controls="drawer-logo-sidebar" class="text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-base ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
+                <span class="sr-only">Open sidebar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10"></path></svg>
+            </button>
+        
+        <aside id="drawer-logo-sidebar" data-flowbite-drawer-target="panel" class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0" aria-label="Sidebar">
+    <div class="h-full px-3 py-4 overflow-y-auto bg-neutral-primary-soft border-e border-default"><a class="flex items-center ps-2.5 mb-5" href="https://flowbite.com/"><img src="https://flowbite.com/docs/images/logo.svg" class="h-6 me-3" alt="Flowbite Logo">
+                <span class="self-center text-lg text-heading font-semibold whitespace-nowrap">Flowbite</span>
+            </a>
+            <ul class="space-y-2 font-medium"><li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 6.025A7.5 7.5 0 1 0 17.975 14H10z"></path><path d="M13.5 3c-.169 0-.334.014-.5.025V11h7.975c.011-.166.025-.331.025-.5A7.5 7.5 0 0 0 13.5 3"></path></g></svg>
+                    <span class="ms-3">Dashboard</span>
+                </a>
+</li>
+                <li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v14M9 5v14M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1"></path></svg>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Kanban</span>
+                    <span class="bg-neutral-secondary-medium border border-default-medium text-heading text-xs font-medium px-1.5 py-0.5 rounded-sm">Pro</span>
+                </a>
+</li>
+                <li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 13h3.439a.99.99 0 0 1 .908.6a3.978 3.978 0 0 0 7.306 0a.99.99 0 0 1 .908-.6H20M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M4 13l2-9h12l2 9"></path></svg>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Inbox</span>
+                    <span class="inline-flex items-center justify-center w-4.5 h-4.5 ms-2 text-xs font-medium text-fg-danger-strong bg-danger-soft border border-danger-subtle rounded-full">2</span>
+                </a>
+</li>
+                <li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z"></path></svg>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Users</span>
+                </a>
+</li>
+                <li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v4m3-2l.917 11.923A1 1 0 0 1 17.92 21H6.08a1 1 0 0 1-.997-1.077L6 8z"></path></svg>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Products</span>
+                </a>
+</li>
+                <li>
+    <a class="flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="shrink-0 w-5 h-5 transition duration-75 group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12H4m12 0l-4 4m4-4l-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2"></path></svg>
+                    <span class="flex-1 ms-3 whitespace-nowrap">Sign In</span>
+                </a>
+</li>
+            </ul>
+        </div>
+</aside>
+
+        <div class="p-4 sm:ml-64">
+            <div class="p-4 border-1 border-default border-dashed rounded-base">
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center h-48 rounded-base bg-neutral-secondary-soft mb-4">
+                    <p class="text-fg-disabled">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-center h-24 rounded-base bg-neutral-secondary-soft">
+                        <p class="text-fg-disabled">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

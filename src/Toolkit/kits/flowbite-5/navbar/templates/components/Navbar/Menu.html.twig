@@ -1,0 +1,7 @@
+{%- set _navbar_alwaysCollapsed = inject('navbar.alwaysCollapsed', false) -%}
+<twig:Collapse:Content {{ ...attributes.defaults({
+    class: html_classes('w-full', {'md:block md:w-auto': not _navbar_alwaysCollapsed})|tailwind_classes,
+}) }}>
+    {##- The collapsible content, typically a `Navbar:List`. -#}
+    {{- block(outerBlocks.content) -}}
+</twig:Collapse:Content>

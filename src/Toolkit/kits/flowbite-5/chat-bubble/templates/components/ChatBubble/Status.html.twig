@@ -1,0 +1,8 @@
+<span
+    {{ attributes.defaults({
+        class: 'text-sm text-body'|tailwind_classes,
+    }) }}
+>
+    {##- The delivery status of the message. -#}
+    {%- block content %}{% endblock -%}
+</span>

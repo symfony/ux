@@ -1,0 +1,85 @@
+<!--
+- Kit: Flowbite v5
+- Component: Floating Label
+- Code:
+```twig
+<div class="w-full">
+    <div class="grid items-end gap-6 mb-6 md:grid-cols-3">
+        <div>
+            <twig:FloatingLabel id="filled_success" variant="filled" state="success" aria-describedby="filled_success_help">Filled success</twig:FloatingLabel>
+            <p id="filled_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+        <div>
+            <twig:FloatingLabel id="outlined_success" variant="outlined" state="success" aria-describedby="outlined_success_help">Outlined success</twig:FloatingLabel>
+            <p id="outlined_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+        <div>
+            <twig:FloatingLabel id="standard_success" variant="standard" state="success" aria-describedby="standard_success_help">Standard success</twig:FloatingLabel>
+            <p id="standard_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+    </div>
+    <div class="grid items-end gap-6 md:grid-cols-3">
+        <div>
+            <twig:FloatingLabel id="filled_error" variant="filled" state="error" aria-describedby="filled_error_help">Filled error</twig:FloatingLabel>
+            <p id="filled_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+        <div>
+            <twig:FloatingLabel id="outlined_error" variant="outlined" state="error" aria-describedby="outlined_error_help">Outlined error</twig:FloatingLabel>
+            <p id="outlined_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+        <div>
+            <twig:FloatingLabel id="standard_error" variant="standard" state="error" aria-describedby="standard_error_help">Standard error</twig:FloatingLabel>
+            <p id="standard_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="w-full">
+    <div class="grid items-end gap-6 mb-6 md:grid-cols-3">
+        <div>
+            <div class="relative">
+    <input id="filled_success" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer rounded-t-base border-0 border-b-2 px-2.5 pb-2.5 pt-5 bg-success-soft border-success focus:border-success" aria-describedby="filled_success_help">
+    <label for="filled_success" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-success-strong -translate-y-4 top-4 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-4">Filled success</label>
+</div>
+            <p id="filled_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+        <div>
+            <div class="relative">
+    <input id="outlined_success" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent rounded-base border-1 px-2.5 pb-2.5 pt-4 border-success focus:border-success" aria-describedby="outlined_success_help">
+    <label for="outlined_success" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-success-strong -translate-y-4 top-2 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:-translate-y-4 start-1">Outlined success</label>
+</div>
+            <p id="outlined_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+        <div>
+            <div class="relative z-0">
+    <input id="standard_success" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent border-0 border-b-2 py-2.5 px-0 border-success focus:border-success" aria-describedby="standard_success_help">
+    <label for="standard_success" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-success-strong -translate-y-6 top-3 -z-10 peer-focus:start-0 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-6">Standard success</label>
+</div>
+            <p id="standard_success_help" class="mt-2 text-xs text-fg-success-strong"><span class="font-medium">Well done!</span> Some success message.</p>
+        </div>
+    </div>
+    <div class="grid items-end gap-6 md:grid-cols-3">
+        <div>
+            <div class="relative">
+    <input id="filled_error" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer rounded-t-base border-0 border-b-2 px-2.5 pb-2.5 pt-5 bg-danger-soft border-danger focus:border-danger" aria-describedby="filled_error_help">
+    <label for="filled_error" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-danger-strong -translate-y-4 top-4 z-10 start-2.5 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-4">Filled error</label>
+</div>
+            <p id="filled_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+        <div>
+            <div class="relative">
+    <input id="outlined_error" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent rounded-base border-1 px-2.5 pb-2.5 pt-4 border-danger focus:border-danger" aria-describedby="outlined_error_help">
+    <label for="outlined_error" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-danger-strong -translate-y-4 top-2 z-10 bg-neutral-primary px-2 peer-focus:px-2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:-translate-y-4 start-1">Outlined error</label>
+</div>
+            <p id="outlined_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+        <div>
+            <div class="relative z-0">
+    <input id="standard_error" placeholder=" " type="text" class="block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer bg-transparent border-0 border-b-2 py-2.5 px-0 border-danger focus:border-danger" aria-describedby="standard_error_help">
+    <label for="standard_error" class="inline-flex items-center absolute text-sm duration-300 transform scale-75 origin-[0] peer-placeholder-shown:scale-100 peer-focus:scale-75 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto text-fg-danger-strong -translate-y-6 top-3 -z-10 peer-focus:start-0 peer-placeholder-shown:translate-y-0 peer-focus:-translate-y-6">Standard error</label>
+</div>
+            <p id="standard_error_help" class="mt-2 text-xs text-fg-danger-strong"><span class="font-medium">Oh, snapp!</span> Some error message.</p>
+        </div>
+    </div>
+</div>

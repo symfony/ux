@@ -1,0 +1,23 @@
+<!--
+- Kit: Flowbite v5
+- Component: Datepicker
+- Code:
+```twig
+<div class="flex justify-center" style="min-height: 480px">
+    <twig:Datepicker id="datepicker-format" format="mm-dd-yyyy">
+        <twig:Datepicker:Input id="datepicker-format-input" placeholder="Select date" />
+    </twig:Datepicker>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center" style="min-height: 480px">
+    <div id="datepicker-format" data-datepicker-range-value="false" data-datepicker-autohide-value="false" data-datepicker-format-value="mm-dd-yyyy" data-datepicker-min-date-value="" data-datepicker-max-date-value="" data-datepicker-orientation-value="bottom" data-datepicker-buttons-value="false" data-datepicker-auto-select-today-value="false" data-datepicker-title-value="" class="max-w-sm" data-controller="datepicker"><div class="relative">
+    <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1m3-7h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16zm-8 4h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16z"></path></svg>
+    </div>
+    <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong ps-9 pe-3 py-2.5" type="text" data-datepicker-target="input" id="datepicker-format-input" placeholder="Select date">
+
+</div>
+
+    </div>
+</div>

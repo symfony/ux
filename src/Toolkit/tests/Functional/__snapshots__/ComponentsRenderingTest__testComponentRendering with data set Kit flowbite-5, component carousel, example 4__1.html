@@ -1,0 +1,75 @@
+<!--
+- Kit: Flowbite v5
+- Component: Carousel
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8">
+    <twig:Carousel id="carousel-ar" dir="rtl">
+        <twig:Carousel:Content>
+            <twig:Carousel:Item active>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-1.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 1">
+            </twig:Carousel:Item>
+            <twig:Carousel:Item>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-2.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 2">
+            </twig:Carousel:Item>
+            <twig:Carousel:Item>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-3.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 3">
+            </twig:Carousel:Item>
+        </twig:Carousel:Content>
+        <twig:Carousel:Indicators count="3" />
+        <twig:Carousel:Previous label="السابق" />
+        <twig:Carousel:Next label="التالي" />
+    </twig:Carousel>
+    <twig:Carousel id="carousel-he" dir="rtl">
+        <twig:Carousel:Content>
+            <twig:Carousel:Item active>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-1.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 1">
+            </twig:Carousel:Item>
+            <twig:Carousel:Item>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-2.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 2">
+            </twig:Carousel:Item>
+            <twig:Carousel:Item>
+                <img src="https://flowbite.com/docs/images/carousel/carousel-3.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 3">
+            </twig:Carousel:Item>
+        </twig:Carousel:Content>
+        <twig:Carousel:Indicators count="3" />
+        <twig:Carousel:Previous label="הקודם" />
+        <twig:Carousel:Next label="הבא" />
+    </twig:Carousel>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8">
+    <div id="carousel-ar" data-carousel-mode-value="static" data-carousel-interval-value="3000" class="relative w-full" data-controller="carousel" dir="rtl"><div class="relative h-56 overflow-hidden rounded-base md:h-96"><div data-carousel-target="item" data-active="true" class="duration-700 ease-in-out absolute inset-0 transition-transform transform translate-x-0 z-30"><img src="https://flowbite.com/docs/images/carousel/carousel-1.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 1">
+            </div>
+            <div data-carousel-target="item" data-active="false" class="duration-700 ease-in-out hidden"><img src="https://flowbite.com/docs/images/carousel/carousel-2.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 2">
+            </div>
+            <div data-carousel-target="item" data-active="false" class="duration-700 ease-in-out hidden"><img src="https://flowbite.com/docs/images/carousel/carousel-3.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="شريحة 3">
+            </div>
+        </div>
+        <div class="absolute z-30 flex -translate-x-1/2 bottom-5 left-1/2 space-x-3"><button type="button" data-carousel-target="indicator" aria-current="true" aria-label="Slide 1" class="w-3 h-3 rounded-base bg-white dark:bg-gray-800"></button><button type="button" data-carousel-target="indicator" aria-current="false" aria-label="Slide 2" class="w-3 h-3 rounded-base bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800"></button><button type="button" data-carousel-target="indicator" aria-current="false" aria-label="Slide 3" class="w-3 h-3 rounded-base bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800"></button></div>
+
+        <button type="button" data-carousel-target="previous" class="cursor-pointer group focus:outline-none absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4" data-action="click->carousel#previous"><span class="inline-flex items-center justify-center w-10 h-10 bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none rounded-base"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19l-7-7l7-7"></path></svg><span class="sr-only">السابق</span>
+        </span></button>
+
+        <button type="button" data-carousel-target="next" class="cursor-pointer group focus:outline-none absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4" data-action="click->carousel#next"><span class="inline-flex items-center justify-center w-10 h-10 bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none rounded-base"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5l7 7l-7 7"></path></svg><span class="sr-only">التالي</span>
+        </span></button>
+
+    </div>
+    <div id="carousel-he" data-carousel-mode-value="static" data-carousel-interval-value="3000" class="relative w-full" data-controller="carousel" dir="rtl"><div class="relative h-56 overflow-hidden rounded-base md:h-96"><div data-carousel-target="item" data-active="true" class="duration-700 ease-in-out absolute inset-0 transition-transform transform translate-x-0 z-30"><img src="https://flowbite.com/docs/images/carousel/carousel-1.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 1">
+            </div>
+            <div data-carousel-target="item" data-active="false" class="duration-700 ease-in-out hidden"><img src="https://flowbite.com/docs/images/carousel/carousel-2.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 2">
+            </div>
+            <div data-carousel-target="item" data-active="false" class="duration-700 ease-in-out hidden"><img src="https://flowbite.com/docs/images/carousel/carousel-3.svg" class="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2" alt="שקופית 3">
+            </div>
+        </div>
+        <div class="absolute z-30 flex -translate-x-1/2 bottom-5 left-1/2 space-x-3"><button type="button" data-carousel-target="indicator" aria-current="true" aria-label="Slide 1" class="w-3 h-3 rounded-base bg-white dark:bg-gray-800"></button><button type="button" data-carousel-target="indicator" aria-current="false" aria-label="Slide 2" class="w-3 h-3 rounded-base bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800"></button><button type="button" data-carousel-target="indicator" aria-current="false" aria-label="Slide 3" class="w-3 h-3 rounded-base bg-white/50 dark:bg-gray-800/50 hover:bg-white dark:hover:bg-gray-800"></button></div>
+
+        <button type="button" data-carousel-target="previous" class="cursor-pointer group focus:outline-none absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4" data-action="click->carousel#previous"><span class="inline-flex items-center justify-center w-10 h-10 bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none rounded-base"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19l-7-7l7-7"></path></svg><span class="sr-only">הקודם</span>
+        </span></button>
+
+        <button type="button" data-carousel-target="next" class="cursor-pointer group focus:outline-none absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4" data-action="click->carousel#next"><span class="inline-flex items-center justify-center w-10 h-10 bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none rounded-base"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5l7 7l-7 7"></path></svg><span class="sr-only">הבא</span>
+        </span></button>
+
+    </div>
+</div>

@@ -1,0 +1,7 @@
+{%- set _drawer_id = inject('drawer.id') -%}
+{%- set drawer_close_attrs = {
+    'data-action': 'click->flowbite-drawer#hide'|html_attr_type('sst'),
+    'aria-controls': _drawer_id,
+} -%}
+{##- The close trigger element (e.g., a `Button`) that hides the drawer when clicked. -#}
+{%- block content %}{% endblock -%}

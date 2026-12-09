@@ -1,0 +1,45 @@
+{%- props
+    ## 'overlay'|'inline' The layout of the control, either over the items or in the flow of the page.
+    variant = 'overlay',
+    ## 'rounded'|'pill' The shape of the overlay control.
+    shape = 'rounded',
+    ## string The visually hidden label of the control.
+    label = 'Previous'
+-%}
+{%- set style = html_cva(
+    base: 'cursor-pointer group focus:outline-none',
+    variants: {
+        variant: {
+            overlay: 'absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4',
+            inline: 'flex justify-center items-center me-4 h-full',
+        },
+    },
+) -%}
+{%- set contentStyle = html_cva(
+    variants: {
+        variant: {
+            overlay: 'inline-flex items-center justify-center w-10 h-10 bg-white/30 dark:bg-gray-800/30 group-hover:bg-white/50 dark:group-hover:bg-gray-800/60 group-focus:ring-4 group-focus:ring-white dark:group-focus:ring-gray-800/70 group-focus:outline-none',
+            inline: 'text-body hover:text-heading group-focus:text-heading',
+        },
+    },
+) -%}
+<button
+    type="button"
+    data-carousel-target="previous"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+        'data-action': 'click->carousel#previous'|html_attr_type('sst'),
+    }) }}
+>
+    {##- The content of the control, an icon and a visually hidden label by default. -#}
+    {%- block content -%}
+        <span class="{{ html_classes(contentStyle.apply({variant: variant}), {'rounded-base': 'overlay' == variant and 'rounded' == shape, 'rounded-full': 'overlay' == variant and 'pill' == shape})|tailwind_merge }}">
+            {%- if 'overlay' == variant -%}
+                <twig:ux:icon name="flowbite:angle-left-outline" class="w-5 h-5 text-white rtl:rotate-180" aria-hidden="true" />
+            {%- else -%}
+                <twig:ux:icon name="flowbite:arrow-left-outline" class="rtl:rotate-180 w-6 h-6" aria-hidden="true" />
+            {%- endif -%}
+            <span class="sr-only">{{ label }}</span>
+        </span>
+    {%- endblock -%}
+</button>

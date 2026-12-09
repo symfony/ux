@@ -1,0 +1,191 @@
+<!--
+- Kit: Flowbite v5
+- Component: Timepicker
+- Code:
+```twig
+{% set slots = {
+    '10-am': '10:00 AM',
+    '10-30-am': '10:30 AM',
+    '11-am': '11:00 AM',
+    '11-30-am': '11:30 AM',
+    '12-am': '12:00 AM',
+    '12-30-pm': '12:30 PM',
+    '1-pm': '01:00 PM',
+    '1-30-pm': '01:30 PM',
+    '2-pm': '02:00 PM',
+    '2-30-pm': '02:30 PM',
+    '3-pm': '03:00 PM',
+    '3-30-pm': '03:30 PM',
+} %}
+<h2 class="text-xl text-heading font-semibold mb-2">Digital Transformation</h2>
+<div class="flex items-center space-x-4 mb-3">
+    <div class="flex items-center">
+        <twig:ux:icon name="flowbite:calendar-month-outline" class="w-5 h-5 text-body me-1" aria-hidden="true" />
+        <span class="text-heading text-base font-medium">30.06.2024</span>
+    </div>
+    <div class="flex items-center">
+        <twig:ux:icon name="flowbite:map-pin-alt-outline" class="w-5 h-5 text-body me-1" aria-hidden="true" />
+        <span class="text-heading text-base font-medium">California, USA</span>
+    </div>
+</div>
+<div class="flex items-start space-x-2 mb-5">
+    <div>
+        <div class="text-base font-normal text-body mb-2">Participants</div>
+        <div class="flex -space-x-2">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="">
+            <a class="flex items-center justify-center w-8 h-8 text-xs font-medium text-white bg-dark border border-buffer rounded-full hover:bg-dark-strong" href="#">+99</a>
+        </div>
+    </div>
+    <div>
+        <div class="text-base font-normal text-body mb-3">Duration</div>
+        <span class="text-heading text-base font-medium block">30 min</span>
+    </div>
+    <div>
+        <div class="text-base font-normal text-body mb-3">Meeting Type</div>
+        <span class="text-heading text-base font-medium block">Web conference</span>
+    </div>
+</div>
+<div class="pt-5 border-t border-default flex sm:flex-row flex-col sm:space-x-5">
+    <twig:Datepicker id="timepicker-inline-datepicker" inline buttons autoSelectToday class="mx-auto sm:mx-0" />
+    <div class="sm:ms-7 sm:ps-5 sm:border-s border-default w-full sm:max-w-[15rem] mt-5 sm:mt-0">
+        <h3 class="text-heading text-base font-medium mb-3 text-center">Wednesday 30 June 2024</h3>
+        <twig:Collapse id="timetable" open>
+            <twig:Collapse:Trigger>
+                <twig:Button variant="secondary" class="w-full" {{ ...collapse_trigger_attrs }}>
+                    <twig:ux:icon name="flowbite:clock-outline" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true" />
+                    Pick a time
+                </twig:Button>
+            </twig:Collapse:Trigger>
+            <label class="sr-only">Pick a time</label>
+            <twig:Collapse:Content as="ul" class="grid w-full grid-cols-2 gap-2 mt-5">
+                {% for slotId, label in slots %}
+                    <li>
+                        <input type="radio" id="inline-{{ slotId }}" value="{{ label }}" class="hidden peer" name="timetable-inline"{% if '12-am' == slotId %} checked{% endif %}>
+                        <label for="inline-{{ slotId }}" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            {{ label }}
+                        </label>
+                    </li>
+                {% endfor %}
+            </twig:Collapse:Content>
+        </twig:Collapse>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<h2 class="text-xl text-heading font-semibold mb-2">Digital Transformation</h2>
+<div class="flex items-center space-x-4 mb-3">
+    <div class="flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-body me-1" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h16m-8-3V4M7 7V4m10 3V4M5 20h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1m3-7h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16zm-8 4h.01v.01H8zm4 0h.01v.01H12zm4 0h.01v.01H16z"></path></svg>
+        <span class="text-heading text-base font-medium">30.06.2024</span>
+    </div>
+    <div class="flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-body me-1" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 13a3 3 0 1 0 0-6a3 3 0 0 0 0 6"></path><path d="M17.8 13.938h-.011a7 7 0 1 0-11.464.144h-.016l.14.171q.15.19.3.371L12 21l5.13-6.248q.291-.314.54-.659z"></path></g></svg>
+        <span class="text-heading text-base font-medium">California, USA</span>
+    </div>
+</div>
+<div class="flex items-start space-x-2 mb-5">
+    <div>
+        <div class="text-base font-normal text-body mb-2">Participants</div>
+        <div class="flex -space-x-2">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="">
+            <img class="w-8 h-8 border border-buffer rounded-full" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="">
+            <a class="flex items-center justify-center w-8 h-8 text-xs font-medium text-white bg-dark border border-buffer rounded-full hover:bg-dark-strong" href="#">+99</a>
+        </div>
+    </div>
+    <div>
+        <div class="text-base font-normal text-body mb-3">Duration</div>
+        <span class="text-heading text-base font-medium block">30 min</span>
+    </div>
+    <div>
+        <div class="text-base font-normal text-body mb-3">Meeting Type</div>
+        <span class="text-heading text-base font-medium block">Web conference</span>
+    </div>
+</div>
+<div class="pt-5 border-t border-default flex sm:flex-row flex-col sm:space-x-5">
+    <div id="timepicker-inline-datepicker" data-datepicker-range-value="false" data-datepicker-autohide-value="false" data-datepicker-format-value="mm/dd/yyyy" data-datepicker-min-date-value="" data-datepicker-max-date-value="" data-datepicker-orientation-value="bottom" data-datepicker-buttons-value="true" data-datepicker-auto-select-today-value="true" data-datepicker-title-value="" class="mx-auto sm:mx-0" data-controller="datepicker"></div>
+
+    <div class="sm:ms-7 sm:ps-5 sm:border-s border-default w-full sm:max-w-[15rem] mt-5 sm:mt-0">
+        <h3 class="text-heading text-base font-medium mb-3 text-center">Wednesday 30 June 2024</h3>
+        <div data-controller="collapse"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base w-full" data-collapse-target="trigger" aria-controls="timetable" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    Pick a time
+                </button>
+                        <label class="sr-only">Pick a time</label>
+            <ul id="timetable" data-collapse-target="content" class="grid w-full grid-cols-2 gap-2 mt-5">                    <li>
+                        <input type="radio" id="inline-10-am" value="10:00 AM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-10-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            10:00 AM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-10-30-am" value="10:30 AM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-10-30-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            10:30 AM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-11-am" value="11:00 AM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-11-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            11:00 AM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-11-30-am" value="11:30 AM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-11-30-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            11:30 AM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-12-am" value="12:00 AM" class="hidden peer" name="timetable-inline" checked="">
+                        <label for="inline-12-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            12:00 AM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-12-30-pm" value="12:30 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-12-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            12:30 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-1-pm" value="01:00 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-1-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            01:00 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-1-30-pm" value="01:30 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-1-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            01:30 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-2-pm" value="02:00 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-2-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            02:00 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-2-30-pm" value="02:30 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-2-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            02:30 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-3-pm" value="03:00 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-3-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            03:00 PM
+                        </label>
+                    </li>
+                                    <li>
+                        <input type="radio" id="inline-3-30-pm" value="03:30 PM" class="hidden peer" name="timetable-inline">
+                        <label for="inline-3-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                            03:30 PM
+                        </label>
+                    </li>
+                            </ul>
+        </div>
+    </div>
+</div>

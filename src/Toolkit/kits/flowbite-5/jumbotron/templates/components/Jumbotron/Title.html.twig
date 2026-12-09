@@ -1,0 +1,8 @@
+<h1
+    {{ attributes.defaults({
+        class: 'mb-6 text-4xl font-bold tracking-tighter text-heading md:text-5xl lg:text-6xl'|tailwind_classes,
+    }) }}
+>
+    {##- The headline. -#}
+    {%- block content %}{% endblock -%}
+</h1>

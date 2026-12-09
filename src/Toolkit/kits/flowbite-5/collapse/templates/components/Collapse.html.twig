@@ -1,0 +1,18 @@
+{%- props
+    ## string Unique identifier of the collapsible content, referenced by the trigger.
+    id,
+    ## boolean Whether the content is visible on initial render.
+    open = false,
+    ## 'div' The HTML tag to render.
+    as = 'div'
+-%}
+{%- do provide('collapse.id', id) -%}
+{%- do provide('collapse.open', open) -%}
+<{{ as }}
+    {{ attributes.defaults({
+        'data-controller': 'collapse',
+    }) }}
+>
+    {##- The collapse structure, typically a `Collapse:Trigger` and a `Collapse:Content`. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

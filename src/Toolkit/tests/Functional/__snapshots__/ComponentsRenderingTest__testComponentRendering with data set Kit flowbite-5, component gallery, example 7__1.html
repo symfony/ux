@@ -1,0 +1,47 @@
+<!--
+- Kit: Flowbite v5
+- Component: Gallery
+- Code:
+```twig
+<div class="flex w-full flex-col gap-8">
+    <twig:Gallery dir="rtl" class="grid-cols-3">
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-1.jpg" alt="صورة 1" />
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-2.jpg" alt="صورة 2" />
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-3.jpg" alt="صورة 3" />
+    </twig:Gallery>
+    <twig:Gallery dir="rtl" class="grid-cols-3">
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-1.jpg" alt="תמונה 1" />
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-2.jpg" alt="תמונה 2" />
+        <twig:Gallery:Image src="https://flowbite.com/docs/images/gallery/square/image-3.jpg" alt="תמונה 3" />
+    </twig:Gallery>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex w-full flex-col gap-8">
+    <div class="grid gap-4 grid-cols-3" dir="rtl"><div>
+    <img class="h-auto max-w-full rounded-base" alt="صورة 1" src="https://flowbite.com/docs/images/gallery/square/image-1.jpg">
+</div>
+
+        <div>
+    <img class="h-auto max-w-full rounded-base" alt="صورة 2" src="https://flowbite.com/docs/images/gallery/square/image-2.jpg">
+</div>
+
+        <div>
+    <img class="h-auto max-w-full rounded-base" alt="صورة 3" src="https://flowbite.com/docs/images/gallery/square/image-3.jpg">
+</div>
+
+    </div>
+    <div class="grid gap-4 grid-cols-3" dir="rtl"><div>
+    <img class="h-auto max-w-full rounded-base" alt="תמונה 1" src="https://flowbite.com/docs/images/gallery/square/image-1.jpg">
+</div>
+
+        <div>
+    <img class="h-auto max-w-full rounded-base" alt="תמונה 2" src="https://flowbite.com/docs/images/gallery/square/image-2.jpg">
+</div>
+
+        <div>
+    <img class="h-auto max-w-full rounded-base" alt="תמונה 3" src="https://flowbite.com/docs/images/gallery/square/image-3.jpg">
+</div>
+
+    </div>
+</div>

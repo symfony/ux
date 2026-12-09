@@ -1,0 +1,8 @@
+<a
+    {{ attributes.defaults({
+        class: 'flex items-center space-x-3'|tailwind_classes,
+    }) }}
+>
+    {##- The brand logo and name. -#}
+    {%- block content %}{% endblock -%}
+</a>

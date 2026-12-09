@@ -1,0 +1,238 @@
+<!--
+- Kit: Flowbite v5
+- Component: Mega Menu
+- Code:
+```twig
+<div style="min-height: 320px">
+    <twig:Navbar class="border-default">
+        <twig:Navbar:Container id="mega-menu-icons">
+            <twig:Navbar:Brand href="#">
+                <img src="https://flowbite.com/docs/images/logo.svg" class="h-7" alt="Flowbite Logo" />
+                <span class="self-center text-xl font-semibold whitespace-nowrap text-heading">Flowbite</span>
+            </twig:Navbar:Brand>
+            <div class="flex items-center md:order-2 space-x-1 md:space-x-2">
+                <twig:Button as="a" href="#" variant="ghost" size="sm" class="bg-neutral-primary focus:ring-neutral-tertiary-soft">Login</twig:Button>
+                <twig:Button as="a" href="#" size="sm">Sign Up</twig:Button>
+                <twig:Navbar:Toggle class="focus:ring-default" />
+            </div>
+            <twig:Navbar:Menu class="items-center justify-between md:flex md:order-1">
+                <twig:Navbar:List variant="plain">
+                    <twig:Navbar:Item href="#" active variant="bordered" class="text-fg-brand">Home</twig:Navbar:Item>
+                    <li>
+                        <twig:Dropdown id="mega-menu-icons-dropdown">
+                            <twig:Dropdown:Trigger>
+                                <button type="button" {{ html_attr(dropdown_trigger_attrs) }} class="flex items-center justify-between w-full py-2 px-3 font-medium text-heading border-b border-light md:w-auto hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0">
+                                    Company
+                                    <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                                </button>
+                            </twig:Dropdown:Trigger>
+                            <twig:Dropdown:Content class="absolute w-auto text-sm bg-neutral-primary-soft border-default shadow divide-y-0">
+                                <div class="grid grid-cols-2 md:grid-cols-3">
+                                    <div class="p-4 pb-0 text-heading md:pb-4">
+                                        <ul class="space-y-3 font-normal" aria-labelledby="dropdown-mega-menu-icons-dropdown-trigger">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:info-circle-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    About Us
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:book-open-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Library
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:folder-duplicate-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Resources
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:rocket-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Pro Version
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4 pb-0 md:pb-4">
+                                        <ul class="space-y-3 font-normal">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:file-lines-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Blog
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:mail-box-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Newsletter
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:shapes-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Playground
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:scale-balanced-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    License
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4">
+                                        <ul class="space-y-3 font-normal">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:phone-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Contact Us
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:question-circle-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Support Center
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <twig:ux:icon name="flowbite:file-invoice-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                                                    Terms
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </twig:Dropdown:Content>
+                        </twig:Dropdown>
+                    </li>
+                    <twig:Navbar:Item href="#" variant="bordered">Team</twig:Navbar:Item>
+                    <twig:Navbar:Item href="#" variant="bordered">Contact</twig:Navbar:Item>
+                </twig:Navbar:List>
+            </twig:Navbar:Menu>
+        </twig:Navbar:Container>
+    </twig:Navbar>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 320px">
+    <nav class="bg-neutral-primary border-default" data-controller="navbar"><div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4"><div data-controller="collapse" class="contents"><a class="flex items-center space-x-3" href="#"><img src="https://flowbite.com/docs/images/logo.svg" class="h-7" alt="Flowbite Logo">
+                <span class="self-center text-xl font-semibold whitespace-nowrap text-heading">Flowbite</span>
+            </a>
+            <div class="flex items-center md:order-2 space-x-1 md:space-x-2">
+                <a class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none text-heading hover:bg-neutral-secondary-medium shadow-none text-sm px-3 py-2 rounded-base bg-neutral-primary focus:ring-neutral-tertiary-soft" href="#">Login</a>
+                <a class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-3 py-2 rounded-base" href="#">Sign Up</a>
+                <button type="button" data-navbar-target="toggle" data-collapse-target="trigger" aria-controls="mega-menu-icons" aria-expanded="false" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-body rounded-base hover:bg-neutral-secondary-soft hover:text-heading focus:outline-none focus:ring-2 md:hidden focus:ring-default">
+        <span class="sr-only">Open main menu</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"></path></svg>
+    </button>
+
+            </div>
+            <div id="mega-menu-icons" data-collapse-target="content" class="hidden w-full md:w-auto items-center justify-between md:flex md:order-1"><ul class="flex flex-col font-medium mt-4 md:flex-row md:mt-0 md:space-x-8"><li>
+    <a aria-current="page" class="block py-2 px-3 hover:text-fg-brand border-b border-light hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 text-fg-brand" href="#">Home</a>
+</li>
+                    <li>
+                        <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown"><button type="button" data-dropdown-target="trigger" id="dropdown-mega-menu-icons-dropdown-trigger" aria-expanded="false" aria-controls="dropdown-mega-menu-icons-dropdown" class="flex items-center justify-between w-full py-2 px-3 font-medium text-heading border-b border-light md:w-auto hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0">
+                                    Company
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                                </button>
+                                                        
+<div id="dropdown-mega-menu-icons-dropdown" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-mega-menu-icons-dropdown-trigger" class="z-10 border rounded-base min-w-44 divide-default-medium hidden absolute w-auto text-sm bg-neutral-primary-soft border-default shadow divide-y-0"><div class="grid grid-cols-2 md:grid-cols-3">
+                                    <div class="p-4 pb-0 text-heading md:pb-4">
+                                        <ul class="space-y-3 font-normal" aria-labelledby="dropdown-mega-menu-icons-dropdown-trigger">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                                                    About Us
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.03v13m0-13c-2.819-.831-4.715-1.076-8.029-1.023A.99.99 0 0 0 3 6v11c0 .563.466 1.014 1.03 1.007c3.122-.043 5.018.212 7.97 1.023m0-13c2.819-.831 4.715-1.076 8.029-1.023A.99.99 0 0 1 21 6v11c0 .563-.466 1.014-1.03 1.007c-3.122-.043-5.018.212-7.97 1.023"></path></svg>
+                                                    Library
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11H4m15.5 5a.5.5 0 0 0 .5-.5V8a1 1 0 0 0-1-1h-3.75a1 1 0 0 1-.829-.44l-1.436-2.12a1 1 0 0 0-.828-.44H8a1 1 0 0 0-1 1M4 9v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-3.75a1 1 0 0 1-.829-.44L9.985 8.44A1 1 0 0 0 9.157 8H5a1 1 0 0 0-1 1"></path></svg>
+                                                    Resources
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10.051 8.102l-3.778.322l-1.994 1.994a.94.94 0 0 0 .533 1.6l2.698.316m8.39 1.617l-.322 3.78l-1.994 1.994a.94.94 0 0 1-1.595-.533l-.4-2.652m8.166-11.174a1.37 1.37 0 0 0-1.12-1.12c-1.616-.279-4.906-.623-6.38.853c-1.671 1.672-5.211 8.015-6.31 10.023a.93.93 0 0 0 .162 1.111l.828.835l.833.832a.93.93 0 0 0 1.111.163c2.008-1.102 8.35-4.642 10.021-6.312c1.475-1.478 1.133-4.77.855-6.385m-2.961 3.722a1.88 1.88 0 1 1-3.76 0a1.88 1.88 0 0 1 3.76 0"></path></svg>
+                                                    Pro Version
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4 pb-0 md:pb-4">
+                                        <ul class="space-y-3 font-normal">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 3v4a1 1 0 0 1-1 1H5m4 8h6m-6-4h6m4-8v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1"></path></svg>
+                                                    Blog
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16v-5.5A3.5 3.5 0 0 0 7.5 7m3.5 9H4v-5.5A3.5 3.5 0 0 1 7.5 7m3.5 9v4M7.5 7H14m0 0V4h2.5M14 7v3m-3.5 6H20v-6a3 3 0 0 0-3-3m-2 9v4m-8-6.5h1"></path></svg>
+                                                    Newsletter
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M4.071 14v6h6v-6zm4.5-4h7l-3.5-6zm8 10a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7Z"></path></svg>
+                                                    Playground
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.5 21h13M12 21V7m0 0a2 2 0 1 0 0-4a2 2 0 0 0 0 4m2-1.8c3.073.661 2.467 2.8 5 2.8M5 8c3.359 0 2.192-2.115 5.012-2.793M7 9.556V7.75m0 1.806l-1.95 4.393a.773.773 0 0 0 .37.962a.8.8 0 0 0 .362.089h2.436a.79.79 0 0 0 .643-.335a.78.78 0 0 0 .09-.716zm10 0V7.313m0 2.243l-1.95 4.393a.773.773 0 0 0 .37.962a.8.8 0 0 0 .362.089h2.436a.79.79 0 0 0 .643-.335a.78.78 0 0 0 .09-.716z"></path></svg>
+                                                    License
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4">
+                                        <ul class="space-y-3 font-normal">
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.427 14.768L17.2 13.542a1.733 1.733 0 0 0-2.45 0l-.613.613a1.73 1.73 0 0 1-2.45 0l-1.838-1.84a1.735 1.735 0 0 1 0-2.452l.612-.613a1.735 1.735 0 0 0 0-2.452L9.237 5.572a1.6 1.6 0 0 0-2.45 0c-3.223 3.2-1.702 6.896 1.519 10.117s6.914 4.745 10.12 1.535a1.6 1.6 0 0 0 0-2.456Z"></path></svg>
+                                                    Contact Us
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.529 9.988a2.502 2.502 0 1 1 5 .191A2.44 2.44 0 0 1 12 12.582V14m-.01 3.008H12M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                                                    Support Center
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="inline-flex items-center text-body hover:text-fg-brand">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 3v4a1 1 0 0 1-1 1H5m8-2h3m-3 3h3m-4 3v6m4-3H8M19 4v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1M8 12v6h8v-6z"></path></svg>
+                                                    Terms
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+    <a aria-current="false" class="block py-2 px-3 text-heading hover:text-fg-brand border-b border-light hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0" href="#">Team</a>
+</li>
+                    <li>
+    <a aria-current="false" class="block py-2 px-3 text-heading hover:text-fg-brand border-b border-light hover:bg-neutral-secondary-soft md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0" href="#">Contact</a>
+</li>
+                </ul>
+            </div>
+        </div>
+</div>
+    </nav>
+</div>

@@ -1,0 +1,34 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<twig:Stepper variant="progress" aria-label="Steps">
+    <twig:Stepper:Item state="completed">
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-label="Personal info" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:profile-card-outline" class="w-5 h-5" aria-label="Account info" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-5 h-5" aria-label="Confirmation" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+</twig:Stepper>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ol data-variant="progress" class="flex items-center w-full space-x-4" aria-label="Steps"><li data-state="completed" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none text-fg-brand after:border-brand-subtle"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-brand-softer text-fg-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Personal info"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none after:border-default"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Account info"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9h3m-3 3h3m-3 3h3m-6 1c-.306-.613-.933-1-1.618-1H7.618c-.685 0-1.312.387-1.618 1M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m7 5a2 2 0 1 1-4 0a2 2 0 0 1 4 0"></path></svg>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none after:border-default"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Confirmation"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+        </span>
+    </li>
+</ol>

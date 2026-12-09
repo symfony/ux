@@ -1,0 +1,59 @@
+<!--
+- Kit: Flowbite v5
+- Component: Timepicker
+- Code:
+```twig
+<div style="min-height: 300px">
+    <form class="max-w-[13rem] mx-auto">
+        <twig:Label for="time-dropdown" class="mb-2">Select time:</twig:Label>
+        <div class="flex">
+            <twig:Timepicker variant="attached" id="time-dropdown" min="09:00" max="18:00" value="00:00" required />
+            <twig:Dropdown id="duration" class="contents">
+                <twig:Dropdown:Trigger>
+                    <twig:Button variant="secondary" class="border-s-0 shrink-0 z-10" {{ ...dropdown_trigger_attrs }}>
+                        Duration
+                        <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 -me-0.5 ms-1.5" aria-hidden="true" />
+                    </twig:Button>
+                </twig:Dropdown:Trigger>
+                <twig:Dropdown:Content class="w-40 min-w-0">
+                    <twig:Dropdown:Group>
+                        <twig:Dropdown:Item as="button">30 minutes</twig:Dropdown:Item>
+                        <twig:Dropdown:Item as="button">1 hour</twig:Dropdown:Item>
+                        <twig:Dropdown:Item as="button">2 hours</twig:Dropdown:Item>
+                    </twig:Dropdown:Group>
+                </twig:Dropdown:Content>
+            </twig:Dropdown>
+        </div>
+    </form>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 300px">
+    <form class="max-w-[13rem] mx-auto">
+        <label class="block text-sm font-medium text-heading mb-2" for="time-dropdown">Select time:</label>
+        <div class="flex">
+            <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong rounded-none rounded-s-lg flex-1 p-2.5" type="time" id="time-dropdown" min="09:00" max="18:00" value="00:00" required="">
+
+            <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base border-s-0 shrink-0 z-10" data-dropdown-target="trigger" id="dropdown-duration-trigger" aria-expanded="false" aria-controls="dropdown-duration">Duration
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 -me-0.5 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                    </button>
+                                
+<div id="dropdown-duration" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-duration-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-40 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">    
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" type="button">30 minutes</button>
+</li>
+                            
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" type="button">1 hour</button>
+</li>
+                            
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" type="button">2 hours</button>
+</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

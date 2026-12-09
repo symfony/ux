@@ -1,0 +1,23 @@
+{%- props
+    ## 'default'|'solid' The visual style variant.
+    variant = 'default'
+-%}
+{%- set style = html_cva(
+    base: 'flex',
+    variants: {
+        variant: {
+            default: '',
+            solid: 'p-3 bg-neutral-secondary-medium border border-default-medium rounded-base',
+        },
+    },
+) -%}
+<nav
+    data-variant="{{ variant }}"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+        'aria-label': 'Breadcrumb',
+    }) }}
+>
+    {##- The breadcrumb structure, typically includes `Breadcrumb:List`. -#}
+    {%- block content %}{% endblock -%}
+</nav>

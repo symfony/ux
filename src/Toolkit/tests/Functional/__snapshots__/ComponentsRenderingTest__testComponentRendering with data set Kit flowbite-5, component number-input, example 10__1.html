@@ -1,0 +1,141 @@
+<!--
+- Kit: Flowbite v5
+- Component: Number Input
+- Code:
+```twig
+<div style="min-height: 290px">
+    <form class="max-w-xl mx-auto">
+        <div class="space-x-0 space-y-4 sm:space-y-0 sm:space-x-4 flex items-center flex-col sm:flex-row mb-4">
+            <div class="flex -space-x-px">
+                <twig:Label for="fiat-currency-input" class="mb-2.5 sr-only">Fiat amount</twig:Label>
+                <div class="relative w-full">
+                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required />
+                </div>
+                <twig:Dropdown id="fiat-currency" class="contents">
+                    <twig:Dropdown:Trigger>
+                        <button type="button" {{ html_attr(dropdown_trigger_attrs) }} class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
+                            USD
+                            <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                        </button>
+                    </twig:Dropdown:Trigger>
+                    <twig:Dropdown:Content class="w-32 min-w-0">
+                        <twig:Dropdown:Group>
+                            <twig:Dropdown:Item href="#" class="rounded-md">USD</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#" class="rounded-md">GBP</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#" class="rounded-md">EUR</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#" class="rounded-md">CAD</twig:Dropdown:Item>
+                        </twig:Dropdown:Group>
+                    </twig:Dropdown:Content>
+                </twig:Dropdown>
+            </div>
+            <twig:ux:icon name="flowbite:arrows-repeat-outline" class="w-4 h-4 text-body" aria-hidden="true" />
+            <div class="flex -space-x-px">
+                <twig:Label for="crypto-input" class="mb-2.5 sr-only">Crypto amount</twig:Label>
+                <div class="relative w-full">
+                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required />
+                </div>
+                <twig:Dropdown id="crypto" class="contents">
+                    <twig:Dropdown:Trigger>
+                        <button type="button" {{ html_attr(dropdown_trigger_attrs) }} class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
+                            BTC
+                            <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                        </button>
+                    </twig:Dropdown:Trigger>
+                    <twig:Dropdown:Content class="w-32 min-w-0">
+                        <twig:Dropdown:Group>
+                            <twig:Dropdown:Item as="button" class="rounded-md">BTC</twig:Dropdown:Item>
+                            <twig:Dropdown:Item as="button" class="rounded-md">ETH</twig:Dropdown:Item>
+                            <twig:Dropdown:Item as="button" class="rounded-md">DOGE</twig:Dropdown:Item>
+                            <twig:Dropdown:Item as="button" class="rounded-md">SOL</twig:Dropdown:Item>
+                        </twig:Dropdown:Group>
+                    </twig:Dropdown:Content>
+                </twig:Dropdown>
+            </div>
+        </div>
+        <div class="flex justify-between items-center flex-col sm:flex-row space-y-2 sm:space-y-0">
+            <p class="text-sm text-body">Last update: 20:45 AM, November 20, 2023</p>
+            <button type="reset" class="text-sm text-fg-brand inline-flex items-center font-medium hover:underline">
+                Refresh
+                <twig:ux:icon name="flowbite:refresh-outline" class="w-3 h-3 ms-1.5" aria-hidden="true" />
+            </button>
+        </div>
+    </form>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 290px">
+    <form class="max-w-xl mx-auto">
+        <div class="space-x-0 space-y-4 sm:space-y-0 sm:space-x-4 flex items-center flex-col sm:flex-row mb-4">
+            <div class="flex -space-x-px">
+                <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="fiat-currency-input">Fiat amount</label>
+                <div class="relative w-full">
+                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required="">
+                </div>
+                <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-fiat-currency-trigger" aria-expanded="false" aria-controls="dropdown-fiat-currency" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
+                            USD
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                        </button>
+                                        
+<div id="dropdown-fiat-currency" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-fiat-currency-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-32 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">USD</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">GBP</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">EUR</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" href="#">CAD</a>
+</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 10l3-3m0 0l-3-3m3 3H5v3m3 4l-3 3m0 0l3 3m-3-3h14v-3"></path></svg>
+            <div class="flex -space-x-px">
+                <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="crypto-input">Crypto amount</label>
+                <div class="relative w-full">
+                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required="">
+                </div>
+                <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-crypto-trigger" aria-expanded="false" aria-controls="dropdown-crypto" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
+                            BTC
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                        </button>
+                                        
+<div id="dropdown-crypto" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-crypto-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-32 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">    
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" type="button">BTC</button>
+</li>
+                                
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" type="button">ETH</button>
+</li>
+                                
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" type="button">DOGE</button>
+</li>
+                                
+<li role="none">
+    <button role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded-md" type="button">SOL</button>
+</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-between items-center flex-col sm:flex-row space-y-2 sm:space-y-0">
+            <p class="text-sm text-body">Last update: 20:45 AM, November 20, 2023</p>
+            <button type="reset" class="text-sm text-fg-brand inline-flex items-center font-medium hover:underline">
+                Refresh
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.651 7.65a7.131 7.131 0 0 0-12.68 3.15M18.001 4v4h-4m-7.652 8.35a7.13 7.13 0 0 0 12.68-3.15M6 20v-4h4"></path></svg>
+            </button>
+        </div>
+    </form>
+</div>

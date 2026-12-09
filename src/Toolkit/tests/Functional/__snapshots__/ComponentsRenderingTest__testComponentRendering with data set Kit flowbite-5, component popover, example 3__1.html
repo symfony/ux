@@ -1,0 +1,49 @@
+<!--
+- Kit: Flowbite v5
+- Component: Popover
+- Code:
+```twig
+<div class="flex justify-center pt-72">
+    <twig:Popover id="image">
+        <p class="text-body">Due to its central geographic location in Southern Europe, <twig:Popover:Trigger><a href="#" class="text-fg-brand font-medium underline hover:no-underline" {{ html_attr(popover_trigger_attrs) }}>Italy</a></twig:Popover:Trigger> has historically been home to myriad peoples and cultures. In addition to the various ancient peoples dispersed throughout what is now modern-day Italy, the most predominant being the Indo-European Italic peoples who gave the peninsula its name, beginning from the classical era, Phoenicians and Carthaginians founded colonies mostly in insular Italy</p>
+
+        <twig:Popover:Content class="p-3 rounded-lg w-96">
+            <div class="grid grid-cols-5">
+                <div class="col-span-3 pe-3">
+                    <div class="space-y-2">
+                        <h3 class="font-semibold text-heading">About Italy</h3>
+                        <p class="mb-2">Italy is located in the middle of the Mediterranean Sea, in Southern Europe it is also part of Western Europe.</p>
+                        <p>A unitary parliamentary republic with Rome as its capital and largest city.</p>
+                        <a href="#" class="flex items-center font-medium text-fg-brand hover:underline">
+                            Read more
+                            <twig:ux:icon name="flowbite:arrow-right-outline" class="w-4 h-4 ms-1 rtl:rotate-180" aria-hidden="true" />
+                        </a>
+                    </div>
+                </div>
+                <img src="https://flowbite.com/docs/images/popovers/italy.png" class="h-full col-span-2 rounded" alt="Italy map" />
+            </div>
+        </twig:Popover:Content>
+    </twig:Popover>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center pt-72">
+    <div data-flowbite-popover-placement-value="top" data-flowbite-popover-trigger-type-value="hover" data-flowbite-popover-offset-value="10" class="contents" data-controller="flowbite-popover"><p class="text-body">Due to its central geographic location in Southern Europe, <a href="#" class="text-fg-brand font-medium underline hover:no-underline" data-flowbite-popover-target="trigger" aria-describedby="popover-image">Italy</a> has historically been home to myriad peoples and cultures. In addition to the various ancient peoples dispersed throughout what is now modern-day Italy, the most predominant being the Indo-European Italic peoples who gave the peninsula its name, beginning from the classical era, Phoenicians and Carthaginians founded colonies mostly in insular Italy</p>
+
+        <div data-popover="" id="popover-image" data-flowbite-popover-target="content" role="tooltip" class="absolute z-10 invisible inline-block text-sm text-body transition-opacity duration-300 bg-neutral-primary-soft border border-default rounded-base shadow-xs opacity-0 p-3 rounded-lg w-96"><div class="grid grid-cols-5">
+                <div class="col-span-3 pe-3">
+                    <div class="space-y-2">
+                        <h3 class="font-semibold text-heading">About Italy</h3>
+                        <p class="mb-2">Italy is located in the middle of the Mediterranean Sea, in Southern Europe it is also part of Western Europe.</p>
+                        <p>A unitary parliamentary republic with Rome as its capital and largest city.</p>
+                        <a href="#" class="flex items-center font-medium text-fg-brand hover:underline">
+                            Read more
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1 rtl:rotate-180" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+                        </a>
+                    </div>
+                </div>
+                <img src="https://flowbite.com/docs/images/popovers/italy.png" class="h-full col-span-2 rounded" alt="Italy map">
+            </div>
+        <div data-popper-arrow=""></div></div>
+    </div>
+</div>

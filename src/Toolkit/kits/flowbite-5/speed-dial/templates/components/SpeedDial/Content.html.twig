@@ -1,0 +1,24 @@
+{%- props
+    ## 'vertical'|'horizontal'|'menu' The layout of the actions.
+    variant = 'vertical'
+-%}
+{%- set _speedDial_contentId = inject('speedDial.contentId') -%}
+{%- set style = html_cva(
+    base: 'flex',
+    variants: {
+        variant: {
+            vertical: 'flex-col items-center space-y-2',
+            horizontal: 'items-center space-x-2',
+            menu: 'flex-col justify-end space-y-2 bg-neutral-primary-medium border border-default-medium rounded-base shadow-xs',
+        },
+    },
+) -%}
+<div
+    id="{{ _speedDial_contentId }}"
+    data-speed-dial-target="content"
+    class="{{ (style.apply({variant: variant}) ~ ' ' ~ attributes.render('class'))|tailwind_merge }} hidden"
+    {{ attributes }}
+>
+    {##- The actions, typically `SpeedDial:Action` or a list of `SpeedDial:Item`. -#}
+    {%- block content %}{% endblock -%}
+</div>

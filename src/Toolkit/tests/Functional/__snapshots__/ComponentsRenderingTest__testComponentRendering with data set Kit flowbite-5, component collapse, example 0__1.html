@@ -1,0 +1,19 @@
+<!--
+- Kit: Flowbite v5
+- Component: Collapse
+- Code:
+```twig
+<twig:Collapse id="collapse-default" class="w-full">
+    <twig:Collapse:Trigger>
+        <twig:Button {{ ...collapse_trigger_attrs }}>Toggle details</twig:Button>
+    </twig:Collapse:Trigger>
+    <twig:Collapse:Content class="mt-4 p-4 text-body bg-neutral-primary-soft border border-default rounded-base shadow-xs">
+        Flowbite is an open-source library of interactive components built on top of Tailwind CSS including buttons, dropdowns, modals, navbars, and more.
+    </twig:Collapse:Content>
+</twig:Collapse>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div data-controller="collapse" class="w-full"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-collapse-target="trigger" aria-controls="collapse-default" aria-expanded="false">Toggle details</button>
+        <div id="collapse-default" data-collapse-target="content" class="hidden mt-4 p-4 text-body bg-neutral-primary-soft border border-default rounded-base shadow-xs">Flowbite is an open-source library of interactive components built on top of Tailwind CSS including buttons, dropdowns, modals, navbars, and more.
+    </div>
+</div>

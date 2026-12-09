@@ -1,0 +1,64 @@
+<!--
+- Kit: Flowbite v5
+- Component: Drawer
+- Code:
+```twig
+<div style="min-height: 640px">
+    <twig:Drawer id="left" placement="left">
+        <div class="text-center">
+            <twig:Drawer:Trigger>
+                <twig:Button {{ ...drawer_trigger_attrs }}>Show left drawer</twig:Button>
+            </twig:Drawer:Trigger>
+        </div>
+
+        <twig:Drawer:Content class="w-96">
+            <twig:Drawer:Header>
+                <twig:Drawer:Title>
+                    <twig:ux:icon name="flowbite:info-circle-outline" class="w-5 h-5 me-1.5" aria-hidden="true" />
+                    Left drawer
+                </twig:Drawer:Title>
+                <twig:Drawer:Close>
+                    <button type="button" {{ html_attr(drawer_close_attrs) }} class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <twig:ux:icon name="flowbite:close-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                </twig:Drawer:Close>
+            </twig:Drawer:Header>
+            <p class="mb-3 text-sm text-body">Upgrade your Figma toolkit with a design system built on top <a href="#" class="font-medium text-heading underline hover:no-underline">Flowbite CSS</a> featuring variants, style guide and auto layout.</p>
+            <p class="mb-5 text-sm text-body">Recommended for professional developers and companies building enterprise-level.</p>
+            <div class="flex items-center gap-4">
+                <twig:Button variant="secondary">Pricing &amp; FAQ</twig:Button>
+                <twig:Button>
+                    Get access
+                    <twig:ux:icon name="flowbite:arrow-right-outline" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" />
+                </twig:Button>
+            </div>
+        </twig:Drawer:Content>
+    </twig:Drawer>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 640px">
+    <div data-flowbite-drawer-placement-value="left" data-flowbite-drawer-open-value="false" data-flowbite-drawer-backdrop-value="true" data-flowbite-drawer-body-scrolling-value="false" data-flowbite-drawer-edge-value="false" data-flowbite-drawer-edge-offset-value="bottom-[60px]" class="contents" data-controller="flowbite-drawer"><div class="text-center">
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-drawer#show" aria-controls="drawer-left">Show left drawer</button>
+                    </div>
+
+        <div id="drawer-left" role="dialog" tabindex="-1" aria-labelledby="drawer-left-title" aria-hidden="true" aria-modal="false" data-flowbite-drawer-target="panel" class="fixed z-40 p-4 overflow-y-auto transition-transform bg-neutral-primary-soft top-0 left-0 h-screen border-e border-default -translate-x-full w-96"><div class="border-b border-default pb-4 mb-5 flex items-center"><h5 id="drawer-left-title" class="inline-flex items-center text-lg font-medium text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                    Left drawer
+                </h5>
+                <button type="button" data-action="click->flowbite-drawer#hide" aria-controls="drawer-left" class="text-body bg-transparent hover:text-heading hover:bg-neutral-tertiary rounded-base w-9 h-9 absolute top-2.5 end-2.5 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+                        <span class="sr-only">Close menu</span>
+                    </button>
+                            </div>
+            <p class="mb-3 text-sm text-body">Upgrade your Figma toolkit with a design system built on top <a href="#" class="font-medium text-heading underline hover:no-underline">Flowbite CSS</a> featuring variants, style guide and auto layout.</p>
+            <p class="mb-5 text-sm text-body">Recommended for professional developers and companies building enterprise-level.</p>
+            <div class="flex items-center gap-4">
+                <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base">Pricing &amp; FAQ</button>
+                <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base">Get access
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="rtl:rotate-180 w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0l-4 4m4-4l-4-4"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

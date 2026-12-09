@@ -1,0 +1,166 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div style="min-height: 320px">
+    <twig:BottomNavigation class="grid grid-cols-1 px-8 md:grid-cols-3">
+        <div class="items-center justify-center hidden text-body me-auto md:flex">
+            <twig:ux:icon name="flowbite:clock-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+            <span class="text-sm">12:43 PM</span>
+        </div>
+        <div class="flex items-center justify-center mx-auto gap-3">
+            <twig:Tooltip id="meeting-microphone">
+                <twig:Tooltip:Trigger>
+                    <twig:Button variant="tertiary" shape="pill" class="p-2.5" {{ ...tooltip_trigger_attrs }}>
+                        <twig:ux:icon name="flowbite:microphone-outline" class="w-4 h-4" aria-hidden="true" />
+                        <span class="sr-only">Mute microphone</span>
+                    </twig:Button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Mute microphone</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="meeting-camera">
+                <twig:Tooltip:Trigger>
+                    <twig:Button variant="tertiary" shape="pill" class="p-2.5" {{ ...tooltip_trigger_attrs }}>
+                        <twig:ux:icon name="flowbite:video-camera-outline" class="w-4 h-4" aria-hidden="true" />
+                        <span class="sr-only">Hide camera</span>
+                    </twig:Button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Hide camera</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="meeting-feedback">
+                <twig:Tooltip:Trigger>
+                    <twig:Button variant="tertiary" shape="pill" class="p-2.5" {{ ...tooltip_trigger_attrs }}>
+                        <twig:ux:icon name="flowbite:face-grin-outline" class="w-4 h-4" aria-hidden="true" />
+                        <span class="sr-only">Share feedback</span>
+                    </twig:Button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Share feedback</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="meeting-settings">
+                <twig:Tooltip:Trigger>
+                    <twig:Button variant="tertiary" shape="pill" class="p-2.5" {{ ...tooltip_trigger_attrs }}>
+                        <twig:ux:icon name="flowbite:adjustments-vertical-outline" class="w-4 h-4" aria-hidden="true" />
+                        <span class="sr-only">Video settings</span>
+                    </twig:Button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Video settings</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Dropdown id="meeting-options" placement="top" class="contents">
+                <twig:Dropdown:Trigger>
+                    <twig:Button variant="tertiary" shape="pill" class="p-2.5" {{ ...dropdown_trigger_attrs }}>
+                        <twig:ux:icon name="flowbite:dots-vertical-outline" class="w-4 h-4" aria-hidden="true" />
+                        <span class="sr-only">Show options</span>
+                    </twig:Button>
+                </twig:Dropdown:Trigger>
+                <twig:Dropdown:Content class="w-48">
+                    <twig:Dropdown:Group>
+                        <twig:Dropdown:Item href="#">Show participants</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">Adjust volume</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">Show information</twig:Dropdown:Item>
+                    </twig:Dropdown:Group>
+                </twig:Dropdown:Content>
+            </twig:Dropdown>
+        </div>
+        <div class="items-center justify-center hidden ms-auto md:flex">
+            <twig:Tooltip id="meeting-participants">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:users-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Show participants</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Show participants</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="meeting-volume">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:volume-up-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Adjust volume</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Adjust volume</twig:Tooltip:Content>
+            </twig:Tooltip>
+            <twig:Tooltip id="meeting-information">
+                <twig:Tooltip:Trigger>
+                    <button type="button" {{ html_attr(tooltip_trigger_attrs) }} class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <twig:ux:icon name="flowbite:info-circle-outline" class="w-5 h-5" aria-hidden="true" />
+                        <span class="sr-only">Show information</span>
+                    </button>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>Show information</twig:Tooltip:Content>
+            </twig:Tooltip>
+        </div>
+    </twig:BottomNavigation>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 320px">
+    <div class="fixed bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default grid grid-cols-1 px-8 md:grid-cols-3"><div class="items-center justify-center hidden text-body me-auto md:flex">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+            <span class="text-sm">12:43 PM</span>
+        </div>
+        <div class="flex items-center justify-center mx-auto gap-3">
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-primary-soft border-default hover:bg-neutral-secondary-medium hover:text-heading focus:ring-neutral-tertiary-soft text-sm rounded-full p-2.5" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-microphone"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9v3a5.006 5.006 0 0 1-5 5h-4a5.006 5.006 0 0 1-5-5V9m7 9v3m-3 0h6M11 3h2a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3"></path></svg>
+                        <span class="sr-only">Mute microphone</span>
+                    </button>
+                                <div id="tooltip-meeting-microphone" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Mute microphone<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-primary-soft border-default hover:bg-neutral-secondary-medium hover:text-heading focus:ring-neutral-tertiary-soft text-sm rounded-full p-2.5" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-camera"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1m7 11l-6-2V9l6-2z"></path></svg>
+                        <span class="sr-only">Hide camera</span>
+                    </button>
+                                <div id="tooltip-meeting-camera" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Hide camera<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-primary-soft border-default hover:bg-neutral-secondary-medium hover:text-heading focus:ring-neutral-tertiary-soft text-sm rounded-full p-2.5" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-feedback"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.99 9H15M8.99 9H9m12 3a9 9 0 1 1-18 0a9 9 0 0 1 18 0M7 13c0 1 .507 2.397 1.494 3.216a5.5 5.5 0 0 0 7.022 0C16.503 15.397 17 14 17 13c0 0-1.99 1-4.995 1S7 13 7 13"></path></svg>
+                        <span class="sr-only">Share feedback</span>
+                    </button>
+                                <div id="tooltip-meeting-feedback" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Share feedback<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-primary-soft border-default hover:bg-neutral-secondary-medium hover:text-heading focus:ring-neutral-tertiary-soft text-sm rounded-full p-2.5" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M6 4v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2m6-16v2m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v10m6-16v10m0 0a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m0 0v2"></path></svg>
+                        <span class="sr-only">Video settings</span>
+                    </button>
+                                <div id="tooltip-meeting-settings" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Video settings<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-dropdown-placement-value="top" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-primary-soft border-default hover:bg-neutral-secondary-medium hover:text-heading focus:ring-neutral-tertiary-soft text-sm rounded-full p-2.5" data-dropdown-target="trigger" id="dropdown-meeting-options-trigger" aria-expanded="false" aria-controls="dropdown-meeting-options"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M12 6h.01M12 12h.01M12 18h.01"></path></svg>
+                        <span class="sr-only">Show options</span>
+                    </button>
+                                
+<div id="dropdown-meeting-options" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-meeting-options-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-48">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Show participants</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Adjust volume</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Show information</a>
+</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="items-center justify-center hidden ms-auto md:flex">
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-participants" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z"></path></svg>
+                        <span class="sr-only">Show participants</span>
+                    </button>
+                                <div id="tooltip-meeting-participants" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Show participants<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-volume" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.5 8.43A5 5 0 0 1 17 12a4.98 4.98 0 0 1-1.43 3.5m2.794 2.864A8.97 8.97 0 0 0 21 12a8.97 8.97 0 0 0-2.636-6.364M12 6.135v11.73a1 1 0 0 1-1.64.768L6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l4.36-3.633a1 1 0 0 1 1.64.768"></path></svg>
+                        <span class="sr-only">Adjust volume</span>
+                    </button>
+                                <div id="tooltip-meeting-volume" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Adjust volume<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-meeting-information" class="p-2 group rounded-full text-body hover:bg-neutral-tertiary-medium hover:text-heading me-1 focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                        <span class="sr-only">Show information</span>
+                    </button>
+                                <div id="tooltip-meeting-information" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark">Show information<div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+        </div>
+    </div>
+</div>

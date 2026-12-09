@@ -1,0 +1,151 @@
+<!--
+- Kit: Flowbite v5
+- Component: Timepicker
+- Code:
+```twig
+{% set slots = {
+    '10-am': '10:00 AM',
+    '10-30-am': '10:30 AM',
+    '11-am': '11:00 AM',
+    '11-30-am': '11:30 AM',
+    '12-am': '12:00 AM',
+    '12-30-pm': '12:30 PM',
+    '1-pm': '01:00 PM',
+    '1-30-pm': '01:30 PM',
+    '2-pm': '02:00 PM',
+    '2-30-pm': '02:30 PM',
+    '3-pm': '03:00 PM',
+    '3-30-pm': '03:30 PM',
+} %}
+<div class="flex justify-center" style="min-height: 880px">
+    <twig:Modal id="timepicker-modal">
+        <twig:Modal:Trigger>
+            <twig:Button variant="secondary" {{ ...modal_trigger_attrs }}>
+                <twig:ux:icon name="flowbite:clock-outline" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true" />
+                Schedule appointment
+            </twig:Button>
+        </twig:Modal:Trigger>
+        <twig:Modal:Content class="w-full max-w-[23rem] p-0 md:p-0">
+            <twig:Modal:Header class="p-4 md:p-4">
+                <twig:Modal:Title class="text-base">Schedule an appointment</twig:Modal:Title>
+            </twig:Modal:Header>
+            <twig:Modal:Body class="p-4 pt-0 md:p-4 md:pt-0 space-y-0 md:space-y-0">
+                <twig:Datepicker id="timepicker-modal-datepicker" inline autoSelectToday class="mx-auto sm:mx-0 flex justify-center my-5 [&>div>div]:shadow-none [&>div>div]:bg-neutral-secondary-soft [&_div>button]:bg-neutral-secondary-soft" />
+                <label class="text-sm font-medium text-heading mb-2 block">Pick your time</label>
+                <ul class="grid w-full grid-cols-3 gap-2 mb-5">
+                    {% for slotId, label in slots %}
+                        <li>
+                            <input type="radio" id="modal-{{ slotId }}" value="{{ label }}" class="hidden peer" name="timetable-modal"{% if '12-am' == slotId %} checked{% endif %}>
+                            <label for="modal-{{ slotId }}" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                {{ label }}
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="grid grid-cols-2 gap-2">
+                    <twig:Button type="button">Save</twig:Button>
+                    <twig:Modal:Close>
+                        <twig:Button variant="secondary" type="button" {{ ...modal_close_attrs }}>Discard</twig:Button>
+                    </twig:Modal:Close>
+                </div>
+            </twig:Modal:Body>
+        </twig:Modal:Content>
+    </twig:Modal>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center" style="min-height: 880px">
+    <div data-flowbite-modal-open-value="false" data-controller="flowbite-modal">
+    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" data-action="click->flowbite-modal#open" data-flowbite-modal-target="trigger" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5 -ms-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+                Schedule appointment
+            </button>
+                <dialog id="modal-timepicker-modal" aria-labelledby="modal-timepicker-modal-title" tabindex="-1" aria-hidden="true" class="relative bg-neutral-primary-soft text-body border border-default rounded-base shadow-sm m-auto z-50 backdrop:transition-discrete backdrop:duration-150 open:backdrop:bg-dark-backdrop/70 w-full max-w-[23rem] p-0 md:p-0" data-flowbite-modal-target="modal" data-action="keydown.esc->flowbite-modal#close:prevent click->flowbite-modal#closeOnClickOutside"><header class="flex items-center justify-between border-b border-default p-4 md:p-4"><h3 id="modal-timepicker-modal-title" class="font-medium text-heading text-base">Schedule an appointment</h3>
+            </header>
+            <div class="p-4 pt-0 md:p-4 md:pt-0 space-y-0 md:space-y-0"><div id="timepicker-modal-datepicker" data-datepicker-range-value="false" data-datepicker-autohide-value="false" data-datepicker-format-value="mm/dd/yyyy" data-datepicker-min-date-value="" data-datepicker-max-date-value="" data-datepicker-orientation-value="bottom" data-datepicker-buttons-value="false" data-datepicker-auto-select-today-value="true" data-datepicker-title-value="" class="mx-auto sm:mx-0 flex justify-center my-5 [&amp;>div>div]:shadow-none [&amp;>div>div]:bg-neutral-secondary-soft [&amp;_div>button]:bg-neutral-secondary-soft" data-controller="datepicker"></div>
+
+                <label class="text-sm font-medium text-heading mb-2 block">Pick your time</label>
+                <ul class="grid w-full grid-cols-3 gap-2 mb-5">
+                                            <li>
+                            <input type="radio" id="modal-10-am" value="10:00 AM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-10-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                10:00 AM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-10-30-am" value="10:30 AM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-10-30-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                10:30 AM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-11-am" value="11:00 AM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-11-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                11:00 AM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-11-30-am" value="11:30 AM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-11-30-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                11:30 AM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-12-am" value="12:00 AM" class="hidden peer" name="timetable-modal" checked="">
+                            <label for="modal-12-am" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                12:00 AM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-12-30-pm" value="12:30 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-12-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                12:30 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-1-pm" value="01:00 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-1-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                01:00 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-1-30-pm" value="01:30 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-1-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                01:30 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-2-pm" value="02:00 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-2-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                02:00 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-2-30-pm" value="02:30 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-2-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                02:30 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-3-pm" value="03:00 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-3-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                03:00 PM
+                            </label>
+                        </li>
+                                            <li>
+                            <input type="radio" id="modal-3-30-pm" value="03:30 PM" class="hidden peer" name="timetable-modal">
+                            <label for="modal-3-30-pm" class="inline-flex items-center justify-center w-full p-2 text-sm font-medium text-center bg-neutral-primary-soft border rounded-base cursor-pointer text-fg-brand border-brand peer-checked:border-brand peer-checked:bg-brand hover:text-white peer-checked:text-white hover:bg-brand-strong">
+                                03:30 PM
+                            </label>
+                        </li>
+                                    </ul>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" type="button">Save</button>
+                    <button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none shadow-xs text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base" type="button" data-action="click->flowbite-modal#close">Discard</button>
+                                    </div>
+            </div>
+                <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none text-heading bg-transparent hover:bg-neutral-secondary-medium focus:ring-neutral-tertiary shadow-none w-8 h-8 rounded-base absolute top-4 right-4" type="button" data-action="click->flowbite-modal#close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+            <span class="sr-only">Close</span>
+        </button>
+    </dialog>
+    </div>
+</div>

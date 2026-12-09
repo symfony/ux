@@ -1,0 +1,30 @@
+<!--
+- Kit: Flowbite v5
+- Component: Range
+- Code:
+```twig
+<div class="max-w-sm">
+    <twig:Label for="small-range" class="mb-2.5">Small range</twig:Label>
+    <twig:Range id="small-range" size="sm" value="50" class="mb-6" />
+
+    <twig:Label for="medium-range" class="mb-2.5">Default range</twig:Label>
+    <twig:Range id="medium-range" value="50" class="mb-6" />
+
+    <twig:Label for="large-range" class="mb-2.5">Large range</twig:Label>
+    <twig:Range id="large-range" size="lg" value="50" />
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="max-w-sm">
+    <label class="block text-sm font-medium text-heading mb-2.5" for="small-range">Small range</label>
+    <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-1 range-sm mb-6" id="small-range" value="50">
+
+
+    <label class="block text-sm font-medium text-heading mb-2.5" for="medium-range">Default range</label>
+    <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-2 mb-6" id="medium-range" value="50">
+
+
+    <label class="block text-sm font-medium text-heading mb-2.5" for="large-range">Large range</label>
+    <input type="range" class="w-full bg-neutral-quaternary rounded-full appearance-none cursor-pointer h-3 range-lg" id="large-range" value="50">
+
+</div>

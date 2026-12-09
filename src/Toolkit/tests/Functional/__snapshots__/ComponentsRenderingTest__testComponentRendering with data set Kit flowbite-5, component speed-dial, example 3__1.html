@@ -1,0 +1,93 @@
+<!--
+- Kit: Flowbite v5
+- Component: Speed Dial
+- Code:
+```twig
+<div class="relative h-96">
+    <twig:SpeedDial id="text-outside" class="absolute end-6 bottom-6">
+        <twig:SpeedDial:Content class="mb-4">
+            <twig:SpeedDial:Action variant="text-outside" class="rounded-base">
+                <twig:ux:icon name="flowbite:share-nodes-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Share</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside" class="rounded-base">
+                <twig:ux:icon name="flowbite:printer-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Print</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside" class="rounded-base">
+                <twig:ux:icon name="flowbite:floppy-disk-alt-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Save</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside" class="rounded-base">
+                <twig:ux:icon name="flowbite:file-copy-alt-outline" class="w-4 h-4 mx-auto mb-0.5" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Copy</span>
+            </twig:SpeedDial:Action>
+        </twig:SpeedDial:Content>
+        <twig:SpeedDial:Trigger>
+            <button type="button" {{ html_attr(speed_dial_trigger_attrs) }} class="flex items-center justify-center text-white bg-brand rounded-base w-14 h-14 hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none">
+                <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5 transition-transform group-hover:rotate-45" aria-hidden="true" />
+                <span class="sr-only">Open actions menu</span>
+            </button>
+        </twig:SpeedDial:Trigger>
+    </twig:SpeedDial>
+
+    <twig:SpeedDial id="text-outside-square" class="absolute bottom-6 end-24">
+        <twig:SpeedDial:Content class="mb-4">
+            <twig:SpeedDial:Action variant="text-outside">
+                <twig:ux:icon name="flowbite:share-nodes-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Share</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside">
+                <twig:ux:icon name="flowbite:printer-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Print</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside">
+                <twig:ux:icon name="flowbite:floppy-disk-alt-outline" class="w-4 h-4 mx-auto" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Save</span>
+            </twig:SpeedDial:Action>
+            <twig:SpeedDial:Action variant="text-outside">
+                <twig:ux:icon name="flowbite:file-copy-alt-outline" class="w-4 h-4 mx-auto mb-0.5" aria-hidden="true" />
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Copy</span>
+            </twig:SpeedDial:Action>
+        </twig:SpeedDial:Content>
+        <twig:SpeedDial:Trigger>
+            <button type="button" {{ html_attr(speed_dial_trigger_attrs) }} class="flex items-center justify-center text-white bg-brand rounded-full w-14 h-14 hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none">
+                <twig:ux:icon name="flowbite:plus-outline" class="w-5 h-5 transition-transform group-hover:rotate-45" aria-hidden="true" />
+                <span class="sr-only">Open actions menu</span>
+            </button>
+        </twig:SpeedDial:Trigger>
+    </twig:SpeedDial>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="relative h-96">
+    <div data-speed-dial-trigger-type-value="hover" class="group absolute end-6 bottom-6" data-controller="speed-dial"><div id="speed-dial-menu-text-outside" data-speed-dial-target="content" class="flex flex-col items-center space-y-2 mb-4 hidden"><button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px] rounded-base" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M7.926 10.898L15 7.727m-7.074 5.39L15 16.29M8 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm12 5.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm0-11a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Share</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px] rounded-base" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M16.444 18H19a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2.556M17 11V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v6zM7 15h10v4a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Print</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px] rounded-base" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M11 16h2m6.707-9.293l-2.414-2.414A1 1 0 0 0 16.586 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.414a1 1 0 0 0-.293-.707ZM16 20v-6a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v6zM9 4h6v3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Save</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px] rounded-base" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto mb-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M14 4v3a1 1 0 0 1-1 1h-3m4 10v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2m11-3v10a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7.87a1 1 0 0 1 .24-.65l2.46-2.87a1 1 0 0 1 .76-.35H18a1 1 0 0 1 1 1Z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Copy</span>
+            </button>        </div>
+        <button type="button" data-speed-dial-target="trigger" aria-controls="speed-dial-menu-text-outside" aria-expanded="false" class="flex items-center justify-center text-white bg-brand rounded-base w-14 h-14 hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 transition-transform group-hover:rotate-45" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                <span class="sr-only">Open actions menu</span>
+            </button>
+            </div>
+
+    <div data-speed-dial-trigger-type-value="hover" class="group absolute bottom-6 end-24" data-controller="speed-dial"><div id="speed-dial-menu-text-outside-square" data-speed-dial-target="content" class="flex flex-col items-center space-y-2 mb-4 hidden"><button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px]" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M7.926 10.898L15 7.727m-7.074 5.39L15 16.29M8 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm12 5.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Zm0-11a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Share</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px]" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M16.444 18H19a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2.556M17 11V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v6zM7 15h10v4a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Print</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px]" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M11 16h2m6.707-9.293l-2.414-2.414A1 1 0 0 0 16.586 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.414a1 1 0 0 0-.293-.707ZM16 20v-6a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v6zM9 4h6v3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Save</span>
+            </button>            <button class="text-body hover:text-heading bg-neutral-primary-soft rounded-full border border-default shadow-xs hover:bg-neutral-secondary-medium hover:border-default-medium focus:ring-4 focus:ring-neutral-secondary-soft focus:outline-none relative w-[56px] h-[56px]" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 mx-auto mb-0.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M14 4v3a1 1 0 0 1-1 1h-3m4 10v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2m11-3v10a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7.87a1 1 0 0 1 .24-.65l2.46-2.87a1 1 0 0 1 .76-.35H18a1 1 0 0 1 1 1Z"></path></svg>
+                <span class="absolute block mb-px text-sm font-medium -translate-y-1/2 -start-12 top-1/2">Copy</span>
+            </button>        </div>
+        <button type="button" data-speed-dial-target="trigger" aria-controls="speed-dial-menu-text-outside-square" aria-expanded="false" class="flex items-center justify-center text-white bg-brand rounded-full w-14 h-14 hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 transition-transform group-hover:rotate-45" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7 7V5"></path></svg>
+                <span class="sr-only">Open actions menu</span>
+            </button>
+            </div>
+</div>

@@ -1,0 +1,24 @@
+{%- props
+    ## string Unique identifier used to generate the IDs of the dropdown.
+    id,
+    ## string The accessible name of the menu button.
+    label = 'More actions'
+-%}
+{##- The menu items, typically several `Dropdown:Item`. -#}
+{%- set _chatBubble_menuItems = block('content') -%}
+{%- set _chatBubble_menuAttributes = attributes.defaults({
+    class: 'inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none'|tailwind_classes,
+}) -%}
+<twig:Dropdown id="{{ id }}" placement="bottom-start" class="contents">
+    <twig:Dropdown:Trigger>
+        <button type="button" {{ html_attr(dropdown_trigger_attrs) }} {{ _chatBubble_menuAttributes }}>
+            <twig:ux:icon name="flowbite:dots-vertical-outline" class="w-6 h-6" aria-hidden="true" />
+            <span class="sr-only">{{ label }}</span>
+        </button>
+    </twig:Dropdown:Trigger>
+    <twig:Dropdown:Content class="w-40 min-w-0">
+        <twig:Dropdown:Group>
+            {{- _chatBubble_menuItems|raw -}}
+        </twig:Dropdown:Group>
+    </twig:Dropdown:Content>
+</twig:Dropdown>

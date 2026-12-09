@@ -1,0 +1,75 @@
+<!--
+- Kit: Flowbite v5
+- Component: Stepper
+- Code:
+```twig
+<twig:Stepper variant="progress" aria-label="Account setup steps" class="mb-8">
+    <twig:Stepper:Item state="completed">
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:check-outline" class="w-5 h-5" aria-label="Sign in details" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:profile-card-outline" class="w-5 h-5" aria-label="Account info" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+    <twig:Stepper:Item>
+        <twig:Stepper:Indicator>
+            <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-5 h-5" aria-label="Confirmation" />
+        </twig:Stepper:Indicator>
+    </twig:Stepper:Item>
+</twig:Stepper>
+
+<form class="max-w-sm">
+    <h3 class="mb-6 text-lg font-medium leading-none text-heading">Sign In details</h3>
+    <div class="mb-5">
+        <twig:Label for="stepper-email" class="mb-2.5">Your email</twig:Label>
+        <twig:Input type="email" id="stepper-email" class="px-3 py-2.5" placeholder="name@flowbite.com" required />
+    </div>
+    <div class="mb-5">
+        <twig:Label for="stepper-password" class="mb-2.5">Your password</twig:Label>
+        <twig:Input type="password" id="stepper-password" class="px-3 py-2.5" placeholder="••••••••" required />
+    </div>
+    <div class="flex items-start mb-5">
+        <div class="flex items-center h-5">
+            <twig:Checkbox id="stepper-remember" value="" required />
+        </div>
+        <twig:Label for="stepper-remember" class="ms-2 select-none">I agree with the <a href="#" class="text-fg-brand hover:underline">terms and conditions</a>.</twig:Label>
+    </div>
+    <twig:Button type="submit">Next Step: Payment Info</twig:Button>
+</form>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<ol data-variant="progress" class="flex items-center w-full space-x-4 mb-8" aria-label="Account setup steps"><li data-state="completed" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none text-fg-brand after:border-brand-subtle"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-brand-softer text-fg-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Sign in details"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11.917L9.724 16.5L19 7.5"></path></svg>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none after:border-default"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Account info"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9h3m-3 3h3m-3 3h3m-6 1c-.306-.613-.933-1-1.618-1H7.618c-.685 0-1.312.387-1.618 1M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m7 5a2 2 0 1 1-4 0a2 2 0 0 1 4 0"></path></svg>
+        </span>
+    </li>
+    <li data-state="upcoming" aria-current="false" class="flex w-full items-center after:content-[''] after:w-full after:h-1 after:border-4 after:border-b after:inline-block after:ms-4 after:rounded-full last:after:content-none after:border-default"><span class="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-neutral-tertiary text-body"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-label="Confirmation"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+        </span>
+    </li>
+</ol>
+
+<form class="max-w-sm">
+    <h3 class="mb-6 text-lg font-medium leading-none text-heading">Sign In details</h3>
+    <div class="mb-5">
+        <label class="block text-sm font-medium text-heading mb-2.5" for="stepper-email">Your email</label>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="email" id="stepper-email" placeholder="name@flowbite.com" required="">
+
+    </div>
+    <div class="mb-5">
+        <label class="block text-sm font-medium text-heading mb-2.5" for="stepper-password">Your password</label>
+        <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="password" id="stepper-password" placeholder="••••••••" required="">
+
+    </div>
+    <div class="flex items-start mb-5">
+        <div class="flex items-center h-5">
+            <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="stepper-remember" value="" required="">
+
+        </div>
+        <label class="block text-sm font-medium text-heading ms-2 select-none" for="stepper-remember">I agree with the <a href="#" class="text-fg-brand hover:underline">terms and conditions</a>.</label>
+    </div>
+    <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base" type="submit">Next Step: Payment Info</button>
+</form>

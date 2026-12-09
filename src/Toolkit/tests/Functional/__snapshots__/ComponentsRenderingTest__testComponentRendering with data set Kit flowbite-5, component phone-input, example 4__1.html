@@ -1,0 +1,76 @@
+<!--
+- Kit: Flowbite v5
+- Component: Phone Input
+- Code:
+```twig
+<div style="min-height: 200px">
+    <form class="max-w-sm mx-auto">
+        <div class="mb-2.5 flex justify-between items-center">
+            <twig:Label for="phone-numbers">Primary phone number:</twig:Label>
+            <a href="#" class="text-fg-brand text-xs font-medium hover:underline">Manage numbers</a>
+        </div>
+        <twig:Clipboard id="phone-numbers" class="flex items-center shadow-xs rounded-base">
+            <div class="relative w-full">
+                <twig:Clipboard:Target>
+                    <select {{ html_attr(clipboard_target_attrs) }} aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body">
+                        <option selected value="+1 234 456 7890">+1 234 456 7890</option>
+                        <option value="+1 456 234 7890">+1 456 234 7890</option>
+                        <option value="+1 432 621 3163">+1 432 621 3163</option>
+                    </select>
+                </twig:Clipboard:Target>
+            </div>
+            <twig:Tooltip id="phone-numbers">
+                <twig:Tooltip:Trigger>
+                    <twig:Clipboard:Trigger>
+                        <button type="button" {{ html_attr(tooltip_trigger_attrs) }} {{ html_attr(clipboard_trigger_attrs) }} class="shrink-0 z-10 flex items-center text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 h-[42px] focus:outline-none">
+                            <twig:Clipboard:Default>
+                                <twig:ux:icon name="flowbite:clipboard-list-outline" class="w-4 h-4" aria-hidden="true" />
+                                <span class="sr-only">Copy number</span>
+                            </twig:Clipboard:Default>
+                            <twig:Clipboard:Success>
+                                <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-4 h-4" aria-hidden="true" />
+                                <span class="sr-only">Copied!</span>
+                            </twig:Clipboard:Success>
+                        </button>
+                    </twig:Clipboard:Trigger>
+                </twig:Tooltip:Trigger>
+                <twig:Tooltip:Content>
+                    <twig:Clipboard:Default>Copy number</twig:Clipboard:Default>
+                    <twig:Clipboard:Success>Copied!</twig:Clipboard:Success>
+                </twig:Tooltip:Content>
+            </twig:Tooltip>
+        </twig:Clipboard>
+        <p id="helper-text-phone-numbers" class="mt-2.5 text-sm text-body">Please set your primary phone number.</p>
+    </form>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 200px">
+    <form class="max-w-sm mx-auto">
+        <div class="mb-2.5 flex justify-between items-center">
+            <label class="block text-sm font-medium text-heading" for="phone-numbers">Primary phone number:</label>
+            <a href="#" class="text-fg-brand text-xs font-medium hover:underline">Manage numbers</a>
+        </div>
+        <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="flex items-center shadow-xs rounded-base"><div class="relative w-full">
+                <select id="phone-numbers" data-clipboard-target="source" aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body">
+                        <option selected="" value="+1 234 456 7890">+1 234 456 7890</option>
+                        <option value="+1 456 234 7890">+1 456 234 7890</option>
+                        <option value="+1 432 621 3163">+1 432 621 3163</option>
+                    </select>
+                            </div>
+            <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-phone-numbers" data-clipboard-target="trigger" class="shrink-0 z-10 flex items-center text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 h-[42px] focus:outline-none">
+                            <span data-clipboard-target="default"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-3 5h3m-6 0h.01M12 16h3m-6 0h.01M10 3v4h4V3z"></path></svg>
+                                <span class="sr-only">Copy number</span>
+                            </span>
+                            <span data-clipboard-target="success" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+                                <span class="sr-only">Copied!</span>
+                            </span>
+                        </button>
+                                                    <div id="tooltip-phone-numbers" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark"><span data-clipboard-target="default">Copy number</span>
+                    <span data-clipboard-target="success" class="hidden">Copied!</span>
+                <div class="tooltip-arrow" data-popper-arrow=""></div></div>
+            </div>
+        </div>
+        <p id="helper-text-phone-numbers" class="mt-2.5 text-sm text-body">Please set your primary phone number.</p>
+    </form>
+</div>

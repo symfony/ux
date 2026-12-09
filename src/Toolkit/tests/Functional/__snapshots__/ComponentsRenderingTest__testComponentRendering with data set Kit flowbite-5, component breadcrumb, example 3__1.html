@@ -1,0 +1,102 @@
+<!--
+- Kit: Flowbite v5
+- Component: Breadcrumb
+- Code:
+```twig
+<div class="flex justify-center py-40">
+    <twig:Breadcrumb class="justify-between">
+        <twig:Breadcrumb:List class="mb-3 sm:mb-0 space-x-0 md:space-x-0">
+            <twig:Breadcrumb:Item first>
+                <twig:Dropdown id="breadcrumb-project" class="flex items-center">
+                    <twig:Dropdown:Trigger>
+                        <twig:Button variant="ghost" size="sm" class="text-heading bg-neutral-primary hover:bg-neutral-secondary-medium shadow-none" {{ ...dropdown_trigger_attrs }}>
+                            <twig:ux:icon name="flowbite:code-branch-outline" class="w-3.5 h-3.5 me-1.5" aria-hidden="true" />
+                            flowbite.com
+                            <twig:ux:icon name="flowbite:angle-down-outline" class="w-3.5 h-3.5 ms-1.5" aria-hidden="true" />
+                        </twig:Button>
+                    </twig:Dropdown:Trigger>
+                    <twig:Dropdown:Content class="w-44">
+                        <twig:Dropdown:Group>
+                            <twig:Dropdown:Item href="#">themesberg.com</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#">ui.glass</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#">iconscale</twig:Dropdown:Item>
+                        </twig:Dropdown:Group>
+                    </twig:Dropdown:Content>
+                </twig:Dropdown>
+            </twig:Breadcrumb:Item>
+            <twig:Breadcrumb:Item>
+                <twig:block name="separator">
+                    <span class="mx-2 text-gray-400">/</span>
+                </twig:block>
+                <twig:Dropdown id="breadcrumb-database" class="flex items-center">
+                    <twig:Dropdown:Trigger>
+                        <twig:Button variant="ghost" size="sm" aria-current="page" class="text-heading bg-neutral-primary hover:bg-neutral-secondary-medium shadow-none" {{ ...dropdown_trigger_attrs }}>
+                            <twig:ux:icon name="flowbite:database-outline" class="w-3.5 h-3.5 me-1.5" aria-hidden="true" />
+                            databaseName
+                            <twig:ux:icon name="flowbite:angle-down-outline" class="w-3.5 h-3.5 ms-1.5" aria-hidden="true" />
+                        </twig:Button>
+                    </twig:Dropdown:Trigger>
+                    <twig:Dropdown:Content class="w-44">
+                        <twig:Dropdown:Group>
+                            <twig:Dropdown:Item href="#">databaseProd</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#">databaseStaging</twig:Dropdown:Item>
+                            <twig:Dropdown:Item href="#">flowbiteProd</twig:Dropdown:Item>
+                        </twig:Dropdown:Group>
+                    </twig:Dropdown:Content>
+                </twig:Dropdown>
+            </twig:Breadcrumb:Item>
+        </twig:Breadcrumb:List>
+    </twig:Breadcrumb>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center py-40">
+    <nav data-variant="default" class="flex justify-between" aria-label="Breadcrumb"><ol class="inline-flex items-center mb-3 sm:mb-0 space-x-0 md:space-x-0"><li aria-current="false" class="inline-flex items-center"><div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="flex items-center"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none focus:ring-neutral-tertiary text-sm px-3 py-2 rounded-base text-heading bg-neutral-primary hover:bg-neutral-secondary-medium shadow-none" data-dropdown-target="trigger" id="dropdown-breadcrumb-project-trigger" aria-expanded="false" aria-controls="dropdown-breadcrumb-project"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8v8m0-8a2 2 0 1 0 0-4a2 2 0 0 0 0 4m0 8a2 2 0 1 0 0 4a2 2 0 0 0 0-4m8-8a2 2 0 1 0 0-4a2 2 0 0 0 0 4m0 0a4 4 0 0 1-4 4h-1a3 3 0 0 0-3 3"></path></svg>
+                            flowbite.com
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                        </button>
+                                        
+<div id="dropdown-breadcrumb-project" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-breadcrumb-project-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-44">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">themesberg.com</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">ui.glass</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">iconscale</a>
+</li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+            <li aria-current="false"><div class="flex items-center space-x-1.5">                    <span class="mx-2 text-gray-400">/</span>
+                <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="flex items-center"><button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none focus:ring-neutral-tertiary text-sm px-3 py-2 rounded-base text-heading bg-neutral-primary hover:bg-neutral-secondary-medium shadow-none" aria-current="page" data-dropdown-target="trigger" id="dropdown-breadcrumb-database-trigger" aria-expanded="false" aria-controls="dropdown-breadcrumb-database"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 6c0 1.657-3.134 3-7 3S5 7.657 5 6m14 0c0-1.657-3.134-3-7-3S5 4.343 5 6m14 0v6M5 6v6m0 0c0 1.657 3.134 3 7 3s7-1.343 7-3M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6"></path></svg>
+                            databaseName
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                        </button>
+                                        
+<div id="dropdown-breadcrumb-database" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-breadcrumb-database-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-44">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">databaseProd</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">databaseStaging</a>
+</li>
+                            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">flowbiteProd</a>
+</li>
+                        </ul>
+                    </div>
+                </div>
+            
+        </div></li>
+        </ol>
+    </nav>
+</div>

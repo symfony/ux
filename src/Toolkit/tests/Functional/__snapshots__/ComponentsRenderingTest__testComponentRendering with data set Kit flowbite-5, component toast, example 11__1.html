@@ -1,0 +1,31 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div style="min-height: 240px">
+    <twig:Toast class="fixed top-5 start-5">
+        <div class="text-sm font-normal">Top left positioning.</div>
+    </twig:Toast>
+    <twig:Toast class="fixed top-5 end-5">
+        <div class="text-sm font-normal">Top right positioning.</div>
+    </twig:Toast>
+    <twig:Toast class="fixed end-5 bottom-5">
+        <div class="text-sm font-normal">Bottom right positioning.</div>
+    </twig:Toast>
+    <twig:Toast class="fixed bottom-5 start-5">
+        <div class="text-sm font-normal">Bottom left positioning.</div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 240px">
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default fixed top-5 start-5" data-controller="toast"><div class="text-sm font-normal">Top left positioning.</div>
+    </div>
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default fixed top-5 end-5" data-controller="toast"><div class="text-sm font-normal">Top right positioning.</div>
+    </div>
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default fixed end-5 bottom-5" data-controller="toast"><div class="text-sm font-normal">Bottom right positioning.</div>
+    </div>
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default fixed bottom-5 start-5" data-controller="toast"><div class="text-sm font-normal">Bottom left positioning.</div>
+    </div>
+</div>

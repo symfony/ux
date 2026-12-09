@@ -1,0 +1,55 @@
+{%- props
+    ## string Unique identifier of the datepicker, used as the id of the Flowbite instance.
+    id,
+    ## boolean Whether the datepicker is rendered as a calendar always visible, without input.
+    inline = false,
+    ## boolean Whether the datepicker selects a range of dates with two inputs.
+    range = false,
+    ## string|null The preselected date of an inline datepicker, in the format of the datepicker.
+    date = null,
+    ## boolean Whether the calendar closes right after a date is selected.
+    autohide = false,
+    ## string The format of the dates, such as `mm/dd/yyyy`.
+    format = 'mm/dd/yyyy',
+    ## string|null The minimum selectable date, in the format of the datepicker.
+    minDate = null,
+    ## string|null The maximum selectable date, in the format of the datepicker.
+    maxDate = null,
+    ## string The position of the calendar, `top`, `bottom`, `left` or `right`, combined with a second one such as `bottom right`.
+    orientation = 'bottom',
+    ## boolean Whether the "today" and "clear" action buttons are shown.
+    buttons = false,
+    ## boolean Whether the "today" button also selects today's date.
+    autoSelectToday = false,
+    ## string|null The title of the calendar.
+    title = null
+-%}
+{%- set style = html_cva(
+    variants: {
+        mode: {
+            single: 'max-w-sm',
+            range: 'flex items-center',
+            inline: '',
+        },
+    },
+) -%}
+<div
+    id="{{ id }}"
+    {% if date %}data-date="{{ date }}"{% endif %}
+    data-datepicker-range-value="{{ range ? 'true' : 'false' }}"
+    data-datepicker-autohide-value="{{ autohide ? 'true' : 'false' }}"
+    data-datepicker-format-value="{{ format }}"
+    data-datepicker-min-date-value="{{ minDate }}"
+    data-datepicker-max-date-value="{{ maxDate }}"
+    data-datepicker-orientation-value="{{ orientation }}"
+    data-datepicker-buttons-value="{{ buttons ? 'true' : 'false' }}"
+    data-datepicker-auto-select-today-value="{{ autoSelectToday ? 'true' : 'false' }}"
+    data-datepicker-title-value="{{ title }}"
+    {{ attributes.defaults({
+        class: style.apply({mode: inline ? 'inline' : (range ? 'range' : 'single')})|tailwind_classes,
+        'data-controller': 'datepicker',
+    }) }}
+>
+    {##- The datepicker inputs, one or two `Datepicker:Input` components. Empty for an inline datepicker. -#}
+    {%- block content %}{% endblock -%}
+</div>

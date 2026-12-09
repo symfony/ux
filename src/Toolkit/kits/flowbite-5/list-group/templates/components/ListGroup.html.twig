@@ -1,0 +1,12 @@
+{%- props
+    ## 'div'|'ul' The HTML tag to render.
+    as = 'div'
+-%}
+<{{ as }}
+    {{ attributes.defaults({
+        class: 'w-48 text-sm font-medium text-heading bg-neutral-primary-soft border border-default rounded-base'|tailwind_classes,
+    }) }}
+>
+    {##- The list group items, typically several `ListGroup:Item` components. -#}
+    {%- block content %}{% endblock -%}
+</{{ as }}>

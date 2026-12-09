@@ -1,0 +1,13 @@
+<button
+    {{ attributes.defaults({
+        class: 'shrink-0 inline-flex justify-center text-sm w-7 h-7 items-center text-body hover:bg-neutral-tertiary hover:text-heading rounded-sm'|tailwind_classes,
+        type: 'button',
+        'data-action': 'click->banner#close'|html_attr_type('sst'),
+    }) }}
+>
+    {##- The close button icon, defaults to a cross. -#}
+    {%- block icon %}
+        <twig:ux:icon name="flowbite:close-outline" class="w-4 h-4" aria-hidden="true" />
+    {% endblock -%}
+    <span class="sr-only">Close banner</span>
+</button>

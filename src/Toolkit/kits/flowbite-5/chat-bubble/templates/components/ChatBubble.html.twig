@@ -1,0 +1,8 @@
+<div
+    {{ attributes.defaults({
+        class: 'flex items-start gap-2.5'|tailwind_classes,
+    }) }}
+>
+    {##- The parts of the message row, typically `ChatBubble:Avatar`, `ChatBubble:Bubble` or `ChatBubble:Message`, and `ChatBubble:Menu`. -#}
+    {%- block content %}{% endblock -%}
+</div>

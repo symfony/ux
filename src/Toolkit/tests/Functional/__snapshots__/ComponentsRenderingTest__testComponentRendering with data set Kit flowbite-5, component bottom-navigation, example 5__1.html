@@ -1,0 +1,126 @@
+<!--
+- Kit: Flowbite v5
+- Component: Bottom Navigation
+- Code:
+```twig
+<div class="relative w-full max-w-sm overflow-y-scroll bg-neutral-primary-soft border border-default shadow-xs rounded-base h-96">
+    <ul>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-1.jpg" alt="Jese Leos Avatar">
+                <div>
+                    <p class="text-sm text-body">New message from <span class="font-medium text-heading">Jese Leos</span>: "Hey, what's up? All set for the presentation?"</p>
+                    <span class="text-xs text-fg-brand">a few moments ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="Joseph McFall Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Joseph McFall</span> and <span class="font-medium text-heading">5 others</span> started following you.</p>
+                    <span class="text-xs text-fg-brand">10 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Bonnie Green</span> and <span class="font-medium text-heading">141 others</span> love your story. See it and view more stories.</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-4.jpg" alt="Leslie Livingston Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Leslie Livingston</span> mentioned you in a comment: <span class="font-medium text-fg-brand hover:underline">@bonnie.green</span> what do you say?</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li>
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Robert Brown Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Robert Brown</span> posted a new video: Glassmorphism - learn how to implement the new design trend.</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+    </ul>
+    <twig:BottomNavigation class="sticky">
+        <twig:BottomNavigation:Menu class="grid-cols-3">
+            <twig:BottomNavigation:Item icon="flowbite:clock-outline" class="font-medium">Latest</twig:BottomNavigation:Item>
+            <twig:BottomNavigation:Item icon="flowbite:users-group-outline" class="font-medium">Following</twig:BottomNavigation:Item>
+            <twig:BottomNavigation:Item icon="flowbite:star-outline" class="font-medium">Favorites</twig:BottomNavigation:Item>
+        </twig:BottomNavigation:Menu>
+    </twig:BottomNavigation>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="relative w-full max-w-sm overflow-y-scroll bg-neutral-primary-soft border border-default shadow-xs rounded-base h-96">
+    <ul>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-1.jpg" alt="Jese Leos Avatar">
+                <div>
+                    <p class="text-sm text-body">New message from <span class="font-medium text-heading">Jese Leos</span>: "Hey, what's up? All set for the presentation?"</p>
+                    <span class="text-xs text-fg-brand">a few moments ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-2.jpg" alt="Joseph McFall Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Joseph McFall</span> and <span class="font-medium text-heading">5 others</span> started following you.</p>
+                    <span class="text-xs text-fg-brand">10 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Bonnie Green</span> and <span class="font-medium text-heading">141 others</span> love your story. See it and view more stories.</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li class="border-b border-default">
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-4.jpg" alt="Leslie Livingston Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Leslie Livingston</span> mentioned you in a comment: <span class="font-medium text-fg-brand hover:underline">@bonnie.green</span> what do you say?</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+        <li>
+            <a href="#" class="flex items-center justify-center w-full px-4 py-3 hover:bg-neutral-secondary-medium">
+                <img class="me-3 rounded-full w-11 h-11" src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="Robert Brown Avatar">
+                <div>
+                    <p class="text-sm text-body"><span class="font-medium text-heading">Robert Brown</span> posted a new video: Glassmorphism - learn how to implement the new design trend.</p>
+                    <span class="text-xs text-fg-brand">23 minutes ago</span>
+                </div>
+            </a>
+        </li>
+    </ul>
+    <div class="bottom-0 left-0 z-50 w-full h-16 bg-neutral-primary-soft border-t border-default sticky"><div class="grid h-full max-w-lg mx-auto grid-cols-3"><button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group font-medium" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0a9 9 0 0 1 18 0"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Latest</span>
+</button>
+            <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group font-medium" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4.5 17H4a1 1 0 0 1-1-1a3 3 0 0 1 3-3h1m0-3.05A2.5 2.5 0 1 1 9 5.5M19.5 17h.5a1 1 0 0 0 1-1a3 3 0 0 0-3-3h-1m0-3.05a2.5 2.5 0 1 0-2-4.45m.5 13.5h-7a1 1 0 0 1-1-1a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3a1 1 0 0 1-1 1Zm-1-9.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0Z"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Following</span>
+</button>
+            <button class="inline-flex flex-col items-center justify-center px-5 hover:bg-neutral-secondary-medium group font-medium" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 mb-1 text-body group-hover:text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M11.083 5.104c.35-.8 1.485-.8 1.834 0l1.752 4.022a1 1 0 0 0 .84.597l4.463.342c.9.069 1.255 1.2.556 1.771l-3.33 2.723a1 1 0 0 0-.337 1.016l1.03 4.119c.214.858-.71 1.552-1.474 1.106l-3.913-2.281a1 1 0 0 0-1.008 0L7.583 20.8c-.764.446-1.688-.248-1.474-1.106l1.03-4.119A1 1 0 0 0 6.8 14.56l-3.33-2.723c-.698-.571-.342-1.702.557-1.771l4.462-.342a1 1 0 0 0 .84-.597z"></path></svg>
+    <span class="text-sm text-body group-hover:text-fg-brand">Favorites</span>
+</button>
+        </div>
+    </div>
+</div>

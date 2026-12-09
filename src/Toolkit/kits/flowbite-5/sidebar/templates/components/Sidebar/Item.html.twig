@@ -1,0 +1,10 @@
+<li>
+    <a
+        {{ attributes.defaults({
+            class: 'flex items-center px-2 py-1.5 text-body rounded-base hover:bg-neutral-tertiary hover:text-fg-brand group'|tailwind_classes,
+        }) }}
+    >
+        {##- The menu item content, typically an icon, a label and a badge. -#}
+        {%- block content %}{% endblock -%}
+    </a>
+</li>

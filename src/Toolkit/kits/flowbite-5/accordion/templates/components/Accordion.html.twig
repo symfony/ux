@@ -1,0 +1,41 @@
+{%- props
+    ## string Unique identifier used to generate the IDs of the items.
+    id,
+    ## 'default'|'separated'|'flush' The visual style variant.
+    variant = 'default',
+    ## boolean Whether several items can stay open at once.
+    alwaysOpen = false,
+    ## string|null The classes applied to the trigger of an open item.
+    activeClasses = null,
+    ## string|null The classes applied to the trigger of a closed item.
+    inactiveClasses = null
+-%}
+{%- set _accordion_activeClasses = activeClasses|default('flush' == variant ? 'bg-neutral-primary text-heading' : 'bg-neutral-secondary-medium text-heading') -%}
+{%- set _accordion_inactiveClasses = inactiveClasses|default('flush' == variant ? 'text-body' : 'bg-neutral-primary text-body') -%}
+{%- do provide('accordion.id', id) -%}
+{%- do provide('accordion.variant', variant) -%}
+{%- do provide('accordion.activeClasses', _accordion_activeClasses) -%}
+{%- do provide('accordion.inactiveClasses', _accordion_inactiveClasses) -%}
+{%- set style = html_cva(
+    variants: {
+        variant: {
+            default: 'rounded-base border border-default overflow-hidden shadow-xs',
+            separated: '',
+            flush: '',
+        },
+    },
+) -%}
+<div
+    id="{{ id }}"
+    data-accordion-always-open-value="{{ alwaysOpen ? 'true' : 'false' }}"
+    data-accordion-active-classes-value="{{ _accordion_activeClasses }}"
+    data-accordion-inactive-classes-value="{{ _accordion_inactiveClasses }}"
+    data-variant="{{ variant }}"
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+        'data-controller': 'accordion',
+    }) }}
+>
+    {##- The accordion items, typically several `Accordion:Item` components. -#}
+    {%- block content %}{% endblock -%}
+</div>

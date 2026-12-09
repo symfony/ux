@@ -1,0 +1,106 @@
+<!--
+- Kit: Flowbite v5
+- Component: Search Input
+- Code:
+```twig
+<div style="min-height: 290px">
+    <form class="max-w-2xl mx-auto">
+        <div class="flex shadow-xs rounded-base -space-x-0.5">
+            <twig:Label for="search-dropdown-advanced" class="sr-only">Search</twig:Label>
+            <twig:Dropdown id="search-protocols" class="contents">
+                <twig:Dropdown:Trigger>
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-s-base rounded-e-none shadow-none">
+                        http + https
+                        <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                    </twig:Button>
+                </twig:Dropdown:Trigger>
+                <twig:Dropdown:Content class="w-36">
+                    <twig:Dropdown:Group>
+                        <twig:Dropdown:Item href="#">http</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">https</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">http + https</twig:Dropdown:Item>
+                    </twig:Dropdown:Group>
+                </twig:Dropdown:Content>
+            </twig:Dropdown>
+            <twig:Input type="search" id="search-dropdown-advanced" placeholder="Search for domain or URL" class="px-3 py-2.5 rounded-none shadow-none" required />
+            <twig:Dropdown id="search-domains" class="contents">
+                <twig:Dropdown:Trigger>
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-none shadow-none">
+                        Subdomain
+                        <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
+                    </twig:Button>
+                </twig:Dropdown:Trigger>
+                <twig:Dropdown:Content class="w-44">
+                    <twig:Dropdown:Group>
+                        <twig:Dropdown:Item href="#">Subdomain</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">Domain</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">Top-Level Domain</twig:Dropdown:Item>
+                        <twig:Dropdown:Item href="#">Root Domain</twig:Dropdown:Item>
+                    </twig:Dropdown:Group>
+                </twig:Dropdown:Content>
+            </twig:Dropdown>
+            <twig:Button type="submit" class="rounded-s-none rounded-e-base">
+                <twig:ux:icon name="flowbite:search-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
+                Search
+            </twig:Button>
+        </div>
+    </form>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div style="min-height: 290px">
+    <form class="max-w-2xl mx-auto">
+        <div class="flex shadow-xs rounded-base -space-x-0.5">
+            <label class="block text-sm font-medium text-heading sr-only" for="search-dropdown-advanced">Search</label>
+            <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base shrink-0 z-10 rounded-s-base rounded-e-none shadow-none" data-dropdown-target="trigger" id="dropdown-search-protocols-trigger" aria-expanded="false" aria-controls="dropdown-search-protocols">http + https
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                    </button>
+                                
+<div id="dropdown-search-protocols" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-search-protocols-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-36">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">http</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">https</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">http + https</a>
+</li>
+                    </ul>
+                </div>
+            </div>
+            <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5 rounded-none shadow-none" type="search" id="search-dropdown-advanced" placeholder="Search for domain or URL" required="">
+
+            <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button class="inline-flex items-center justify-center box-border border font-medium focus:ring-4 focus:outline-none text-body bg-neutral-secondary-medium border-default-medium hover:bg-neutral-tertiary-medium hover:text-heading focus:ring-neutral-tertiary text-sm px-4 py-2.5 rounded-base shrink-0 z-10 rounded-none shadow-none" data-dropdown-target="trigger" id="dropdown-search-domains-trigger" aria-expanded="false" aria-controls="dropdown-search-domains">Subdomain
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ms-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"></path></svg>
+                    </button>
+                                
+<div id="dropdown-search-domains" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-search-domains-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg min-w-44 divide-y divide-default-medium hidden w-44">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Subdomain</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Domain</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Top-Level Domain</a>
+</li>
+                        
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Root Domain</a>
+</li>
+                    </ul>
+                </div>
+            </div>
+            <button class="inline-flex items-center justify-center box-border border border-transparent font-medium focus:ring-4 focus:outline-none shadow-xs text-white bg-brand hover:bg-brand-strong focus:ring-brand-medium text-sm px-4 py-2.5 rounded-base rounded-s-none rounded-e-base" type="submit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 me-1.5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m21 21l-3.5-3.5M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0Z"></path></svg>
+                Search
+            </button>
+        </div>
+    </form>
+</div>

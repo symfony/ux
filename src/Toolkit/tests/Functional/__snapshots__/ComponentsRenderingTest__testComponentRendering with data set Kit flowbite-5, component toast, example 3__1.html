@@ -1,0 +1,27 @@
+<!--
+- Kit: Flowbite v5
+- Component: Toast
+- Code:
+```twig
+<div class="flex justify-center">
+    <twig:Toast>
+        <div class="text-sm font-normal">Conversation archived.</div>
+        <div class="flex items-center ms-auto space-x-2">
+            <a class="text-sm font-medium text-fg-brand hover:underline" href="#">Undo</a>
+            <twig:Toast:Close />
+        </div>
+    </twig:Toast>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div role="alert" class="w-full max-w-xs p-4 rounded-base flex items-center text-body bg-neutral-primary-soft shadow-xs border border-default" data-controller="toast"><div class="text-sm font-normal">Conversation archived.</div>
+        <div class="flex items-center ms-auto space-x-2">
+            <a class="text-sm font-medium text-fg-brand hover:underline" href="#">Undo</a>
+            <button class="ms-auto flex items-center justify-center text-body hover:text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium rounded text-sm h-8 w-8 focus:outline-none" type="button" aria-label="Close" data-action="click->toast#close">
+    <span class="sr-only">Close</span>        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L17.94 6M18 18L6.06 6"></path></svg>
+    </button>
+
+        </div>
+    </div>
+</div>

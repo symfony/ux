@@ -1,0 +1,68 @@
+<!--
+- Kit: Flowbite v5
+- Component: QR Code
+- Code:
+```twig
+<div class="flex justify-center">
+    <div class="w-56 flex justify-center items-center flex-col">
+        <twig:QrCode class="w-48 h-48">
+            <img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code for https://flowbite.com" class="size-full">
+        </twig:QrCode>
+
+        <div class="w-full max-w-[18rem]">
+            <twig:Clipboard id="qr-code-copy-button" class="relative">
+                <label for="qr-code-copy-button" class="sr-only">Label</label>
+                <twig:Clipboard:Target>
+                    <twig:Input {{ ...clipboard_target_attrs }} type="text" class="col-span-6 text-body px-3 py-2.5" value="https://flowbite.com" disabled readonly />
+                </twig:Clipboard:Target>
+                <twig:Tooltip id="copy-qr-code-copy-button">
+                    <twig:Tooltip:Trigger>
+                        <twig:Clipboard:Trigger>
+                            <button type="button" {{ html_attr(tooltip_trigger_attrs) }} {{ html_attr(clipboard_trigger_attrs) }} class="absolute end-2 top-1/2 -translate-y-1/2 text-body hover:bg-neutral-quaternary rounded p-1.5 inline-flex items-center justify-center">
+                                <twig:Clipboard:Default>
+                                    <twig:ux:icon name="flowbite:clipboard-outline" class="w-4 h-4" aria-hidden="true" />
+                                    <span class="sr-only">Copy to clipboard</span>
+                                </twig:Clipboard:Default>
+                                <twig:Clipboard:Success>
+                                    <twig:ux:icon name="flowbite:clipboard-check-outline" class="w-4 h-4 text-fg-brand" aria-hidden="true" />
+                                    <span class="sr-only">Copied!</span>
+                                </twig:Clipboard:Success>
+                            </button>
+                        </twig:Clipboard:Trigger>
+                    </twig:Tooltip:Trigger>
+                    <twig:Tooltip:Content>
+                        <twig:Clipboard:Default>Copy to clipboard</twig:Clipboard:Default>
+                        <twig:Clipboard:Success>Copied!</twig:Clipboard:Success>
+                    </twig:Tooltip:Content>
+                </twig:Tooltip>
+            </twig:Clipboard>
+        </div>
+    </div>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex justify-center">
+    <div class="w-56 flex justify-center items-center flex-col">
+        <div class="relative w-48 h-48"><img src="https://flowbite.com/docs/images/qr-code.svg" alt="QR code for https://flowbite.com" class="size-full">
+        </div>
+
+        <div class="w-full max-w-[18rem]">
+            <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="relative"><label for="qr-code-copy-button" class="sr-only">Label</label>
+                <input class="bg-neutral-secondary-medium border border-default-medium text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong col-span-6 text-body px-3 py-2.5" id="qr-code-copy-button" data-clipboard-target="source" type="text" value="https://flowbite.com" disabled="" readonly="">
+
+                                <div data-flowbite-tooltip-placement-value="top" data-flowbite-tooltip-trigger-type-value="hover" class="contents" data-controller="flowbite-tooltip"><button type="button" data-flowbite-tooltip-target="trigger" aria-describedby="tooltip-copy-qr-code-copy-button" data-clipboard-target="trigger" class="absolute end-2 top-1/2 -translate-y-1/2 text-body hover:bg-neutral-quaternary rounded p-1.5 inline-flex items-center justify-center">
+                                <span data-clipboard-target="default"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 5h6m-6 4h6M10 3v4h4V3z"></path></svg>
+                                    <span class="sr-only">Copy to clipboard</span>
+                                </span>
+                                <span data-clipboard-target="success" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-fg-brand" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-6 7l2 2l4-4m-5-9v4h4V3z"></path></svg>
+                                    <span class="sr-only">Copied!</span>
+                                </span>
+                            </button>
+                                                                <div id="tooltip-copy-qr-code-copy-button" role="tooltip" data-flowbite-tooltip-target="content" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium transition-opacity duration-300 rounded-base shadow-xs opacity-0 tooltip text-white bg-dark"><span data-clipboard-target="default">Copy to clipboard</span>
+                        <span data-clipboard-target="success" class="hidden">Copied!</span>
+                    <div class="tooltip-arrow" data-popper-arrow=""></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

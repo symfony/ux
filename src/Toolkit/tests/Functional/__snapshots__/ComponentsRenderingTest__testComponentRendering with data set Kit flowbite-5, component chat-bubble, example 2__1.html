@@ -1,0 +1,109 @@
+<!--
+- Kit: Flowbite v5
+- Component: Chat Bubble
+- Code:
+```twig
+<div class="flex items-start justify-center" style="min-height: 380px">
+    <twig:ChatBubble>
+        <twig:ChatBubble:Avatar src="https://flowbite.com/docs/images/people/profile-picture-3.jpg" alt="Bonnie Green image" />
+        <twig:ChatBubble:Message>
+            <twig:ChatBubble:Bubble class="max-w-[326px]">
+                <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
+                <div class="flex items-start my-2.5 bg-neutral-tertiary rounded-base p-2">
+                    <div class="me-1.5">
+                        <span class="flex items-center gap-2 text-sm font-medium text-heading pb-2">
+                            <twig:ux:icon name="flowbite:file-pdf-solid" class="w-5 h-5 shrink-0 text-danger" aria-hidden="true" />
+                            Flowbite Terms &amp; Conditions
+                        </span>
+                        <span class="flex text-xs font-normal text-heading gap-2">
+                            12 Pages
+                            <span aria-hidden="true" class="self-center size-[3px] rounded-full bg-gray-500"></span>
+                            18 MB
+                            <span aria-hidden="true" class="self-center size-[3px] rounded-full bg-gray-500"></span>
+                            PDF
+                        </span>
+                    </div>
+                    <div class="inline-flex self-center items-center">
+                        <button type="button" class="text-heading bg-neutral-tertiary box-border border border-transparent hover:bg-neutral-quaternary focus:ring-4 focus:ring-neutral-quaternary font-medium leading-5 rounded-base p-2 focus:outline-none">
+                            <twig:ux:icon name="flowbite:download-outline" class="w-5 h-5" aria-hidden="true" />
+                            <span class="sr-only">Download file</span>
+                        </button>
+                    </div>
+                </div>
+                <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>
+            </twig:ChatBubble:Bubble>
+        </twig:ChatBubble:Message>
+        <twig:ChatBubble:Menu id="menu-file">
+            <twig:Dropdown:Item href="#">Reply</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Forward</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Copy</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Report</twig:Dropdown:Item>
+            <twig:Dropdown:Item href="#">Delete</twig:Dropdown:Item>
+        </twig:ChatBubble:Menu>
+    </twig:ChatBubble>
+</div>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<div class="flex items-start justify-center" style="min-height: 380px">
+    <div class="flex items-start gap-2.5"><img class="w-8 h-8 rounded-full" alt="Bonnie Green image" src="https://flowbite.com/docs/images/people/profile-picture-3.jpg">
+
+        <div class="flex flex-col gap-1"><div data-variant="default" class="flex flex-col w-full leading-1.5 p-4 bg-neutral-secondary-soft rounded-e-base rounded-es-base max-w-[326px]"><div class="flex items-center space-x-1.5">
+    <span class="text-sm font-semibold text-heading">Bonnie Green</span>
+    <span class="text-sm text-body">11:46</span>
+</div>
+
+                <div class="flex items-start my-2.5 bg-neutral-tertiary rounded-base p-2">
+                    <div class="me-1.5">
+                        <span class="flex items-center gap-2 text-sm font-medium text-heading pb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 shrink-0 text-danger" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 2.221V7H4.221a2 2 0 0 1 .365-.5L8.5 2.586A2 2 0 0 1 9 2.22ZM11 2v5a2 2 0 0 1-2 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2V4a2 2 0 0 0-2-2zm-6 9a1 1 0 0 0-1 1v5a1 1 0 1 0 2 0v-1h.5a2.5 2.5 0 0 0 0-5zm1.5 3H6v-1h.5a.5.5 0 0 1 0 1m4.5-3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1.376A2.626 2.626 0 0 0 15 15.375v-1.75A2.626 2.626 0 0 0 12.375 11zm1 5v-3h.375a.626.626 0 0 1 .625.626v1.748a.625.625 0 0 1-.626.626zm5-5a1 1 0 0 0-1 1v5a1 1 0 1 0 2 0v-1h1a1 1 0 1 0 0-2h-1v-1h1a1 1 0 1 0 0-2z" clip-rule="evenodd"></path></svg>
+                            Flowbite Terms &amp; Conditions
+                        </span>
+                        <span class="flex text-xs font-normal text-heading gap-2">
+                            12 Pages
+                            <span aria-hidden="true" class="self-center size-[3px] rounded-full bg-gray-500"></span>
+                            18 MB
+                            <span aria-hidden="true" class="self-center size-[3px] rounded-full bg-gray-500"></span>
+                            PDF
+                        </span>
+                    </div>
+                    <div class="inline-flex self-center items-center">
+                        <button type="button" class="text-heading bg-neutral-tertiary box-border border border-transparent hover:bg-neutral-quaternary focus:ring-4 focus:ring-neutral-quaternary font-medium leading-5 rounded-base p-2 focus:outline-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 13V4M7 14H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2m-1-5l-4 5l-4-5m9 8h.01"></path></svg>
+                            <span class="sr-only">Download file</span>
+                        </button>
+                    </div>
+                </div>
+                <span class="text-sm text-body">Delivered</span>
+            </div>
+        </div>
+        <div data-dropdown-placement-value="bottom-start" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-menu-file-trigger" aria-expanded="false" aria-controls="dropdown-menu-file" class="inline-flex self-center items-center text-body hover:text-heading bg-neutral-primary box-border border border-transparent hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary rounded-base p-1.5 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M12 6h.01M12 12h.01M12 18h.01"></path></svg>
+            <span class="sr-only">More actions</span>
+        </button>
+        
+<div id="dropdown-menu-file" data-dropdown-target="content" role="menu" aria-labelledby="dropdown-menu-file-trigger" class="z-10 bg-neutral-primary-medium border border-default-medium rounded-base shadow-lg divide-y divide-default-medium hidden w-40 min-w-0">
+<ul role="group" class="p-2 text-sm text-body font-medium">
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Reply</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Forward</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Copy</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Report</a>
+</li>
+            
+<li role="none">
+    <a role="menuitem" tabindex="-1" class="inline-flex items-center w-full p-2 text-sm font-medium text-body hover:bg-neutral-tertiary-medium hover:text-heading rounded" href="#">Delete</a>
+</li>
+        </ul>
+    </div>
+</div>
+    </div>
+</div>
