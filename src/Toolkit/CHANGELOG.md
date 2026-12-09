@@ -63,6 +63,7 @@
 - [Shadcn] Add the `Invalid` example to `checkbox`, `Spacing` and `Edge to Edge` to `card`, `Radio` and `Responsive Layout` to `field`, `Dropdown` to `item` and `Actions` to `table`
 - [Shadcn] Show the focus ring on the `Field:Label` used as a choice card when the control it contains has keyboard focus, and no longer draw a second ring on that `checkbox`, `radio-group` item or `switch`
 - [Shadcn] Keep the primary border of a checked `checkbox` marked as invalid
+- [Shadcn] Fix every `progress` bar being drawn full when a strict CSP blocks inline styles
 - [Flowbite v4] Add the `dark`, `purple`, `indigo` and `teal` variants to `indicator`
 - [Flowbite v4] Use the border color of the active tab on hover in the `line` variant of `tabs`
 - [Flowbite v4] Fix the vertical `button-group` shifting its buttons sideways and doubling the border between them
