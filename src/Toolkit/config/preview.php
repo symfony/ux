@@ -13,6 +13,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\UX\Toolkit\Preview\PreviewAssetsCacheWarmer;
 use Symfony\UX\Toolkit\Preview\PreviewAssetsGenerator;
+use Symfony\UX\Toolkit\Preview\PreviewImportAliasCompiler;
 use Symfony\UX\Toolkit\Preview\PreviewImportMapConfigReader;
 use Symfony\UX\Toolkit\Preview\PreviewKitRegistry;
 
@@ -28,6 +29,8 @@ return static function (ContainerConfigurator $container): void {
             ->args([
                 service('asset_mapper.importmap.remote_package_storage'),
                 service('filesystem'),
+                service('asset_mapper.importmap.config_reader'),
+                param('.ux_toolkit.preview.importmap_aliases'),
             ])
 
         ->set('.ux_toolkit.preview.cache_warmer', PreviewAssetsCacheWarmer::class)
@@ -47,5 +50,12 @@ return static function (ContainerConfigurator $container): void {
                 abstract_arg('importmap.php path, set by PreviewPass'),
                 service('asset_mapper.importmap.remote_package_storage'),
             ])
+
+        ->set('.ux_toolkit.preview.import_alias_compiler', PreviewImportAliasCompiler::class)
+            ->args([
+                param('.ux_toolkit.preview.importmap_aliases'),
+            ])
+            // Before the JavaScriptImportPathCompiler, which resolves the imports it rewrites
+            ->tag('asset_mapper.compiler', ['priority' => 10])
     ;
 };

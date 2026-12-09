@@ -12,6 +12,7 @@
 namespace Symfony\UX\Toolkit\Tests\Preview;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
@@ -129,16 +130,87 @@ final class PreviewAssetsGeneratorTest extends TestCase
     public function testGeneratesEvenWhenImportmapPackagesAreNotDownloadedYet(): void
     {
         $kit = $this->copyFixtureKit('preview');
-        $generator = new PreviewAssetsGenerator(new RemotePackageStorage($this->workDir.'/missing-vendor'), $this->filesystem);
+        $remotePackageStorage = new RemotePackageStorage($this->workDir.'/missing-vendor');
+        $generator = new PreviewAssetsGenerator($remotePackageStorage, $this->filesystem, new ImportMapConfigReader($this->workDir.'/importmap.php', $remotePackageStorage));
 
         $generator->generate('preview', $kit, $this->workDir.'/output');
 
         $this->assertFileExists($this->workDir.'/output/ux-toolkit-preview.css');
     }
 
-    private function createGenerator(): PreviewAssetsGenerator
+    public function testReadsTheFilesOfTheImportmapEntriesAliasingThePackagesOfTheKit(): void
     {
-        return new PreviewAssetsGenerator(new RemotePackageStorage('/project/assets/vendor'), $this->filesystem);
+        $kit = $this->copyFixtureKit('preview');
+        $this->dumpImportMap([
+            'flowbite-4' => ['version' => '4.0.2', 'package_specifier' => 'flowbite/lib/esm/index.js'],
+            'widget-lib-legacy.css' => ['path' => './assets/legacy/widget.css', 'type' => 'css'],
+        ]);
+        $generator = $this->createGenerator(['preview' => ['flowbite' => 'flowbite-4', 'widget-lib/dist/widget.css' => 'widget-lib-legacy.css']]);
+
+        $generator->generate('preview', $kit, $this->workDir.'/output');
+
+        $expected = <<<CSS
+            @layer theme, base, components, utilities;
+            @import "tailwindcss/theme.css" layer(theme);
+            @import "tailwindcss/preflight.css" layer(base);
+            @import "/project/assets/vendor/tw-animate-css/dist/tw-animate.css";
+            @import "{$this->workDir}/assets/legacy/widget.css";
+            @import "tailwindcss/utilities.css" layer(utilities);
+            @import "{$this->workDir}/kits/preview/kit.css";
+            @source "/project/assets/vendor/flowbite/lib/esm";
+            @source "{$this->workDir}/kits/preview";
+
+            CSS;
+        $this->assertSame($expected, file_get_contents($this->workDir.'/output/ux-toolkit-preview.css'));
+    }
+
+    public function testIgnoresTheAliasesOfOtherKits(): void
+    {
+        $kit = $this->copyFixtureKit('preview');
+        $generator = $this->createGenerator(['acme' => ['flowbite' => 'flowbite-4']]);
+
+        $generator->generate('preview', $kit, $this->workDir.'/output');
+
+        $this->assertStringContainsString('@source "/project/assets/vendor/flowbite";', file_get_contents($this->workDir.'/output/ux-toolkit-preview.css'));
+    }
+
+    public function testKitWithoutStylesheetImportsTheImportmapEntriesAliasingItsCssPackages(): void
+    {
+        $kit = $this->copyFixtureKit('preview-plain');
+        $generator = $this->createGenerator(['preview-plain' => ['bootstrap/dist/css/bootstrap.min.css' => 'bootstrap-4.css']]);
+
+        $generator->generate('preview-plain', $kit, $this->workDir.'/output');
+
+        $this->assertStringStartsWith("import \"bootstrap-4.css\";\n", file_get_contents($this->workDir.'/output/ux-toolkit-preview-plain.js'));
+    }
+
+    public function testRejectsAnAliasMissingFromTheImportmap(): void
+    {
+        $kit = $this->copyFixtureKit('preview');
+        $generator = $this->createGenerator(['preview' => ['flowbite' => 'flowbite-4']]);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Cannot preview the kit "preview" with the importmap entry "flowbite-4" in place of "flowbite": the importmap has no such entry.');
+
+        $generator->generate('preview', $kit, $this->workDir.'/output');
+    }
+
+    /**
+     * @param array<string, array<string, string>> $importMapAliases
+     */
+    private function createGenerator(array $importMapAliases = []): PreviewAssetsGenerator
+    {
+        $remotePackageStorage = new RemotePackageStorage('/project/assets/vendor');
+
+        return new PreviewAssetsGenerator($remotePackageStorage, $this->filesystem, new ImportMapConfigReader($this->workDir.'/importmap.php', $remotePackageStorage), $importMapAliases);
+    }
+
+    /**
+     * @param array<string, array<string, string>> $entries
+     */
+    private function dumpImportMap(array $entries): void
+    {
+        $this->filesystem->dumpFile($this->workDir.'/importmap.php', '<?php return '.var_export($entries, true).';');
     }
 
     private function copyFixtureKit(string $kitName): Kit

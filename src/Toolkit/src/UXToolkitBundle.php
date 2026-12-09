@@ -88,6 +88,17 @@ class UXToolkitBundle extends AbstractBundle
                             ->performNoDeepMerging()
                             ->scalarPrototype()->end()
                         ->end()
+                        ->arrayNode('importmap_aliases')
+                            ->info('Per previewed kit, the importmap entries to use in place of the importmap packages it declares, to preview it with another version of a package than the application requires. The scripts of the kit import the entry instead of the package, and its Tailwind entry reads the files of the entry.')
+                            ->example(['flowbite-4' => ['flowbite' => 'flowbite-4', 'flowbite/dist/flowbite.min.css' => 'flowbite-4/dist/flowbite.css']])
+                            ->normalizeKeys(false)
+                            ->useAttributeAsKey('kit')
+                            ->arrayPrototype()
+                                ->normalizeKeys(false)
+                                ->useAttributeAsKey('package')
+                                ->scalarPrototype()->cannotBeEmpty()->end()
+                            ->end()
+                        ->end()
                     ->end()
                 ->end()
             ->end();
@@ -101,7 +112,13 @@ class UXToolkitBundle extends AbstractBundle
         }
 
         $kitDirs = $this->resolvePreviewKitDirs($previewConfig['kits'], $builder->getParameter('kernel.project_dir'));
+        foreach (array_keys($previewConfig['importmap_aliases']) as $kitName) {
+            if (!isset($kitDirs[$kitName])) {
+                throw new \InvalidArgumentException(\sprintf('Cannot alias the importmap packages of the kit "%s": it is not previewed.', $kitName));
+            }
+        }
         $builder->setParameter('.ux_toolkit.preview.kit_dirs', $kitDirs);
+        $builder->setParameter('.ux_toolkit.preview.importmap_aliases', $previewConfig['importmap_aliases']);
         $builder->setParameter('.ux_toolkit.preview.output_dir', '%kernel.project_dir%/'.self::PREVIEW_DIR);
 
         $paths = [self::PREVIEW_DIR => '@symfony/ux-toolkit/preview'];
@@ -144,7 +161,7 @@ class UXToolkitBundle extends AbstractBundle
     }
 
     /**
-     * @return array{enabled: bool, kits: list<string>}
+     * @return array{enabled: bool, kits: list<string>, importmap_aliases: array<string, array<string, string>>}
      */
     private function getPreviewConfig(ContainerBuilder $builder): array
     {

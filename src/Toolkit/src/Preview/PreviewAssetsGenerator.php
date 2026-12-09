@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\Toolkit\Preview;
 
+use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapType;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\Filesystem\Filesystem;
@@ -29,9 +30,14 @@ use Symfony\UX\Toolkit\Kit\Kit;
  */
 final class PreviewAssetsGenerator
 {
+    /**
+     * @param array<string, array<string, string>> $importMapAliases kit name => [importmap package declared by the kit => importmap entry to use instead]
+     */
     public function __construct(
         private readonly RemotePackageStorage $remotePackageStorage,
         private readonly Filesystem $filesystem,
+        private readonly ImportMapConfigReader $importMapConfigReader,
+        private readonly array $importMapAliases = [],
     ) {
     }
 
@@ -60,17 +66,17 @@ final class PreviewAssetsGenerator
     {
         ['script' => $script, 'stylesheet' => $stylesheet] = self::getOutputFiles($kitName, $kit->absolutePath, $outputDir);
 
-        $this->dumpFile($script, $this->generateScript($kit, $outputDir, $stylesheet));
+        $this->dumpFile($script, $this->generateScript($kitName, $kit, $outputDir, $stylesheet));
         if (null === $stylesheet) {
             return [$script];
         }
 
-        $this->dumpFile($stylesheet, $this->generateStylesheet($kit));
+        $this->dumpFile($stylesheet, $this->generateStylesheet($kitName, $kit));
 
         return [$script, $stylesheet];
     }
 
-    private function generateStylesheet(Kit $kit): string
+    private function generateStylesheet(string $kitName, Kit $kit): string
     {
         $lines = [
             '@layer theme, base, components, utilities;',
@@ -78,7 +84,7 @@ final class PreviewAssetsGenerator
             '@import "tailwindcss/preflight.css" layer(base);',
         ];
         foreach ($this->getStylesheetPackages($kit) as $package) {
-            $stylesheet = $this->remotePackageStorage->getDownloadPath($package, ImportMapType::CSS);
+            $stylesheet = $this->getPackagePath($kitName, $package, ImportMapType::CSS);
             $lines[] = \sprintf('@import %s;', self::cssString($stylesheet));
         }
         // Imported last, so that the utilities of a prebuilt stylesheet do not override the ones of the kit.
@@ -87,7 +93,7 @@ final class PreviewAssetsGenerator
 
         foreach (self::getImportmapPackages($kit->manifest->dependencies) as $package) {
             if (!str_ends_with($package, '.css')) {
-                $packageDir = \dirname($this->remotePackageStorage->getDownloadPath($package, ImportMapType::JS));
+                $packageDir = \dirname($this->getPackagePath($kitName, $package, ImportMapType::JS));
                 $lines[] = \sprintf('@source %s;', self::cssString($packageDir));
             }
         }
@@ -96,14 +102,14 @@ final class PreviewAssetsGenerator
         return implode("\n", $lines)."\n";
     }
 
-    private function generateScript(Kit $kit, string $outputDir, ?string $stylesheet): string
+    private function generateScript(string $kitName, Kit $kit, string $outputDir, ?string $stylesheet): string
     {
         $lines = [];
         if (null !== $stylesheet) {
             $lines[] = \sprintf('import %s;', self::jsString('./'.basename($stylesheet)));
         } else {
             foreach ($this->getStylesheetPackages($kit) as $package) {
-                $lines[] = \sprintf('import %s;', self::jsString($package));
+                $lines[] = \sprintf('import %s;', self::jsString($this->importMapAliases[$kitName][$package] ?? $package));
             }
         }
 
@@ -155,6 +161,26 @@ final class PreviewAssetsGenerator
         $stylesheets = array_filter($packages, static fn (string $package): bool => str_ends_with($package, '.css'));
 
         return array_values(array_unique($stylesheets));
+    }
+
+    /**
+     * @return string the file of the package, or of the importmap entry the kit uses in its place
+     */
+    private function getPackagePath(string $kitName, string $package, ImportMapType $type): string
+    {
+        if (null === $alias = $this->importMapAliases[$kitName][$package] ?? null) {
+            return $this->remotePackageStorage->getDownloadPath($package, $type);
+        }
+
+        if (null === $entry = $this->importMapConfigReader->findRootImportMapEntry($alias)) {
+            throw new \LogicException(\sprintf('Cannot preview the kit "%s" with the importmap entry "%s" in place of "%s": the importmap has no such entry.', $kitName, $alias, $package));
+        }
+
+        if ($entry->isRemotePackage()) {
+            return $this->remotePackageStorage->getDownloadPath($entry->packageModuleSpecifier, $entry->type);
+        }
+
+        return $this->importMapConfigReader->convertPathToFilesystemPath($entry->path);
     }
 
     /**
