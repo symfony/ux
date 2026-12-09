@@ -255,37 +255,58 @@ final class BatchActionControllerTest extends KernelTestCase
         ;
     }
 
-    public function testCannotBatchWithNonLiveAction()
+    /**
+     * @dataProvider provideInvalidActionNames
+     */
+    public function testInvalidActionRejectsTheBatchBeforeAnyActionRuns(string $invalidAction)
     {
-        $dehydrated = $this->dehydrateComponent($this->mountComponent('with_actions'));
-
         $this->browser()
-            ->post('/_components/with_actions', [
-                'body' => [
-                    'data' => json_encode([
-                        'props' => $dehydrated->getProps(),
-                    ]),
+            // the "redirect" action would end the batch with its redirect, if it ran before the check
+            ->expectException(NotFoundHttpException::class, \sprintf('The action "%s" either doesn\'t exist or is not allowed', $invalidAction))
+            ->post('/_components/with_actions/_batch', $this->liveRequestBody('with_actions', [
+                'actions' => [
+                    ['name' => 'redirect'],
+                    ['name' => $invalidAction],
                 ],
-            ])
-            ->assertSuccessful()
-            ->expectException(NotFoundHttpException::class, 'The action "nonLive" either doesn\'t exist or is not allowed')
-            ->use(static function (Crawler $crawler, KernelBrowser $browser) {
-                $rootElement = $crawler->filter('ul')->first();
-                $liveProps = json_decode($rootElement->attr('data-live-props-value'), true);
+            ]))
+        ;
+    }
 
-                $browser->post('/_components/with_actions/_batch', [
-                    'body' => [
-                        'data' => json_encode([
-                            'props' => $liveProps,
-                            'actions' => [
-                                ['name' => 'add', 'args' => ['what' => 'second']],
-                                ['name' => 'nonLive'],
-                                ['name' => 'add', 'args' => ['what' => 'fourth']],
-                            ],
-                        ]),
-                    ],
-                ]);
-            })
+    public static function provideInvalidActionNames(): iterable
+    {
+        yield 'action does not exist' => ['doesNotExist'];
+        yield 'method without LiveAction attribute' => ['nonLive'];
+    }
+
+    public function testInvalidActionIsRejectedBeforeTheComponentIsHydrated()
+    {
+        $this->browser()
+            ->expectException(NotFoundHttpException::class, 'The action "doesNotExist" either doesn\'t exist or is not allowed')
+            // the checksum is wrong on purpose: hydrating the component would fail with a 400
+            ->post('/_components/with_actions/_batch', ['body' => ['data' => json_encode([
+                'props' => ['@checksum' => 'invalid'],
+                'actions' => [['name' => 'doesNotExist']],
+            ])]])
+        ;
+    }
+
+    public function testRejectsBatchWithNonStringActionName()
+    {
+        $this->browser()
+            ->expectException(BadRequestHttpException::class, 'Invalid JSON.')
+            ->post('/_components/with_actions/_batch', $this->liveRequestBody('with_actions', [
+                'actions' => [['name' => 123]],
+            ]))
+        ;
+    }
+
+    public function testRejectsBatchWithNonArrayActions()
+    {
+        $this->browser()
+            ->expectException(BadRequestHttpException::class, 'The "actions" data must be an array, "string" given.')
+            ->post('/_components/with_actions/_batch', $this->liveRequestBody('with_actions', [
+                'actions' => 'foo',
+            ]))
         ;
     }
 
