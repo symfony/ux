@@ -169,6 +169,36 @@ final class PreviewWiringTest extends TestCase
         $this->assertSame($this->projectDir.'/kits/acme', Path::canonicalize($kits['acme']->absolutePath));
     }
 
+    public function testPreviewsAKitWithTheImportmapEntriesAliasingItsPackages(): void
+    {
+        $this->filesystem->dumpFile($this->projectDir.'/assets/legacy/flowbite.js', "export default {};\n");
+        $this->filesystem->dumpFile($this->projectDir.'/assets/legacy/tw-animate.css', "\n");
+        $this->filesystem->dumpFile($this->projectDir.'/importmap.php', '<?php return '.var_export([
+            'flowbite-legacy' => ['path' => './assets/legacy/flowbite.js'],
+            'tw-animate-legacy.css' => ['path' => './assets/legacy/tw-animate.css', 'type' => 'css'],
+        ], true).';');
+        $container = $this->bootKernel(preview: [
+            'kits' => [self::getFixtureKitPath('preview')],
+            'importmap_aliases' => ['preview' => ['flowbite' => 'flowbite-legacy', 'tw-animate-css/dist/tw-animate.css' => 'tw-animate-legacy.css']],
+        ])->getContainer();
+
+        $asset = $container->get('test.asset_mapper')->getAsset('@symfony/ux-toolkit/kits/preview/kit.js');
+
+        $this->assertSame(['flowbite-legacy'], array_map(static fn ($import) => $import->importName, $asset->getJavaScriptImports()));
+        $this->assertStringContainsString("import 'flowbite-legacy';", $asset->content);
+        $stylesheet = file_get_contents($this->projectDir.'/var/ux_toolkit/preview/ux-toolkit-preview.css');
+        $this->assertStringContainsString(\sprintf('@import "%s/assets/legacy/tw-animate.css";', $this->projectDir), $stylesheet);
+        $this->assertStringContainsString(\sprintf('@source "%s/assets/legacy";', $this->projectDir), $stylesheet);
+    }
+
+    public function testRejectsAliasingThePackagesOfAKitNotPreviewed(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot alias the importmap packages of the kit "flowbite-4": it is not previewed.');
+
+        $this->bootKernel(preview: ['kits' => ['shadcn'], 'importmap_aliases' => ['flowbite-4' => ['flowbite' => 'flowbite-4']]]);
+    }
+
     public function testRemovesThePreviewFilesOfKitsNoLongerPreviewed(): void
     {
         $this->bootKernel(preview: ['kits' => ['shadcn', 'common']]);
