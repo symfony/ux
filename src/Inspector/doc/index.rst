@@ -44,7 +44,7 @@ Connecting the application lets the Inspector:
 * Check that methods referenced by actions exist.
 
 In ``assets/bootstrap.js``, add these lines after ``startStimulusApp()``.
-If you're using Symfony Flex and ``symfony/stimulus-bundle`` is installated,
+If you're using Symfony Flex and ``symfony/stimulus-bundle`` is installed,
 this is done automatically during installation.
 
 .. code-block:: diff
