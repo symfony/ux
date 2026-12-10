@@ -74,11 +74,11 @@ var controller_default = class extends Controller {
 		if (this.urlValue) plugins.virtual_scroll = {};
 		const config = {
 			render: {
-				no_results: () => {
-					return `<div class="no-results">${this.noResultsFoundTextValue}</div>`;
+				no_results: (_data, escapeData) => {
+					return `<div class="no-results">${escapeData(this.noResultsFoundTextValue)}</div>`;
 				},
 				option_create: (data, escapeData) => {
-					return `<div class="create">${this.createOptionTextValue.replace("%placeholder%", `<strong>${escapeData(data.input)}</strong>`)}</div>`;
+					return `<div class="create">${escapeData(this.createOptionTextValue).replace("%placeholder%", `<strong>${escapeData(data.input)}</strong>`)}</div>`;
 				}
 			},
 			plugins,
@@ -181,17 +181,17 @@ var controller_default = class extends Controller {
 			render: {
 				option: (item, escape) => `<div>${this.optionsAsHtmlValue ? item[labelField] : escape(item[labelField])}</div>`,
 				item: (item, escape) => `<div>${this.optionsAsHtmlValue ? item[labelField] : escape(item[labelField])}</div>`,
-				loading_more: () => {
-					return `<div class="loading-more-results">${this.loadingMoreTextValue}</div>`;
+				loading_more: (_data, escapeData) => {
+					return `<div class="loading-more-results">${escapeData(this.loadingMoreTextValue)}</div>`;
 				},
-				no_more_results: () => {
-					return `<div class="no-more-results">${this.noMoreResultsTextValue}</div>`;
+				no_more_results: (_data, escapeData) => {
+					return `<div class="no-more-results">${escapeData(this.noMoreResultsTextValue)}</div>`;
 				},
-				no_results: () => {
-					return `<div class="no-results">${this.noResultsFoundTextValue}</div>`;
+				no_results: (_data, escapeData) => {
+					return `<div class="no-results">${escapeData(this.noResultsFoundTextValue)}</div>`;
 				},
 				option_create: (data, escapeData) => {
-					return `<div class="create">${this.createOptionTextValue.replace("%placeholder%", `<strong>${escapeData(data.input)}</strong>`)}</div>`;
+					return `<div class="create">${escapeData(this.createOptionTextValue).replace("%placeholder%", `<strong>${escapeData(data.input)}</strong>`)}</div>`;
 				}
 			},
 			onFocus: () => {
