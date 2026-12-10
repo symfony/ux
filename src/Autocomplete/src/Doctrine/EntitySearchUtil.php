@@ -58,8 +58,8 @@ class EntitySearchUtil
             'words_query' => explode(' ', $lowercaseQuery),
         ];
 
-        $entitiesAlreadyJoined = [];
-        $aliasAlreadyUsed = [];
+        $rootAlias = $queryBuilder->getRootAliases()[0];
+        $joinAliases = [];
         $searchableProperties = empty($searchableProperties) ? $entityMetadata->getAllPropertyNames() : $searchableProperties;
         $expressions = [];
         foreach ($searchableProperties as $propertyName) {
@@ -76,24 +76,18 @@ class EntitySearchUtil
                 $originalPropertyMetadata = $entityMetadata->getAssociationMetadata($originalPropertyName);
                 $associatedEntityDto = $this->metadataFactory->create($originalPropertyMetadata['targetEntity']);
 
+                // each association is joined from the alias of its parent, and gets an alias made of its whole path
+                $associatedEntityAlias = $rootAlias;
                 for ($i = 0; $i < $numAssociatedProperties - 1; ++$i) {
-                    $associatedEntityName = $associatedProperties[$i];
-                    $associatedEntityAlias = SearchEscaper::escapeDqlAlias($associatedEntityName);
+                    $associatedPath = implode('.', \array_slice($associatedProperties, 0, $i + 1));
                     $associatedPropertyName = $associatedProperties[$i + 1];
 
-                    $associatedParentName = null;
-                    if (\array_key_exists($i - 1, $associatedProperties) && $queryBuilder->getRootAliases()[0] !== $associatedProperties[$i - 1]) {
-                        $associatedParentName = $associatedProperties[$i - 1];
+                    if (!isset($joinAliases[$associatedPath])) {
+                        $joinAliases[$associatedPath] = SearchEscaper::escapeDqlAlias(str_replace('.', '_', $associatedPath));
+                        $queryBuilder->leftJoin($associatedEntityAlias.'.'.$associatedProperties[$i], $joinAliases[$associatedPath]);
                     }
 
-                    $associatedEntityAlias = $associatedParentName ? $associatedParentName.'_'.$associatedEntityAlias : $associatedEntityAlias;
-
-                    if (!\in_array($associatedEntityName, $entitiesAlreadyJoined, true) || !\in_array($associatedEntityAlias, $aliasAlreadyUsed, true)) {
-                        $parentEntityName = 0 === $i ? $queryBuilder->getRootAliases()[0] : $associatedProperties[$i - 1];
-                        $queryBuilder->leftJoin($parentEntityName.'.'.$associatedEntityName, $associatedEntityAlias);
-                        $entitiesAlreadyJoined[] = $associatedEntityName;
-                        $aliasAlreadyUsed[] = $associatedEntityAlias;
-                    }
+                    $associatedEntityAlias = $joinAliases[$associatedPath];
 
                     if ($i < $numAssociatedProperties - 2) {
                         $propertyMetadata = $associatedEntityDto->getAssociationMetadata($associatedPropertyName);
@@ -105,7 +99,7 @@ class EntitySearchUtil
                 $propertyName = $associatedPropertyName;
                 $propertyDataType = $associatedEntityDto->getPropertyDataType($propertyName);
             } else {
-                $entityName = $queryBuilder->getRootAliases()[0];
+                $entityName = $rootAlias;
                 $propertyDataType = $entityMetadata->getPropertyDataType($propertyName);
             }
 
