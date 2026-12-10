@@ -14,6 +14,7 @@ namespace Symfony\UX\Pagination\Tests\Adapter;
 use Doctrine\DBAL\Logging\Middleware;
 use Doctrine\Deprecations\Deprecation;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\QueryException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -1281,6 +1282,30 @@ final class DoctrineOrmAdapterTest extends TestCase
 
         self::assertCount(1, $this->queryCollector->queries());
         self::assertSame(1, substr_count(strtoupper($this->queryCollector->queries()[0]), ' JOIN '));
+    }
+
+    public function testCursorFieldDoesNotReuseAJoinWithACondition(): void
+    {
+        $this->entityManager->persist($zed = new Author()->setName('Zed'));
+        $this->entityManager->persist($ann = new Author()->setName('Ann'));
+        $this->entityManager->persist(new Book()->setTitle('Book 1')->setAuthor($zed));
+        $this->entityManager->persist(new Book()->setTitle('Book 2')->setAuthor($ann));
+        $this->entityManager->flush();
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('b')
+            ->from(Book::class, 'b')
+            ->leftJoin('b.author', 'a', Join::WITH, "a.name LIKE 'A%'");
+        $order = $this->adapter->resolveCursorOrder($qb, ['author.name'], 'ASC');
+
+        $titles = [];
+        $boundary = null;
+        do {
+            $slice = $this->adapter->sliceWithCursor($qb, $boundary, 1, $order);
+            array_push($titles, ...array_map(static fn (Book $book) => $book->getTitle(), $slice->items));
+        } while ($slice->hasNext && null !== $boundary = $slice->next);
+
+        self::assertSame(['Book 2', 'Book 1'], $titles);
     }
 
     public function testCursorRejectsUnsupportedDoctrineFieldTypes(): void

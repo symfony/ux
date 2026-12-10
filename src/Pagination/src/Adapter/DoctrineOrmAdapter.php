@@ -401,13 +401,16 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
         return $alias.'.'.$resolved['field'];
     }
 
+    /**
+     * Only joins without a condition are reused, since a condition can hide the association that the cursor reads from each entity.
+     */
     private function findJoinAlias(QueryBuilder $queryBuilder, string $join): ?string
     {
         /** @var array<string, list<Join>> $joinParts */
         $joinParts = $queryBuilder->getDQLPart('join');
         foreach ($joinParts as $joins) {
             foreach ($joins as $existing) {
-                if ($join === $existing->getJoin() && null !== $existing->getAlias() && '' !== $existing->getAlias()) {
+                if ($join === $existing->getJoin() && null === $existing->getCondition() && null !== $existing->getAlias() && '' !== $existing->getAlias()) {
                     return $existing->getAlias();
                 }
             }
