@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Replace the references to entities declared in the DTD of an icon file with their value in attributes, and remove them from text (security fix).
+
 ## 3.9.0
 
 - Move `symfony/framework-bundle`, `symfony/twig-bundle`, `symfony/dependency-injection` and `symfony/config` to `require-dev`, as they are only needed by `UXIconsBundle`.

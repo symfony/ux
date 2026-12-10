@@ -37,6 +37,10 @@ final class IconFactory
 
         $document = $this->parse($svg, \sprintf('The icon file "%s" does not contain a valid SVG.', $filename));
 
+        if (null !== $document->doctype && null !== $document->documentElement) {
+            $this->replaceEntityReferences($document->documentElement);
+        }
+
         $svgElement = $this->singleSvgElement($document, $filename);
 
         $this->sanitizeElement($svgElement);
@@ -178,6 +182,32 @@ final class IconFactory
         }
 
         return $removed;
+    }
+
+    /**
+     * Entities declared in the DTD of a file are not replaced while parsing, and their references
+     * would be written out as "&name;", which browsers read as HTML character references instead.
+     */
+    private function replaceEntityReferences(\Dom\Element $element): void
+    {
+        foreach ($element->attributes as $attribute) {
+            foreach ($attribute->childNodes as $child) {
+                if ($child instanceof \Dom\EntityReference) {
+                    // The value has its entities replaced: it's the value that the sanitizer checks
+                    $attribute->value = $attribute->value;
+
+                    break;
+                }
+            }
+        }
+
+        foreach (iterator_to_array($element->childNodes) as $child) {
+            if ($child instanceof \Dom\EntityReference) {
+                $element->removeChild($child);
+            } elseif ($child instanceof \Dom\Element) {
+                $this->replaceEntityReferences($child);
+            }
+        }
     }
 
     private function sanitizeAttributes(\Dom\Element $element): bool
