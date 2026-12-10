@@ -156,11 +156,7 @@ final class InMemoryStorage extends AbstractStorage implements PrunableStorageIn
             if (isset($metadata['completedPath'])) {
                 continue;
             }
-            if ($context->matches(
-                \is_string($metadata['ownerId'] ?? null) ? $metadata['ownerId'] : null,
-                \is_string($metadata['tenantId'] ?? null) ? $metadata['tenantId'] : null,
-                \is_string($metadata['field'] ?? null) ? $metadata['field'] : null,
-            )) {
+            if (self::pendingKey($metadata) === $context->fingerprint()) {
                 ++$count;
             }
         }

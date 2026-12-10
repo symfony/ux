@@ -150,7 +150,8 @@ interface StorageInterface
     public function abort(string $uploadId): void;
 
     /**
-     * Count pending (initiated, not completed) upload sessions for a context.
+     * Count pending (initiated, not completed) upload sessions for the owner
+     * and tenant of a context, whatever their field.
      *
      * Used to enforce the "max_pending_per_owner" quota before initiating a
      * new session.

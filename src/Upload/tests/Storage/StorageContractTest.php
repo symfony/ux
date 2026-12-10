@@ -274,10 +274,12 @@ final class StorageContractTest extends TestCase
         $storage->initiate('mine-2', ['filename' => 'b.txt', 'ownerId' => 'user-1']);
         $storage->initiate('other-owner', ['filename' => 'c.txt', 'ownerId' => 'user-2']);
         $storage->initiate('other-tenant', ['filename' => 'd.txt', 'ownerId' => 'user-1', 'tenantId' => 'acme']);
+        $storage->initiate('other-field', ['filename' => 'f.txt', 'ownerId' => 'user-1', 'field' => 'profile.avatar']);
         $storage->initiate('done', ['filename' => 'e.txt', 'ownerId' => 'user-1']);
         $storage->completeSession('done', ['filename' => 'e.txt', 'ownerId' => 'user-1', 'completedPath' => '.tmp/completed/e.txt']);
 
-        self::assertSame(2, $storage->countPendingByContext(new UploadContext('user-1')));
+        self::assertSame(3, $storage->countPendingByContext(new UploadContext('user-1')));
+        self::assertSame(3, $storage->countPendingByContext(new UploadContext('user-1', null, 'profile.cover')));
         self::assertSame(1, $storage->countPendingByContext(new UploadContext('user-1', 'acme')));
         self::assertSame(1, $storage->countPendingByContext(new UploadContext('user-2')));
         self::assertSame(0, $storage->countPendingByContext(new UploadContext('nobody')));

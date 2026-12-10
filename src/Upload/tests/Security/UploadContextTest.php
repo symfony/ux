@@ -28,7 +28,9 @@ final class UploadContextTest extends TestCase
         self::assertTrue($context->matches('user-1', 'tenant-1', 'profile.avatar'));
         self::assertFalse($context->matches('user-2', 'tenant-1', 'profile.avatar'));
         self::assertSame($context->fingerprint(), new UploadContext('user-1', 'tenant-1', 'profile.avatar')->fingerprint());
-        self::assertNotSame($context->fingerprint(), new UploadContext('user-1', 'tenant-1', 'profile.cover')->fingerprint());
+        self::assertSame($context->fingerprint(), new UploadContext('user-1', 'tenant-1', 'profile.cover')->fingerprint());
+        self::assertNotSame($context->fingerprint(), new UploadContext('user-1', 'tenant-2', 'profile.avatar')->fingerprint());
+        self::assertNotSame($context->fingerprint(), new UploadContext('user-2', 'tenant-1', 'profile.avatar')->fingerprint());
     }
 
     public function testAnonymousContextOnlyMatchesAnonymousValues(): void

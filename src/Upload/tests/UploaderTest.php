@@ -321,6 +321,23 @@ final class UploaderTest extends TestCase
         }
     }
 
+    public function testPendingUploadQuotaIsSharedByTheFieldsOfAnOwner(): void
+    {
+        $uploader = new Uploader(
+            $this->storage,
+            $this->createStub(UploadUrlGeneratorInterface::class),
+            new EventDispatcher(),
+            maxPendingPerOwner: 2,
+        );
+        $uploader->initializeUpload('a.txt', 4, 'text/plain', context: new UploadContext('user-1', null, 'profile.avatar'));
+        $uploader->initializeUpload('b.txt', 4, 'text/plain', context: new UploadContext('user-1'));
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Maximum number of 2 pending uploads');
+
+        $uploader->initializeUpload('c.txt', 4, 'text/plain', context: new UploadContext('user-1', null, 'profile.cover'));
+    }
+
     public function testStoreChunkRejectsPayloadLargerThanConfiguredChunkSize(): void
     {
         $uploader = new Uploader(
