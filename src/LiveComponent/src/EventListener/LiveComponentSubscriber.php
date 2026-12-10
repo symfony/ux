@@ -178,10 +178,12 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
 
         /**
          * $requestMethod 'post' allows POST requests only
-         * $requestMethod 'get' allows GET and POST requests.
+         * $requestMethod 'get' allows GET, HEAD and POST requests.
          */
-        if ($request->isMethod('get') && 'post' === $requestMethod) {
-            throw new MethodNotAllowedHttpException([strtoupper($requestMethod)]);
+        $allowedMethods = 'post' === $requestMethod ? ['POST'] : ['GET', 'HEAD', 'POST'];
+
+        if (!\in_array($request->getMethod(), $allowedMethods, true)) {
+            throw new MethodNotAllowedHttpException($allowedMethods);
         }
 
         /*

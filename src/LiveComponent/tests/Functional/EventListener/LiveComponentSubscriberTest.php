@@ -226,6 +226,37 @@ final class LiveComponentSubscriberTest extends KernelTestCase
         ;
     }
 
+    public function testDefaultActionOfComponentWithMethodPostOnlyAcceptsPost()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('with_actions'))->getProps();
+        $url = '/_components/with_actions?'.http_build_query(['props' => json_encode($props)]);
+
+        $browser = $this->browser()
+            ->post($url)
+            ->assertSuccessful()
+        ;
+
+        foreach (['GET', 'HEAD', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
+            $browser->request($method, $url)->assertStatus(405);
+        }
+    }
+
+    public function testDefaultActionOfComponentWithMethodGetOnlyAcceptsGetAndPost()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+        $url = '/_components/component2?'.http_build_query(['props' => json_encode($props)]);
+
+        $browser = $this->browser();
+
+        foreach (['GET', 'HEAD', 'POST'] as $method) {
+            $browser->request($method, $url)->assertSuccessful();
+        }
+
+        foreach (['PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
+            $browser->request($method, $url)->assertStatus(405);
+        }
+    }
+
     public function testCannotReachComponentWithItsClassName()
     {
         $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
