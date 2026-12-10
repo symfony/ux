@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
+
 ## 2.36
 
 - Reject malicious child component tags during rendering to prevent crafted

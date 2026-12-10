@@ -35,6 +35,7 @@ use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\Embeddable2;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\HoldsArrayOfDtos;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\Money;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\ParentDTO;
+use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\ProductLine;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\SimpleDto;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\SimpleDtoInterface;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Dto\Temperature;
@@ -1263,6 +1264,95 @@ final class LiveComponentHydratorTest extends KernelTestCase
                         $object->dtos
                     );
                 });
+        }];
+
+        yield 'Array of entities: fully writable allows changing the entities' => [static function () {
+            $product1 = persist(ProductFixtureEntity::class, ['name' => 'product1']);
+            $product2 = persist(ProductFixtureEntity::class, ['name' => 'product2']);
+
+            return HydrationTest::create(new class {
+                /**
+                 * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+                 */
+                #[LiveProp(writable: true)]
+                public array $products = [];
+            })
+                ->mountWith(['products' => [$product1]])
+                ->assertDehydratesTo(['products' => [$product1->id]])
+                ->userUpdatesProps(['products' => [(string) $product2->id, (string) $product1->id]])
+                ->assertObjectAfterHydration(static function (object $object) use ($product1, $product2) {
+                    self::assertSame([$product2, $product1], $object->products);
+                })
+            ;
+        }];
+
+        yield 'Array of entities: fully writable does not allow changing the properties of the entities' => [static function () {
+            $product = persist(ProductFixtureEntity::class, ['name' => 'original name']);
+
+            return HydrationTest::create(new class {
+                /**
+                 * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+                 */
+                #[LiveProp(writable: true)]
+                public array $products = [];
+            })
+                ->mountWith(['products' => [$product]])
+                ->userUpdatesProps(['products' => [(string) $product->id], 'products.0.name' => 'changed name'])
+                ->expectsExceptionDuringHydration(HydrationException::class, '/The model "products\.0\.name" was sent for update, but it is not writable/')
+            ;
+        }];
+
+        yield 'Array of entities: fully writable does not allow changing the properties of the entities through a nullsafe index' => [static function () {
+            $product = persist(ProductFixtureEntity::class, ['name' => 'original name']);
+
+            return HydrationTest::create(new class {
+                /**
+                 * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+                 */
+                #[LiveProp(writable: true)]
+                public array $products = [];
+            })
+                ->mountWith(['products' => [$product]])
+                ->userUpdatesProps(['products' => [(string) $product->id], 'products.0?.name' => 'changed name'])
+                ->expectsExceptionDuringHydration(HydrationException::class, '/The model "products\.0\?\.name" was sent for update, but it is not writable/')
+            ;
+        }];
+
+        yield 'Array with DTOs: fully writable does not allow changing the properties of the entities they hold through a nullsafe index' => [static function () {
+            $line = new ProductLine();
+            $line->product = persist(ProductFixtureEntity::class, ['name' => 'original name']);
+            $line->quantity = 1;
+
+            return HydrationTest::create(new class {
+                /**
+                 * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Dto\ProductLine[]
+                 */
+                #[LiveProp(writable: true)]
+                public array $lines = [];
+            })
+                ->mountWith(['lines' => [$line]])
+                ->userUpdatesProps(['lines.0?.product.name' => 'changed name'])
+                ->expectsExceptionDuringHydration(HydrationException::class, '/The model "lines\.0\?\.product\.name" was sent for update, but it is not writable/')
+            ;
+        }];
+
+        yield 'Array with DTOs: fully writable does not allow changing the properties of the entities they hold' => [static function () {
+            $line = new ProductLine();
+            $line->product = persist(ProductFixtureEntity::class, ['name' => 'original name']);
+            $line->quantity = 1;
+
+            return HydrationTest::create(new class {
+                /**
+                 * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Dto\ProductLine[]
+                 */
+                #[LiveProp(writable: true)]
+                public array $lines = [];
+            })
+                ->mountWith(['lines' => [$line]])
+                ->assertDehydratesTo(['lines' => [['product' => $line->product->id, 'quantity' => 1]]])
+                ->userUpdatesProps(['lines.0.quantity' => 2, 'lines.0.product.name' => 'changed name'])
+                ->expectsExceptionDuringHydration(HydrationException::class, '/The model "lines\.0\.product\.name" was sent for update, but it is not writable/')
+            ;
         }];
 
         yield 'Object: (de)hydrates nested objects with phpdoc typehints' => [function () {

@@ -815,7 +815,11 @@ final class LiveComponentHydrator
     {
         $writablePaths = $propMetadata->writablePaths();
         if (\is_array($propertyValue) && $propMetadata->isIdentityWritable()) {
-            $writablePaths = array_merge($writablePaths, $props->getNestedPathsForProperty($frontendPropName));
+            foreach ($props->getNestedPathsForProperty($frontendPropName) as $path) {
+                if (!$this->isPathInsideObjectOfHydrationExtension($propertyValue, $path)) {
+                    $writablePaths[] = $path;
+                }
+            }
         }
 
         $extraSentWritablePaths = $props->calculateUnexpectedNestedPathsForProperty($frontendPropName, $writablePaths);
@@ -826,6 +830,36 @@ final class LiveComponentHydrator
         }
 
         return $writablePaths;
+    }
+
+    /**
+     * Tells whether a path goes through an object that a hydration extension handles, like a Doctrine entity.
+     *
+     * The client can change the keys of a fully-writable array and the properties of the DTOs it holds,
+     * but objects of hydration extensions are sent as identifiers: their properties aren't writable.
+     */
+    private function isPathInsideObjectOfHydrationExtension(array $value, string $path): bool
+    {
+        foreach (explode('.', $path) as $part) {
+            if (\is_object($value)) {
+                foreach ($this->hydrationExtensions as $extension) {
+                    if ($extension->supports($value::class)) {
+                        return true;
+                    }
+                }
+            } elseif (!\is_array($value)) {
+                return false;
+            }
+
+            // read each part like adjustPropertyPathForData() does, e.g. "0?" reads the index 0
+            try {
+                $value = $this->propertyAccessor->getValue($value, \is_array($value) ? \sprintf('[%s]', $part) : $part);
+            } catch (PropertyAccessExceptionInterface) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private function combineAndValidateProps(array $props, array $updatedPropsFromParent, string $componentName): DehydratedProps
