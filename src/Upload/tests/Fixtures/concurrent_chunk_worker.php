@@ -54,6 +54,7 @@ $uploader = new Uploader(
     new LocalStorage($directory, $tempDir),
     $urlGenerator,
     new EventDispatcher(),
+    chunkSize: \strlen($payload),
 );
 
 // Spin on the barrier so all workers are released together.

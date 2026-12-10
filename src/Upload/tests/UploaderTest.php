@@ -558,6 +558,68 @@ final class UploaderTest extends TestCase
         $this->uploader->storeChunk($pending->uploadId, $index, 'data');
     }
 
+    /**
+     * @return iterable<string, array{int, int, string, string}>
+     */
+    public static function chunksLargerThanTheDeclaredFileSize(): iterable
+    {
+        yield 'only chunk' => [5, 0, '123456', 'Chunk 0 size of 6 bytes exceeds the expected size of 5 bytes.'];
+        yield 'last chunk' => [10, 1, '123', 'Chunk 1 size of 3 bytes exceeds the expected size of 2 bytes.'];
+    }
+
+    #[DataProvider('chunksLargerThanTheDeclaredFileSize')]
+    public function testStoreChunkRejectsMoreBytesThanTheDeclaredFileSize(int $fileSize, int $index, string $chunk, string $message): void
+    {
+        $uploader = new Uploader(
+            $this->storage,
+            $this->createStub(UploadUrlGeneratorInterface::class),
+            new EventDispatcher(),
+            chunkSize: 8,
+        );
+        $pending = $uploader->initializeUpload('test.txt', $fileSize, 'text/plain');
+
+        try {
+            $uploader->storeChunk($pending->uploadId, $index, $chunk);
+            $this->fail('Expected ValidationException');
+        } catch (ValidationException $e) {
+            self::assertSame($message, $e->getMessage());
+        }
+
+        self::assertSame([], $this->storage->listChunks($pending->uploadId));
+    }
+
+    public function testStoreChunkRejectsChunksOfACompletedUpload(): void
+    {
+        $pending = $this->uploader->initializeUpload('test.txt', 4, 'text/plain');
+        $this->uploader->storeChunk($pending->uploadId, 0, 'data');
+        $this->uploader->completeUpload($pending->uploadId);
+
+        try {
+            $this->uploader->storeChunk($pending->uploadId, 0, 'data');
+            $this->fail('Expected InvalidArgumentException');
+        } catch (InvalidArgumentException $e) {
+            self::assertSame(\sprintf('Upload "%s" is already completed.', $pending->uploadId), $e->getMessage());
+        }
+
+        self::assertSame([], $this->storage->listChunks($pending->uploadId));
+    }
+
+    public function testGetProgressReportsAllChunksOfACompletedUploadAsStored(): void
+    {
+        $pending = $this->uploader->initializeUpload('test.txt', 11 * 1024 * 1024, 'text/plain');
+        $this->uploader->storeChunk($pending->uploadId, 0, str_repeat('a', 5 * 1024 * 1024));
+        $this->uploader->storeChunk($pending->uploadId, 1, str_repeat('b', 5 * 1024 * 1024));
+        $this->uploader->storeChunk($pending->uploadId, 2, str_repeat('c', 1024 * 1024));
+        $this->uploader->completeUpload($pending->uploadId);
+
+        $progress = $this->uploader->getProgress($pending->uploadId);
+
+        self::assertSame(3, $progress->storedChunks);
+        self::assertSame(3, $progress->totalChunks);
+        self::assertSame(100, $progress->percentComplete);
+        self::assertSame([0, 1, 2], $progress->chunkIndices);
+    }
+
     public function testStoreChunkAcceptsValidIndex(): void
     {
         // 15MB file with 5MB chunk size = 3 total chunks

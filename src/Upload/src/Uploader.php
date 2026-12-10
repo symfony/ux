@@ -268,6 +268,10 @@ final class Uploader implements UploaderInterface
                 throw new InvalidArgumentException(\sprintf('Chunk index %d is out of range [0, %d).', $chunkIndex, $totalChunks));
             }
 
+            if (isset($metadata['completedPath'])) {
+                throw new InvalidArgumentException(\sprintf('Upload "%s" is already completed.', $uploadId));
+            }
+
             // Storage duplicate detection is exists-then-write on most backends:
             // without serialization, two concurrent requests for the same chunk
             // could both pass the existence check and both write. The lifecycle
@@ -283,6 +287,14 @@ final class Uploader implements UploaderInterface
             if (\strlen($chunkData) > $this->chunkSize) {
                 throw new ValidationException(\sprintf('Decompressed chunk %d size of %d bytes exceeds maximum allowed chunk size of %d bytes.', $chunkIndex, \strlen($chunkData), $this->chunkSize));
             }
+
+            /** @var int $fileSize */
+            $fileSize = $metadata['fileSize'] ?? 0;
+            $remainingSize = $fileSize - $chunkIndex * $this->chunkSize;
+            if (\strlen($chunkData) > $remainingSize) {
+                throw new ValidationException(\sprintf('Chunk %d size of %d bytes exceeds the expected size of %d bytes.', $chunkIndex, \strlen($chunkData), $remainingSize));
+            }
+
             $actualDigest = hash('sha256', $chunkData);
             if (null !== $digest && !hash_equals(strtolower($digest), $actualDigest)) {
                 throw new ValidationException(\sprintf('Integrity check failed for chunk %d.', $chunkIndex));
@@ -400,10 +412,15 @@ final class Uploader implements UploaderInterface
     public function getProgress(string $uploadId): UploadProgress
     {
         $chunks = $this->storage->listChunks($uploadId);
-        $storedChunks = \count($chunks);
         $metadata = $this->storage->getMetadata($uploadId);
         /** @var int $totalChunks */
         $totalChunks = $metadata['totalChunks'] ?? 0;
+
+        // A client that lost the response to its completion request can then complete again without sending the chunks
+        if (isset($metadata['completedPath']) && $totalChunks > 0) {
+            $chunks = range(0, $totalChunks - 1);
+        }
+        $storedChunks = \count($chunks);
 
         return new UploadProgress(
             uploadId: $uploadId,
