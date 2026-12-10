@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
+
 ## 2.36
 
 - Reject malicious child component tags during rendering to prevent crafted
