@@ -45,12 +45,14 @@ final class UploadContext
             && $this->equals($this->fieldName, $fieldName);
     }
 
+    /**
+     * Identifies the owner and tenant of the context, whatever the field.
+     */
     public function fingerprint(): string
     {
         return hash('sha256', implode("\0", [
             $this->ownerId ?? '',
             $this->tenantId ?? '',
-            $this->fieldName ?? '',
         ]));
     }
 

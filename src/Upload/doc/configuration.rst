@@ -61,7 +61,7 @@ Option                     Default                                   Description
 ``parallel_chunks``        ``3``                                     Concurrent chunk requests sent by the browser, from 1 to 10
 ``signature_expiry``       ``3600``                                  Signed upload URL lifetime
 ``form_token_ttl``         ``86400``                                 Form token lifetime, capped by completed expiration
-``max_pending_per_owner``  ``1000``                                  Pending-session quota per upload context
+``max_pending_per_owner``  ``1000``                                  Pending-session quota per user
 ``compression``            ``false``                                 Allow gzip compression for direct bodies and chunks
 ``integrity_algorithm``    ``sha256``                                Algorithm for the optional browser whole-file checksum
 ``max_size``               ``100M``                                  Server limit; ``0`` disables it

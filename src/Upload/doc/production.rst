@@ -104,10 +104,10 @@ chunks multiplied by chunk size, plus protocol and assembly overhead. That
 estimate holds with ``compression`` enabled: decompression is fed in blocks
 sized from ``chunk_size``, so a compressed chunk cannot expand beyond it.
 
-``max_pending_per_owner`` bounds pending sessions per upload context. With an
-authenticated owner that quota applies per user; under ``allow_anonymous`` every
-visitor shares one context unless a resolver separates them, so the quota then
-bounds the whole application at once.
+``max_pending_per_owner`` bounds pending sessions per owner and tenant, whatever
+the field they're uploaded with. With an authenticated owner that quota applies
+per user; under ``allow_anonymous`` every visitor shares one context unless a
+resolver separates them, so the quota then bounds the whole application at once.
 
 ``openStream()`` uses the backend read stream. Token resolution and metadata
 access perform no remote object request. File constraints, path access and the
