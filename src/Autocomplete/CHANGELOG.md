@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Bind the checksum of the extra options to the path of the autocomplete endpoint, so that the endpoint of a field refuses the extra options of another field (security fix).
+  **BC note:** pages rendered before the upgrade need to be reloaded to use their extra options.
+
 ## 3.9.0
 
 - Restrict the results of an Ajax-powered entity field to its `choices` when this option is set.

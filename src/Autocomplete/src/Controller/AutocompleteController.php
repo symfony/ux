@@ -106,7 +106,7 @@ class AutocompleteController
             throw new BadRequestHttpException('The extra options checksum is invalid.');
         }
 
-        $this->validateExtraOptionsChecksum($extraOptions[AutocompleteChoiceTypeExtension::CHECKSUM_KEY], $extraOptions);
+        $this->validateExtraOptionsChecksum($extraOptions[AutocompleteChoiceTypeExtension::CHECKSUM_KEY], $extraOptions, rawurldecode($request->getBaseUrl().$request->getPathInfo()));
 
         return $extraOptions;
     }
@@ -139,7 +139,7 @@ class AutocompleteController
     /**
      * @param array<string, scalar> $extraOptions
      */
-    private function validateExtraOptionsChecksum(string $checksum, array $extraOptions): void
+    private function validateExtraOptionsChecksum(string $checksum, array $extraOptions, string $path): void
     {
         $extraOptionsWithoutChecksum = array_filter(
             $extraOptions,
@@ -147,7 +147,7 @@ class AutocompleteController
             \ARRAY_FILTER_USE_KEY,
         );
 
-        if (!hash_equals($this->checksumCalculator->calculateForArray($extraOptionsWithoutChecksum), $checksum)) {
+        if (!hash_equals($this->checksumCalculator->calculateForArray($extraOptionsWithoutChecksum, $path), $checksum)) {
             throw new BadRequestHttpException('The extra options have been tampered with.');
         }
     }

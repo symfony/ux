@@ -165,7 +165,7 @@ class AutocompleteFormRenderingTest extends KernelTestCase
     {
         $extraOptionsWithoutChecksum = $this->encodeData(['foo' => 'bar']);
         $extraOptionsWithInvalidChecksum = $this->encodeData(['foo' => 'bar', '@checksum' => 'invalid']);
-        $extraOptionsWithValidChecksum = $this->encodeData(['foo' => 'bar', '@checksum' => 'O2nYjcGr/l8GmUuYUSfE52hoyEL0NtDhBzUbn17KVHQ=']);
+        $extraOptionsWithValidChecksum = $this->encodeData(['foo' => 'bar', '@checksum' => 'uS8w5hHFQ+Bzoni7lp6yTr96Z+4F1hal9TLWkyt74bc=']);
 
         $this->browser()
             ->post(\sprintf('/test/autocomplete/category_autocomplete_type?extra_options=%s', $extraOptionsWithoutChecksum))
@@ -174,6 +174,29 @@ class AutocompleteFormRenderingTest extends KernelTestCase
             ->assertStatus(400)
             ->post(\sprintf('/test/autocomplete/category_autocomplete_type?extra_options=%s', $extraOptionsWithValidChecksum))
             ->assertStatus(200)
+        ;
+    }
+
+    public function testItReturnsErrorWhenSendingTheExtraOptionsOfAnotherField(): void
+    {
+        $browser = $this->browser()
+            ->throwExceptions()
+            ->get('/test-form');
+
+        $categoryUrl = $browser->crawler()->filter('#product_category')->attr('data-symfony--ux-autocomplete--autocomplete-url-value');
+        $ingredientsUrl = $browser->crawler()->filter('#product_ingredients')->attr('data-symfony--ux-autocomplete--autocomplete-url-value');
+        parse_str(parse_url($categoryUrl, \PHP_URL_QUERY), $categoryQuery);
+
+        $browser
+            ->get($categoryUrl)
+            ->assertStatus(200)
+            ->get($ingredientsUrl)
+            ->assertStatus(200)
+        ;
+
+        $this->browser()
+            ->get('/test/autocomplete/ingredient_autocomplete_type?'.http_build_query(['extra_options' => $categoryQuery['extra_options']]))
+            ->assertStatus(400)
         ;
     }
 
