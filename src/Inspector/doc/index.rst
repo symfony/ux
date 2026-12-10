@@ -7,30 +7,11 @@ to change, or even change drastically.
 Installation
 ------------
 
-Register the bundle only in ``dev``.
+Install the bundle only in ``dev`` using Composer and Symfony Flex:
 
 .. code-block:: terminal
 
     $ composer require --dev symfony/ux-inspector
-
-The Flex recipe is not available yet. Register the bundle::
-
-    // config/bundles.php
-    return [
-        // ...
-        Symfony\UX\Inspector\UXInspectorBundle::class => ['dev' => true],
-    ];
-
-Import its asset route:
-
-.. code-block:: yaml
-
-    # config/routes/ux_inspector.yaml
-    when@dev:
-        ux_inspector:
-            resource: '@UXInspectorBundle/config/routes.php'
-
-The bundle loads its assets automatically.
 
 The Inspector script is served at ``/_ux/inspector.js``. If an
 ``access_control`` rule matches this path, the script does not load: logged-in
@@ -62,7 +43,9 @@ Connecting the application lets the Inspector:
 * Detect missing declared targets, CSS class attributes, and outlets.
 * Check that methods referenced by actions exist.
 
-In ``assets/bootstrap.js``, add these lines after ``startStimulusApp()``:
+In ``assets/bootstrap.js``, add these lines after ``startStimulusApp()``.
+If you're using Symfony Flex and ``symfony/stimulus-bundle`` is installed,
+this is done automatically during installation.
 
 .. code-block:: diff
 
