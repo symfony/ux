@@ -34,6 +34,14 @@ class ChoiceFieldAutocompleterTest extends KernelTestCase
         ;
     }
 
+    public function testItIsOnlyServedByTheRouteOfItsAttribute(): void
+    {
+        $this->browser()
+            ->get('/alt/test/autocomplete/color_autocomplete_type')
+            ->assertStatus(404)
+        ;
+    }
+
     public function testItFiltersResults(): void
     {
         $this->browser()

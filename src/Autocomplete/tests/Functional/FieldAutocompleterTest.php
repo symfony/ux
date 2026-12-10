@@ -154,6 +154,22 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
+    public function testItIsOnlyServedByTheRouteOfItsAttribute(): void
+    {
+        IngredientFactory::createOne(['name' => 'Flour']);
+        CategoryFactory::createOne(['name' => 'foo']);
+
+        $this->browser()
+            ->get('/alt/test/autocomplete/alternate_route_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('length(results)', 1)
+            ->get('/test/autocomplete/alternate_route_autocomplete_type')
+            ->assertStatus(404)
+            ->get('/alt/test/autocomplete/category_autocomplete_type')
+            ->assertStatus(404)
+        ;
+    }
+
     public function testItCheckMaxResultsOption(): void
     {
         CategoryFactory::createMany(30, ['name' => 'foo']);

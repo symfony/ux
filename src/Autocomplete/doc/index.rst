@@ -599,7 +599,7 @@ To use another route, first declare it:
 
     # config/routes/attributes.yaml
     ux_autocomplete_admin:
-        controller: Symfony\UX\Autocomplete\Controller\AutocompleteController
+        controller: ux.autocomplete.autocomplete_controller
         path: '/admin/autocomplete/{alias}'
 
 Then specify this new route on the attribute::
@@ -625,6 +625,9 @@ approach works::
     {
         // ...
     }
+
+The field is then only served by this route: the other routes of the
+autocomplete controller return a 404 for it.
 
 Extending Tom Select
 --------------------
