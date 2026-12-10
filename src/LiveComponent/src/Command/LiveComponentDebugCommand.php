@@ -180,15 +180,18 @@ class LiveComponentDebugCommand extends Command
      */
     private function getComponentLiveProps(LiveComponentMetadata $component): array
     {
+        $class = new \ReflectionClass($component->getComponentMetadata()->getClass());
         $liveProps = [];
         foreach ($component->getAllLivePropsMetadata(null) as $liveProp) {
-            $reflection = new \ReflectionProperty($component->getComponentMetadata()->getClass(), $liveProp->getName());
+            $livePropReflection = $this->findLivePropReflection($class, $liveProp->getName());
+            // a child class can redeclare the property to change its default value
+            $reflection = $class->hasProperty($liveProp->getName()) ? $class->getProperty($liveProp->getName()) : $livePropReflection;
             $type = $this->displayType($liveProp->getType());
             $propertyName = '$'.$liveProp->getName();
             $defaultValueDisplay = $reflection->hasDefaultValue() ?
                 $this->displayDefaultValue($reflection->getDefaultValue()) :
                 '';
-            $arguments = $reflection->getAttributes(LiveProp::class)[0]->getArguments();
+            $arguments = $livePropReflection->getAttributes(LiveProp::class)[0]->getArguments();
             $argumentsDisplay = empty($arguments) ?
                 '' :
                 ' ('.implode(', ', array_map(
@@ -202,6 +205,17 @@ class LiveComponentDebugCommand extends Command
         }
 
         return $liveProps;
+    }
+
+    private function findLivePropReflection(\ReflectionClass $class, string $name): \ReflectionProperty
+    {
+        do {
+            if ($class->hasProperty($name) && ($property = $class->getProperty($name))->getAttributes(LiveProp::class)) {
+                return $property;
+            }
+        } while ($class = $class->getParentClass());
+
+        throw new \LogicException(\sprintf('Property "%s" has no "#[LiveProp]" attribute.', $name));
     }
 
     /**
