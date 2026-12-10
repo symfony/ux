@@ -42,12 +42,16 @@ final class RequestPropsExtractor
         if (empty($parameters)) {
             return [];
         }
+
+        // props mapped to the path read the route parameter when there is one
+        $pathParameters = array_merge($request->query->all(), $request->attributes->all());
+
         $data = [];
 
         foreach ($metadata->getAllLivePropsMetadata($component) as $livePropMetadata) {
             if ($queryMapping = $livePropMetadata->urlMapping()) {
                 $frontendName = $livePropMetadata->calculateFieldName($component, $livePropMetadata->getName());
-                if (null !== ($value = $parameters[$queryMapping->as ?? $frontendName] ?? null)) {
+                if (null !== ($value = ($queryMapping->mapPath ? $pathParameters : $parameters)[$queryMapping->as ?? $frontendName] ?? null)) {
                     if ('' === $value) {
                         // BC layer when "symfony/type-info" is not available
                         if ($livePropMetadata instanceof LegacyLivePropMetadata) {
