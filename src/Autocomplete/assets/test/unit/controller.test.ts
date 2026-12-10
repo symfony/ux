@@ -78,6 +78,49 @@ describe('AutocompleteController', () => {
         expect(fetchMock.requests().length).toEqual(0);
     });
 
+    it('renders the messages as text', async () => {
+        const { tomSelect } = await startAutocompleteTest(`
+            <select
+                data-controller="autocomplete"
+                data-autocomplete-no-results-found-text-value="<img src=x>No results"
+                data-autocomplete-create-option-text-value="<img src=x>Add %placeholder%"
+            ></select>
+        `);
+
+        expect(tomSelect.render('no_results', { input: '' })?.outerHTML).toBe(
+            '<div class="no-results">&lt;img src=x&gt;No results</div>'
+        );
+        expect(tomSelect.render('option_create', { input: '<b>' })?.outerHTML).toBe(
+            '<div class="create" data-selectable="">&lt;img src=x&gt;Add <strong>&lt;b&gt;</strong></div>'
+        );
+    });
+
+    it('renders the messages of an ajax field as text', async () => {
+        const { tomSelect } = await startAutocompleteTest(`
+            <select
+                data-controller="autocomplete"
+                data-autocomplete-url-value="/path/to/autocomplete"
+                data-autocomplete-loading-more-text-value="<img src=x>Loading"
+                data-autocomplete-no-more-results-text-value="<img src=x>No more"
+                data-autocomplete-no-results-found-text-value="<img src=x>No results"
+                data-autocomplete-create-option-text-value="<img src=x>Add %placeholder%"
+            ></select>
+        `);
+
+        expect(tomSelect.render('loading_more', { query: '' })?.outerHTML).toBe(
+            '<div class="loading-more-results">&lt;img src=x&gt;Loading</div>'
+        );
+        expect(tomSelect.render('no_more_results', { query: '' })?.outerHTML).toBe(
+            '<div class="no-more-results">&lt;img src=x&gt;No more</div>'
+        );
+        expect(tomSelect.render('no_results', { input: '' })?.outerHTML).toBe(
+            '<div class="no-results">&lt;img src=x&gt;No results</div>'
+        );
+        expect(tomSelect.render('option_create', { input: '<b>' })?.outerHTML).toBe(
+            '<div class="create" data-selectable="">&lt;img src=x&gt;Add <strong>&lt;b&gt;</strong></div>'
+        );
+    });
+
     it('connect with ajax URL on a select element', async () => {
         const { container, tomSelect } = await startAutocompleteTest(`
             <label for="the-select">Items</label>
