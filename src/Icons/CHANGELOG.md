@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Reject icon bodies that contain a NUL byte (security fix).
+
 ## 2.36.1
 
 - Sanitize rendered SVG icons (Iconify bodies and local files) to prevent XSS.
