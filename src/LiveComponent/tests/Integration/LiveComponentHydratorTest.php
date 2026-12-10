@@ -1921,6 +1921,74 @@ final class LiveComponentHydratorTest extends KernelTestCase
         yield 'uuid updated with an invalid string' => ['uuid', 'zzz', 'updated'];
     }
 
+    /**
+     * @dataProvider provideTooManyUpdatedObjects
+     */
+    public function testTooManyUpdatedObjectsAreRejected(array $updatedProps)
+    {
+        $component = new class {
+            /**
+             * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+             */
+            #[LiveProp(writable: true)]
+            public array $products = [];
+
+            /**
+             * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Dto\HoldsArrayOfEntities[]
+             */
+            #[LiveProp(writable: true)]
+            public array $holders = [];
+        };
+        $hydrator = $this->hydrator();
+        $props = $hydrator->addChecksumToData(['products' => [], 'holders' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage('was sent too many objects to load');
+
+        $hydrator->hydrate($component, $props, $updatedProps, $this->createLiveMetadata($component));
+    }
+
+    public static function provideTooManyUpdatedObjects(): iterable
+    {
+        yield 'one collection' => [['products' => range(1, 1001)]];
+        yield 'collections in objects' => [['holders' => array_fill(0, 11, ['products' => range(1, 100)])]];
+        yield 'two props' => [['products' => range(1, 600), 'holders' => array_fill(0, 5, ['products' => range(1, 100)])]];
+    }
+
+    public function testUpdatedObjectsAreLoadedUpToTheLimit()
+    {
+        $component = new class {
+            /**
+             * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+             */
+            #[LiveProp(writable: true)]
+            public array $products = [];
+        };
+        $hydrator = $this->hydrator();
+        $props = $hydrator->addChecksumToData(['products' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+
+        $hydrator->hydrate($component, $props, ['products' => range(1, 1000)], $this->createLiveMetadata($component));
+
+        $this->assertCount(1000, $component->products);
+    }
+
+    public function testObjectsOfSignedPropsAreNotLimited()
+    {
+        $component = new class {
+            /**
+             * @var \Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ProductFixtureEntity[]
+             */
+            #[LiveProp(writable: true)]
+            public array $products = [];
+        };
+        $hydrator = $this->hydrator();
+        $props = $hydrator->addChecksumToData(['products' => range(1, 1001)], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+
+        $hydrator->hydrate($component, $props, [], $this->createLiveMetadata($component));
+
+        $this->assertCount(1001, $component->products);
+    }
+
     public function testInterfaceTypedLivePropCannotBeHydrated()
     {
         $componentClass = new class {
