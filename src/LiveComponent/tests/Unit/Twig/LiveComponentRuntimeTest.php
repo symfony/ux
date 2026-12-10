@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\LiveComponent\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\UX\LiveComponent\Twig\LiveComponentRuntime;
 
@@ -38,5 +39,22 @@ final class LiveComponentRuntimeTest extends KernelTestCase
 
         $props = $runtime->liveAction('action-name', [], [], 'keydown.esc');
         $this->assertSame('data-action="keydown.esc->live#action" data-live-action-param="action-name"', $props);
+    }
+
+    /**
+     * @testWith ["F-2042)|approve files(F-2042"]
+     *           ["F-2042, rev 2"]
+     */
+    #[TestWith(['F-2042)|approve files(F-2042'])]
+    #[TestWith(['F-2042, rev 2'])]
+    public function testLiveActionRejectsAModifierValueThatTheActionParameterCannotHold(string $value)
+    {
+        $runtime = self::getContainer()->get('ux.live_component.twig.component_runtime');
+        \assert($runtime instanceof LiveComponentRuntime);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The value of the "files" modifier cannot contain ")" or ",".');
+
+        $runtime->liveAction('attachReceipt', [], ['files' => $value]);
     }
 }
