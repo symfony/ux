@@ -1,0 +1,23 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-10T09:16:43Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/nicolas-grekas/ux/tree/upload-svg-preview-data-url/src/Upload/assets/dist"><b>Upload</b></a></td></tr><tr>
+                <td><a href="https://github.com/nicolas-grekas/ux/blob/upload-svg-preview-data-url/src/Upload/assets/dist/upload_controller.js"><code>upload_controller.js</code></a></td>
+            <td>
+                    <code>56.15 kB</code>
+                    / <code>13.15 kB</code>
+                </td><td>
+                    <code>56.45 kB</code><sup>+1% 📈</sup>
+                    / <code>13.21 kB</code><sup>0%</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
