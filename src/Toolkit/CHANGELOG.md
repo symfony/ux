@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Refuse to install a recipe when a symbolic link would lead one of its files out of the destination directory, before writing any file (security fix).
+
 ## 2.36.4
 
 - Reject glob characters in the sources of the `copy-files` of a recipe manifest.
