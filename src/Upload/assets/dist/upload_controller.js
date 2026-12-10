@@ -1306,7 +1306,12 @@ var upload_controller_default = class extends Controller {
 			const fileId = `file-${++this.fileCounter}`;
 			this.uploads.set(fileId, { file });
 			this.createUploadItem(fileId, file);
-			if (this.showPreviewValue && file.type.startsWith("image/")) {
+			if (this.showPreviewValue && file.type === "image/svg+xml") {
+				this.showFileTypeIcon(fileId, file.type, file.name);
+				const reader = new FileReader();
+				reader.addEventListener("load", () => this.showImagePreview(fileId, reader.result, file.name));
+				reader.readAsDataURL(file);
+			} else if (this.showPreviewValue && file.type.startsWith("image/")) {
 				const thumbUrl = URL.createObjectURL(file);
 				this.showImagePreview(fileId, thumbUrl, file.name);
 				this.trackBlobUrl(fileId, thumbUrl);
