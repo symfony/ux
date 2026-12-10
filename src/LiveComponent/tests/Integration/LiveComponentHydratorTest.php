@@ -164,7 +164,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
      *
      * @dataProvider provideDehydrationHydrationTests
      */
-    public function testCanDehydrateAndHydrateComponentWithTestCases(callable $testFactory, ?int $minPhpVersion = null)
+    public function testCanDehydrateAndHydrateComponentWithTestCases(callable $testFactory, ?int $minPhpVersion = null): void
     {
         $this->executeHydrationTestCase($testFactory, $minPhpVersion);
     }
@@ -186,7 +186,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: true, onUpdated: 'onFirstNameUpdated')]
                 public string $firstName;
 
-                public function onFirstNameUpdated($oldValue)
+                public function onFirstNameUpdated($oldValue): void
                 {
                     if ('Victor' === $this->firstName) {
                         $this->firstName = 'Revert to '.$oldValue;
@@ -209,7 +209,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: ['name'], onUpdated: ['name' => 'onNameUpdated'])]
                 public ProductFixtureEntity $product;
 
-                public function onNameUpdated($oldValue)
+                public function onNameUpdated($oldValue): void
                 {
                     if ('Rabbit' === $this->product->name) {
                         $this->product->name = 'Revert to '.$oldValue;
@@ -233,7 +233,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: [LiveProp::IDENTITY], onUpdated: [LiveProp::IDENTITY => 'onEntireEntityUpdated'])]
                 public Entity1 $entity1;
 
-                public function onEntireEntityUpdated($oldValue)
+                public function onEntireEntityUpdated($oldValue): void
                 {
                     // Sanity check
                     if ($this->entity1 === $oldValue) {
@@ -962,7 +962,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: true)]
                 public ?Address $address = null;
 
-                public function mount()
+                public function mount(): void
                 {
                     $this->address = new Address();
                     $this->address->address = '1 rue du Bac';
@@ -989,7 +989,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: true)]
                 public ?CustomerDetails $customerDetails = null;
 
-                public function mount()
+                public function mount(): void
                 {
                     $this->customerDetails = new CustomerDetails();
                     $this->customerDetails->lastName = 'Matheo';
@@ -1025,7 +1025,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: true)]
                 public array $customerDetailsCollection = [];
 
-                public function mount()
+                public function mount(): void
                 {
                     $customerDetails = new CustomerDetails();
                     $customerDetails->lastName = 'Matheo';
@@ -1360,7 +1360,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
                 #[LiveProp(writable: true)]
                 public ?ParentDTO $parent = null;
 
-                public function mount()
+                public function mount(): void
                 {
                     $this->parent = new ParentDTO();
                     $this->parent->name = 'Mozart';
@@ -1860,7 +1860,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         }];
     }
 
-    public function testHydrationWithInvalidDate()
+    public function testHydrationWithInvalidDate(): void
     {
         $this->expectException(BadRequestHttpException::class);
         $this->expectExceptionMessage('The model path "createdAt" was sent invalid date data "0" or in an invalid format. Make sure it\'s a valid date and it matches the expected format "Y. m. d.".');
@@ -1888,7 +1888,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         });
     }
 
-    public function testPassingArrayToWritablePropForHydrationIsNotAllowed()
+    public function testPassingArrayToWritablePropForHydrationIsNotAllowed(): void
     {
         $component = new class {
             #[LiveProp(writable: true)]
@@ -1919,7 +1919,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testNestedPathIsReadPartByPart()
+    public function testNestedPathIsReadPartByPart(): void
     {
         $component = new class {
             #[LiveProp(writable: true)]
@@ -1974,7 +1974,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     /**
      * @dataProvider provideMalformedPayloads
      */
-    public function testMalformedPayloadIsRejectedAsBadRequest(string $property, mixed $value, string $slot)
+    public function testMalformedPayloadIsRejectedAsBadRequest(string $property, mixed $value, string $slot): void
     {
         $component = new class {
             #[LiveProp(writable: true)]
@@ -2014,7 +2014,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     /**
      * @dataProvider provideTooManyUpdatedObjects
      */
-    public function testTooManyUpdatedObjectsAreRejected(array $updatedProps)
+    public function testTooManyUpdatedObjectsAreRejected(array $updatedProps): void
     {
         $component = new class {
             /**
@@ -2045,7 +2045,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         yield 'two props' => [['products' => range(1, 600), 'holders' => array_fill(0, 5, ['products' => range(1, 100)])]];
     }
 
-    public function testUpdatedObjectsAreLoadedUpToTheLimit()
+    public function testUpdatedObjectsAreLoadedUpToTheLimit(): void
     {
         $component = new class {
             /**
@@ -2062,7 +2062,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertCount(1000, $component->products);
     }
 
-    public function testObjectsOfSignedPropsAreNotLimited()
+    public function testObjectsOfSignedPropsAreNotLimited(): void
     {
         $component = new class {
             /**
@@ -2079,7 +2079,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertCount(1001, $component->products);
     }
 
-    public function testInterfaceTypedLivePropCannotBeHydrated()
+    public function testInterfaceTypedLivePropCannotBeHydrated(): void
     {
         $componentClass = new class {
             #[LiveProp(writable: true)]
@@ -2098,7 +2098,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testInterfaceTypedLivePropCannotBeDehydrated()
+    public function testInterfaceTypedLivePropCannotBeDehydrated(): void
     {
         $componentClass = new class {
             #[LiveProp(writable: true)]
@@ -2117,7 +2117,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     /**
      * @dataProvider provideInvalidHydrationTests
      */
-    public function testInvalidTypeHydration(callable $testFactory, ?int $minPhpVersion = null)
+    public function testInvalidTypeHydration(callable $testFactory, ?int $minPhpVersion = null): void
     {
         $this->executeHydrationTestCase($testFactory, $minPhpVersion);
     }
@@ -2214,7 +2214,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         }];
     }
 
-    public function testHydrationFailsIfChecksumMissing()
+    public function testHydrationFailsIfChecksumMissing(): void
     {
         $component = $this->getComponent('component1');
 
@@ -2223,7 +2223,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrateComponent($component, 'component1', []);
     }
 
-    public function testHydrationFailsOnChecksumMismatch()
+    public function testHydrationFailsOnChecksumMismatch(): void
     {
         $component = $this->getComponent('component1');
 
@@ -2232,7 +2232,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrateComponent($component, 'component1', ['@checksum' => 'invalid']);
     }
 
-    public function testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges()
+    public function testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges(): void
     {
         $product1 = persist(ProductFixtureEntity::class, ['name' => 'product1', 'price' => 100]);
         $product2 = persist(ProductFixtureEntity::class, ['name' => 'product2', 'price' => 200]);
@@ -2272,7 +2272,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertSame(1, $freshComponent->product->price);
     }
 
-    public function testHydrationTakeUpdatedParentPropsIntoAccount()
+    public function testHydrationTakeUpdatedParentPropsIntoAccount(): void
     {
         $component = new class {
             #[LiveProp(writable: true)]
@@ -2306,7 +2306,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertTrue($freshComponent->shouldUppercase);
     }
 
-    public function testHydrationWithUpdatesParentPropsAndBadChecksumFails()
+    public function testHydrationWithUpdatesParentPropsAndBadChecksumFails(): void
     {
         $component = new class {
             #[LiveProp(updateFromParent: true)]
@@ -2336,7 +2336,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testCrossComponentChecksumReplayIsRejected()
+    public function testCrossComponentChecksumReplayIsRejected(): void
     {
         // Two components sharing a prop name. The MAC must be bound to the
         // component identity so a blob minted for "componentA" cannot be
@@ -2369,7 +2369,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testCrossSlotChecksumReplayIsRejected()
+    public function testCrossSlotChecksumReplayIsRejected(): void
     {
         // A blob signed for the regular `props` slot must not be accepted
         // when replayed in the `propsFromParent` slot.
@@ -2403,7 +2403,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testPropsFromParentIssuedForAnotherChildAreRejected()
+    public function testPropsFromParentIssuedForAnotherChildAreRejected(): void
     {
         $componentClass = new class {
             #[LiveProp(updateFromParent: true)]
@@ -2429,7 +2429,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrator()->hydrate(new $componentClass(), $props, [], $liveMetadata, $propsFromParent);
     }
 
-    public function testPreDehydrateAndPostHydrateHooksCalled()
+    public function testPreDehydrateAndPostHydrateHooksCalled(): void
     {
         $mounted = $this->mountComponent('component2');
 
@@ -2456,7 +2456,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertTrue($component->postHydrateCalled);
     }
 
-    public function testModifierSeesTheValueOfItsOwnProp()
+    public function testModifierSeesTheValueOfItsOwnProp(): void
     {
         $componentClass = new class {
             #[LiveProp(writable: true, modifier: 'lockWhenPublished')]
@@ -2496,7 +2496,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrator()->hydrate(new $componentClass(), $props, ['address.city' => 'London'], $liveMetadata);
     }
 
-    public function testCorrectlyUsesCustomFrontendNameInDehydrateAndHydrate()
+    public function testCorrectlyUsesCustomFrontendNameInDehydrateAndHydrate(): void
     {
         $mounted = $this->mountComponent('component3', ['prop1' => 'value1', 'prop2' => 'value2']);
         $dehydratedProps = $this->dehydrateComponent($mounted)->getProps();
@@ -2517,7 +2517,39 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertSame('value2', $component->prop2);
     }
 
-    public function testCanDehydrateAndHydrateComponentsWithAttributes()
+    public function testPropsAreHydratedInTheFormTheyAreSigned(): void
+    {
+        $componentClass = new class {
+            #[LiveProp]
+            public array $seats = [3, 7];
+
+            #[LiveProp]
+            public array $priorities = [2 => 'low', 0 => 'high', 1 => 'medium'];
+
+            #[LiveProp]
+            public array $steps = ['review' => 1, 'approve' => 2];
+        };
+
+        $liveMetadata = $this->createLiveMetadata($componentClass);
+        $props = json_decode(json_encode($this->hydrator()->dehydrate(new $componentClass(), $this->createComponentAttributes(), $liveMetadata)->getProps()), true);
+
+        $component = new $componentClass();
+        $this->hydrator()->hydrate($component, $props, [], $liveMetadata);
+        $this->assertSame([3, 7], $component->seats);
+        $this->assertSame(['high', 'medium', 'low'], $component->priorities);
+        $this->assertSame(['review' => 1, 'approve' => 2], $component->steps);
+
+        $component = new $componentClass();
+        $this->hydrator()->hydrate($component, ['seats' => [3, 7.0], 'priorities' => [1 => 'medium', 0 => 'high', 2 => 'low']] + $props, [], $liveMetadata);
+        $this->assertSame([3, 7], $component->seats);
+        $this->assertSame(['high', 'medium', 'low'], $component->priorities);
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('Invalid checksum sent when updating the live component.');
+        $this->hydrator()->hydrate(new $componentClass(), ['steps' => ['approve' => 2, 'review' => 1]] + $props, [], $liveMetadata);
+    }
+
+    public function testCanDehydrateAndHydrateComponentsWithAttributes(): void
     {
         $mounted = $this->mountComponent('with_attributes', $attributes = ['class' => 'foo', 'value' => null], false);
 
@@ -2533,7 +2565,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertSame($attributes, $actualAttributes->all());
     }
 
-    public function testCanDehydrateAndHydrateComponentsWithEmptyAttributes()
+    public function testCanDehydrateAndHydrateComponentsWithEmptyAttributes(): void
     {
         $mounted = $this->mountComponent('with_attributes', [], false);
 
@@ -2551,7 +2583,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     /**
      * @dataProvider truthyValueProvider
      */
-    public function testCoerceTruthyValuesForScalarTypes($prop, $value, $expected)
+    public function testCoerceTruthyValuesForScalarTypes($prop, $value, $expected): void
     {
         $dehydratedProps = $this->dehydrateComponent($this->mountComponent('scalar_types'))->getProps();
 
@@ -2565,7 +2597,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     /**
      * @dataProvider falseyValueProvider
      */
-    public function testCoerceFalseyValuesForScalarTypes($prop, $value, $expected)
+    public function testCoerceFalseyValuesForScalarTypes($prop, $value, $expected): void
     {
         $dehydratedProps = $this->dehydrateComponent($this->mountComponent('scalar_types'))->getProps();
 
