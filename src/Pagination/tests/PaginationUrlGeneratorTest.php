@@ -15,7 +15,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\UX\Pagination\Navigation\PaginationUrlGenerator;
 
 #[CoversClass(PaginationUrlGenerator::class)]
@@ -421,7 +425,7 @@ final class PaginationUrlGeneratorTest extends TestCase
         $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
         $urlGenerator->expects(self::once())
             ->method('generate')
-            ->with('article_show', ['slug' => 'php', 'filter' => 'recent', 'page' => 2])
+            ->with('article_show', ['slug' => 'php', 'page' => 2, '_query' => ['filter' => 'recent']])
             ->willReturn('/articles/php?filter=recent&page=2');
 
         $recipe = new PaginationUrlGenerator(
@@ -430,6 +434,46 @@ final class PaginationUrlGeneratorTest extends TestCase
         );
 
         self::assertSame('/articles/php?filter=recent&page=2', $recipe->getUrl(2));
+    }
+
+    public function testPreservedQueryParametersCannotFillAPlaceholderOfAnotherRoute(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('home', new Route('/'));
+        $routes->add('catalog', new Route('/catalog', ['domain' => 'example.com'], ['domain' => 'example\.com'], [], 'shop.{domain}'));
+
+        $request = Request::create('http://shop.example.com/?domain=other.test&filter=recent');
+        $request->attributes->set('_route', 'home');
+        $request->attributes->set('_route_params', []);
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        $urlGenerator = new UrlGenerator($routes, new RequestContext(host: 'shop.example.com'));
+        $urlGenerator->setStrictRequirements(null);
+
+        $recipe = new PaginationUrlGenerator(route: 'catalog', requestStack: $requestStack, urlGenerator: $urlGenerator);
+
+        self::assertSame('/catalog?page=2&domain=other.test&filter=recent', $recipe->getUrl(2));
+        self::assertSame('http://shop.example.com/catalog?page=2&domain=other.test&filter=recent', $recipe->getAbsoluteUrl(2));
+    }
+
+    public function testPreservedQueryParametersAreNotReadAsSpecialRouteParameters(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('products', new Route('/products'));
+
+        $request = Request::create('/products?_query[page]=99&_fragment=x&category=toys');
+        $request->attributes->set('_route', 'products');
+        $request->attributes->set('_route_params', []);
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        $recipe = new PaginationUrlGenerator(requestStack: $requestStack, urlGenerator: new UrlGenerator($routes, new RequestContext()));
+
+        self::assertSame('/products?page=2&_query%5Bpage%5D=99&category=toys', $recipe->getUrl(2));
+        self::assertSame('/products?cursor=abc&_query%5Bpage%5D=99&category=toys', $recipe->getCursorUrl('abc'));
     }
 
     public function testGetCurrentPathFallsBackToPathInfo(): void

@@ -232,12 +232,12 @@ structure (the optional information line and whitespace are omitted):
                       aria-current="page">1</span>
             </li>
             <li class="ux-pagination__item">
-                <a href="/products?category=books&amp;page=2"
+                <a href="/products?page=2&amp;category=books"
                    class="ux-pagination__link"
                    aria-label="Go to page 2">2</a>
             </li>
             <li class="ux-pagination__item">
-                <a href="/products?category=books&amp;page=2"
+                <a href="/products?page=2&amp;category=books"
                    class="ux-pagination__link"
                    aria-label="Next page"
                    rel="next">Next <span aria-hidden="true">&rarr;</span></a>
