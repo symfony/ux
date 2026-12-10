@@ -94,7 +94,7 @@ final class EntityAutocompleteController
             throw new BadRequestHttpException('The extra options checksum is invalid.');
         }
 
-        $this->validateChecksum($extraOptions[AutocompleteChoiceTypeExtension::CHECKSUM_KEY], $extraOptions);
+        $this->validateChecksum($extraOptions[AutocompleteChoiceTypeExtension::CHECKSUM_KEY], $extraOptions, rawurldecode($request->getBaseUrl().$request->getPathInfo()));
 
         return $extraOptions;
     }
@@ -107,7 +107,7 @@ final class EntityAutocompleteController
     /**
      * @param array<string, scalar> $extraOptions
      */
-    private function validateChecksum(string $checksum, array $extraOptions): void
+    private function validateChecksum(string $checksum, array $extraOptions, string $path): void
     {
         $extraOptionsWithoutChecksum = array_filter(
             $extraOptions,
@@ -115,7 +115,7 @@ final class EntityAutocompleteController
             \ARRAY_FILTER_USE_KEY,
         );
 
-        if (!hash_equals($this->checksumCalculator->calculateForArray($extraOptionsWithoutChecksum), $checksum)) {
+        if (!hash_equals($this->checksumCalculator->calculateForArray($extraOptionsWithoutChecksum, $path), $checksum)) {
             throw new BadRequestHttpException('The extra options have been tampered with.');
         }
     }

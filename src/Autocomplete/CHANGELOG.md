@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Bind the checksum of the extra options to the path of the autocomplete endpoint, so that the endpoint of a field refuses the extra options of another field (security fix).
+  **BC note:** pages rendered before the upgrade need to be reloaded to use their extra options.
+
 ## 2.36.2
 
 - Fix the autocomplete search query throwing an exception on PostgreSQL because of

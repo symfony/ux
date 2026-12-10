@@ -19,16 +19,24 @@ final class ChecksumCalculatorTest extends TestCase
     public function testCalculateChecksumForArray()
     {
         $this->assertSame(
-            'tZ34YQKgpttqybzPws0YJCOHV1QtMjQeuyy+rszdhXU=',
-            $this->createTestSubject()->calculateForArray(['test' => 'test']),
+            'ExYweT4L8VQqISWjwKmJZ6+i0LZQaza2BAJ0whbN8Ck=',
+            $this->createTestSubject()->calculateForArray(['test' => 'test'], '/autocomplete/foo'),
         );
     }
 
     public function testCalculateTheSameChecksumForTheSameArrayButInDifferentOrder()
     {
         $this->assertSame(
-            $this->createTestSubject()->calculateForArray(['test' => 'test', 'test2' => 'test2']),
-            $this->createTestSubject()->calculateForArray(['test2' => 'test2', 'test' => 'test']),
+            $this->createTestSubject()->calculateForArray(['test' => 'test', 'test2' => 'test2'], '/autocomplete/foo'),
+            $this->createTestSubject()->calculateForArray(['test2' => 'test2', 'test' => 'test'], '/autocomplete/foo'),
+        );
+    }
+
+    public function testCalculateAnotherChecksumForAnotherPath()
+    {
+        $this->assertNotSame(
+            $this->createTestSubject()->calculateForArray(['test' => 'test'], '/autocomplete/foo'),
+            $this->createTestSubject()->calculateForArray(['test' => 'test'], '/autocomplete/bar'),
         );
     }
 
