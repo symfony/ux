@@ -14,6 +14,7 @@ namespace Symfony\UX\Autocomplete\Form;
 use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\Autocomplete\AutocompleteResults;
@@ -42,9 +43,10 @@ final class WrappedChoiceTypeAutocompleter implements OptionsAwareAutocompleterI
     public function fetchResults(string $query, int $page): AutocompleteResults
     {
         $form = $this->getForm();
+        $view = $form->createView();
 
-        $choices = $this->getChoicesFromForm($form);
-        $choices = $this->orderPreferredChoicesFirst($form, $choices);
+        $choices = $this->getChoicesFromForm($form, $view);
+        $choices = $this->orderPreferredChoicesFirst($form, $view, $choices);
 
         if ($this->excludedValues) {
             $choices = array_values(array_filter($choices, fn (array $choice) => !\in_array($choice['value'], $this->excludedValues, true)));
@@ -75,19 +77,30 @@ final class WrappedChoiceTypeAutocompleter implements OptionsAwareAutocompleterI
     /**
      * @return list<array{text: string, value: mixed}>
      */
-    private function getChoicesFromForm(FormInterface $form): array
+    private function getChoicesFromForm(FormInterface $form, FormView $view): array
     {
         $choiceList = $form->getConfig()->getAttribute('choice_list');
         if (null === $choiceList) {
             return [];
         }
 
+        // the views hold the labels computed with the "choice_label" option
+        $labels = [];
+        foreach ([$view->vars['choices'] ?? [], $view->vars['preferred_choices'] ?? []] as $choiceViews) {
+            foreach ($choiceViews as $choiceView) {
+                foreach ($choiceView instanceof ChoiceGroupView ? $choiceView->choices : [$choiceView] as $choice) {
+                    $labels[$choice->value] ??= $choice->label;
+                }
+            }
+        }
+
         $originalKeys = $choiceList->getOriginalKeys();
         $choices = [];
         foreach ($choiceList->getValues() as $value) {
+            $label = $labels[$value] ?? $originalKeys[$value] ?? $value;
             $choices[] = [
                 'value' => $value,
-                'text' => (string) ($originalKeys[$value] ?? $value),
+                'text' => false === $label ? '' : (string) $label,
             ];
         }
 
@@ -104,7 +117,7 @@ final class WrappedChoiceTypeAutocompleter implements OptionsAwareAutocompleterI
      *
      * @return list<array{text: string, value: mixed}>
      */
-    private function orderPreferredChoicesFirst(FormInterface $form, array $choices): array
+    private function orderPreferredChoicesFirst(FormInterface $form, FormView $view, array $choices): array
     {
         if (!$form->getConfig()->getOption('preferred_choices')) {
             return $choices;
@@ -113,8 +126,8 @@ final class WrappedChoiceTypeAutocompleter implements OptionsAwareAutocompleterI
         $choicesByValue = array_column($choices, null, 'value');
         $preferredChoices = [];
 
-        foreach ($form->createView()->vars['preferred_choices'] ?? [] as $view) {
-            foreach ($view instanceof ChoiceGroupView ? $view->choices : [$view] as $choiceView) {
+        foreach ($view->vars['preferred_choices'] ?? [] as $preferredView) {
+            foreach ($preferredView instanceof ChoiceGroupView ? $preferredView->choices : [$preferredView] as $choiceView) {
                 if (isset($choicesByValue[$choiceView->value])) {
                     $preferredChoices[] = $choicesByValue[$choiceView->value];
                     unset($choicesByValue[$choiceView->value]);
