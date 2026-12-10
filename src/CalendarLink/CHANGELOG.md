@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Replace malformed UTF-8 before folding the lines of ICS files, to fix an endless loop (security fix).
+
 ## 3.5
 
 - Make `IcsBuilder` internal

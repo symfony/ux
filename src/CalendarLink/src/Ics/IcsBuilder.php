@@ -318,6 +318,9 @@ final class IcsBuilder
             return $line;
         }
 
+        // mb_strcut() can return empty chunks on malformed UTF-8, which would make the loop below endless
+        $line = mb_scrub($line, 'UTF-8');
+
         $result = mb_strcut($line, 0, 75, 'UTF-8');
         $offset = \strlen($result);
 
