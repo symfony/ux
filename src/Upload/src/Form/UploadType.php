@@ -79,6 +79,11 @@ final class UploadType extends AbstractType
         'ux_upload.help.max_files' => 'Up to %count% files',
     ];
 
+    /**
+     * @var \WeakMap<FormInterface, array<string, true>>
+     */
+    private \WeakMap $submittedUploads;
+
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly UploadTokenHandler $tokenHandler,
@@ -89,6 +94,7 @@ final class UploadType extends AbstractType
         private readonly UploadContextResolverInterface $contextResolver = new AnonymousUploadContextResolver(),
         private readonly bool $allowAnonymous = false,
     ) {
+        $this->submittedUploads = new \WeakMap();
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -99,9 +105,13 @@ final class UploadType extends AbstractType
         };
         $builder->addEventListener(FormEvents::PRE_SET_DATA, $updateFieldName);
         $builder->addEventListener(FormEvents::PRE_SUBMIT, $updateFieldName);
+        $root = null;
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use (&$root): void {
+            $root = $event->getForm()->getRoot();
+        });
         $builder->addModelTransformer(new CallbackTransformer(
             fn (mixed $value): ?string => $this->toSubmittedValue($value, $options['multiple']),
-            function (mixed $input) use ($options, &$fieldName): mixed {
+            function (mixed $input) use ($options, &$fieldName, &$root): mixed {
                 if ($input instanceof HttpUploadedFile || \is_array($input)) {
                     $files = $this->storeSubmittedFiles($input instanceof HttpUploadedFile ? [$input] : $input, $options, $fieldName);
 
@@ -133,6 +143,7 @@ final class UploadType extends AbstractType
                         if (\is_array($entry) && isset($entry['token']) && \is_string($entry['token'])) {
                             $file = $this->tokenHandler->resolve($entry['token'], $this->getUploadContext($fieldName));
                             if ($file) {
+                                $this->claimSubmittedUpload($file, $root);
                                 $this->validateSubmittedUpload($file, $options);
                                 $files[] = $file;
                             } else {
@@ -151,6 +162,7 @@ final class UploadType extends AbstractType
                     if (null === $file) {
                         throw new TransformationFailedException('The submitted upload token is invalid or expired.');
                     }
+                    $this->claimSubmittedUpload($file, $root);
                     $this->validateSubmittedUpload($file, $options);
 
                     return $file;
@@ -454,6 +466,23 @@ final class UploadType extends AbstractType
     private function refusal(string $reason, string $message, ?\Throwable $previous = null): TransformationFailedException
     {
         return new TransformationFailedException($reason, 0, $previous, $message);
+    }
+
+    /**
+     * Each resolved token gives its own UploadedFile, with its own local copy of the file.
+     */
+    private function claimSubmittedUpload(UploadedFile $upload, ?FormInterface $root): void
+    {
+        if (null === $root) {
+            return;
+        }
+
+        $claimed = $this->submittedUploads[$root] ?? [];
+        if (isset($claimed[$upload->getId()])) {
+            throw new TransformationFailedException('The same upload cannot be submitted twice.');
+        }
+        $claimed[$upload->getId()] = true;
+        $this->submittedUploads[$root] = $claimed;
     }
 
     /**
