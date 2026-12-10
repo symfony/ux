@@ -186,6 +186,34 @@ final class UploadTokenHandlerTest extends TestCase
         self::assertNull($handler->resolve($this->signPayload($signer, [...$valid, 'h' => 'checksum'])));
     }
 
+    public function testResolveRejectsATokenThatIsNotInTheFormItWasIssued(): void
+    {
+        $signer = new UriSigner('secret');
+        $handler = new UploadTokenHandler($signer, $this->createStub(StorageInterface::class));
+        $valid = $this->validPayload();
+        $token = $this->signPayload($signer, $valid);
+        $edited = http_build_query([...$valid, 'p' => '.tmp/completed/'.(time() + 3600).'-'.str_repeat('b', 32).'.txt']);
+
+        self::assertNotNull($handler->resolve($token));
+        self::assertTrue($signer->check('?'.$edited."&\0".substr($token, 1)));
+        self::assertNull($handler->resolve($edited."&\0".substr($token, 1)));
+        self::assertNull($handler->resolve($edited.'&'.$token));
+        self::assertNull($handler->resolve($token.'&'));
+        self::assertNull($handler->resolve(str_replace('k=u', 'k=%75', $token)));
+    }
+
+    public function testResolveRejectsPathsThatDoNotNameAFileBelowThePrefix(): void
+    {
+        $signer = new UriSigner('secret');
+        $handler = new UploadTokenHandler($signer, $this->createStub(StorageInterface::class));
+        $valid = $this->validPayload();
+
+        foreach (['.tmp/completed/', '.tmp/completed/.', '.tmp/completed//file.txt', '.tmp/completed/./file.txt', '.tmp/completed/..\\..\\file.txt', '.tmp/completed/a\\..\\..\\file.txt'] as $path) {
+            self::assertNull($handler->resolve($this->signPayload($signer, [...$valid, 'p' => $path])), $path);
+        }
+        self::assertNotNull($handler->resolve($this->signPayload($signer, [...$valid, 'p' => '.tmp/completed/nested/file.txt'])));
+    }
+
     public function testResolveRejectsMetadataThatCannotBuildAUploadedFile(): void
     {
         $signer = new UriSigner('secret');

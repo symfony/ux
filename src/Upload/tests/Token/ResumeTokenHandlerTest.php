@@ -51,4 +51,18 @@ final class ResumeTokenHandlerTest extends TestCase
         self::assertNull($handler->resolve($sign(['k' => 'p'] + $payload), $context));
         self::assertNull($handler->resolve($sign($payload), $context));
     }
+
+    public function testResolveRejectsATokenThatIsNotInTheFormItWasIssued(): void
+    {
+        $signer = new UriSigner('secret');
+        $handler = new ResumeTokenHandler($signer);
+        $context = new UploadContext('owner-a', 'tenant-a', 'field-a');
+        $token = $handler->generate('upload-1', $context);
+        $edited = http_build_query(['k' => 'r', 'i' => 'upload-2', 'o' => 'owner-a', 't' => 'tenant-a', 'f' => 'field-a', 'e' => time() + 3600]);
+
+        self::assertTrue($signer->check('?'.$edited."&\0".substr($token, 1)));
+        self::assertNull($handler->resolve($edited."&\0".substr($token, 1), $context));
+        self::assertNull($handler->resolve($edited.'&'.$token, $context));
+        self::assertNull($handler->resolve($token.'&', $context));
+    }
 }
