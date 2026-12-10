@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Bound the offsets of the cropped area to the size of the image (security fix).
+
 ## 3.5.0
 
 - Add support for Symfony 8.2's standalone `AssetMapperBundle`

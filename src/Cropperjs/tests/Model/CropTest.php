@@ -160,6 +160,50 @@ class CropTest extends TestCase
     }
 
     #[DataProvider('provideDrivers')]
+    public function testGetCroppedImageFarOutsideOfTheImage(string $driver): void
+    {
+        $crop = $this->createCrop($driver, [
+            'x' => 20000,
+            'y' => 20000,
+            'width' => 50,
+            'height' => 40,
+        ]);
+
+        $start = microtime(true);
+        $image = imagecreatefromstring($crop->getCroppedImage('png'));
+
+        $this->assertLessThan(1, microtime(true) - $start);
+        $this->assertSame(50, imagesx($image));
+        $this->assertSame(40, imagesy($image));
+    }
+
+    #[DataProvider('provideDrivers')]
+    public function testGetCroppedImagePartlyOutsideOfTheImage(string $driver): void
+    {
+        $source = $this->createTwoColorImage();
+
+        try {
+            // The 50x40 region at x=-25 covers 25 columns of the red (left) half
+            $result = $this->createCrop($driver, [
+                'x' => -25,
+                'y' => 10,
+                'width' => 50,
+                'height' => 40,
+            ], $source)->getCroppedImage('png');
+        } finally {
+            unlink($source);
+        }
+
+        $image = imagecreatefromstring($result);
+        $this->assertSame(50, imagesx($image));
+        $this->assertSame(40, imagesy($image));
+
+        $color = imagecolorat($image, 40, 20);
+        $this->assertGreaterThan(200, ($color >> 16) & 0xFF, 'Red channel should be high (region overlaps the red half)');
+        $this->assertLessThan(80, $color & 0xFF, 'Blue channel should be low (region overlaps the red half)');
+    }
+
+    #[DataProvider('provideDrivers')]
     public function testGetCroppedImageRespectsMaxSize(string $driver): void
     {
         $crop = $this->createCrop($driver);
