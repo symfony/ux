@@ -243,6 +243,27 @@ final class LiveComponentSubscriberTest extends KernelTestCase
         ;
     }
 
+    public function testCannotReachComponentWithTheDefaultActionInItsUrl()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+        $alternateRouteProps = $this->dehydrateComponent($this->mountComponent('alternate_route'))->getProps();
+
+        $this->browser()
+            ->post('/_components/component2', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertSuccessful()
+            ->post('/_components/component2/get', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/_components/component2%2Fget', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/_components/component2/%67et', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/alt/alternate_route', ['body' => ['data' => json_encode(['props' => $alternateRouteProps])]])
+            ->assertSuccessful()
+            ->post('/alt/alternate_route/get', ['body' => ['data' => json_encode(['props' => $alternateRouteProps])]])
+            ->assertStatus(404)
+        ;
+    }
+
     public function testPreReRenderHookOnlyExecutedDuringAjax()
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('component2'));
