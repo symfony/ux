@@ -298,6 +298,7 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
 
         if (!$event->isMainRequest()) {
             // sub-request, so skip rendering
+            $request->attributes->set('_live_render_deferred', true);
             $event->setResponse(new Response());
 
             return;

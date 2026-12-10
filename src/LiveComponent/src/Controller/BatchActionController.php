@@ -56,7 +56,8 @@ final class BatchActionController
 
             $response = $this->kernel->handle($subRequest, HttpKernelInterface::SUB_REQUEST, false);
 
-            if ($response->isRedirection()) {
+            // the action returned a response, or a listener answered instead of it, like a denied access
+            if (!$subRequest->attributes->get('_live_render_deferred')) {
                 return $response;
             }
         }
