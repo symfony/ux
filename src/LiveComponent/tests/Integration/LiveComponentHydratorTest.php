@@ -2392,7 +2392,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrateComponent($component, 'component1', ['@checksum' => 'invalid']);
     }
 
-    public function testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges()
+    public function testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges(): void
     {
         $product1 = persist(ProductFixtureEntity::class, ['name' => 'product1', 'price' => 100]);
         $product2 = persist(ProductFixtureEntity::class, ['name' => 'product2', 'price' => 200]);
@@ -2591,7 +2591,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
-    public function testPropsFromParentIssuedForAnotherChildAreRejected()
+    public function testPropsFromParentIssuedForAnotherChildAreRejected(): void
     {
         $componentClass = new class {
             #[LiveProp(updateFromParent: true)]
@@ -2644,7 +2644,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertTrue($component->postHydrateCalled);
     }
 
-    public function testModifierSeesTheValueOfItsOwnProp()
+    public function testModifierSeesTheValueOfItsOwnProp(): void
     {
         $componentClass = new class {
             #[LiveProp(writable: true, modifier: 'lockWhenPublished')]
@@ -2703,6 +2703,38 @@ final class LiveComponentHydratorTest extends KernelTestCase
 
         $this->assertSame('value1', $component->prop1);
         $this->assertSame('value2', $component->prop2);
+    }
+
+    public function testPropsAreHydratedInTheFormTheyAreSigned(): void
+    {
+        $componentClass = new class {
+            #[LiveProp]
+            public array $seats = [3, 7];
+
+            #[LiveProp]
+            public array $priorities = [2 => 'low', 0 => 'high', 1 => 'medium'];
+
+            #[LiveProp]
+            public array $steps = ['review' => 1, 'approve' => 2];
+        };
+
+        $liveMetadata = $this->createLiveMetadata($componentClass);
+        $props = json_decode(json_encode($this->hydrator()->dehydrate(new $componentClass(), $this->createComponentAttributes(), $liveMetadata)->getProps()), true);
+
+        $component = new $componentClass();
+        $this->hydrator()->hydrate($component, $props, [], $liveMetadata);
+        $this->assertSame([3, 7], $component->seats);
+        $this->assertSame(['high', 'medium', 'low'], $component->priorities);
+        $this->assertSame(['review' => 1, 'approve' => 2], $component->steps);
+
+        $component = new $componentClass();
+        $this->hydrator()->hydrate($component, ['seats' => [3, 7.0], 'priorities' => [1 => 'medium', 0 => 'high', 2 => 'low']] + $props, [], $liveMetadata);
+        $this->assertSame([3, 7], $component->seats);
+        $this->assertSame(['high', 'medium', 'low'], $component->priorities);
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('Invalid checksum sent when updating the live component.');
+        $this->hydrator()->hydrate(new $componentClass(), ['steps' => ['approve' => 2, 'review' => 1]] + $props, [], $liveMetadata);
     }
 
     public function testCanDehydrateAndHydrateComponentsWithAttributes(): void

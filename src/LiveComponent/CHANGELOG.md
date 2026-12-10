@@ -4,6 +4,8 @@
 
 - Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
 - Display a response that is not an HTML page of the same origin as text in the error modal, instead of parsing it as HTML (security fix).
+- Hydrate props in the form their checksum is computed on: integral numbers as integers, and array keys in the order JavaScript gives them.
+  **BC note:** pages rendered before the upgrade need to be reloaded.
 - Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
 - Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
 - Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
