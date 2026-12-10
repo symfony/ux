@@ -439,6 +439,44 @@ class ComponentWithFormTest extends KernelTestCase
         ;
     }
 
+    public function testFormValuesAreLimitedByMaxInputVars()
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('form_with_live_collection_type'))->getProps();
+        $maxInputVars = (int) \ini_get('max_input_vars');
+
+        // "title" and "content" are the two other values of the form
+        foreach ([$maxInputVars - 2 => 200, $maxInputVars - 1 => 400] as $comments => $status) {
+            $this->browser()
+                ->post('/_components/form_with_live_collection_type', [
+                    'body' => ['data' => json_encode([
+                        'props' => $dehydratedProps,
+                        'updated' => ['blog_post_form' => [
+                            'title' => 'Title',
+                            'content' => 'Content',
+                            'comments' => array_fill(0, $comments, ['content' => 'Comment']),
+                        ]],
+                    ])],
+                ])
+                ->assertStatus($status)
+            ;
+        }
+    }
+
+    public function testEmptyCollectionEntriesCountAsFormValues()
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('form_with_live_collection_type'))->getProps();
+
+        $this->browser()
+            ->post('/_components/form_with_live_collection_type', [
+                'body' => ['data' => json_encode([
+                    'props' => $dehydratedProps,
+                    'updated' => ['blog_post_form.comments' => array_fill(0, (int) \ini_get('max_input_vars'), [])],
+                ])],
+            ])
+            ->assertStatus(400)
+        ;
+    }
+
     public function testDataModelAttributeAutomaticallyAdded()
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('form_with_collection_type'))->getProps();
