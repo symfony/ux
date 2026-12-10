@@ -48,6 +48,22 @@ class ChoiceFieldAutocompleterTest extends KernelTestCase
         ;
     }
 
+    public function testItUsesTheChoiceLabels(): void
+    {
+        $this->browser()
+            ->throwExceptions()
+            ->get('/test/autocomplete/color_with_choice_label_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['Red', 'Green'])
+            ->get('/test/autocomplete/color_with_choice_label_autocomplete_type?query=gre')
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].value', ['green'])
+            ->get('/test/autocomplete/color_with_choice_label_autocomplete_type?query=ff0000')
+            ->assertSuccessful()
+            ->assertJsonMatches('length(results)', 0)
+        ;
+    }
+
     public function testItPaginatesResults(): void
     {
         $this->browser()
