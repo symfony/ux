@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Remove `data-*` attributes from the SVG of icons, but keep the ones passed to `ux_icon()` or set with `icon_attributes` (security fix).
+  **BC note:** set the `data-*` attributes that your icon files contain, like the `data-slot` of Heroicons, with `icon_attributes`.
+
 ## 2.36.1
 
 - Sanitize rendered SVG icons (Iconify bodies and local files) to prevent XSS.
