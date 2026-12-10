@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Keep only the SVG elements that icons need, and remove other elements like `<noscript>`, `<frame>` or `<base>` (security fix).
+
 ## 3.9.0
 
 - Move `symfony/framework-bundle`, `symfony/twig-bundle`, `symfony/dependency-injection` and `symfony/config` to `require-dev`, as they are only needed by `UXIconsBundle`.

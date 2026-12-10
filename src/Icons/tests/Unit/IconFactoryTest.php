@@ -175,6 +175,17 @@ final class IconFactoryTest extends TestCase
         yield 'nested html breakout tag' => ['<g><IMG src="x"/></g>', '<g></g>'];
         yield 'meta refresh' => ['<meta http-equiv="refresh" content="0;url=https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
         yield 'font' => ['<font color="red">x</font><path d="ok"/>', '<path d="ok"></path>'];
+        // other elements than those of SVG could become HTML elements, like when a live component is re-rendered
+        yield 'frame' => ['<frame src="javascript:alert(1)"><g id="a"/></frame><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'uppercase FRAME' => ['<g><FRAME src="javascript:alert(1)"/></g>', '<g></g>'];
+        yield 'base' => ['<base href="https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'form' => ['<form action="https://example.com/"><path d="x"/></form><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'custom element' => ['<turbo-frame id="a" src="https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'noscript' => ['<noscript></noscript><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'textarea' => ['<textarea></textarea><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'local name with a prefix' => ['<g xmlns:s="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml"><s:h:iframe src="javascript:alert(1)"/></g>', '<g xmlns:s="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml"></g>'];
+        // saveHtml() writes elements without their prefix, so they take the default namespace where icons are parsed as XML
+        yield 'xhtml default namespace' => ['<g xmlns:s="http://www.w3.org/2000/svg"><s:g xmlns="http://www.w3.org/1999/xhtml"><s:a href="https://example.com/"><s:path d="ok"/></s:a></s:g></g>', '<g xmlns:s="http://www.w3.org/2000/svg"><g><a href="https://example.com/"><path d="ok"></path></a></g></g>'];
         yield 'element in title' => ['<title>Home<base href="https://example.com/"/></title><path d="ok"/>', '<title>Home</title><path d="ok"></path>'];
         yield 'element in desc' => ['<desc>Home<style>x</style></desc>', '<desc>Home</desc>'];
         // browsers end a comment at "<!-->" or "<!--->", so comments are dropped
@@ -210,6 +221,11 @@ final class IconFactoryTest extends TestCase
         // <style> kept verbatim for theming (light/dark mode), including CDATA-wrapped CSS.
         yield 'style dark-mode' => ['<style>@media (prefers-color-scheme: dark){.i{fill:#fff}}</style>'];
         yield 'style cdata css' => ['<style><![CDATA[.a > b{fill:red}]]></style>'];
+        yield 'filter' => ['<filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter>'];
+        yield 'mask' => ['<mask id="m"><rect width="1" height="1" fill="#fff"/></mask>'];
+        yield 'text' => ['<text x="0" y="10">A<tspan>B</tspan></text>'];
+        yield 'symbol' => ['<defs><symbol id="s"><path d="M0 0"/></symbol></defs><use href="#s"/>'];
+        yield 'animateTransform' => ['<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s"/>'];
     }
 
     public static function provideInvalidBodies(): iterable

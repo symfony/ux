@@ -25,11 +25,20 @@ namespace Symfony\UX\Icons;
 final class IconFactory
 {
     public const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-    private const FORBIDDEN_ELEMENTS = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'handler'];
+    // The elements of SVG that icons can need. Any other element is removed: <script> or <foreignObject>,
+    // start tags after which browsers parse HTML instead of SVG, like <p> or <font>, and elements that
+    // could become HTML elements, like <frame> or <noscript> when a live component is re-rendered.
+    private const ALLOWED_ELEMENTS = [
+        'a', 'animate', 'animatemotion', 'animatetransform', 'circle', 'clippath', 'defs', 'desc', 'ellipse',
+        'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix', 'fediffuselighting',
+        'fedisplacementmap', 'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr',
+        'fegaussianblur', 'feimage', 'femerge', 'femergenode', 'femorphology', 'feoffset', 'fepointlight',
+        'fespecularlighting', 'fespotlight', 'fetile', 'feturbulence', 'filter', 'g', 'image', 'line',
+        'lineargradient', 'marker', 'mask', 'metadata', 'mpath', 'path', 'pattern', 'polygon', 'polyline',
+        'radialgradient', 'rect', 'set', 'stop', 'style', 'svg', 'switch', 'symbol', 'text', 'textpath', 'title',
+        'tspan', 'use', 'view',
+    ];
     private const ANIMATION_ELEMENTS = ['animate', 'set', 'animatetransform', 'animatemotion'];
-    // Browsers parse what follows these start tags as HTML instead of SVG, so an icon could
-    // contain markup that only becomes live there; the list comes from the HTML specification
-    private const BREAKOUT_ELEMENTS = ['b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'embed', 'font', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'hr', 'i', 'img', 'li', 'listing', 'menu', 'meta', 'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var'];
 
     public function fromFile(string $filename): Icon
     {
@@ -134,8 +143,7 @@ final class IconFactory
             // saveHtml() serializes an XHTML <style>, <xmp>, <noembed>... as raw text, turning
             // "&lt;img onerror=...&gt;" into live markup, while the browser parses it as SVG.
             if (!\in_array($child->namespaceURI, [self::SVG_NAMESPACE, null], true)
-                || \in_array($name, self::FORBIDDEN_ELEMENTS, true)
-                || \in_array($name, self::BREAKOUT_ELEMENTS, true)
+                || !\in_array($name, self::ALLOWED_ELEMENTS, true)
                 || (\in_array($name, self::ANIMATION_ELEMENTS, true) && $this->animatesDangerousAttribute($child))
             ) {
                 $element->removeChild($child);
@@ -270,6 +278,12 @@ final class IconFactory
 
         // saveHtml() writes "<" raw in attribute values, which could end a <noscript> around the icon
         if (str_contains($value, '<')) {
+            return true;
+        }
+
+        // saveHtml() writes elements without their prefix, so where icons are parsed as XML, like in the
+        // Google Maps bridge of ux-map, they take the default namespace in scope, which must remain SVG
+        if ('xmlns' === $name && self::SVG_NAMESPACE !== $value) {
             return true;
         }
 
