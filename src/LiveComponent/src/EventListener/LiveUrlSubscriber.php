@@ -64,6 +64,8 @@ class LiveUrlSubscriber implements EventSubscriberInterface, ServiceSubscriberIn
         [$pathProps, $queryProps] = $this->extractUrlLiveProps($mounted);
 
         $event->getResponse()->headers->set(self::URL_HEADER, $this->generateNewLiveUrl($previousLiveUrl, $pathProps, $queryProps));
+        // the header is built from the URL of the page, so a shared cache must not serve it to other pages
+        $event->getResponse()->setVary(self::URL_HEADER, false);
     }
 
     public static function getSubscribedEvents(): array
