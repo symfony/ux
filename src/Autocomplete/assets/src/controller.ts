@@ -167,11 +167,11 @@ export default class extends Controller {
         }
 
         const render: Partial<TomTemplates> = {
-            no_results: () => {
-                return `<div class="no-results">${this.noResultsFoundTextValue}</div>`;
+            no_results: (_data: TomOption, escapeData: typeof escape_html): string => {
+                return `<div class="no-results">${escapeData(this.noResultsFoundTextValue)}</div>`;
             },
             option_create: (data: TomOption, escapeData: typeof escape_html): string => {
-                return `<div class="create">${this.createOptionTextValue.replace('%placeholder%', `<strong>${escapeData(data.input)}</strong>`)}</div>`;
+                return `<div class="create">${escapeData(this.createOptionTextValue).replace('%placeholder%', `<strong>${escapeData(data.input)}</strong>`)}</div>`;
             },
         };
 
@@ -347,17 +347,17 @@ export default class extends Controller {
                     `<div>${this.optionsAsHtmlValue ? item[labelField] : escape(item[labelField])}</div>`,
                 item: (item: any, escape: typeof escape_html) =>
                     `<div>${this.optionsAsHtmlValue ? item[labelField] : escape(item[labelField])}</div>`,
-                loading_more: (): string => {
-                    return `<div class="loading-more-results">${this.loadingMoreTextValue}</div>`;
+                loading_more: (_data: TomOption, escapeData: typeof escape_html): string => {
+                    return `<div class="loading-more-results">${escapeData(this.loadingMoreTextValue)}</div>`;
                 },
-                no_more_results: (): string => {
-                    return `<div class="no-more-results">${this.noMoreResultsTextValue}</div>`;
+                no_more_results: (_data: TomOption, escapeData: typeof escape_html): string => {
+                    return `<div class="no-more-results">${escapeData(this.noMoreResultsTextValue)}</div>`;
                 },
-                no_results: (): string => {
-                    return `<div class="no-results">${this.noResultsFoundTextValue}</div>`;
+                no_results: (_data: TomOption, escapeData: typeof escape_html): string => {
+                    return `<div class="no-results">${escapeData(this.noResultsFoundTextValue)}</div>`;
                 },
                 option_create: (data: TomOption, escapeData: typeof escape_html): string => {
-                    return `<div class="create">${this.createOptionTextValue.replace('%placeholder%', `<strong>${escapeData(data.input)}</strong>`)}</div>`;
+                    return `<div class="create">${escapeData(this.createOptionTextValue).replace('%placeholder%', `<strong>${escapeData(data.input)}</strong>`)}</div>`;
                 },
             },
             onFocus: () => {

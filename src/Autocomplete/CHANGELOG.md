@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.0
+
+- Escape the `loading_more_text`, `no_results_found_text`, `no_more_results_text` and `create_option_text` messages, like the other texts of the dropdown.
+  **BC note:** HTML in these messages is now displayed as text.
+
 ## 3.7.0
 
 - Support the `preferred_choices` option in Ajax-powered fields: the preferred choices are listed first
