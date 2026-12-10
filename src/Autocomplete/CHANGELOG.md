@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.0
+
+- Restrict the results of an Ajax-powered entity field to its `choices` when this option is set.
+  **BC note:** the endpoint of a field that sets `choice_filter` now throws a `LogicException`, since it cannot apply this option. Use `query_builder` or `filter_query` instead.
+
 ## 3.7.0
 
 - Support the `preferred_choices` option in Ajax-powered fields: the preferred choices are listed first

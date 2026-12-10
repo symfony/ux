@@ -64,6 +64,33 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
+    public function testItOnlyReturnsTheChoicesOfTheField(): void
+    {
+        CategoryFactory::createOne(['name' => 'public category', 'code' => 'public']);
+        CategoryFactory::createOne(['name' => 'private category', 'code' => 'private']);
+
+        $this->browser()
+            ->throwExceptions()
+            ->get('/test/autocomplete/category_with_choices_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['public category'])
+            ->get('/test/autocomplete/category_with_choices_autocomplete_type?query=private')
+            ->assertSuccessful()
+            ->assertJsonMatches('length(results)', 0)
+        ;
+    }
+
+    public function testItRefusesToServeAFieldWithAChoiceFilter(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('The "choice_filter" option of the "Symfony\UX\Autocomplete\Tests\Fixtures\Form\CategoryWithChoiceFilterAutocompleteType" field cannot be applied by the autocomplete endpoint');
+
+        $this->browser()
+            ->throwExceptions()
+            ->get('/test/autocomplete/category_with_choice_filter_autocomplete_type')
+        ;
+    }
+
     public function testItListsPreferredChoicesFirst(): void
     {
         CategoryFactory::createOne(['name' => 'foo alpha', 'code' => 'alpha']);
