@@ -12,6 +12,7 @@
 namespace Symfony\UX\LiveComponent\Tests\Fixtures\Component;
 
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -37,6 +38,12 @@ final class WithActions
     public function redirect(UrlGeneratorInterface $router): RedirectResponse
     {
         return new RedirectResponse($router->generate('homepage'));
+    }
+
+    #[LiveAction]
+    public function deny(): Response
+    {
+        return new Response('Denied.', 403);
     }
 
     #[LiveAction]
