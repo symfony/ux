@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Replace the references to entities declared in the DTD of an icon file with their value in attributes, and remove them from text (security fix).
+
 ## 2.36.1
 
 - Sanitize rendered SVG icons (Iconify bodies and local files) to prevent XSS.
