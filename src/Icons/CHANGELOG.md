@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Remove `data-*` attributes from the SVG of icons, but keep the ones passed to `ux_icon()` or set with `icon_attributes` (security fix).
+  **BC note:** set the `data-*` attributes that your icon files contain, like the `data-slot` of Heroicons, with `icon_attributes`.
+
 ## 3.9.0
 
 - Move `symfony/framework-bundle`, `symfony/twig-bundle`, `symfony/dependency-injection` and `symfony/config` to `require-dev`, as they are only needed by `UXIconsBundle`.
