@@ -12,6 +12,7 @@
 namespace Symfony\UX\Toolkit\Tests\Command;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Toolkit\Tests\TestHelperTrait;
 use Zenstruck\Console\Test\InteractsWithConsole;
 
@@ -92,5 +93,33 @@ class DebugKitCommandTest extends KernelTestCase
                 '|              | another-importmap-package                                                        |',
                 '+--------------+----------------------------------------------------------------------------------+',
             ]));
+    }
+
+    public function testShouldPrintTheStringsOfAKitLiterally(): void
+    {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            $this->markTestSkipped('Windows does not allow "<" and ">" in file names.');
+        }
+
+        $this->bootKernel();
+        $filesystem = new Filesystem();
+        $kitPath = $filesystem->tempnam(sys_get_temp_dir(), 'ux_toolkit_test_');
+        $filesystem->remove($kitPath);
+
+        try {
+            $filesystem->dumpFile($kitPath.'/manifest.json', json_encode(['name' => 'kit', 'description' => 'Kit', 'license' => '<comment>MIT</comment>', 'homepage' => 'https://ux.symfony.com/'], \JSON_THROW_ON_ERROR));
+            $filesystem->dumpFile($kitPath.'/<info>notice/manifest.json', json_encode(['type' => 'component', 'name' => 'Notice', 'copy-files' => ['ui/' => 'templates/components/']], \JSON_THROW_ON_ERROR));
+            $filesystem->dumpFile($kitPath.'/<info>notice/ui/<comment>Notice.html.twig', "<div>Notice</div>\n");
+
+            $this->consoleCommand(\sprintf('ux:toolkit:debug-kit %s', $kitPath))
+                ->execute()
+                ->assertSuccessful()
+                ->assertOutputContains('License    <comment>MIT</comment>')
+                ->assertOutputContains('Recipe: "<info>notice"')
+                ->assertOutputContains('ui/<comment>Notice.html.twig')
+            ;
+        } finally {
+            $filesystem->remove($kitPath);
+        }
     }
 }

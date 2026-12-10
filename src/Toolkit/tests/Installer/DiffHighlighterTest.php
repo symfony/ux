@@ -157,4 +157,33 @@ final class DiffHighlighterTest extends TestCase
             '<fg=green>+\<info\></><fg=green;options=reverse>bar</><fg=green>\</info\></>',
         ], $lines);
     }
+
+    public function testShouldShowTheControlCharactersOfTheContent(): void
+    {
+        $diff = "@@ -1 +1,3 @@\n \tfoo\r\n+bar\e[2K\e[1A\r\n+baz\rqux \u{202E}txt.php\n+\0\u{9B}\n";
+
+        $lines = new DiffHighlighter()->highlight($diff);
+
+        $this->assertSame([
+            '<fg=cyan>@@ -1 +1,3 @@</>',
+            " \tfoo\r",
+            '<fg=green>+bar\x1B[2K\x1B[1A'."\r</>",
+            '<fg=green>+baz\x0Dqux \u{202E}txt.php</>',
+            '<fg=green>+\x00\x9B</>',
+        ], $lines);
+    }
+
+    public function testShouldSayWhenBinaryFilesDiffer(): void
+    {
+        $diff = <<<'DIFF'
+            diff --git a/tmp/local.html.twig b/tmp/ux_toolkit_123
+            index 1111111..2222222 100644
+            Binary files a/tmp/local.html.twig and b/tmp/ux_toolkit_123 differ
+
+            DIFF;
+
+        $lines = new DiffHighlighter()->highlight($diff);
+
+        $this->assertSame(['<fg=yellow>Binary files differ</>'], $lines);
+    }
 }

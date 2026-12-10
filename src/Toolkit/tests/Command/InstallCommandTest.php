@@ -339,6 +339,44 @@ class InstallCommandTest extends KernelTestCase
         ;
     }
 
+    public function testShouldPrintTheNamesOfTheRecipesLiterally(): void
+    {
+        $kit = $this->createKit('notice', '<comment>Notice</comment>', ['ui/' => 'templates/components/'], ['ui/Notice.html.twig' => "<div>Notice</div>\n"]);
+
+        $tester = new CommandTester($this->createInstallCommand($kit));
+        $tester->setInputs(['notice']);
+        $tester->execute(['--kit' => 'kit', '--destination' => $this->tmpDir.'/project']);
+
+        $tester->assertCommandIsSuccessful();
+        $this->assertStringContainsString('[notice] <comment>Notice</comment>', $tester->getDisplay());
+        $this->assertFileExists($this->tmpDir.'/project/templates/components/Notice.html.twig');
+    }
+
+    public function testShouldPrintThePathsOfAKitLiterally(): void
+    {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            $this->markTestSkipped('Windows does not allow "<" and ">" in file names.');
+        }
+
+        $kit = $this->createKit('<info>notice', 'Notice', ['ui/' => 'templates/<comment>ui/'], ['ui/Notice.html.twig' => "<div>Notice</div>\n"]);
+        $installedFile = $this->tmpDir.'/project/templates/<comment>ui/Notice.html.twig';
+        $input = ['recipe' => '<info>notice', '--kit' => 'kit', '--destination' => $this->tmpDir.'/project'];
+
+        $tester = new CommandTester($this->createInstallCommand($kit));
+        $tester->execute($input, ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+        $this->assertStringContainsString('Installing recipe "<info>notice" from the kit kit...', $tester->getDisplay());
+        $this->assertStringContainsString(' * '.$installedFile, $tester->getDisplay());
+
+        $this->filesystem->dumpFile($installedFile, "<div>Local</div>\n");
+        $tester->setInputs(['no']);
+        $tester->execute($input);
+
+        $tester->assertCommandIsSuccessful();
+        $this->assertStringContainsString(\sprintf('File "%s" already exists. Do you want to overwrite it?', $installedFile), preg_replace('/\s*\n\s*/', ' ', $tester->getDisplay()));
+    }
+
     private function createInstallCommand(Kit $kit, InstallationDirectories $directories = new InstallationDirectories()): InstallCommand
     {
         $registry = new class($kit) implements RegistryInterface {
@@ -365,5 +403,21 @@ class InstallCommandTest extends KernelTestCase
         $command->setName('ux:install');
 
         return $command;
+    }
+
+    /**
+     * @param array<string, string> $copyFiles
+     * @param array<string, string> $files     path in the recipe => contents
+     */
+    private function createKit(string $recipeDirectory, string $recipeName, array $copyFiles, array $files): Kit
+    {
+        $kitPath = $this->tmpDir.'/kit';
+        $this->filesystem->dumpFile($kitPath.'/manifest.json', json_encode(['name' => 'kit', 'description' => 'Kit', 'license' => 'MIT', 'homepage' => 'https://ux.symfony.com/'], \JSON_THROW_ON_ERROR));
+        $this->filesystem->dumpFile($kitPath.'/'.$recipeDirectory.'/manifest.json', json_encode(['type' => 'component', 'name' => $recipeName, 'copy-files' => $copyFiles], \JSON_THROW_ON_ERROR));
+        foreach ($files as $path => $contents) {
+            $this->filesystem->dumpFile($kitPath.'/'.$recipeDirectory.'/'.$path, $contents);
+        }
+
+        return self::getContainer()->get('ux_toolkit.kit.kit_factory')->createKitFromAbsolutePath($kitPath);
     }
 }

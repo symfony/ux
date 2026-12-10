@@ -28,6 +28,9 @@ final class File implements \Stringable
         public readonly string $sourceRelativePathName,
         public readonly string $destinationRelativePathName,
     ) {
+        Assert::pathHasNoControlCharacters($this->sourceRelativePathName);
+        Assert::pathHasNoControlCharacters($this->destinationRelativePathName);
+
         if (!Path::isRelative($this->sourceRelativePathName)) {
             throw new \InvalidArgumentException(\sprintf('The source path "%s" must be relative.', $this->sourceRelativePathName));
         }

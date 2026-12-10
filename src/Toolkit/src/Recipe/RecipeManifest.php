@@ -35,6 +35,7 @@ final class RecipeManifest
         public readonly array $dependencies = [],
         public readonly ?string $versionAdded = null,
     ) {
+        Assert::recipeName($this->name);
         Assert::copyFiles($this->copyFiles);
     }
 

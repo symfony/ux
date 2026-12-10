@@ -13,6 +13,7 @@ namespace Symfony\UX\Toolkit\Recipe;
 
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\UX\Toolkit\Assert;
 use Symfony\UX\Toolkit\File;
 use Symfony\UX\Toolkit\Markdown\CodeOptions;
 
@@ -38,6 +39,8 @@ final class Recipe
         public readonly RecipeManifest $manifest,
         public readonly ?string $doc = null,
     ) {
+        Assert::recipeName($this->name);
+
         if (!Path::isAbsolute($this->absolutePath)) {
             throw new \InvalidArgumentException(\sprintf('Kit path "%s" is not absolute.', $this->absolutePath));
         }

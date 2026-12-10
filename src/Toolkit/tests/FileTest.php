@@ -65,4 +65,20 @@ final class FileTest extends TestCase
         $this->assertSame('dest-templates/components/Table/Body.html.twig', $file->destinationRelativePathName);
         $this->assertSame('src-templates/components/Table/Body.html.twig', (string) $file);
     }
+
+    public function testShouldFailIfSourcePathContainsAControlCharacter(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path "templates/\x1B[2J/Button.html.twig" must not contain control characters.');
+
+        new File("templates/\e[2J/Button.html.twig", 'templates/components/Button.html.twig');
+    }
+
+    public function testShouldFailIfDestinationPathContainsAControlCharacter(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path "templates/\u{202E}gnp.twig" must not contain control characters.');
+
+        new File('templates/components/Button.html.twig', "templates/\u{202E}gnp.twig");
+    }
 }

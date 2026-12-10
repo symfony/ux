@@ -17,6 +17,7 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
  * Turns the output of "git diff" into console lines, highlighting the changed part of each modified line.
  *
  * The header is dropped, since it only repeats the file paths.
+ * The control characters of the files are shown as escape sequences (ex: "\x1B"), except tabs and line endings.
  * A block of removed lines followed by as many added lines is compared line by line: what is left once the common start and end are removed is the changed part.
  *
  * @internal
@@ -25,6 +26,8 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
  */
 final class DiffHighlighter
 {
+    private const CONTROL_CHARACTERS = '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]|\r(?!$)|\xC2[\x80-\x9F]|\xD8\x9C|\xE2\x80[\x8E\x8F\xAA-\xAE]|\xE2\x81[\xA6-\xA9]/';
+
     /**
      * @return list<string>
      */
@@ -38,8 +41,18 @@ final class DiffHighlighter
         foreach (explode("\n", rtrim($diff, "\n")) as $line) {
             $inHunks = $inHunks || str_starts_with($line, '@@ ');
             if (!$inHunks) {
+                if (str_starts_with($line, 'Binary files ')) {
+                    $lines[] = '<fg=yellow>Binary files differ</>';
+                }
+
                 continue;
             }
+
+            $line = preg_replace_callback(self::CONTROL_CHARACTERS, static function (array $matches): string {
+                $codePoint = mb_ord($matches[0], 'UTF-8');
+
+                return \sprintf($codePoint < 0x100 ? '\x%02X' : '\u{%04X}', $codePoint);
+            }, $line);
 
             if (str_starts_with($line, '-')) {
                 $removedLines[] = substr($line, 1);

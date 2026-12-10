@@ -80,6 +80,7 @@
 - Add version constraints to the `importmap` dependencies of a kit or a recipe, e.g. `flowbite@^4`
 - Fix the utilities of a prebuilt stylesheet, like `flowbite/dist/flowbite.min.css`, overriding the ones of the kit in its preview
 - Add the `ux_toolkit.preview.importmap_aliases` option, to preview a kit with another version of a package than the application requires, like Flowbite 4 next to Flowbite 5
+- Refuse control characters in the paths and recipe names of a kit, and print them literally in `ux:install` and `ux:toolkit:debug-kit`
 
 ## 3.8.1
 

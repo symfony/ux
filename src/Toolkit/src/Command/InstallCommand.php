@@ -120,10 +120,10 @@ class InstallCommand extends Command
             }
             // If more than one kit is available, we ask the user which one to use
             if (($availableKitsCount = \count($availableKits)) > 1) {
-                $kitName = $io->choice(null === $recipeName ? 'Which Kit do you want to use?' : \sprintf('The recipe "%s" exists in multiple Kits. Which one do you want to use?', $recipeName), array_map(static fn (Kit $kit) => $kit->manifest->name, $availableKits));
+                $kitName = $io->choice(null === $recipeName ? 'Which Kit do you want to use?' : \sprintf('The recipe "%s" exists in multiple Kits. Which one do you want to use?', OutputFormatter::escape($recipeName)), array_map(static fn (Kit $kit) => OutputFormatter::escape($kit->manifest->name), $availableKits));
 
                 foreach ($availableKits as $availableKit) {
-                    if ($availableKit->manifest->name === $kitName) {
+                    if (OutputFormatter::escape($availableKit->manifest->name) === $kitName) {
                         $kit = $availableKit;
                         break;
                     }
@@ -162,8 +162,11 @@ class InstallCommand extends Command
 
         if (null === $recipeName) {
             // Ask for the recipe name if not provided
-            $recipeName = $io->choice('Which recipe do you want to install?', array_map(static fn (Recipe $recipe) => $recipe->manifest->name, $kit->getRecipes()));
-            $recipe = $kit->getRecipe(name: $recipeName);
+            $recipes = [];
+            foreach ($kit->getRecipes() as $recipe) {
+                $recipes[OutputFormatter::escape($recipe->name)] = $recipe;
+            }
+            $recipe = $recipes[$io->choice('Which recipe do you want to install?', array_map(static fn (Recipe $recipe) => OutputFormatter::escape($recipe->manifest->name), $recipes))];
         } elseif (null === $recipe = $this->findRecipeIgnoringCase($kit, $recipeName)) {
             // Suggest alternatives if recipe does not exist
             $message = \sprintf('The recipe "%s" does not exist.', $recipeName);
@@ -173,7 +176,7 @@ class InstallCommand extends Command
 
             if (1 === $alternativeRecipesCount && $input->isInteractive()) {
                 $io->warning($message);
-                if ($io->confirm(\sprintf('Do you want to install the recipe "%s" instead?', $alternativeRecipes[0]->name))) {
+                if ($io->confirm(\sprintf('Do you want to install the recipe "%s" instead?', OutputFormatter::escape($alternativeRecipes[0]->name)))) {
                     $recipe = $alternativeRecipes[0];
                 } else {
                     return Command::FAILURE;
@@ -189,14 +192,14 @@ class InstallCommand extends Command
             }
         }
 
-        $io->writeln(\sprintf('Installing recipe "<info>%s</>" from the <info>%s</> kit...', $recipe->name, $kit->manifest->name));
+        $io->writeln(\sprintf('Installing recipe "<info>%s</>" from the <info>%s</> kit...', OutputFormatter::escape($recipe->name), OutputFormatter::escape($kit->manifest->name)));
 
         $installer = new Installer($this->filesystem, function (string $question, string $existingFile, string $newContents) use ($input): bool {
             if ($input->isInteractive()) {
                 $this->displayDiff($existingFile, $newContents);
             }
 
-            return $this->io->confirm($question, $input->isInteractive());
+            return $this->io->confirm(OutputFormatter::escape($question), $input->isInteractive());
         }, $this->directories);
         $installationReport = $installer->installRecipe($kit, $recipe, $destinationPath = $input->getOption('destination'), $input->getOption('force'));
 
@@ -209,7 +212,7 @@ class InstallCommand extends Command
         $this->io->success('The recipe has been installed.');
 
         $this->io->section('Installed files');
-        $this->io->listing(array_map(static fn (File $file) => Path::join($destinationPath, $file->destinationRelativePathName), $installationReport->newFiles));
+        $this->io->listing(array_map(static fn (File $file) => OutputFormatter::escape(Path::join($destinationPath, $file->destinationRelativePathName)), $installationReport->newFiles));
 
         if ([] !== $installationReport->suggestedPhpPackages || [] !== $installationReport->suggestedNpmPackages || [] !== $installationReport->suggestedImportmapPackages) {
             $this->io->section('Next steps');
