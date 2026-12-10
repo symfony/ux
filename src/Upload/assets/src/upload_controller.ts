@@ -689,7 +689,15 @@ export default class extends Controller<HTMLElement> {
 
             this.createUploadItem(fileId, file);
 
-            if (this.showPreviewValue && file.type.startsWith('image/')) {
+            if (this.showPreviewValue && file.type === 'image/svg+xml') {
+                // A blob: URL has the origin of the page: an SVG file opened from it, in a new tab for example, would run its scripts there
+                this.showFileTypeIcon(fileId, file.type, file.name);
+                const reader = new FileReader();
+                reader.addEventListener('load', () =>
+                    this.showImagePreview(fileId, reader.result as string, file.name)
+                );
+                reader.readAsDataURL(file);
+            } else if (this.showPreviewValue && file.type.startsWith('image/')) {
                 const thumbUrl = URL.createObjectURL(file);
                 this.showImagePreview(fileId, thumbUrl, file.name);
                 this.trackBlobUrl(fileId, thumbUrl);

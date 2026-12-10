@@ -50,6 +50,21 @@ describe('UxUploadController: presentation', () => {
             expect(item.dataset.preview).toBe('image');
         });
 
+        it('previews an SVG file with a data URL instead of an object URL', async () => {
+            const createObjectURL = vi.spyOn(URL, 'createObjectURL');
+            const element = await mount({ autoUpload: false });
+
+            triggerFileSelect(element, [
+                new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'logo.svg', { type: 'image/svg+xml' }),
+            ]);
+
+            const img = element.querySelector('.ux-upload__preview') as HTMLImageElement;
+            await vi.waitFor(() => expect(img.hidden).toBe(false));
+            expect(img.src).toMatch(/^data:image\/svg\+xml;base64,/);
+            expect(img.alt).toBe('logo.svg');
+            expect(createObjectURL).not.toHaveBeenCalled();
+        });
+
         it('uses compact rows without thumbnails when previews are disabled', async () => {
             const element = await mount({ showPreview: false });
             mockSuccessfulUpload('up-row', 'photo.png', 100, 'image/png', 'tok-row');
