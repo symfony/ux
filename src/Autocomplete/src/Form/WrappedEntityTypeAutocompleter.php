@@ -57,8 +57,9 @@ final class WrappedEntityTypeAutocompleter implements OptionsAwareEntityAutocomp
 
     public function createFilteredQueryBuilder(EntityRepository $repository, string $query): QueryBuilder
     {
-        $queryBuilder = $this->getFormOption('query_builder');
-        $queryBuilder = $queryBuilder ?: $repository->createQueryBuilder('entity');
+        // the "em" option of the field can name another entity manager than the default one of the class
+        $repository = $this->getFormOption('em')->getRepository($this->getEntityClass());
+        $queryBuilder = $this->getFormOption('query_builder') ?: $repository->createQueryBuilder('entity');
 
         if ($filterQuery = $this->getFilterQuery()) {
             $filterQuery($queryBuilder, $query, $repository);
