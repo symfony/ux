@@ -255,4 +255,16 @@ final class RecipeTest extends TestCase
 
         return new Recipe('x', __DIR__, $manifest, doc: $doc);
     }
+
+    public function testShouldFailWhenTheNameContainsAControlCharacter(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid recipe name "button\x1B[8m".');
+
+        new Recipe("button\e[8m", __DIR__, new RecipeManifest(
+            type: RecipeType::Component,
+            name: 'Button',
+            copyFiles: [],
+        ));
+    }
 }

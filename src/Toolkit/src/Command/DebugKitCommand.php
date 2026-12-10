@@ -13,6 +13,7 @@ namespace Symfony\UX\Toolkit\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Helper\TableSeparator;
 use Symfony\Component\Console\Input\InputArgument;
@@ -65,28 +66,28 @@ class DebugKitCommand extends Command
         $kitPath = Path::makeAbsolute($kitPath, getcwd());
         $kit = $this->kitFactory->createKitFromAbsolutePath($kitPath);
 
-        $io->title(\sprintf('Kit "%s"', $kit->manifest->name));
+        $io->title(\sprintf('Kit "%s"', OutputFormatter::escape($kit->manifest->name)));
 
         $io->definitionList(
-            ['Name' => $kit->manifest->name],
-            ['Homepage' => $kit->manifest->homepage],
-            ['License' => $kit->manifest->license],
+            ['Name' => OutputFormatter::escape($kit->manifest->name)],
+            ['Homepage' => OutputFormatter::escape($kit->manifest->homepage)],
+            ['License' => OutputFormatter::escape($kit->manifest->license)],
             new TableSeparator(),
-            ['Path' => $kit->absolutePath],
+            ['Path' => OutputFormatter::escape($kit->absolutePath)],
         );
 
         $io->section('Recipes');
         foreach ($kit->getRecipes() as $recipe) {
             new Table($io)
-                ->setHeaderTitle(\sprintf('Recipe: "%s"', $recipe->name))
+                ->setHeaderTitle(\sprintf('Recipe: "%s"', OutputFormatter::escape($recipe->name)))
                 ->setHorizontal()
                 ->setHeaders([
                     'File(s)',
                     'Dependencies',
                 ])
                 ->addRow([
-                    implode("\n", iterator_to_array($recipe->getFiles())) ?: 'N/A',
-                    implode("\n", $recipe->manifest->dependencies) ?: 'N/A',
+                    OutputFormatter::escape(implode("\n", iterator_to_array($recipe->getFiles()))) ?: 'N/A',
+                    OutputFormatter::escape(implode("\n", $recipe->manifest->dependencies)) ?: 'N/A',
                 ])
                 ->setColumnWidth(1, 80)
                 ->setColumnMaxWidth(1, 80)

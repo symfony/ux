@@ -493,4 +493,69 @@ class AssertTest extends TestCase
         yield ['/react'];
         yield ['React'];
     }
+
+    #[DataProvider('providePathsWithoutControlCharacters')]
+    public function testPathHasNoControlCharactersWithValidPath(string $path): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        Assert::pathHasNoControlCharacters($path);
+    }
+
+    public static function providePathsWithoutControlCharacters(): iterable
+    {
+        yield ['templates/components/Button.html.twig'];
+        yield ['templates/<info>/my dir/file.name.twig'];
+        yield ['templates/Été/Ā/ě.twig'];
+        yield ['templates/عربي/file.twig'];
+    }
+
+    #[DataProvider('providePathsWithControlCharacters')]
+    public function testPathHasNoControlCharactersWithControlCharacter(string $path, string $shownPath): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('The path "%s" must not contain control characters.', $shownPath));
+
+        Assert::pathHasNoControlCharacters($path);
+    }
+
+    public static function providePathsWithControlCharacters(): iterable
+    {
+        yield 'escape' => ["notes/\e[2J\e[H/", 'notes/\x1B[2J\x1B[H/'];
+        yield 'line feed' => ["styles/app.css\n\nNext steps", 'styles/app.css\x0A\x0ANext steps'];
+        yield 'carriage return' => ["styles/\rapp.css", 'styles/\x0Dapp.css'];
+        yield 'tab' => ["styles/\tapp.css", 'styles/\x09app.css'];
+        yield 'NUL' => ["styles/\0app.css", 'styles/\x00app.css'];
+        yield 'delete' => ["styles/\x7Fapp.css", 'styles/\x7Fapp.css'];
+        yield 'C1 control' => ["styles/\u{9B}2Japp.css", 'styles/\x9B2Japp.css'];
+        yield 'right-to-left override' => ["templates/\u{202E}gnp.twig", 'templates/\u{202E}gnp.twig'];
+        yield 'right-to-left isolate' => ["templates/\u{2067}a\u{2069}.twig", 'templates/\u{2067}a\u{2069}.twig'];
+        yield 'right-to-left mark' => ["templates/\u{200F}a.twig", 'templates/\u{200F}a.twig'];
+        yield 'Arabic letter mark' => ["templates/\u{61C}a.twig", 'templates/\u{061C}a.twig'];
+    }
+
+    #[DataProvider('provideRecipeNamesWithControlCharacters')]
+    public function testRecipeNameWithControlCharacter(string $name, string $shownName): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('Invalid recipe name "%s".', $shownName));
+
+        Assert::recipeName($name);
+    }
+
+    public static function provideRecipeNamesWithControlCharacters(): iterable
+    {
+        yield 'escape' => ["button\e[8m", 'button\x1B[8m'];
+        yield 'line feed' => ["Button\nInstalled", 'Button\x0AInstalled'];
+        yield 'right-to-left override' => ["\u{202E}nottub", '\u{202E}nottub'];
+    }
+
+    public function testRecipeNameWithValidName(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        Assert::recipeName('alert-dialog');
+        Assert::recipeName('Alert Dialog');
+        Assert::recipeName('<info>Button</info>');
+    }
 }

@@ -20,6 +20,11 @@ use Symfony\UX\Toolkit\Installer\InstallationDirectories;
 final class Assert
 {
     /**
+     * C0 and C1 controls, DEL, and the Unicode controls that change the direction of the text.
+     */
+    private const CONTROL_CHARACTERS = '/[\x00-\x1F\x7F]|\xC2[\x80-\x9F]|\xD8\x9C|\xE2\x80[\x8E\x8F\xAA-\xAE]|\xE2\x81[\xA6-\xA9]/';
+
+    /**
      * Assert that the kit name is valid (ex: "Shadcn", "Tailwind", "Bootstrap", etc.).
      *
      * @param non-empty-string $name
@@ -160,6 +165,9 @@ final class Assert
     public static function copyFiles(array $copyFiles): void
     {
         foreach ($copyFiles as $source => $destination) {
+            self::pathHasNoControlCharacters($source);
+            self::pathHasNoControlCharacters($destination);
+
             if (!Path::isRelative($source)) {
                 throw new \InvalidArgumentException(\sprintf('Copy file source "%s" must be a relative path.', $source));
             }
@@ -199,5 +207,38 @@ final class Assert
         if (1 === preg_match('/[*?\[\]{}]/', $path)) {
             throw new \InvalidArgumentException(\sprintf('The path "%s" must not contain glob characters.', $path));
         }
+    }
+
+    /**
+     * Assert that a path of a kit does not contain control characters, since the path is printed in the terminal.
+     *
+     * @throws \InvalidArgumentException if the path contains a control character
+     */
+    public static function pathHasNoControlCharacters(string $path): void
+    {
+        if (1 === preg_match(self::CONTROL_CHARACTERS, $path)) {
+            throw new \InvalidArgumentException(\sprintf('The path "%s" must not contain control characters.', self::showControlCharacters($path)));
+        }
+    }
+
+    /**
+     * Assert that a recipe name does not contain control characters, since the name is printed in the terminal.
+     *
+     * @throws \InvalidArgumentException if the recipe name contains a control character
+     */
+    public static function recipeName(string $name): void
+    {
+        if (1 === preg_match(self::CONTROL_CHARACTERS, $name)) {
+            throw new \InvalidArgumentException(\sprintf('Invalid recipe name "%s".', self::showControlCharacters($name)));
+        }
+    }
+
+    private static function showControlCharacters(string $value): string
+    {
+        return preg_replace_callback(self::CONTROL_CHARACTERS, static function (array $matches): string {
+            $codePoint = mb_ord($matches[0], 'UTF-8');
+
+            return \sprintf($codePoint < 0x100 ? '\x%02X' : '\u{%04X}', $codePoint);
+        }, $value);
     }
 }

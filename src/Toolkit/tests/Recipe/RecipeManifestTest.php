@@ -435,4 +435,34 @@ final class RecipeManifestTest extends TestCase
             new ImportmapPackageDependency('@hotwired/stimulus'),
         ], $manifest->dependencies);
     }
+
+    public function testFromJsonWithAControlCharacterInTheName(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid recipe name "Button\x1B[2J".');
+
+        RecipeManifest::fromJson(<<<'JSON'
+                {
+                    "type": "component",
+                    "name": "Button\u001b[2J",
+                    "copy-files": {}
+                }
+            JSON);
+    }
+
+    public function testFromJsonWithAControlCharacterInCopyFiles(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path "notes/\x1B[2J/" must not contain control characters.');
+
+        RecipeManifest::fromJson(<<<'JSON'
+                {
+                    "type": "component",
+                    "name": "Button",
+                    "copy-files": {
+                        "notes/": "notes/\u001b[2J/"
+                    }
+                }
+            JSON);
+    }
 }
