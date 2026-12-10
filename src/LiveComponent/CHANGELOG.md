@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template
