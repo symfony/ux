@@ -70,6 +70,9 @@ class RequestPropsExtractorTest extends KernelTestCase
             'attribute aliased prop' => ['', ['boundPropWithAlias' => 'foo'], ['q' => 'foo']],
             'attribute not bound prop' => ['', [], ['unboundProp' => 'foo']],
             'query priority' => ['stringProp=foo', ['stringProp' => 'foo'], ['stringProp' => 'bar']],
+            'path priority for props mapped to the path' => ['pathProp=foo', ['pathProp' => 'bar'], ['pathProp' => 'bar']],
+            'path priority for aliased props mapped to the path' => ['pathAlias=foo', ['pathPropWithAlias' => 'bar'], ['pathAlias' => 'bar']],
+            'query fallback for props mapped to the path' => ['pathProp=foo', ['pathProp' => 'foo']],
         ];
     }
 }
