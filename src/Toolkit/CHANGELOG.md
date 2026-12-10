@@ -3,6 +3,7 @@
 ## 3.9.1
 
 - Refuse to install a recipe when a symbolic link would lead one of its files out of the destination directory, before writing any file (security fix).
+- Refuse to install files of a kit or recipe in a `.git` directory, and run the diff of `ux:install` outside of any Git repository.
 
 ## 3.9.0
 

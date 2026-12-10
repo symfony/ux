@@ -211,6 +211,22 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
+    public function testFromJsonWithDestinationReservedByGitInCopyFiles(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path ".git/" is reserved by Git.');
+
+        RecipeManifest::fromJson(<<<JSON
+                {
+                    "type": "component",
+                    "name": "MyComponent",
+                    "copy-files": {
+                        "vcs/": ".git/"
+                    }
+                }
+            JSON);
+    }
+
     public function testFromJsonWithTraversalAfterAPlaceholderInCopyFilesDestination(): void
     {
         $this->expectException(\InvalidArgumentException::class);

@@ -254,6 +254,56 @@ class AssertTest extends TestCase
         yield ['templates\\..\\..\\etc'];
     }
 
+    #[DataProvider('providePathsNotReservedByGit')]
+    public function testPathIsNotReservedByGitWithValidPath(string $path): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        Assert::pathIsNotReservedByGit($path);
+    }
+
+    public static function providePathsNotReservedByGit(): iterable
+    {
+        yield ['templates/components/Button.html.twig'];
+        yield ['templates/components/Table/Head.html.twig'];
+        yield ['templates/components/Head/Title.html.twig'];
+        yield ['templates/components/Head/'];
+        yield ['assets/head'];
+        yield ['HEAD'];
+        yield ['.gitignore'];
+        yield ['.gitattributes'];
+        yield ['.github/workflows/ci.yaml'];
+        yield ['assets/.gitkeep'];
+        yield ['docs/git/config'];
+        yield ['docs/x.git/config'];
+    }
+
+    #[DataProvider('providePathsReservedByGit')]
+    public function testPathIsNotReservedByGitWithGitPath(string $path): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('The path "%s" is reserved by Git.', $path));
+
+        Assert::pathIsNotReservedByGit($path);
+    }
+
+    public static function providePathsReservedByGit(): iterable
+    {
+        yield ['.git'];
+        yield ['.git/'];
+        yield ['.git/commondir'];
+        yield ['./.git/config'];
+        yield ['vendor/acme/package/.git/config'];
+        yield ['.git\\config'];
+        // Other names of this directory on case-insensitive filesystems, on NTFS and on HFS+
+        yield ['.GIT/config'];
+        yield ['.git./config'];
+        yield ['.git . /config'];
+        yield ['.git::$INDEX_ALLOCATION/config'];
+        yield ['GIT~1/config'];
+        yield [".g\u{200C}it/config"];
+    }
+
     #[DataProvider('provideValidPropNames')]
     public function testValidPropName(string $name): void
     {

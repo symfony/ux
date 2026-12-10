@@ -175,6 +175,7 @@ final class KitManifestTest extends TestCase
         yield 'absolute destination' => [['assets/fonts/' => '/var/www/'], 'Copy file destination "/var/www/" must be a relative path.'];
         yield 'escaping source' => [['../fonts/' => 'assets/fonts/'], 'The path "../fonts/" must not escape its target directory.'];
         yield 'escaping destination' => [['assets/fonts/' => 'assets/../../fonts/'], 'The path "assets/../../fonts/" must not escape its target directory.'];
+        yield 'destination reserved by Git' => [['vcs/' => '.git/'], 'The path ".git/" is reserved by Git.'];
         yield 'unknown placeholder' => [['assets/fonts/' => '%FONTS_DIR%/'], 'Unknown placeholder "%FONTS_DIR%"'];
     }
 
