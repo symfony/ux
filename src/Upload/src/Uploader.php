@@ -180,6 +180,9 @@ final class Uploader implements UploaderInterface
         if ($fileSize <= 0) {
             throw new InvalidArgumentException('File size must be greater than zero.');
         }
+        if ('' === $filename || '' === $mimeType || '' === $hash) {
+            throw new InvalidArgumentException('The file name, MIME type and hash cannot be empty.');
+        }
 
         if ($this->maxSize > 0 && $fileSize > $this->maxSize) {
             throw new ValidationException(\sprintf('File size %d bytes exceeds maximum allowed size of %d bytes.', $fileSize, $this->maxSize));
@@ -327,6 +330,7 @@ final class Uploader implements UploaderInterface
         $lock = $this->acquireLifecycleLock($uploadId);
         try {
             $path = null;
+            $committing = false;
             try {
                 $metadata = $this->storage->getMetadata($uploadId);
                 if (null === $metadata) {
@@ -384,17 +388,26 @@ final class Uploader implements UploaderInterface
                 $metadata['completedChecksum'] = $completed->getChecksum();
                 $metadata['completedChecksumAlgorithm'] = $completed->getChecksumAlgorithm();
                 $metadata['expiresAt'] = $completedExpiresAt;
+                $committing = true;
                 $this->storage->completeSession($uploadId, $metadata);
 
                 return $completed;
             } catch (\Throwable $e) {
+                // A retry assembles the chunks again under a new path, so the file
+                // of this attempt is kept only when the session may refer to it.
+                if (null !== $path && !$committing) {
+                    try {
+                        if ($this->storage->exists($path)) {
+                            $this->storage->delete($path);
+                        }
+                    } catch (\Throwable) {
+                        // Preserve the original completion failure.
+                    }
+                }
                 if ($e instanceof ValidationException) {
                     // A policy or integrity rejection is definitive. Transient
                     // storage and listener failures keep the session so the
                     // client can retry completion without retransmitting bytes.
-                    if (null !== $path && $this->storage->exists($path)) {
-                        $this->storage->delete($path);
-                    }
                     $this->storage->abort($uploadId);
                 }
 
