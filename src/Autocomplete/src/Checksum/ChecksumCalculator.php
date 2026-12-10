@@ -25,7 +25,7 @@ class ChecksumCalculator
     {
         $this->sortKeysRecursively($data);
 
-        return base64_encode(hash_hmac('sha256', $path."\0".json_encode($data), $this->secret, true));
+        return base64_encode(hash_hmac('sha256', $path."\0".json_encode($data, \JSON_PRESERVE_ZERO_FRACTION), $this->secret, true));
     }
 
     private function sortKeysRecursively(array &$data): void

@@ -12,8 +12,10 @@
 namespace Symfony\UX\Autocomplete\Tests\Functional;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\UX\Autocomplete\Checksum\ChecksumCalculator;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\CategoryFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\IngredientFactory;
+use Symfony\UX\Autocomplete\Tests\Fixtures\Form\CategoryAutocompleteType;
 use Zenstruck\Browser\Test\HasBrowser;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -197,6 +199,30 @@ class AutocompleteFormRenderingTest extends KernelTestCase
         $this->browser()
             ->get('/test/autocomplete/ingredient_autocomplete_type?'.http_build_query(['extra_options' => $categoryQuery['extra_options']]))
             ->assertStatus(400)
+        ;
+    }
+
+    public function testItReturnsErrorWhenSendingAnIntegerExtraOptionAsAFloat(): void
+    {
+        $checksum = new ChecksumCalculator('S3CRET')->calculateForArray(['foo' => 1], '/test/autocomplete/category_autocomplete_type');
+
+        $this->browser()
+            ->post(\sprintf('/test/autocomplete/category_autocomplete_type?extra_options=%s', base64_encode(\sprintf('{"foo":1,"@checksum":"%s"}', $checksum))))
+            ->assertStatus(200)
+            ->post(\sprintf('/test/autocomplete/category_autocomplete_type?extra_options=%s', base64_encode(\sprintf('{"foo":1.0,"@checksum":"%s"}', $checksum))))
+            ->assertStatus(400)
+        ;
+    }
+
+    public function testItAcceptsTheFloatExtraOptionsOfAField(): void
+    {
+        $form = self::getContainer()->get('form.factory')->createBuilder(options: ['csrf_protection' => false])
+            ->add('category', CategoryAutocompleteType::class, ['extra_options' => ['foo' => 1.0]])
+            ->getForm();
+
+        $this->browser()
+            ->get($form->createView()['category']->vars['attr']['data-symfony--ux-autocomplete--autocomplete-url-value'])
+            ->assertStatus(200)
         ;
     }
 

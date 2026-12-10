@@ -115,7 +115,7 @@ final class AutocompleteChoiceTypeExtension extends AbstractTypeExtension
         $this->validateExtraOptions($extraOptions);
 
         $extraOptions[self::CHECKSUM_KEY] = $this->checksumCalculator->calculateForArray($extraOptions, $this->getUrlPath($url));
-        $extraOptions = base64_encode(json_encode($extraOptions));
+        $extraOptions = base64_encode(json_encode($extraOptions, \JSON_PRESERVE_ZERO_FRACTION));
 
         return \sprintf(
             '%s%s%s',

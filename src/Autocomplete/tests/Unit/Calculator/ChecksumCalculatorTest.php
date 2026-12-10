@@ -40,6 +40,14 @@ final class ChecksumCalculatorTest extends TestCase
         );
     }
 
+    public function testCalculateAnotherChecksumForAFloatThanForAnInteger(): void
+    {
+        $this->assertNotSame(
+            $this->createTestSubject()->calculateForArray(['test' => 1], '/autocomplete/foo'),
+            $this->createTestSubject()->calculateForArray(['test' => 1.0], '/autocomplete/foo'),
+        );
+    }
+
     private function createTestSubject(): ChecksumCalculator
     {
         return new ChecksumCalculator('s3cr3t');
