@@ -15,6 +15,8 @@ namespace Symfony\UX\LiveComponent\Tests\Integration;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\PropertyAccess\PropertyPath;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
@@ -615,6 +617,31 @@ final class LiveComponentHydratorTest extends KernelTestCase
                         [
                             'show' => 'Arrested development',
                             'character' => 'Buster Bluth',
+                        ],
+                        $object->options
+                    );
+                });
+        }];
+
+        yield 'Associative array: fully writable ignores the paths that go through a scalar' => [static function () {
+            return HydrationTest::create(new class {
+                #[LiveProp(writable: true)]
+                public array $options = [];
+            })
+                ->mountWith(['options' => [
+                    'show' => 'Arrested development',
+                    'characters' => ['main' => 'Michael Bluth'],
+                ]])
+                ->userUpdatesProps([
+                    'options.show.title' => 'Simpsons',
+                    'options.show.title.original' => 'Simpsons',
+                    'options.characters.main' => 'Buster Bluth',
+                ])
+                ->assertObjectAfterHydration(static function (object $object) {
+                    self::assertSame(
+                        [
+                            'show' => 'Arrested development',
+                            'characters' => ['main' => 'Buster Bluth'],
                         ],
                         $object->options
                     );
@@ -1779,6 +1806,58 @@ final class LiveComponentHydratorTest extends KernelTestCase
             $updatedProps,
             $this->createLiveMetadata($component),
         );
+    }
+
+    public function testNestedPathIsReadPartByPart()
+    {
+        $component = new class {
+            #[LiveProp(writable: true)]
+            public array $options = [];
+        };
+
+        $propertyAccessor = new class(self::getContainer()->get('property_accessor')) implements PropertyAccessorInterface {
+            public int $readElements = 0;
+
+            public function __construct(private PropertyAccessorInterface $propertyAccessor)
+            {
+            }
+
+            public function getValue($objectOrArray, $propertyPath): mixed
+            {
+                $this->readElements += (new PropertyPath($propertyPath))->getLength();
+
+                return $this->propertyAccessor->getValue($objectOrArray, $propertyPath);
+            }
+
+            public function setValue(&$objectOrArray, $propertyPath, $value): void
+            {
+                $this->propertyAccessor->setValue($objectOrArray, $propertyPath, $value);
+            }
+
+            public function isReadable($objectOrArray, $propertyPath): bool
+            {
+                return $this->propertyAccessor->isReadable($objectOrArray, $propertyPath);
+            }
+
+            public function isWritable($objectOrArray, $propertyPath): bool
+            {
+                return $this->propertyAccessor->isWritable($objectOrArray, $propertyPath);
+            }
+        };
+
+        $hydrator = $this->hydrator();
+        (fn () => $this->propertyAccessor = $propertyAccessor)->call($hydrator);
+
+        $options = [];
+        for ($i = 0; $i < 100; ++$i) {
+            $options = ['a' => $options];
+        }
+        $props = $hydrator->addChecksumToData(['options' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+
+        $hydrator->hydrate($component, $props, ['options' => $options, 'options'.str_repeat('.a', 100) => 'foo'], $this->createLiveMetadata($component));
+
+        $this->assertLessThan(300, $propertyAccessor->readElements);
+        $this->assertSame('foo', $propertyAccessor->getValue($component->options, str_repeat('[a]', 100)));
     }
 
     /**

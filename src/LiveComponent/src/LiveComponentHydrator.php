@@ -503,7 +503,7 @@ final class LiveComponentHydrator
         foreach ($parts as $part) {
             if (\is_array($currentValue)) {
                 $finalPropertyPath .= \sprintf('[%s]', $part);
-                $currentValue = $this->propertyAccessor->getValue($rawPropertyValue, $finalPropertyPath);
+                $currentValue = $this->propertyAccessor->getValue($currentValue, \sprintf('[%s]', $part));
 
                 continue;
             }
@@ -514,8 +514,8 @@ final class LiveComponentHydrator
 
             $finalPropertyPath .= $part;
 
-            if (null !== $currentValue) {
-                $currentValue = $this->propertyAccessor->getValue($rawPropertyValue, $finalPropertyPath);
+            if (\is_object($currentValue)) {
+                $currentValue = $this->propertyAccessor->getValue($currentValue, $part);
             }
         }
 
