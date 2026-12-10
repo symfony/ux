@@ -60,6 +60,12 @@ final class IconFactory
      */
     public function fromBody(string $body, array $attributes = []): Icon
     {
+        // Some libxml versions stop parsing at a NUL byte after the root element. A body could
+        // close the wrapping <svg> before the NUL byte, and the rest would not be sanitized.
+        if (str_contains($body, "\0")) {
+            throw new \RuntimeException('The icon body is not valid SVG.');
+        }
+
         $wrapped = \sprintf('<svg xmlns="%s" xmlns:xlink="http://www.w3.org/1999/xlink">%s</svg>', self::SVG_NAMESPACE, $body);
 
         $document = $this->parse($wrapped, 'The icon body is not valid SVG.');
