@@ -60,6 +60,7 @@ final class WrappedEntityTypeAutocompleter implements OptionsAwareEntityAutocomp
         // the "em" option of the field can name another entity manager than the default one of the class
         $repository = $this->getFormOption('em')->getRepository($this->getEntityClass());
         $queryBuilder = $this->getFormOption('query_builder') ?: $repository->createQueryBuilder('entity');
+        $this->addChoicesClause($queryBuilder);
 
         if ($filterQuery = $this->getFilterQuery()) {
             $filterQuery($queryBuilder, $query, $repository);
@@ -225,6 +226,29 @@ final class WrappedEntityTypeAutocompleter implements OptionsAwareEntityAutocomp
         }
 
         return $queryBuilder;
+    }
+
+    /**
+     * Restricts the results to the "choices" of the field, which the form accepts.
+     */
+    private function addChoicesClause(QueryBuilder $queryBuilder): void
+    {
+        if (null !== $this->getFormOption('choice_filter')) {
+            throw new \LogicException(\sprintf('The "choice_filter" option of the "%s" field cannot be applied by the autocomplete endpoint: use the "query_builder" or the "filter_query" option instead.', $this->formType));
+        }
+
+        if (null === $choices = $this->getFormOption('choices')) {
+            return;
+        }
+
+        $entities = [];
+        array_walk_recursive($choices, static function (mixed $choice) use (&$entities) {
+            $entities[] = $choice;
+        });
+
+        $queryBuilder
+            ->andWhere(\sprintf('%s IN (:ux_autocomplete_choices)', $queryBuilder->getRootAliases()[0]))
+            ->setParameter('ux_autocomplete_choices', $entities);
     }
 
     /**
