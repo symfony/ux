@@ -144,6 +144,8 @@ LiveComponent
 
 Inject a real ``UploadTokenHandler``, call ``applyUpload()``, assert that a
 public getter wrapping ``getUpload()`` returns ``UploadedFile``, then call
-``clearUpload()`` and assert that the temporary object was deleted.
+``clearUpload()`` and assert that the temporary object was deleted. Give a
+``fieldName`` to ``UploadedFileFactory``, since a Live target ignores uploads
+that were made without the policy of a field.
 
 The target property itself remains a signed string across component hydration.

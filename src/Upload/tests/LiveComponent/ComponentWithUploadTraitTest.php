@@ -86,6 +86,33 @@ final class ComponentWithUploadTraitTest extends TestCase
         self::assertNull($component->upload());
     }
 
+    public function testFieldRestrictionRejectsAValidTokenFromAnotherField(): void
+    {
+        $storage = new InMemoryStorage();
+        $handler = new UploadTokenHandler(new UriSigner('secret'), $storage);
+        $component = new class {
+            use ComponentWithUploadTrait;
+
+            #[LiveProp]
+            #[UploadTarget(uploader: 'avatar', field: 'profile.photo')]
+            private ?string $file = null;
+
+            public function upload(): ?UploadedFile
+            {
+                return $this->getUpload('file');
+            }
+        };
+        $component->setUploadTokenHandler($handler);
+
+        $banner = new UploadedFileFactory(uploader: 'avatar', fieldName: 'profile.banner')->create($storage);
+        $component->applyUpload('file', $handler->generate($banner, new UploadContext(fieldName: 'profile.banner')));
+        self::assertNull($component->upload());
+
+        $photo = new UploadedFileFactory(id: str_repeat('b', 32), uploader: 'avatar', fieldName: 'profile.photo')->create($storage);
+        $component->applyUpload('file', $handler->generate($photo, new UploadContext(fieldName: 'profile.photo')));
+        self::assertSame($photo->getId(), $component->upload()?->getId());
+    }
+
     public function testTargetMustAlsoBeANullableStringLiveProp(): void
     {
         $handler = new UploadTokenHandler(new UriSigner('secret'), new InMemoryStorage());

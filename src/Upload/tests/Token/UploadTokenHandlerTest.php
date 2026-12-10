@@ -83,6 +83,24 @@ final class UploadTokenHandlerTest extends TestCase
         self::assertNull($otherOwner->resolveForLiveTarget($token, 'avatar'));
     }
 
+    public function testLiveTargetRefusesAnUploadOfNoFieldOrOfAnotherField(): void
+    {
+        $storage = $this->createStub(StorageInterface::class);
+        $handler = new UploadTokenHandler(
+            new UriSigner('secret'),
+            $storage,
+            contextResolver: new TestUploadContextResolver('user-1'),
+        );
+        $withoutField = new UploadedFileFactory(uploader: 'avatar', ownerId: 'user-1')->create($storage);
+        $withField = new UploadedFileFactory(uploader: 'avatar', ownerId: 'user-1', fieldName: 'profile.photo')->create($storage);
+        $token = $handler->generate($withField, new UploadContext('user-1', null, 'profile.photo'));
+
+        self::assertNull($handler->resolveForLiveTarget($handler->generate($withoutField, new UploadContext('user-1')), 'avatar'));
+        self::assertNotNull($handler->resolveForLiveTarget($token, 'avatar'));
+        self::assertNotNull($handler->resolveForLiveTarget($token, 'avatar', 'profile.photo'));
+        self::assertNull($handler->resolveForLiveTarget($token, 'avatar', 'profile.banner'));
+    }
+
     public function testTokenExpiryDoesNotReplaceUploadExpiryMetadata(): void
     {
         $storage = $this->createStub(StorageInterface::class);

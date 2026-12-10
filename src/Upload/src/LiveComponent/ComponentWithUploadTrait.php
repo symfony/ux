@@ -34,8 +34,8 @@ use Symfony\UX\Upload\Upload\UploadedFile;
  * Only props marked #[UploadTarget] can be filled: the action receives the
  * target property name from the client, so the attribute is the allow-list
  * that stops a crafted request from writing any other property. The token
- * itself is signed, so a tampered, expired, cross-owner, cross-tenant or
- * wrong-uploader token resolves to null and is ignored.
+ * itself is signed, so a tampered, expired, cross-owner, cross-tenant,
+ * wrong-uploader or wrong-field token resolves to null and is ignored.
  *
  * The prop stores the signed token (a compact, tamper-proof string that
  * survives hydration). Use getUpload() to resolve it back to a
@@ -71,7 +71,7 @@ trait ComponentWithUploadTrait
     {
         $target = $this->uploadTarget($property);
 
-        if (null === $this->uploadTokenHandler->resolveForLiveTarget($token, $target->uploader)) {
+        if (null === $this->uploadTokenHandler->resolveForLiveTarget($token, $target->uploader, $target->field)) {
             // Tampered, expired or otherwise invalid token: ignore silently.
             return;
         }
@@ -89,7 +89,7 @@ trait ComponentWithUploadTrait
 
         $reflection = new \ReflectionProperty($this, $property);
         $value = $reflection->isInitialized($this) ? $reflection->getValue($this) : null;
-        if (\is_string($value) && null !== ($upload = $this->uploadTokenHandler->resolveForLiveTarget($value, $target->uploader))) {
+        if (\is_string($value) && null !== ($upload = $this->uploadTokenHandler->resolveForLiveTarget($value, $target->uploader, $target->field))) {
             $upload->delete();
         }
         $reflection->setValue($this, null);
@@ -107,7 +107,7 @@ trait ComponentWithUploadTrait
         $reflection = new \ReflectionProperty($this, $property);
         $value = $reflection->isInitialized($this) ? $reflection->getValue($this) : null;
 
-        return \is_string($value) ? $this->uploadTokenHandler->resolveForLiveTarget($value, $target->uploader) : null;
+        return \is_string($value) ? $this->uploadTokenHandler->resolveForLiveTarget($value, $target->uploader, $target->field) : null;
     }
 
     private function uploadTarget(string $property): UploadTarget
