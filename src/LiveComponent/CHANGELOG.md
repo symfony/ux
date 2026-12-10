@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
+  **BC note:** setters, adders and removers that are also a `LiveAction` aren't called anymore when the prop is set on mount, on hydration or from the URL.
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template

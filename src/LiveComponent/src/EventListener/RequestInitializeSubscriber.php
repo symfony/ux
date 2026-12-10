@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\PropertyAccess\Exception\ExceptionInterface as PropertyAccessExceptionInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
+use Symfony\UX\LiveComponent\Util\LivePropWriter;
 use Symfony\UX\LiveComponent\Util\RequestPropsExtractor;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
 
@@ -26,12 +27,15 @@ use Symfony\UX\TwigComponent\Event\PostMountEvent;
  */
 class RequestInitializeSubscriber implements EventSubscriberInterface
 {
+    private readonly LivePropWriter $propWriter;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly LiveComponentMetadataFactory $metadataFactory,
         private readonly RequestPropsExtractor $requestPropsExtractor,
         private readonly PropertyAccessorInterface $propertyAccessor,
     ) {
+        $this->propWriter = new LivePropWriter($propertyAccessor);
     }
 
     public static function getSubscribedEvents(): array
@@ -66,7 +70,7 @@ class RequestInitializeSubscriber implements EventSubscriberInterface
 
         foreach ($requestData as $name => $value) {
             try {
-                $this->propertyAccessor->setValue($component, $name, $value);
+                $this->propWriter->write($component, $name, $value);
             } catch (PropertyAccessExceptionInterface $exception) {
                 // Ignore errors
             }

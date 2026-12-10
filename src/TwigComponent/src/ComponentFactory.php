@@ -15,9 +15,14 @@ use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\CompiledEventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface as IntrospectableEventDispatcherInterface;
+use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
+use Symfony\Component\PropertyInfo\PropertyWriteInfo;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
 use Twig\Environment;
@@ -36,6 +41,8 @@ final class ComponentFactory implements ResetInterface
     /** @var array<class-string, list<\ReflectionParameter>> */
     private array $mountDefaults = [];
     private array $writableProperties = [];
+    private array $liveActionMutators = [];
+    private ?ReflectionExtractor $writeInfoExtractor = null;
     private ?EscaperRuntime $escaper = null;
 
     /** @var array<string, ComponentMetadata> */
@@ -145,7 +152,7 @@ final class ComponentFactory implements ResetInterface
                 // set data that wasn't set in mount on the component directly
                 foreach ($data as $property => $value) {
                     if ($this->writableProperties[$componentMetadata->getName()][$property] ??= $this->propertyAccessor->isWritable($component, $property)) {
-                        $this->writeProperty($component, $property, $value, isset($directWrites[$property]));
+                        $this->writeProperty($component, $property, $value, isset($directWrites[$property]), $componentMetadata);
                         unset($data[$property]);
                     }
                 }
@@ -348,10 +355,11 @@ final class ComponentFactory implements ResetInterface
         $this->mountParameters = [];
         $this->mountDefaults = [];
         $this->writableProperties = [];
+        $this->liveActionMutators = [];
         $this->metadata = [];
     }
 
-    private function writeProperty(object $component, string|int $property, mixed $value, bool $direct): void
+    private function writeProperty(object $component, string|int $property, mixed $value, bool $direct, ComponentMetadata $componentMetadata): void
     {
         if ($direct) {
             try {
@@ -366,6 +374,53 @@ final class ComponentFactory implements ResetInterface
             }
         }
 
+        if (\is_string($property) && $componentMetadata->get('live') && $this->isWrittenByLiveAction($component, $property, $value)) {
+            try {
+                new \ReflectionProperty($component, $property)->setValue($component, $value);
+            } catch (\ReflectionException $e) {
+                throw new NoSuchPropertyException(\sprintf('Cannot write property "%s" of "%s": its mutator is a LiveAction.', $property, $component::class), 0, $e);
+            } catch (\TypeError $e) {
+                throw new InvalidArgumentException($e->getMessage(), 0, $e);
+            }
+
+            return;
+        }
+
         $this->propertyAccessor->setValue($component, $property, $value);
+    }
+
+    /**
+     * Whether the property accessor would call a LiveAction to write the property.
+     *
+     * Called as a mutator, an action would skip the checks of its controller, like #[IsGranted].
+     */
+    private function isWrittenByLiveAction(object $component, string $property, mixed $value): bool
+    {
+        $iterable = is_iterable($value);
+
+        if (null !== $isWritten = $this->liveActionMutators[$component::class][$property][$iterable] ?? null) {
+            return $isWritten;
+        }
+
+        $writeInfo = ($this->writeInfoExtractor ??= new ReflectionExtractor(['set'], null, null, false))->getWriteInfo($component::class, $property, [
+            'enable_getter_setter_extraction' => true,
+            'enable_constructor_extraction' => false,
+            'enable_adder_remover_extraction' => $iterable,
+        ]);
+
+        $methods = match ($writeInfo?->getType()) {
+            PropertyWriteInfo::TYPE_METHOD => [$writeInfo->getName()],
+            PropertyWriteInfo::TYPE_ADDER_AND_REMOVER => [$writeInfo->getAdderInfo()->getName(), $writeInfo->getRemoverInfo()->getName()],
+            default => [],
+        };
+
+        $isWritten = false;
+        foreach ($methods as $method) {
+            if (new \ReflectionMethod($component, $method)->getAttributes(LiveAction::class, \ReflectionAttribute::IS_INSTANCEOF)) {
+                $isWritten = true;
+            }
+        }
+
+        return $this->liveActionMutators[$component::class][$property][$iterable] = $isWritten;
     }
 }
