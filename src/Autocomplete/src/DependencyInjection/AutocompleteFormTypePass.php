@@ -43,11 +43,16 @@ class AutocompleteFormTypePass implements CompilerPassInterface
                 throw new \LogicException(\sprintf('Service "%s" has the "%s" tag, but is not tagged with "form.type". Did you add the "%s" attribute to a class that is not a form type?', $serviceId, self::ENTITY_AUTOCOMPLETE_FIELD_TAG, AsEntityAutocompleteField::class));
             }
             $alias = $this->getAlias($serviceId, $serviceDefinition, $tag);
+            $autocompleterTagAttributes = ['alias' => $alias];
+
+            if ($attribute = AsEntityAutocompleteField::getInstance($serviceDefinition->getClass())) {
+                $autocompleterTagAttributes['route'] = $attribute->getRoute();
+            }
 
             $wrappedDefinition = (new ChildDefinition('ux.autocomplete.wrapped_entity_type_autocompleter'))
                 // the "formType" string
                 ->replaceArgument(0, $serviceDefinition->getClass())
-                ->addTag(self::ENTITY_AUTOCOMPLETER_TAG, ['alias' => $alias])
+                ->addTag(self::ENTITY_AUTOCOMPLETER_TAG, $autocompleterTagAttributes)
                 ->addTag('kernel.reset', ['method' => 'reset']);
             $container->setDefinition('ux.autocomplete.wrapped_entity_type_autocompleter.'.$alias, $wrappedDefinition);
         }
@@ -71,15 +76,21 @@ class AutocompleteFormTypePass implements CompilerPassInterface
     private function processEntityAutocompleterTag(ContainerBuilder $container): void
     {
         $servicesMap = [];
+        $routes = [];
         foreach ($container->findTaggedServiceIds(self::ENTITY_AUTOCOMPLETER_TAG, true) as $serviceId => $tag) {
             if (!isset($tag[0]['alias'])) {
                 throw new \LogicException(\sprintf('The "%s" tag of the "%s" service needs "alias" key.', self::ENTITY_AUTOCOMPLETER_TAG, $serviceId));
             }
 
             $servicesMap[$tag[0]['alias']] = new Reference($serviceId);
+
+            if (isset($tag[0]['route'])) {
+                $routes[$tag[0]['alias']] = $tag[0]['route'];
+            }
         }
 
         $definition = $container->findDefinition('ux.autocomplete.autocompleter_registry');
         $definition->setArgument(0, ServiceLocatorTagPass::register($container, $servicesMap));
+        $definition->setArgument(1, $routes);
     }
 }
