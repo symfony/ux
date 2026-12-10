@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
+  **BC note:** setters, adders and removers that are also a `LiveAction` aren't called anymore when the prop is set on mount, on hydration or from the URL.
+
 ## 2.36
 
 - Reject malicious child component tags during rendering to prevent crafted
