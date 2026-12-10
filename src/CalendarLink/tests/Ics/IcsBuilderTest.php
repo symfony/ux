@@ -12,6 +12,7 @@
 namespace Symfony\UX\CalendarLink\Tests\Ics;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Factory\MockUuidFactory;
@@ -231,6 +232,19 @@ final class IcsBuilderTest extends TestCase
 
         $this->assertStringContainsString("BEGIN:STANDARD\r\nDTSTART:20210601T090000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0600\r\n", $ics);
         $this->assertStringContainsString("BEGIN:STANDARD\r\nDTSTART:20240301T000000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0500\r\n", $ics);
+    }
+
+    #[TestWith(['+99999999-07-01 09:00'])]
+    #[TestWith(['+292277026596-07-01 09:00'])]
+    public function testVtimezoneOfAFarYearUsesTheRulesOfTheLastFourDigitYears(string $date): void
+    {
+        $start = new \DateTimeImmutable($date, new \DateTimeZone('Europe/Paris'));
+
+        $ics = $this->builder->build(new CalendarEvent(title: 'Standup', start: $start, end: $start->modify('+30 minutes')));
+
+        $this->assertMatchesRegularExpression('/\r\nBEGIN:DAYLIGHT\r\nDTSTART:999\d{5}T\d{6}\r\n/', $ics);
+        $this->assertStringContainsString("RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\n", $ics);
+        $this->assertStringContainsString("RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\n", $ics);
     }
 
     public function testZoneWithoutDstEmitsSingleFixedObservance(): void

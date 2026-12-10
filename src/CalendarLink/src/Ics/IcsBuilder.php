@@ -27,6 +27,9 @@ final class IcsBuilder
     private const CRLF = "\r\n";
     private const PRODID = '-//Symfony//UX Calendar Link//EN';
     private const TWO_YEARS = 63072000;
+    // 0003-01-01T00:00:00Z and 9997-12-31T23:59:59Z, so that two years around them still have four digits
+    private const MIN_REFERENCE = -62072524800;
+    private const MAX_REFERENCE = 253339228799;
     // Uuid::v5(NAMESPACE_DNS, 'ux.symfony.com'), frozen: changing it changes every derived UID.
     private const UID_NAMESPACE = 'c7762b19-6d40-547b-9037-e90ffec34fb2';
 
@@ -202,7 +205,8 @@ final class IcsBuilder
      */
     private function timezoneRules(\DateTimeZone $tz, \DateTimeImmutable $reference): array
     {
-        $refTs = $reference->getTimestamp();
+        // getTransitions() computes every year between the end of the time zone database and the requested range
+        $refTs = max(self::MIN_REFERENCE, min(self::MAX_REFERENCE, $reference->getTimestamp()));
         $transitions = $tz->getTransitions($refTs - self::TWO_YEARS, $refTs + self::TWO_YEARS);
 
         $onsets = [];
