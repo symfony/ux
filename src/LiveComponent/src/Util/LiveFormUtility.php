@@ -51,6 +51,19 @@ final class LiveFormUtility
         }));
     }
 
+    /**
+     * Counts the values of a form the way PHP counts the fields of a request: an empty array counts as one value.
+     */
+    public static function countValues(array $values): int
+    {
+        $count = 0;
+        foreach ($values as $value) {
+            $count += \is_array($value) && $value ? self::countValues($value) : 1;
+        }
+
+        return $count;
+    }
+
     public static function doesFormContainAnyErrors(FormView $formView): bool
     {
         if (($formView->vars['errors'] ?? null) && \count($formView->vars['errors']) > 0) {

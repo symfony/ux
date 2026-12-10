@@ -384,6 +384,40 @@ describe('Component parent -> child initialization and rendering tests', () => {
         expect(childElement.parentElement).toHaveClass('wrapper');
     });
 
+    it.each([['live-1-items[0]'], ['live-1-x,span']])(
+        'data-live-preserve element with id "%s" is moved correctly',
+        async (childId: string) => {
+            const originalChild = `
+                <div ${initComponent({}, { id: childId })} data-testid="child-component">
+                    Original Child Component
+                </div>
+            `;
+            const updatedChild = `
+                <div id="${childId}" data-live-preserve></div>
+            `;
+
+            const test = await createTest(
+                { useOriginalChild: true },
+                (data: any) => `
+               <div ${initComponent(data)}>
+                   <span data-testid="other-element">Other Element</span>
+                   ${data.useOriginalChild ? originalChild : ''}
+                   ${data.useOriginalChild ? '' : `<div class="wrapper">${updatedChild}</div>`}
+               </div>
+           `
+            );
+
+            test.expectsAjaxCall().serverWillChangeProps((data: any) => {
+                data.useOriginalChild = false;
+            });
+
+            const childElement = getByTestId(test.element, 'child-component');
+            await test.component.render();
+            expect(childElement.parentElement).toHaveClass('wrapper');
+            expect(getByTestId(test.element, 'other-element').parentElement).toBe(test.element);
+        }
+    );
+
     it('existing child component gets props & triggers re-render', async () => {
         const childTemplate = (data: any) => `
             <div ${initComponent(

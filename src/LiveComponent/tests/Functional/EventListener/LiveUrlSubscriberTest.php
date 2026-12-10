@@ -310,6 +310,24 @@ class LiveUrlSubscriberTest extends KernelTestCase
         ;
     }
 
+    public function testNoLiveUrlWithAResponseThatIsNotARender()
+    {
+        $dehydrated = $this->dehydrateComponent($this->mountComponent('component_with_url_bound_props'));
+
+        $this->browser()
+            ->throwExceptions()
+            ->post('/_components/component_with_url_bound_props/plainResponse', [
+                'body' => ['data' => json_encode(['props' => $dehydrated->getProps()])],
+                'headers' => [
+                    'X-Live-Url' => '/route_with_prop/foo',
+                ],
+            ])
+            ->assertSuccessful()
+            ->assertSee('Not a render of the component.')
+            ->assertHeaderEquals('X-Live-Url', null)
+        ;
+    }
+
     public function testNoLiveUrlWithRedirect(): void
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('component2'));
@@ -327,6 +345,24 @@ class LiveUrlSubscriberTest extends KernelTestCase
             ->assertStatus(204)
             ->assertHeaderContains('X-Live-Redirect', '1')
             ->assertHeaderEquals('X-Live-Url', null)
+        ;
+    }
+
+    public function testLiveUrlVariesWithTheUrlOfThePage()
+    {
+        $dehydrated = $this->dehydrateComponent($this->mountComponent('component_with_url_bound_props'));
+
+        $this->browser()
+            ->throwExceptions()
+            ->post('/_components/component_with_url_bound_props', [
+                'body' => ['data' => json_encode(['props' => $dehydrated->getProps()])],
+                'headers' => [
+                    'X-Live-Url' => '/route_with_prop/foo',
+                ],
+            ])
+            ->assertSuccessful()
+            ->assertHeaderEquals('X-Live-Url', '/route_with_prop/foo')
+            ->assertHeaderContains('Vary', 'X-Live-Url')
         ;
     }
 }

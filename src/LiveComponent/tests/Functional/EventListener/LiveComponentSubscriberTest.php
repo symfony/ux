@@ -223,6 +223,37 @@ final class LiveComponentSubscriberTest extends KernelTestCase
         ;
     }
 
+    public function testDefaultActionOfComponentWithMethodPostOnlyAcceptsPost()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('with_actions'))->getProps();
+        $url = '/_components/with_actions?'.http_build_query(['props' => json_encode($props)]);
+
+        $browser = $this->browser()
+            ->post($url)
+            ->assertSuccessful()
+        ;
+
+        foreach (['GET', 'HEAD', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
+            $browser->request($method, $url)->assertStatus(405);
+        }
+    }
+
+    public function testDefaultActionOfComponentWithMethodGetOnlyAcceptsGetAndPost()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+        $url = '/_components/component2?'.http_build_query(['props' => json_encode($props)]);
+
+        $browser = $this->browser();
+
+        foreach (['GET', 'HEAD', 'POST'] as $method) {
+            $browser->request($method, $url)->assertSuccessful();
+        }
+
+        foreach (['PUT', 'PATCH', 'DELETE', 'OPTIONS'] as $method) {
+            $browser->request($method, $url)->assertStatus(405);
+        }
+    }
+
     public function testCannotReachComponentWithItsClassName(): void
     {
         $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
@@ -236,6 +267,27 @@ final class LiveComponentSubscriberTest extends KernelTestCase
             ->post($url.'/increase', ['body' => ['data' => json_encode(['props' => $props])]])
             ->assertStatus(404)
             ->post($url.'/_batch', ['body' => ['data' => json_encode(['props' => $props, 'actions' => [['name' => 'increase']]])]])
+            ->assertStatus(404)
+        ;
+    }
+
+    public function testCannotReachComponentWithTheDefaultActionInItsUrl()
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+        $alternateRouteProps = $this->dehydrateComponent($this->mountComponent('alternate_route'))->getProps();
+
+        $this->browser()
+            ->post('/_components/component2', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertSuccessful()
+            ->post('/_components/component2/get', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/_components/component2%2Fget', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/_components/component2/%67et', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(404)
+            ->post('/alt/alternate_route', ['body' => ['data' => json_encode(['props' => $alternateRouteProps])]])
+            ->assertSuccessful()
+            ->post('/alt/alternate_route/get', ['body' => ['data' => json_encode(['props' => $alternateRouteProps])]])
             ->assertStatus(404)
         ;
     }

@@ -154,6 +154,20 @@ class LiveComponentDebugCommandTest extends KernelTestCase
         $this->assertStringContainsString('$pathPropWithAlias (writable: true, url: {"as":"pathAlias","mapPath":true})', $display);
     }
 
+    public function testLivePropsDeclaredInParentClass(): void
+    {
+        $commandTester = $this->createCommandTester();
+        $commandTester->execute(['name' => 'with_inherited_live_props']);
+
+        $commandTester->assertCommandIsSuccessful();
+
+        $display = $commandTester->getDisplay();
+
+        $this->tableDisplayCheck($display);
+        $this->assertStringContainsString('string $query = "shoes" (writable: true)', $display);
+        $this->assertStringContainsString('int $page = 1', $display);
+    }
+
     public function testWithLiveListeners(): void
     {
         $commandTester = $this->createCommandTester();

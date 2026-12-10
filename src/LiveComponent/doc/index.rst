@@ -1154,6 +1154,15 @@ Live components __are__ actually Symfony controllers so you can add
 controller attributes (i.e. ``#[IsGranted]``) to either the entire class
 or just a single action.
 
+.. caution::
+
+    Several actions can be sent in a single request, to the ``_batch`` URL of
+    the component, like ``/_components/comment_list/_batch``. An
+    ``access_control`` rule written for the URL of one action, like
+    ``^/_components/comment_list/delete``, doesn't apply to them. Use
+    ``#[IsGranted]`` on the action instead, or a rule that matches every URL
+    of the component.
+
 You can also trigger custom actions on your component. Let's pretend we
 want to add a "Reset Max" button to our "random number" component
 that, when clicked, sets the min/max numbers back to a default value.

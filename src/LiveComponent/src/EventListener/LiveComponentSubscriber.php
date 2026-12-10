@@ -132,6 +132,11 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
         }
 
         if ('get' === $action) {
+            // "get" is the default value of the route: written in the URL, it would make a second URL for the component
+            if (str_ends_with(rawurldecode($request->getPathInfo()), '/'.$componentName.'/get')) {
+                throw new NotFoundHttpException(\sprintf('Component "%s" not found.', $componentName));
+            }
+
             $defaultAction = trim($metadata->get('default_action', '__invoke'), '()');
 
             // set default controller for "default" action
@@ -198,10 +203,12 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
 
         /**
          * $requestMethod 'post' allows POST requests only
-         * $requestMethod 'get' allows GET and POST requests.
+         * $requestMethod 'get' allows GET, HEAD and POST requests.
          */
-        if ($request->isMethod('get') && 'post' === $requestMethod) {
-            throw new MethodNotAllowedHttpException([strtoupper($requestMethod)]);
+        $allowedMethods = 'post' === $requestMethod ? ['POST'] : ['GET', 'HEAD', 'POST'];
+
+        if (!\in_array($request->getMethod(), $allowedMethods, true)) {
+            throw new MethodNotAllowedHttpException($allowedMethods);
         }
 
         /*

@@ -54,7 +54,16 @@ final class LiveComponentRuntime
         $attributes = $this->stimulusHelper->createStimulusAttributes();
 
         $modifiers = array_map(static function (string $key, mixed $value) {
-            return $value ? \sprintf('%s(%s)', $key, $value) : $key;
+            if (!$value) {
+                return $key;
+            }
+
+            // the action parameter has no escaping: these characters would end the value of the modifier
+            if (false !== strpbrk((string) $value, '),')) {
+                throw new \InvalidArgumentException(\sprintf('The value of the "%s" modifier cannot contain ")" or ",".', $key));
+            }
+
+            return \sprintf('%s(%s)', $key, $value);
         }, array_keys($modifiers), array_values($modifiers));
 
         $parts = explode(':', $actionName);

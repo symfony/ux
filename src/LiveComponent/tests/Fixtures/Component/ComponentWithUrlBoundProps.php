@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\LiveComponent\Tests\Fixtures\Component;
 
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -118,6 +119,14 @@ class ComponentWithUrlBoundProps
         }
 
         $this->{$propName} = $propValue;
+    }
+
+    #[LiveAction]
+    public function plainResponse(): Response
+    {
+        $this->stringProp = 'server-side value';
+
+        return new Response('Not a render of the component.');
     }
 
     public function getArrayFieldName(): string

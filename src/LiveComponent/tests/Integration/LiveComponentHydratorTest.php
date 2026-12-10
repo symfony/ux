@@ -17,6 +17,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\PropertyAccess\PropertyPath;
+use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
@@ -389,6 +392,27 @@ final class LiveComponentHydratorTest extends KernelTestCase
             ;
         }];
 
+        yield 'Persisted entity: writable is NOT changed via a list of ids' => [static function () {
+            $entityOriginal = persist(Entity1::class);
+            $entityNext = persist(Entity1::class);
+            \assert($entityOriginal instanceof Entity1);
+            \assert($entityNext instanceof Entity1);
+
+            return HydrationTest::create(new class {
+                #[LiveProp(writable: true)]
+                public Entity1 $entity1;
+            })
+                ->mountWith(['entity1' => $entityOriginal])
+                ->userUpdatesProps(['entity1' => ['id' => [$entityNext->id, $entityOriginal->id]]])
+                ->assertObjectAfterHydration(static function (object $object) use ($entityOriginal) {
+                    self::assertSame(
+                        $entityOriginal->id,
+                        $object->entity1->id
+                    );
+                })
+            ;
+        }];
+
         yield 'Persisted entity: writable (via IDENTITY constant) CAN be changed via id' => [static function () {
             $entityOriginal = persist(Entity1::class);
             $entityNext = persist(Entity1::class);
@@ -617,6 +641,31 @@ final class LiveComponentHydratorTest extends KernelTestCase
                         [
                             'show' => 'Arrested development',
                             'character' => 'Buster Bluth',
+                        ],
+                        $object->options
+                    );
+                });
+        }];
+
+        yield 'Associative array: fully writable ignores the paths that go through a scalar' => [static function () {
+            return HydrationTest::create(new class {
+                #[LiveProp(writable: true)]
+                public array $options = [];
+            })
+                ->mountWith(['options' => [
+                    'show' => 'Arrested development',
+                    'characters' => ['main' => 'Michael Bluth'],
+                ]])
+                ->userUpdatesProps([
+                    'options.show.title' => 'Simpsons',
+                    'options.show.title.original' => 'Simpsons',
+                    'options.characters.main' => 'Buster Bluth',
+                ])
+                ->assertObjectAfterHydration(static function (object $object) {
+                    self::assertSame(
+                        [
+                            'show' => 'Arrested development',
+                            'characters' => ['main' => 'Buster Bluth'],
                         ],
                         $object->options
                     );
@@ -1947,6 +1996,58 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
+    public function testNestedPathIsReadPartByPart(): void
+    {
+        $component = new class {
+            #[LiveProp(writable: true)]
+            public array $options = [];
+        };
+
+        $propertyAccessor = new class(self::getContainer()->get('property_accessor')) implements PropertyAccessorInterface {
+            public int $readElements = 0;
+
+            public function __construct(private PropertyAccessorInterface $propertyAccessor)
+            {
+            }
+
+            public function getValue(object|array $objectOrArray, string|PropertyPathInterface $propertyPath): mixed
+            {
+                $this->readElements += (new PropertyPath($propertyPath))->getLength();
+
+                return $this->propertyAccessor->getValue($objectOrArray, $propertyPath);
+            }
+
+            public function setValue(object|array &$objectOrArray, string|PropertyPathInterface $propertyPath, mixed $value): void
+            {
+                $this->propertyAccessor->setValue($objectOrArray, $propertyPath, $value);
+            }
+
+            public function isReadable(object|array $objectOrArray, string|PropertyPathInterface $propertyPath): bool
+            {
+                return $this->propertyAccessor->isReadable($objectOrArray, $propertyPath);
+            }
+
+            public function isWritable(object|array $objectOrArray, string|PropertyPathInterface $propertyPath): bool
+            {
+                return $this->propertyAccessor->isWritable($objectOrArray, $propertyPath);
+            }
+        };
+
+        $hydrator = $this->hydrator();
+        (fn () => $this->propertyAccessor = $propertyAccessor)->call($hydrator);
+
+        $options = [];
+        for ($i = 0; $i < 100; ++$i) {
+            $options = ['a' => $options];
+        }
+        $props = $hydrator->addChecksumToData(['options' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+
+        $hydrator->hydrate($component, $props, ['options' => $options, 'options'.str_repeat('.a', 100) => 'foo'], $this->createLiveMetadata($component));
+
+        $this->assertLessThan(300, $propertyAccessor->readElements);
+        $this->assertSame('foo', $propertyAccessor->getValue($component->options, str_repeat('[a]', 100)));
+    }
+
     #[DataProvider('provideMalformedPayloads')]
     public function testMalformedPayloadIsRejectedAsBadRequest(string $property, mixed $value, string $slot): void
     {
@@ -2385,6 +2486,46 @@ final class LiveComponentHydratorTest extends KernelTestCase
 
         $this->assertFalse($component->preDehydrateCalled);
         $this->assertTrue($component->postHydrateCalled);
+    }
+
+    public function testModifierSeesTheValueOfItsOwnProp()
+    {
+        $componentClass = new class {
+            #[LiveProp(writable: true, modifier: 'lockWhenPublished')]
+            public string $status = 'draft';
+
+            #[LiveProp(writable: ['city'], modifier: 'lockAddressWhenPublished')]
+            public ?Address $address = null;
+
+            public function lockWhenPublished(LiveProp $prop): LiveProp
+            {
+                return 'published' === $this->status ? $prop->withWritable(false) : $prop;
+            }
+
+            public function lockAddressWhenPublished(LiveProp $prop): LiveProp
+            {
+                return 'published' === $this->address?->address ? $prop->withWritable(false) : $prop;
+            }
+        };
+
+        $component = new $componentClass();
+        $component->status = 'published';
+        $component->address = new Address();
+        $component->address->address = 'published';
+        $component->address->city = 'Paris';
+        $liveMetadata = $this->createLiveMetadata($component);
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $liveMetadata)->getProps();
+
+        try {
+            $this->hydrator()->hydrate(new $componentClass(), $props, ['status' => 'draft'], $liveMetadata);
+            $this->fail('A prop that its modifier makes read-only should not be updated.');
+        } catch (HydrationException $e) {
+            $this->assertStringContainsString('The model "status" was sent for update, but it is not writable.', $e->getMessage());
+        }
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('The model "address.city" was sent for update, but it is not writable.');
+        $this->hydrator()->hydrate(new $componentClass(), $props, ['address.city' => 'London'], $liveMetadata);
     }
 
     public function testCorrectlyUsesCustomFrontendNameInDehydrateAndHydrate(): void

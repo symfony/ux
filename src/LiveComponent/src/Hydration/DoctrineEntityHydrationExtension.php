@@ -16,6 +16,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\Mapping\MappingException;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\Uid\AbstractUid;
+use Symfony\UX\LiveComponent\Exception\HydrationException;
 
 /**
  * Handles hydration of Doctrine entities.
@@ -57,6 +58,11 @@ class DoctrineEntityHydrationExtension implements HydrationExtensionInterface
         // e.g. an empty string
         if (!$value) {
             return null;
+        }
+
+        // Doctrine turns a list into an "IN ()" condition, which would load every matching entity
+        if (\is_array($value) && array_filter($value, \is_array(...))) {
+            throw new HydrationException(\sprintf('Invalid identifier sent for entity "%s".', $className));
         }
 
         // $data is a single identifier or array of identifiers

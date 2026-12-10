@@ -15,6 +15,7 @@ use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\ClearableErrorsInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -157,6 +158,11 @@ trait ComponentWithFormTrait
             // Before 2.23, both cases triggered an exception.
             // Since 2.23, we reset the form (preserving its values) to handle case 2 correctly.
             $this->resetForm(true);
+        }
+
+        // a live request sends its values as JSON, which "max_input_vars" doesn't limit like the fields of a regular form
+        if (LiveFormUtility::countValues($this->formValues) > (int) \ini_get('max_input_vars')) {
+            throw new BadRequestHttpException('The form was sent more values than the "max_input_vars" PHP setting allows.');
         }
 
         $form = $this->getForm();

@@ -41,12 +41,16 @@ final class RequestPropsExtractor
         if (empty($parameters)) {
             return [];
         }
+
+        // props mapped to the path read the route parameter when there is one
+        $pathParameters = array_merge($request->query->all(), $request->attributes->all());
+
         $data = [];
 
         foreach ($metadata->getAllLivePropsMetadata($component) as $livePropMetadata) {
             if ($queryMapping = $livePropMetadata->urlMapping()) {
                 $frontendName = $livePropMetadata->calculateFieldName($component, $livePropMetadata->getName());
-                if (null !== ($value = $parameters[$queryMapping->as ?? $frontendName] ?? null)) {
+                if (null !== ($value = ($queryMapping->mapPath ? $pathParameters : $parameters)[$queryMapping->as ?? $frontendName] ?? null)) {
                     if ('' === $value) {
                         $type = $livePropMetadata->getType();
                         if (null !== $type && (!$type->isSatisfiedBy(static fn (Type $t): bool => $t instanceof BuiltinType) || $type->isIdentifiedBy(TypeIdentifier::ARRAY))) {
