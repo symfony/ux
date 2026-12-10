@@ -73,7 +73,7 @@ export function executeMorphdom(
             throw new Error('The data-live-preserve attribute requires an id attribute to be set on the element');
         }
 
-        const oldElement = rootFromElement.querySelector(`#${id}`);
+        const oldElement = rootFromElement.querySelector(`#${CSS.escape(id)}`);
         if (!(oldElement instanceof HTMLElement)) {
             throw new Error(`The element with id "${id}" was not found in the original HTML`);
         }
@@ -243,7 +243,7 @@ export function executeMorphdom(
     });
 
     originalElementIdsToSwapAfter.forEach((id: string) => {
-        const newElement = rootFromElement.querySelector(`#${id}`);
+        const newElement = rootFromElement.querySelector(`#${CSS.escape(id)}`);
         const originalElement = originalElementsToPreserve.get(id);
         if (!(newElement instanceof HTMLElement) || !(originalElement instanceof HTMLElement)) {
             // should not happen
