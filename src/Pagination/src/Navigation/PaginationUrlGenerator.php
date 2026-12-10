@@ -322,18 +322,35 @@ final class PaginationUrlGenerator
     {
         $params = $this->routeParams;
 
-        if (QueryStringPolicy::Preserve === $this->queryStringPolicy) {
-            // Route parameters are canonical: a preserved query parameter must
-            // never override a path parameter of the current route.
-            $query = array_diff_key($this->getCurrentQueryParams(), $this->getCurrentRouteParams());
-            $params = array_merge($query, $params);
-        }
-
         foreach ($this->excludedQueryParameters as $name) {
             unset($params[$name]);
         }
 
         return array_merge($params, $this->appends);
+    }
+
+    /**
+     * The query parameters of the current request to preserve, except those that $params sets.
+     *
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
+    private function buildPreservedQueryParams(array $params): array
+    {
+        if (QueryStringPolicy::Preserve !== $this->queryStringPolicy) {
+            return [];
+        }
+
+        // Route parameters are canonical: a preserved query parameter must
+        // never override a path parameter of the current route.
+        $query = array_diff_key($this->getCurrentQueryParams(), $this->getCurrentRouteParams(), $params, [$this->cursorParam => true]);
+
+        foreach ($this->excludedQueryParameters as $name) {
+            unset($query[$name]);
+        }
+
+        return $query;
     }
 
     // -------------------------------------------------------------------------
@@ -346,11 +363,12 @@ final class PaginationUrlGenerator
     private function generateUrl(array $params, bool $absolute = false): string
     {
         $referenceType = $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::ABSOLUTE_PATH;
+        $query = $this->buildPreservedQueryParams($params);
 
         // 1. Explicit route: developer called ->withRoute('blog_list')
         if (null !== $this->route && null !== $this->urlGenerator) {
             return $this->appendFragment(
-                $this->generateRoute($this->urlGenerator, $this->route, $params, $referenceType),
+                $this->generateRoute($this->urlGenerator, $this->route, $params, $query, $referenceType),
             );
         }
 
@@ -358,7 +376,7 @@ final class PaginationUrlGenerator
         //    Merges params into the current route params so the UrlGenerator
         //    places {page} in the path when the route defines it.
         if (null === $this->basePath) {
-            $url = $this->generateFromCurrentRoute($params, $referenceType);
+            $url = $this->generateFromCurrentRoute($params, $query, $referenceType);
             if (null !== $url) {
                 return $this->appendFragment($url);
             }
@@ -373,7 +391,7 @@ final class PaginationUrlGenerator
         if ($absolute) {
             $path = $request->getSchemeAndHttpHost().$path;
         }
-        $query = http_build_query($params);
+        $query = http_build_query([...$query, ...$params]);
         $url = '' !== $query ? $path.'?'.$query : $path;
 
         return $this->appendFragment($url);
@@ -387,8 +405,9 @@ final class PaginationUrlGenerator
      * each param belongs in the path or query string based on the route definition.
      *
      * @param array<string, mixed> $params
+     * @param array<string, mixed> $query
      */
-    private function generateFromCurrentRoute(array $params, int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): ?string
+    private function generateFromCurrentRoute(array $params, array $query, int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH): ?string
     {
         if (null === $this->urlGenerator) {
             return null;
@@ -409,7 +428,7 @@ final class PaginationUrlGenerator
         // Remove the pagination param from current route params so $params controls it
         unset($routeParams[$this->queryParam]);
 
-        return $this->generateRoute($this->urlGenerator, $routeName, array_merge($routeParams, $params), $referenceType);
+        return $this->generateRoute($this->urlGenerator, $routeName, array_merge($routeParams, $params), $query, $referenceType);
     }
 
     /**
@@ -421,9 +440,17 @@ final class PaginationUrlGenerator
      * first-page link.
      *
      * @param array<string, mixed> $params
+     * @param array<string, mixed> $query
      */
-    private function generateRoute(UrlGeneratorInterface $urlGenerator, string $route, array $params, int $referenceType): string
+    private function generateRoute(UrlGeneratorInterface $urlGenerator, string $route, array $params, array $query, int $referenceType): string
     {
+        // The query string of the request must not fill a placeholder of the route, nor set its fragment
+        unset($query['_fragment']);
+
+        if ([] !== $query) {
+            $params['_query'] = [...$query, ...(\is_array($params['_query'] ?? null) ? $params['_query'] : [])];
+        }
+
         try {
             return $urlGenerator->generate($route, $params, $referenceType);
         } catch (MissingMandatoryParametersException $exception) {

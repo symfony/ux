@@ -116,7 +116,7 @@ final class PaginatorFactoryTest extends TestCase
 
         $pagination = $paginator->paginate(range(1, 6));
 
-        self::assertSame('/catalog/books?filter=active&page=2', $pagination->getNextUrl());
+        self::assertSame('/catalog/books?page=2&filter=active', $pagination->getNextUrl());
     }
 
     public function testForwardsTheMaximumOffsetGuard(): void
