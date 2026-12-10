@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Escape `-` as `%2D` in the values of composite identifiers in default Mercure topics, so that two entities can't get the same topic (security fix).
+  **BC note:** this changes the topic of an entity when a value of its composite identifier contains a `-`. Pages rendered before the upgrade need to be reloaded, and topics built by the app itself need the same change.
+
 ## 3.9.0
 
 - Add support for MercureBundle ^0.7 and Mercure ^0.10
