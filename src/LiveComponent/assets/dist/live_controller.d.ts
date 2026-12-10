@@ -6,6 +6,7 @@ declare class export_default$2 {
   constructor(response: Response);
   getBody(): Promise<string>;
   getLiveUrl(): string | null;
+  isHtmlPage(): boolean;
 }
 declare class export_default$1 {
   promise: Promise<Response>;

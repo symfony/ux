@@ -178,6 +178,7 @@ class MockedAjaxCall {
     private delayResponseTime?: number = 0;
     private customResponseStatusCode?: number;
     private customResponseHTML?: string;
+    private customResponseHeaders: Record<string, string> = {};
 
     constructor(test: FunctionalTest) {
         this.test = test;
@@ -270,12 +271,13 @@ class MockedAjaxCall {
                 const html = this.customResponseHTML ? this.customResponseHTML : template(newProps);
 
                 // assume a normal, live-component response unless it's totally custom
-                const headers = {
+                const headers: Record<string, string> = {
                     'Content-Type': 'application/vnd.live-component+html',
                     'X-Live-Url': '',
                 };
                 if (this.customResponseHTML) {
                     headers['Content-Type'] = 'text/html';
+                    Object.assign(headers, this.customResponseHeaders);
                 }
                 if (this.liveUrl) {
                     headers['X-Live-Url'] = this.liveUrl;
@@ -355,9 +357,14 @@ class MockedAjaxCall {
         return this;
     }
 
-    serverWillReturnCustomResponse(statusCode: number, responseHTML: string): MockedAjaxCall {
+    serverWillReturnCustomResponse(
+        statusCode: number,
+        responseHTML: string,
+        headers: Record<string, string> = {}
+    ): MockedAjaxCall {
         this.customResponseStatusCode = statusCode;
         this.customResponseHTML = responseHTML;
+        this.customResponseHeaders = headers;
 
         return this;
     }
