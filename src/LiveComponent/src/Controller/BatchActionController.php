@@ -80,7 +80,8 @@ final class BatchActionController
                 $liveResponse = $actionResponse ?? $liveResponse;
             }
 
-            if ($response->isRedirection()) {
+            // the action returned a response, or a listener answered instead of it, like a denied access
+            if (!$subRequest->attributes->has('_live_response')) {
                 return $response;
             }
         }

@@ -321,9 +321,7 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
 
         if (!$event->isMainRequest()) {
             // sub-request (batch): the render happens later, so hand the directive up
-            if (null !== $liveResponse) {
-                $request->attributes->set('_live_response', $liveResponse);
-            }
+            $request->attributes->set('_live_response', $liveResponse);
             $event->setResponse(new Response());
 
             return;
