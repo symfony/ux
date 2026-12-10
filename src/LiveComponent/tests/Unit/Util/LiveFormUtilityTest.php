@@ -108,4 +108,14 @@ final class LiveFormUtilityTest extends TestCase
             true,
         ];
     }
+
+    public function testCountValues()
+    {
+        $this->assertSame(0, LiveFormUtility::countValues([]));
+        $this->assertSame(5, LiveFormUtility::countValues([
+            'title' => 'Title',
+            'content' => null,
+            'comments' => [['content' => 'Comment'], [], ['content' => '']],
+        ]));
+    }
 }
