@@ -10,6 +10,7 @@ describe('Panel', () => {
     let state, registry, monitor, timeline, host, panel, target;
 
     beforeEach(() => {
+        localStorage.clear();
         state = new StateManager();
         target = document.createElement('div');
         target.id = 'search';
@@ -46,13 +47,12 @@ describe('Panel', () => {
             expandFirstVisible: vi.fn(),
             copySelected: vi.fn().mockResolvedValue(true),
         };
-        host = {
+        host = Object.assign(document.createElement('div'), {
             open: vi.fn(),
             close: vi.fn(),
             isOpen: false,
-            getAttribute: vi.fn(() => 'right'),
             setPanelWidth: vi.fn((width) => Math.max(208, width)),
-        };
+        });
         panel = new Panel(
             state,
             registry,
@@ -84,9 +84,35 @@ describe('Panel', () => {
         expect(panel.element.querySelector('header [data-action="activity"] b').hidden).toBe(true);
         expect([...panel.element.querySelector('footer').children].map((child) => child.className)).toEqual([
             'monitor-status',
+            'theme-button',
         ]);
         expect(panel.element.querySelector('[aria-label="Hide inspector"]')).not.toBeNull();
         expect(panel.element.querySelector('footer').textContent).not.toMatch(/components|events/);
+    });
+
+    it('cycles the theme on the host and announces it on the button', () => {
+        const button = panel.element.querySelector('.theme-button');
+        const steps = [];
+
+        for (let i = 0; i < 3; i++) {
+            button.click();
+            steps.push([host.getAttribute('theme'), button.textContent, button.getAttribute('aria-label')]);
+        }
+
+        expect(steps).toEqual([
+            ['light', 'Light', 'Theme: Light'],
+            ['dark', 'Dark', 'Theme: Dark'],
+            [null, 'Auto', 'Theme: Auto'],
+        ]);
+    });
+
+    it('restores the saved theme', () => {
+        localStorage.setItem('ux-inspector-theme', 'dark');
+
+        const restored = new Panel(state, registry, monitor, timeline, host, { getRelatedTo: () => [] });
+
+        expect(host.getAttribute('theme')).toBe('dark');
+        expect(restored.element.querySelector('.theme-button').getAttribute('aria-label')).toBe('Theme: Dark');
     });
 
     it('puts search below the framework filters', () => {
