@@ -22,6 +22,13 @@ use Symfony\UX\Image\Provider\ProviderInterface;
  */
 final class CloudinaryProvider implements ProviderInterface
 {
+    /**
+     * A parameter of the transformation reference, or a variable, at the start of a path segment or after a ",".
+     *
+     * @see https://cloudinary.com/documentation/transformation_reference
+     */
+    private const TRANSFORMATION_PARAMETER = '/(?:^|,)(?:\$|(?:a|ac|af|ar|b|bl|bo|br|c|co|cs|d|dl|dn|dpr|dr|du|e|eo|f|fl|fn|fps|g|h|if|ki|l|o|pg|q|r|so|sp|t|u|vc|vs|w|x|y|z)_)/i';
+
     private readonly ?string $origin;
 
     /**
@@ -69,6 +76,10 @@ final class CloudinaryProvider implements ProviderInterface
         $path = ltrim($transformationString.'/'.$prefix.PathEncoder::encode($transformation->path), '/');
 
         if (null !== $this->apiSecret) {
+            if (null === $this->origin) {
+                $this->checkPublicId($transformation->path);
+            }
+
             $path = $this->sign($transformationString, $prefix.ltrim($transformation->path, '/')).'/'.$path;
         }
 
@@ -88,6 +99,21 @@ final class CloudinaryProvider implements ProviderInterface
     public function supportsAutoFormat(): bool
     {
         return true;
+    }
+
+    /**
+     * Cloudinary reads the leading segments of an upload URL as transformations, and nothing separates them from the
+     * public ID in the signed string: a first folder that reads as a transformation would get the signature of that
+     * transformation.
+     */
+    private function checkPublicId(string $publicId): void
+    {
+        // Cloudinary decodes the URL before parsing it, so an escaped folder would still be read as a transformation.
+        $folders = explode('/', ltrim(rawurldecode($publicId), '/'), 2);
+
+        if (isset($folders[1]) && preg_match(self::TRANSFORMATION_PARAMETER, $folders[0])) {
+            throw new InvalidArgumentException(\sprintf('The first folder "%s" of the Cloudinary public ID "%s" must not read as a transformation when URLs are signed.', $folders[0], $publicId));
+        }
     }
 
     private function encodeValue(string $name, string $value): string

@@ -158,6 +158,57 @@ final class CloudinaryProviderTest extends TestCase
         );
     }
 
+    #[DataProvider('provideSignedPublicIdsThatCloudinaryWouldSplit')]
+    public function testASignedPublicIdWhoseFirstFolderReadsAsATransformationIsRejected(string $publicId, string $folder)
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('The first folder "%s" of the Cloudinary public ID "%s" must not read as a transformation when URLs are signed.', $folder, $publicId));
+
+        new CloudinaryProvider('demo', null, 'secret')->generateUrl(new ImageTransformation($publicId, width: 800));
+    }
+
+    public static function provideSignedPublicIdsThatCloudinaryWouldSplit(): iterable
+    {
+        yield 'a parameter' => ['w_4000/avatars/42.png', 'w_4000'];
+        yield 'a leading slash' => ['/w_4000/avatars/42.png', 'w_4000'];
+        yield 'several parameters' => ['w_4000,h_4000,c_fill/avatars/42.png', 'w_4000,h_4000,c_fill'];
+        yield 'a parameter after a comma' => ['uploads,e_blur:2000/hero.jpg', 'uploads,e_blur:2000'];
+        yield 'an overlay' => ['l_sample/fl_layer_apply/hero.jpg', 'l_sample'];
+        yield 'a named transformation' => ['t_original/hero.jpg', 't_original'];
+        yield 'a variable' => ['$w_4000/hero.jpg', '$w_4000'];
+        yield 'an encoded parameter is decoded by Cloudinary first' => ['%65_blur/hero.jpg', 'e_blur'];
+        yield 'an encoded slash is decoded by Cloudinary first' => ['e_blur%2Fhero.jpg', 'e_blur'];
+    }
+
+    #[DataProvider('provideSignedPublicIds')]
+    public function testASignedPublicIdWhoseFirstFolderIsNoTransformationIsAccepted(string $publicId, string $expected)
+    {
+        self::assertSame($expected, new CloudinaryProvider('demo', null, 'secret')->generateUrl(new ImageTransformation($publicId, width: 800)));
+    }
+
+    public static function provideSignedPublicIds(): iterable
+    {
+        yield 'a file name' => ['w_4000.jpg', 'https://res.cloudinary.com/demo/image/upload/s--IR6ZwFTY--/w_800/w_4000.jpg'];
+        yield 'underscores in a folder' => ['my_folder/user_uploads/hero.jpg', 'https://res.cloudinary.com/demo/image/upload/s--ffpsJ9QO--/w_800/my_folder/user_uploads/hero.jpg'];
+        yield 'a parameter after the first folder' => ['users/u_42/avatar.png', 'https://res.cloudinary.com/demo/image/upload/s--wOgOGkT6--/w_800/users/u_42/avatar.png'];
+    }
+
+    public function testAnUnsignedPublicIdIsNotChecked()
+    {
+        self::assertSame(
+            'https://res.cloudinary.com/demo/image/upload/w_800/w_4000/hero.jpg',
+            new CloudinaryProvider('demo')->generateUrl(new ImageTransformation('w_4000/hero.jpg', width: 800)),
+        );
+    }
+
+    public function testAFetchedPathIsNotChecked()
+    {
+        self::assertSame(
+            'https://res.cloudinary.com/demo/image/fetch/s--B09enXfd--/w_800/https://example.com/w_4000/hero.jpg',
+            new CloudinaryProvider('demo', 'https://example.com', 'secret')->generateUrl(new ImageTransformation('w_4000/hero.jpg', width: 800)),
+        );
+    }
+
     public function testTheSignatureCoversTheTransformation(): void
     {
         self::assertSame(
