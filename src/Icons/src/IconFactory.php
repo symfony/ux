@@ -24,12 +24,21 @@ namespace Symfony\UX\Icons;
  */
 final class IconFactory
 {
-    private const FORBIDDEN_ELEMENTS = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'handler'];
+    // The elements of SVG that icons can need. Any other element is removed: <script> or <foreignObject>,
+    // start tags after which browsers parse HTML instead of SVG, like <p> or <font>, and elements that
+    // could become HTML elements, like <frame> or <noscript> when a live component is re-rendered.
+    private const ALLOWED_ELEMENTS = [
+        'a', 'animate', 'animatemotion', 'animatetransform', 'circle', 'clippath', 'defs', 'desc', 'ellipse',
+        'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix', 'fediffuselighting',
+        'fedisplacementmap', 'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr',
+        'fegaussianblur', 'feimage', 'femerge', 'femergenode', 'femorphology', 'feoffset', 'fepointlight',
+        'fespecularlighting', 'fespotlight', 'fetile', 'feturbulence', 'filter', 'g', 'image', 'line',
+        'lineargradient', 'marker', 'mask', 'metadata', 'mpath', 'path', 'pattern', 'polygon', 'polyline',
+        'radialgradient', 'rect', 'set', 'stop', 'style', 'svg', 'switch', 'symbol', 'text', 'textpath', 'title',
+        'tspan', 'use', 'view',
+    ];
     private const ANIMATION_ELEMENTS = ['animate', 'set', 'animatetransform', 'animatemotion'];
     private const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-    // Browsers parse what follows these start tags as HTML instead of SVG, so an icon could
-    // contain markup that only becomes live there; the list comes from the HTML specification
-    private const BREAKOUT_ELEMENTS = ['b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'embed', 'font', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'hr', 'i', 'img', 'li', 'listing', 'menu', 'meta', 'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var'];
 
     public function fromFile(string $filename): Icon
     {
@@ -46,6 +55,10 @@ final class IconFactory
             $document->loadXML($svg, \LIBXML_NONET);
         } catch (\Throwable $e) {
             throw new \RuntimeException(\sprintf('The icon file "%s" does not contain a valid SVG.', $filename), previous: $e);
+        }
+
+        if ($this->hasMarkupInNamespaces($document)) {
+            throw new \RuntimeException(\sprintf('The icon file "%s" does not contain a valid SVG.', $filename));
         }
 
         $svgElement = $this->singleSvgElement($document, $filename);
@@ -82,6 +95,10 @@ final class IconFactory
         }
 
         if (null === $svgElement = $document->documentElement) {
+            throw new \RuntimeException('The icon body is not valid SVG.');
+        }
+
+        if ($this->hasMarkupInNamespaces($document)) {
             throw new \RuntimeException('The icon body is not valid SVG.');
         }
 
@@ -141,8 +158,7 @@ final class IconFactory
             // Only SVG elements are kept: where icons are parsed as XML, like in the Google Maps bridge
             // of ux-map, an XHTML <form> or <base> would be a live element of the page.
             if (!\in_array($child->namespaceURI, [self::SVG_NAMESPACE, null], true)
-                || \in_array($name, self::FORBIDDEN_ELEMENTS, true)
-                || \in_array($name, self::BREAKOUT_ELEMENTS, true)
+                || !\in_array($name, self::ALLOWED_ELEMENTS, true)
                 || (\in_array($name, self::ANIMATION_ELEMENTS, true) && $this->animatesDangerousAttribute($child))
             ) {
                 $element->removeChild($child);
@@ -169,6 +185,20 @@ final class IconFactory
         }
 
         return $modified;
+    }
+
+    /**
+     * saveXML() writes the URI of namespaces as is, so a "<" in one could end a <noscript> around the icon.
+     */
+    private function hasMarkupInNamespaces(\DOMDocument $document): bool
+    {
+        foreach ((new \DOMXPath($document))->query('//namespace::*') ?: [] as $namespace) {
+            if (str_contains($namespace->nodeValue, '<')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function removeChildElements(\DOMElement $element): bool

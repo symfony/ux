@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Keep only the SVG elements that icons need, and remove other elements like `<noscript>`, `<frame>` or `<base>` (security fix).
+
 ## 2.36.1
 
 - Sanitize rendered SVG icons (Iconify bodies and local files) to prevent XSS.

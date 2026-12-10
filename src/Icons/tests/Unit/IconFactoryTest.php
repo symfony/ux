@@ -67,6 +67,32 @@ final class IconFactoryTest extends TestCase
         (new IconFactory())->fromBody($body);
     }
 
+    /**
+     * @dataProvider provideMarkupInNamespaces
+     */
+    #[DataProvider('provideMarkupInNamespaces')]
+    public function testFromBodyRejectsMarkupInNamespaces(string $body)
+    {
+        // production logs libxml warnings instead of throwing them
+        $useInternalErrors = libxml_use_internal_errors(true);
+
+        try {
+            $this->expectException(\RuntimeException::class);
+
+            (new IconFactory())->fromBody($body);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($useInternalErrors);
+        }
+    }
+
+    public static function provideMarkupInNamespaces(): iterable
+    {
+        // saveXML() writes namespace URIs as is, so they could end a <noscript> around the icon
+        yield 'prefix' => ['<path onclick="x" xmlns:x="&lt;/noscript&gt;&lt;img src=x onerror=alert(1)&gt;" d="M0 0"/>'];
+        yield 'default namespace' => ['<s:g xmlns:s="http://www.w3.org/2000/svg" xmlns="&lt;/noscript&gt;"><s:path onclick="x"/></s:g>'];
+    }
+
     public function testFromBodyKeepsGivenAttributes()
     {
         $icon = (new IconFactory())->fromBody('<rect onload="alert(1)"/>', ['viewBox' => '0 0 16 16', 'xmlns' => 'http://www.w3.org/2000/svg']);
@@ -215,6 +241,14 @@ final class IconFactoryTest extends TestCase
         yield 'nested html breakout tag' => ['<g><IMG src="x"/></g>', '<g></g>'];
         yield 'meta refresh' => ['<meta http-equiv="refresh" content="0;url=https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
         yield 'font' => ['<font color="red">x</font><path d="ok"/>', '<path d="ok"></path>'];
+        // other elements than those of SVG could become HTML elements, like when a live component is re-rendered
+        yield 'frame' => ['<frame src="javascript:alert(1)"><g id="a"/></frame><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'uppercase FRAME' => ['<g><FRAME src="javascript:alert(1)"/></g>', '<g></g>'];
+        yield 'base' => ['<base href="https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'form' => ['<form action="https://example.com/"><path d="x"/></form><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'custom element' => ['<turbo-frame id="a" src="https://example.com/"/><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'noscript' => ['<noscript></noscript><path d="ok"/>', '<path d="ok"></path>'];
+        yield 'textarea' => ['<textarea></textarea><path d="ok"/>', '<path d="ok"></path>'];
         yield 'element in title' => ['<title>Home<base href="https://example.com/"/></title><path d="ok"/>', '<title>Home</title><path d="ok"></path>'];
         yield 'element in desc' => ['<desc>Home<style>x</style></desc>', '<desc>Home</desc>'];
         // browsers end a comment at "<!-->" or "<!--->", so comments are dropped
@@ -264,6 +298,11 @@ final class IconFactoryTest extends TestCase
         // <style> kept verbatim for theming (light/dark mode), including CDATA-wrapped CSS.
         yield 'style dark-mode' => ['<style>@media (prefers-color-scheme: dark){.i{fill:#fff}}</style>'];
         yield 'style cdata css' => ['<style><![CDATA[.a > b{fill:red}]]></style>'];
+        yield 'filter' => ['<filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter>'];
+        yield 'mask' => ['<mask id="m"><rect width="1" height="1" fill="#fff"/></mask>'];
+        yield 'text' => ['<text x="0" y="10">A<tspan>B</tspan></text>'];
+        yield 'symbol' => ['<defs><symbol id="s"><path d="M0 0"/></symbol></defs><use href="#s"/>'];
+        yield 'animateTransform' => ['<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s"/>'];
     }
 
     public static function provideInvalidBodies(): iterable
