@@ -215,34 +215,41 @@ final class LiveComponentHydrator
             /*
              | 2) Set ORIGINAL "writable paths" data for this LiveProp.
              | (which may represent data that was updated on a previous request)
+             | Skip them when the updated identity hydrates to another value.
+             | The previous value may be an entity, and a flush would save the changes.
              */
-            $originalWritablePaths = $this->calculateWritablePaths($propMetadata, $propertyValue, $dehydratedOriginalProps, $frontendName, $component::class);
-            $propertyValue = $this->setWritablePaths(
-                $originalWritablePaths,
-                $frontendName,
-                $propertyValue,
-                $dehydratedOriginalProps,
-            );
+            $hasUpdatedIdentity = false;
+            if ($propMetadata->isIdentityWritable() && $dehydratedUpdatedProps->hasPropValue($frontendName)) {
+                try {
+                    $updatedPropertyValue = $this->hydrateValue($dehydratedUpdatedProps->getPropValue($frontendName), $propMetadata, $component, $updatedObjects);
+                    $hasUpdatedIdentity = true;
+                } catch (HydrationException) {
+                    // bad data from the user: the original value is kept
+                }
+            }
+
+            if (!$hasUpdatedIdentity || $updatedPropertyValue === $propertyValue) {
+                $originalWritablePaths = $this->calculateWritablePaths($propMetadata, $propertyValue, $dehydratedOriginalProps, $frontendName, $component::class);
+                $propertyValue = $this->setWritablePaths(
+                    $originalWritablePaths,
+                    $frontendName,
+                    $propertyValue,
+                    $dehydratedOriginalProps,
+                );
+            }
 
             // set this value now, in case the user sends bad data later
             $this->propertyAccessor->setValue($component, $propMetadata->getName(), $propertyValue);
 
             /*
-             | 3) Hydrate and set UPDATED data for this LiveProp if one was sent.
+             | 3) Set UPDATED data for this LiveProp if one was sent.
              */
             if ($dehydratedUpdatedProps->hasPropValue($frontendName)) {
                 if (!$propMetadata->isIdentityWritable()) {
                     throw new HydrationException(\sprintf('The model "%s" was sent for update, but it is not writable. Try adding "writable: true" to the $%s property in "%s".', $frontendName, $propMetadata->getName(), $component::class));
                 }
-                try {
-                    $propertyValue = $this->hydrateValue(
-                        $dehydratedUpdatedProps->getPropValue($frontendName),
-                        $propMetadata,
-                        $component,
-                        $updatedObjects,
-                    );
-                } catch (HydrationException $e) {
-                    // swallow this: it's bad data from the user
+                if ($hasUpdatedIdentity) {
+                    $propertyValue = $updatedPropertyValue;
                 }
             }
 

@@ -2302,6 +2302,46 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->hydrateComponent($component, 'component1', ['@checksum' => 'invalid']);
     }
 
+    public function testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges()
+    {
+        $product1 = persist(ProductFixtureEntity::class, ['name' => 'product1', 'price' => 100]);
+        $product2 = persist(ProductFixtureEntity::class, ['name' => 'product2', 'price' => 200]);
+
+        $component = new class {
+            #[LiveProp(writable: [LiveProp::IDENTITY, 'price'])]
+            public ProductFixtureEntity $product;
+        };
+        $component->product = $product2;
+        $component->product->price = 1;
+
+        $liveMetadata = $this->createLiveMetadata($component);
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $liveMetadata)->getProps();
+        $entityManager = self::getContainer()->get('doctrine')->getManager();
+        $entityManager->clear();
+
+        $freshComponent = new ($component::class)();
+        $this->hydrator()->hydrate($freshComponent, $props, ['product' => (string) $product1->id], $liveMetadata);
+
+        $this->assertSame($product1->id, $freshComponent->product->id);
+        $this->assertSame(100, $freshComponent->product->price);
+        $this->assertSame(200, $entityManager->find(ProductFixtureEntity::class, $product2->id)->price);
+
+        $entityManager->clear();
+        $freshComponent = new ($component::class)();
+        $this->hydrator()->hydrate($freshComponent, $props, ['product' => true], $liveMetadata);
+
+        $this->assertSame($product1->id, $freshComponent->product->id);
+        $this->assertSame(100, $freshComponent->product->price);
+        $this->assertSame(200, $entityManager->find(ProductFixtureEntity::class, $product2->id)->price);
+
+        $entityManager->clear();
+        $freshComponent = new ($component::class)();
+        $this->hydrator()->hydrate($freshComponent, $props, ['product' => (string) $product2->id], $liveMetadata);
+
+        $this->assertSame($product2->id, $freshComponent->product->id);
+        $this->assertSame(1, $freshComponent->product->price);
+    }
+
     public function testHydrationTakeUpdatedParentPropsIntoAccount(): void
     {
         $component = new class {

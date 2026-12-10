@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template
