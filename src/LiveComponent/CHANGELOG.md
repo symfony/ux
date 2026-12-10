@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
+  **BC note:** child components re-rendered by their parent before the upgrade need a reload of the page.
+
 ## 2.36
 
 - Reject malicious child component tags during rendering to prevent crafted
