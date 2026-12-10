@@ -56,6 +56,12 @@ final class LiveComponentHydrator
     public const CHECKSUM_SLOT_PROPS_FROM_PARENT = 'propsFromParent';
 
     /**
+     * The number of objects that the updated props of a request can load through hydration extensions.
+     * Loading one object can run a query, like for an entity.
+     */
+    private const MAX_UPDATED_OBJECTS = 1000;
+
+    /**
      * @param iterable<HydrationExtensionInterface> $hydrationExtensions
      */
     public function __construct(
@@ -169,6 +175,7 @@ final class LiveComponentHydrator
         $dehydratedOriginalProps->removePropValue(self::ATTRIBUTES_KEY);
 
         $needProcessOnUpdatedHooks = [];
+        $updatedObjects = 0;
 
         foreach ($componentMetadata->getAllLivePropsMetadata($component) as $propMetadata) {
             $frontendName = $propMetadata->calculateFieldName($component, $propMetadata->getName());
@@ -216,6 +223,7 @@ final class LiveComponentHydrator
                         $dehydratedUpdatedProps->getPropValue($frontendName),
                         $propMetadata,
                         $component,
+                        $updatedObjects,
                     );
                 } catch (HydrationException $e) {
                     // swallow this: it's bad data from the user
@@ -265,9 +273,11 @@ final class LiveComponentHydrator
      *
      * @internal
      *
+     * @param int|null $updatedObjects The number of objects loaded so far from the updated props, null for other values
+     *
      * @throws SerializerExceptionInterface
      */
-    public function hydrateValue(mixed $value, LivePropMetadata|LegacyLivePropMetadata $propMetadata, object $parentObject): mixed
+    public function hydrateValue(mixed $value, LivePropMetadata|LegacyLivePropMetadata $propMetadata, object $parentObject, ?int &$updatedObjects = null): mixed
     {
         if ($propMetadata->hydrateMethod()) {
             if (!method_exists($parentObject, $propMetadata->hydrateMethod())) {
@@ -359,7 +369,7 @@ final class LiveComponentHydrator
             if ($propMetadata->collectionValueType() && LegacyType::BUILTIN_TYPE_OBJECT === $propMetadata->collectionValueType()->getBuiltinType()) {
                 $collectionClass = $propMetadata->collectionValueType()->getClassName();
                 foreach ($value as $key => $objectItem) {
-                    $value[$key] = $this->hydrateObjectValue($objectItem, $collectionClass, true, $propMetadata->getFormat(), $parentObject::class, \sprintf('%s.%s', $propMetadata->getName(), $key), $parentObject);
+                    $value[$key] = $this->hydrateObjectValue($objectItem, $collectionClass, true, $propMetadata->getFormat(), $parentObject::class, \sprintf('%s.%s', $propMetadata->getName(), $key), $parentObject, $updatedObjects);
                 }
             }
 
@@ -372,7 +382,7 @@ final class LiveComponentHydrator
                 return $value;
             }
 
-            return $this->hydrateObjectValue($value, $propMetadata->getType(), $propMetadata->allowsNull(), $propMetadata->getFormat(), $parentObject::class, $propMetadata->getName(), $parentObject);
+            return $this->hydrateObjectValue($value, $propMetadata->getType(), $propMetadata->allowsNull(), $propMetadata->getFormat(), $parentObject::class, $propMetadata->getName(), $parentObject, $updatedObjects);
         }
         $collectionValueType = null;
         foreach (TypeHelper::traverse($type) as $t) {
@@ -387,7 +397,7 @@ final class LiveComponentHydrator
             foreach (TypeHelper::traverse($collectionValueType) as $t) {
                 if ($t instanceof ObjectType) {
                     foreach ($value as $key => $objectItem) {
-                        $value[$key] = $this->hydrateObjectValue($objectItem, $t->getClassName(), true, $propMetadata->getFormat(), $parentObject::class, \sprintf('%s.%s', $propMetadata->getName(), $key), $parentObject);
+                        $value[$key] = $this->hydrateObjectValue($objectItem, $t->getClassName(), true, $propMetadata->getFormat(), $parentObject::class, \sprintf('%s.%s', $propMetadata->getName(), $key), $parentObject, $updatedObjects);
                     }
 
                     break;
@@ -401,7 +411,7 @@ final class LiveComponentHydrator
 
         foreach (TypeHelper::traverse($type) as $t) {
             if ($t instanceof ObjectType) {
-                return $this->hydrateObjectValue($value, $t->getClassName(), $type->isNullable(), $propMetadata->getFormat(), $parentObject::class, $propMetadata->getName(), $parentObject);
+                return $this->hydrateObjectValue($value, $t->getClassName(), $type->isNullable(), $propMetadata->getFormat(), $parentObject::class, $propMetadata->getName(), $parentObject, $updatedObjects);
             }
         }
 
@@ -689,7 +699,7 @@ final class LiveComponentHydrator
         return $dehydratedObjectValues;
     }
 
-    private function hydrateObjectValue(mixed $value, string $className, bool $allowsNull, ?string $dateFormat, string $componentClassForError, string $propertyPathForError, object $component): ?object
+    private function hydrateObjectValue(mixed $value, string $className, bool $allowsNull, ?string $dateFormat, string $componentClassForError, string $propertyPathForError, object $component, ?int &$updatedObjects = null): ?object
     {
         // enum
         if (is_a($className, \BackedEnum::class, true)) {
@@ -740,6 +750,10 @@ final class LiveComponentHydrator
 
         foreach ($this->hydrationExtensions as $extension) {
             if ($extension->supports($className)) {
+                if (null !== $updatedObjects && ++$updatedObjects > self::MAX_UPDATED_OBJECTS) {
+                    throw new BadRequestHttpException(\sprintf('The model path "%s" was sent too many objects to load: a request can load %d objects at most.', $propertyPathForError, self::MAX_UPDATED_OBJECTS));
+                }
+
                 return $extension->hydrate($value, $className);
             }
         }
@@ -754,7 +768,7 @@ final class LiveComponentHydrator
                 $reflectionClass = new \ReflectionClass($className);
                 $property = $reflectionClass->getProperty($propertyName);
                 $propMetadata = $this->liveComponentMetadataFactory->createLivePropMetadata($className, $propertyName, $property, new LiveProp());
-                $this->propertyAccessor->setValue($object, $propertyName, $this->hydrateValue($propertyValue, $propMetadata, $component));
+                $this->propertyAccessor->setValue($object, $propertyName, $this->hydrateValue($propertyValue, $propMetadata, $component, $updatedObjects));
             }
 
             return $object;
