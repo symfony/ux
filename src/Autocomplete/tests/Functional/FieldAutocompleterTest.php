@@ -18,6 +18,7 @@ use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\CategoryTagFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\IngredientFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductTagFactory;
+use Symfony\UX\Autocomplete\Tests\Fixtures\Form\CategoryWithDefaultExtraOptionsAutocompleteType;
 use Zenstruck\Browser\Test\HasBrowser;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -88,6 +89,26 @@ class FieldAutocompleterTest extends KernelTestCase
         $this->browser()
             ->throwExceptions()
             ->get('/test/autocomplete/category_with_choice_filter_autocomplete_type')
+        ;
+    }
+
+    public function testItKeepsTheExtraOptionsOfTheFieldWhenTheRequestHasNone(): void
+    {
+        CategoryFactory::createOne(['name' => 'public category', 'code' => 'public']);
+        CategoryFactory::createOne(['name' => 'private category', 'code' => 'private']);
+
+        $form = self::getContainer()->get('form.factory')->createBuilder(options: ['csrf_protection' => false])
+            ->add('category', CategoryWithDefaultExtraOptionsAutocompleteType::class, ['extra_options' => ['code' => 'private']])
+            ->getForm();
+
+        $this->browser()
+            ->throwExceptions()
+            ->get('/test/autocomplete/category_with_default_extra_options_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['public category'])
+            ->get($form->createView()['category']->vars['attr']['data-symfony--ux-autocomplete--autocomplete-url-value'])
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['private category'])
         ;
     }
 
