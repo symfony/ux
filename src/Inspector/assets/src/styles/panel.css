@@ -1,6 +1,5 @@
 .inspector {
     color: var(--text);
-    color-scheme: dark;
     position: absolute;
     z-index: 2;
     inset: 0 0 0 auto;
@@ -628,4 +627,15 @@
     margin-right: var(--space-1);
     border-radius: 50%;
     background: var(--stimulus);
+}
+
+.footer-button {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.footer-button &:hover {
+    background: var(--control-hover);
+    color: var(--text);
 }

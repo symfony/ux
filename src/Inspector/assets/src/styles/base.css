@@ -36,6 +36,7 @@
     --radius-sm: 0.25rem;
     --radius-md: 0.375rem;
 
+    color-scheme: light dark;
     position: fixed;
     inset: 0;
     z-index: 2147483644;
@@ -55,6 +56,14 @@
 :host *::before,
 :host *::after {
     box-sizing: border-box;
+}
+
+:host([theme='light']) {
+    color-scheme: light;
+}
+
+:host([theme='dark']) {
+    color-scheme: dark;
 }
 
 [hidden] {
