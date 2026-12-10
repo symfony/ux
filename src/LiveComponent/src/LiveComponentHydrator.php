@@ -177,7 +177,8 @@ final class LiveComponentHydrator
         $needProcessOnUpdatedHooks = [];
         $updatedObjects = 0;
 
-        foreach ($componentMetadata->getAllLivePropsMetadata($component) as $propMetadata) {
+        foreach ($componentMetadata->getAllLivePropsMetadata(null) as $unmodifiedPropMetadata) {
+            $propMetadata = $unmodifiedPropMetadata->withModifier($component);
             $frontendName = $propMetadata->calculateFieldName($component, $propMetadata->getName());
 
             if (!$dehydratedOriginalProps->hasPropValue($frontendName)) {
@@ -195,6 +196,12 @@ final class LiveComponentHydrator
                 $propMetadata,
                 $component,
             );
+
+            if ($unmodifiedPropMetadata->hasModifier()) {
+                // the modifier may read the value of the prop itself, which is only known now
+                $this->propertyAccessor->setValue($component, $propMetadata->getName(), $propertyValue);
+                $propMetadata = $unmodifiedPropMetadata->withModifier($component);
+            }
 
             /*
              | 2) Set ORIGINAL "writable paths" data for this LiveProp.

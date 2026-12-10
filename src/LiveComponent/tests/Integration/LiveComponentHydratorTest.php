@@ -2300,6 +2300,46 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $this->assertTrue($component->postHydrateCalled);
     }
 
+    public function testModifierSeesTheValueOfItsOwnProp()
+    {
+        $componentClass = new class {
+            #[LiveProp(writable: true, modifier: 'lockWhenPublished')]
+            public string $status = 'draft';
+
+            #[LiveProp(writable: ['city'], modifier: 'lockAddressWhenPublished')]
+            public ?Address $address = null;
+
+            public function lockWhenPublished(LiveProp $prop): LiveProp
+            {
+                return 'published' === $this->status ? $prop->withWritable(false) : $prop;
+            }
+
+            public function lockAddressWhenPublished(LiveProp $prop): LiveProp
+            {
+                return 'published' === $this->address?->address ? $prop->withWritable(false) : $prop;
+            }
+        };
+
+        $component = new $componentClass();
+        $component->status = 'published';
+        $component->address = new Address();
+        $component->address->address = 'published';
+        $component->address->city = 'Paris';
+        $liveMetadata = $this->createLiveMetadata($component);
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $liveMetadata)->getProps();
+
+        try {
+            $this->hydrator()->hydrate(new $componentClass(), $props, ['status' => 'draft'], $liveMetadata);
+            $this->fail('A prop that its modifier makes read-only should not be updated.');
+        } catch (HydrationException $e) {
+            $this->assertStringContainsString('The model "status" was sent for update, but it is not writable.', $e->getMessage());
+        }
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('The model "address.city" was sent for update, but it is not writable.');
+        $this->hydrator()->hydrate(new $componentClass(), $props, ['address.city' => 'London'], $liveMetadata);
+    }
+
     public function testCorrectlyUsesCustomFrontendNameInDehydrateAndHydrate()
     {
         $mounted = $this->mountComponent('component3', ['prop1' => 'value1', 'prop2' => 'value2']);
