@@ -268,6 +268,21 @@ describe('getModelDirectiveFromInput', () => {
         expect(directive?.action).toBe('user.firstName');
     });
 
+    it('resolves a wildcard model on a named field from its name attribute', () => {
+        const element = htmlToElement('<input data-model="norender|*" name="user[firstName]">');
+
+        const directive = getModelDirectiveFromElement(element);
+        expect(directive).not.toBeNull();
+        expect(directive?.action).toBe('user.firstName');
+    });
+
+    it('does not treat a wildcard model on a form as a concrete model', () => {
+        const element = htmlToElement('<form data-model="norender|*"></form>');
+
+        expect(getModelDirectiveFromElement(element, false)).toBeNull();
+        expect(() => getModelDirectiveFromElement(element)).toThrow('cannot be used directly');
+    });
+
     it('does NOT reads name attribute if form[data-model] is NOT present', () => {
         const formElement = htmlToElement('<form></form>');
         const element = htmlToElement('<input name="user[firstName]">');
