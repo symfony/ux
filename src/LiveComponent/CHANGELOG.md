@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Display a response that is not an HTML page of the same origin as text in the error modal, instead of parsing it as HTML (security fix).
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template

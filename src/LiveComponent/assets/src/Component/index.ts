@@ -401,7 +401,7 @@ export default class Component {
                 this.hooks.triggerHook('response:error', backendResponse, controls);
 
                 if (controls.displayError) {
-                    this.renderError(html);
+                    this.renderError(html, backendResponse.isHtmlPage());
                 }
 
                 this.backendRequest = null;
@@ -630,7 +630,7 @@ export default class Component {
     }
 
     // inspired by Livewire!
-    private renderError(html: string): void {
+    private renderError(html: string, isHtmlPage: boolean): void {
         let modal = document.getElementById('live-component-error');
         if (modal) {
             modal.innerHTML = '';
@@ -657,9 +657,16 @@ export default class Component {
         document.body.prepend(modal);
         document.body.style.overflow = 'hidden';
         if (iframe.contentWindow) {
-            iframe.contentWindow.document.open();
-            iframe.contentWindow.document.write(html);
-            iframe.contentWindow.document.close();
+            const errorDocument = iframe.contentWindow.document;
+            errorDocument.open();
+            // the iframe has the origin of the page: like a browser, only parse an HTML page as HTML
+            errorDocument.write(isHtmlPage ? html : '<pre></pre>');
+            errorDocument.close();
+
+            const pre = isHtmlPage ? null : errorDocument.querySelector('pre');
+            if (pre) {
+                pre.textContent = html;
+            }
         }
 
         const closeModal = (modal: HTMLElement | null) => {

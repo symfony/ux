@@ -178,6 +178,7 @@ class MockedAjaxCall {
     private delayResponseTime?: number = 0;
     private customResponseStatusCode?: number;
     private customResponseHTML?: string;
+    private customResponseHeaders: Record<string, string> = {};
     private isRenderSkipped = false;
 
     constructor(test: FunctionalTest) {
@@ -277,6 +278,7 @@ class MockedAjaxCall {
                 };
                 if (this.customResponseHTML) {
                     headers['Content-Type'] = 'text/html';
+                    Object.assign(headers, this.customResponseHeaders);
                 }
                 if (this.isRenderSkipped) {
                     const rootElement = htmlToElement(html);
@@ -368,9 +370,14 @@ class MockedAjaxCall {
         return this;
     }
 
-    serverWillReturnCustomResponse(statusCode: number, responseHTML: string): MockedAjaxCall {
+    serverWillReturnCustomResponse(
+        statusCode: number,
+        responseHTML: string,
+        headers: Record<string, string> = {}
+    ): MockedAjaxCall {
         this.customResponseStatusCode = statusCode;
         this.customResponseHTML = responseHTML;
+        this.customResponseHeaders = headers;
 
         return this;
     }
