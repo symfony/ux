@@ -199,6 +199,28 @@ final class BatchActionControllerTest extends KernelTestCase
         ;
     }
 
+    public function testResponseOfAnActionEndsTheBatch()
+    {
+        $dehydrated = $this->dehydrateComponent($this->mountComponent('with_actions'));
+
+        $this->browser()
+            ->post('/_components/with_actions/_batch', [
+                'body' => [
+                    'data' => json_encode([
+                        'props' => $dehydrated->getProps(),
+                        'actions' => [
+                            ['name' => 'add', 'args' => ['what' => 'second']],
+                            ['name' => 'deny'],
+                            ['name' => 'add', 'args' => ['what' => 'fourth']],
+                        ],
+                    ]),
+                ],
+            ])
+            ->assertStatus(403)
+            ->assertSee('Denied.')
+        ;
+    }
+
     public function testException()
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('with_actions'));
