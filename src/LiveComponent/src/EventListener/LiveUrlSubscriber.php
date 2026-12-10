@@ -28,7 +28,7 @@ use Symfony\UX\TwigComponent\MountedComponent;
 class LiveUrlSubscriber implements EventSubscriberInterface, ServiceSubscriberInterface
 {
     private const URL_HEADER = 'X-Live-Url';
-    private const REDIRECT_HEADER = 'X-Live-Redirect';
+    private const HTML_CONTENT_TYPE = 'application/vnd.live-component+html';
 
     public function __construct(
         private ContainerInterface $container,
@@ -49,8 +49,8 @@ class LiveUrlSubscriber implements EventSubscriberInterface, ServiceSubscriberIn
         $request = $event->getRequest();
         if (!$event->isMainRequest()
             || !$event->getResponse()->isSuccessful()
-            // the redirect of a denied request, to a login page for example, must not dehydrate the component
-            || $event->getResponse()->headers->has(self::REDIRECT_HEADER)
+            // only the render of the component carries its URL, not a redirect or the error page of a denied request
+            || !str_starts_with($event->getResponse()->headers->get('Content-Type', ''), self::HTML_CONTENT_TYPE)
             || !$request->attributes->has('_live_component')
             || !$request->attributes->has('_mounted_component')
             || !($previousLiveUrl = $request->headers->get(self::URL_HEADER))
