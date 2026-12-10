@@ -18,6 +18,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
+use Symfony\UX\Icons\Icon;
 use Symfony\UX\Icons\IconFinderInterface;
 use Symfony\UX\Icons\Iconify;
 use Symfony\UX\Icons\Registry\LocalSvgIconRegistry;
@@ -67,7 +68,8 @@ final class LockIconsCommand extends Command
             $io->comment('Adding icons aliases...');
         }
 
-        $icons = [...array_values($this->iconAliases), ...$finderIcons];
+        // A finder can return any string, while a name becomes a path in the icon directory
+        $icons = array_filter([...array_values($this->iconAliases), ...$finderIcons], Icon::isValidName(...));
         $this->prefetch($icons, $force);
 
         foreach ($icons as $icon) {
