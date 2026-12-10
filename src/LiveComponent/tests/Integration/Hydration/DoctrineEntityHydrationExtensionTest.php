@@ -11,9 +11,12 @@
 
 namespace Symfony\UX\LiveComponent\Tests\Integration\Hydration;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\UX\LiveComponent\Exception\HydrationException;
 use Symfony\UX\LiveComponent\Hydration\DoctrineEntityHydrationExtension;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\CompositeIdEntity;
+use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\Entity1;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\ForeignKeyIdEntity;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Factory\CompositeIdEntityFactory;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Factory\ForeignKeyIdEntityFactory;
@@ -36,6 +39,39 @@ class DoctrineEntityHydrationExtensionTest extends KernelTestCase
             $compositeIdEntity,
             $extension->hydrate($extension->dehydrate($compositeIdEntity), CompositeIdEntity::class)
         );
+    }
+
+    public function testListOfIdentifiersIsRejected()
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($entity1 = new Entity1());
+        $em->persist($entity2 = new Entity1());
+        $em->flush();
+        $em->clear();
+
+        /** @var DoctrineEntityHydrationExtension $extension */
+        $extension = self::getContainer()->get('ux.live_component.doctrine_entity_hydration_extension');
+
+        try {
+            $extension->hydrate(['id' => [$entity1->id, $entity2->id]], Entity1::class);
+            self::fail('A list of identifiers should be rejected.');
+        } catch (HydrationException $e) {
+            self::assertSame(\sprintf('Invalid identifier sent for entity "%s".', Entity1::class), $e->getMessage());
+        }
+
+        self::assertSame(0, $em->getUnitOfWork()->size());
+    }
+
+    public function testListOfIdentifiersIsRejectedForCompositeId()
+    {
+        CompositeIdEntityFactory::createOne(['firstIdPart' => 1, 'secondIdPart' => 2]);
+
+        /** @var DoctrineEntityHydrationExtension $extension */
+        $extension = self::getContainer()->get('ux.live_component.doctrine_entity_hydration_extension');
+
+        $this->expectException(HydrationException::class);
+
+        $extension->hydrate(['firstIdPart' => 1, 'secondIdPart' => [1, 2]], CompositeIdEntity::class);
     }
 
     public function testForeignKeyId()

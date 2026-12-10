@@ -387,6 +387,27 @@ final class LiveComponentHydratorTest extends KernelTestCase
             ;
         }];
 
+        yield 'Persisted entity: writable is NOT changed via a list of ids' => [static function () {
+            $entityOriginal = persist(Entity1::class);
+            $entityNext = persist(Entity1::class);
+            \assert($entityOriginal instanceof Entity1);
+            \assert($entityNext instanceof Entity1);
+
+            return HydrationTest::create(new class {
+                #[LiveProp(writable: true)]
+                public Entity1 $entity1;
+            })
+                ->mountWith(['entity1' => $entityOriginal])
+                ->userUpdatesProps(['entity1' => ['id' => [$entityNext->id, $entityOriginal->id]]])
+                ->assertObjectAfterHydration(static function (object $object) use ($entityOriginal) {
+                    self::assertSame(
+                        $entityOriginal->id,
+                        $object->entity1->id
+                    );
+                })
+            ;
+        }];
+
         yield 'Persisted entity: writable (via IDENTITY constant) CAN be changed via id' => [static function () {
             $entityOriginal = persist(Entity1::class);
             $entityNext = persist(Entity1::class);
