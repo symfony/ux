@@ -2461,6 +2461,32 @@ final class LiveComponentHydratorTest extends KernelTestCase
         );
     }
 
+    public function testPropsFromParentIssuedForAnotherChildAreRejected()
+    {
+        $componentClass = new class {
+            #[LiveProp(updateFromParent: true)]
+            public bool $editable = false;
+        };
+
+        $liveMetadata = $this->createLiveMetadata($componentClass);
+        $props = $this->hydrator()->dehydrate(
+            new $componentClass(),
+            $this->createComponentAttributes(['id' => 'live-1-2']),
+            $liveMetadata,
+        )->getProps();
+
+        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-2');
+        $component = new $componentClass();
+        $this->hydrator()->hydrate($component, $props, [], $liveMetadata, $propsFromParent);
+        $this->assertTrue($component->editable);
+
+        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-1');
+
+        $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('Invalid checksum for the data sent from the parent component.');
+        $this->hydrator()->hydrate(new $componentClass(), $props, [], $liveMetadata, $propsFromParent);
+    }
+
     public function testPreDehydrateAndPostHydrateHooksCalled(): void
     {
         $mounted = $this->mountComponent('component2');

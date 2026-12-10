@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
+  **BC note:** child components re-rendered by their parent before the upgrade need a reload of the page.
+
 ## 3.8
 
 - Add `LiveResponse::noRender()` to update the state of a component from a `LiveAction` without rendering its template

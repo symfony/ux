@@ -79,6 +79,7 @@ class ChildComponentPartialRenderer implements ServiceSubscriberInterface
             $readonlyDehydratedProps,
             $componentName,
             LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT,
+            $deterministicId,
         );
 
         $attributesCollection->setPropsUpdatedFromParent($readonlyDehydratedProps);
