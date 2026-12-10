@@ -1,0 +1,31 @@
+{
+    "name": "@symfony/ux-stimulus",
+    "description": "A fork of Stimulus, maintained by Symfony UX",
+    "license": "MIT",
+    "version": "3.8.1",
+    "keywords": [
+        "stimulus",
+        "symfony-ux"
+    ],
+    "homepage": "https://ux.symfony.com/stimulus",
+    "repository": "https://github.com/symfony/ux",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "main": "dist/stimulus.js",
+    "types": "dist/stimulus.d.ts",
+    "scripts": {
+        "build": "node ../../../bin/build_package.ts .",
+        "watch": "node ../../../bin/build_package.ts . --watch",
+        "test": "pnpm run test:unit && pnpm run test:browser",
+        "test:unit": "../../../bin/unit_test_package.sh .",
+        "test:browser": "playwright test",
+        "test:browser:ui": "playwright test --ui"
+    },
+    "symfony": {
+        "importmap": {
+            "@symfony/ux-stimulus": "path:%PACKAGE%/dist/stimulus.js"
+        }
+    }
+}
