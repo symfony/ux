@@ -267,7 +267,7 @@ final class LintDesignTokensCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::FAILURE, $tester->execute(['filename' => [$theme.'/foundation.tokens.json']]));
-        self::assertStringContainsString('lint it with that Resolver', $tester->getDisplay());
+        self::assertStringContainsString('lint it with that Resolver', preg_replace('/\s+/', ' ', $tester->getDisplay()));
     }
 
     private function writeLayeredTheme(string $foundation): string
@@ -288,7 +288,7 @@ final class LintDesignTokensCommandTest extends TestCase
             $tester = $this->tester();
 
             self::assertSame(Command::FAILURE, $tester->execute(['filename' => [$file], '--fix' => true]));
-            self::assertStringContainsString('Could not write the normalized document', $tester->getDisplay());
+            self::assertStringContainsString('Could not write the normalized document', preg_replace('/\s+/', ' ', $tester->getDisplay()));
             self::assertSame(self::tokens(), file_get_contents($file));
         } finally {
             new Filesystem()->chmod($locked, 0o700);
