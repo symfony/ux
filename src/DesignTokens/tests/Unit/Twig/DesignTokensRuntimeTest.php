@@ -12,10 +12,7 @@
 namespace Symfony\UX\DesignTokens\Tests\Unit\Twig;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\AssetMapper\AssetMapperInterface;
-use Symfony\Component\AssetMapper\MappedAsset;
 use Symfony\UX\DesignTokens\CacheWarmer\StylesheetCache;
 use Symfony\UX\DesignTokens\Dumper\ColorScheme;
 use Symfony\UX\DesignTokens\Dumper\CssDumper;
@@ -213,74 +210,5 @@ final class DesignTokensRuntimeTest extends TestCase
     private static function colorSchemeRuntime(string $resolver = 'theme.resolver.json', ColorScheme $colorScheme = new ColorScheme(), ?StylesheetCache $stylesheets = null): DesignTokensRuntime
     {
         return new DesignTokensRuntime(Registries::colorScheme($resolver), $colorScheme, $stylesheets);
-    }
-
-    public function testRenderStylesheetLinksTheVersionedAsset(): void
-    {
-        $runtime = new DesignTokensRuntime(new TokenRegistry(), assetMapper: new AssetMapperStub([
-            'design-tokens/tokens.css' => '/assets/design-tokens/tokens-CuTbN4D.css',
-        ]));
-
-        self::assertSame('<link rel="stylesheet" href="/assets/design-tokens/tokens-CuTbN4D.css">', $runtime->renderStylesheet());
-    }
-
-    public function testRenderStylesheetEscapesThePublicPath(): void
-    {
-        $runtime = new DesignTokensRuntime(new TokenRegistry(), assetMapper: new AssetMapperStub([
-            'design-tokens/tokens.css' => '/assets/"onload="alert(1)',
-        ]));
-
-        self::assertStringNotContainsString('"onload=', $runtime->renderStylesheet());
-        self::assertStringContainsString('&quot;onload=', $runtime->renderStylesheet());
-    }
-
-    /**
-     * @param array<string, string>|null $publicPaths
-     * @param class-string<\Throwable>   $exception
-     */
-    #[DataProvider('stylesheetFailures')]
-    public function testRenderStylesheetSaysWhyItCannotLinkTheAsset(?array $publicPaths, string $exception, string $message): void
-    {
-        $runtime = new DesignTokensRuntime(new TokenRegistry(), assetMapper: null === $publicPaths ? null : new AssetMapperStub($publicPaths));
-
-        $this->expectException($exception);
-        $this->expectExceptionMessage($message);
-
-        $runtime->renderStylesheet();
-    }
-
-    /** @return iterable<string, array{array<string, string>|null, class-string<\Throwable>, string}> */
-    public static function stylesheetFailures(): iterable
-    {
-        yield 'no AssetMapper points at the alternative' => [null, \LogicException::class, 'composer require symfony/asset-mapper'];
-        yield 'missing asset says what to run' => [[], \RuntimeException::class, 'No design token stylesheet was found at "design-tokens/tokens.css"'];
-    }
-}
-
-final class AssetMapperStub implements AssetMapperInterface
-{
-    /** @param array<string, string> $publicPaths */
-    public function __construct(private readonly array $publicPaths)
-    {
-    }
-
-    public function getAsset(string $logicalPath): ?MappedAsset
-    {
-        return null;
-    }
-
-    public function allAssets(): iterable
-    {
-        return [];
-    }
-
-    public function getAssetFromSourcePath(string $sourcePath): ?MappedAsset
-    {
-        return null;
-    }
-
-    public function getPublicPath(string $logicalPath): ?string
-    {
-        return $this->publicPaths[$logicalPath] ?? null;
     }
 }

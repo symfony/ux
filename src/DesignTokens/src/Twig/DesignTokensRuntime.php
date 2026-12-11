@@ -11,17 +11,13 @@
 
 namespace Symfony\UX\DesignTokens\Twig;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\DesignTokens\CacheWarmer\StylesheetCache;
 use Symfony\UX\DesignTokens\Dumper\ColorScheme;
 use Symfony\UX\DesignTokens\Dumper\CssDumper;
-use Symfony\UX\DesignTokens\Exception\LogicException;
-use Symfony\UX\DesignTokens\Exception\RuntimeException;
 use Symfony\UX\DesignTokens\Exception\TokenNotFoundException;
 use Symfony\UX\DesignTokens\Token\TokenInterface;
 use Symfony\UX\DesignTokens\TokenRegistryInterface;
-use Symfony\UX\DesignTokens\UXDesignTokensBundle;
 use Twig\Extension\RuntimeExtensionInterface;
 
 /**
@@ -38,27 +34,8 @@ final class DesignTokensRuntime implements RuntimeExtensionInterface, ResetInter
         private readonly TokenRegistryInterface $tokenRegistry,
         private readonly ColorScheme $colorScheme = new ColorScheme(),
         private readonly ?StylesheetCache $stylesheets = null,
-        private readonly ?AssetMapperInterface $assetMapper = null,
         private readonly CssDumper $css = new CssDumper('dt'),
     ) {
-    }
-
-    public function renderStylesheet(): string
-    {
-        if (null === $this->assetMapper) {
-            throw new LogicException('Serving design tokens as a stylesheet requires the AssetMapper component. Try running "composer require symfony/asset-mapper", or use ux_token_css() to inline the CSS instead.');
-        }
-
-        $this->stylesheets?->path();
-
-        $logicalPath = UXDesignTokensBundle::ASSET_NAMESPACE.'/'.StylesheetCache::STYLESHEET;
-        $publicPath = $this->assetMapper->getPublicPath($logicalPath);
-
-        if (null === $publicPath) {
-            throw new RuntimeException(\sprintf('No design token stylesheet was found at "%s".', $logicalPath));
-        }
-
-        return \sprintf('<link rel="stylesheet" href="%s">', htmlspecialchars($publicPath, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'));
     }
 
     /**

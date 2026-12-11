@@ -37,8 +37,8 @@ in ``config/bundles.php``::
         Symfony\UX\DesignTokens\UXDesignTokensBundle::class => ['all' => true],
     ];
 
-The Twig functions need TwigBundle, and ``ux_token_stylesheet()`` needs
-AssetMapper. PHP code and the console commands need neither.
+The Twig functions need TwigBundle. PHP code and the console commands work
+without it.
 
 Token File
 ----------
@@ -474,19 +474,6 @@ assets to ``public/assets/``:
 
     /* public/assets/styles/app-86glg3p.css */
     @import "../design-tokens/tokens-8N5R9hk.css";
-
-To load the file with its own ``<link>`` tag, which the browser fetches without
-waiting for ``app.css``, call ``ux_token_stylesheet()`` in place of the
-``@import``:
-
-.. code-block:: twig
-
-    {# templates/base.html.twig #}
-    {{ ux_token_stylesheet() }}
-
-.. code-block:: html
-
-    <link rel="stylesheet" href="/assets/design-tokens/tokens-8N5R9hk.css">
 
 Symfony Reprise and Webpack Encore
 ..................................

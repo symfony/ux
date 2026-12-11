@@ -27,7 +27,6 @@ final class DesignTokensExtension extends AbstractExtension
         return [
             new TwigFunction('ux_token', [DesignTokensRuntime::class, 'getToken']),
             new TwigFunction('ux_token_css', [DesignTokensRuntime::class, 'renderCss'], ['is_safe' => ['html']]),
-            new TwigFunction('ux_token_stylesheet', [DesignTokensRuntime::class, 'renderStylesheet'], ['is_safe' => ['html']]),
         ];
     }
 }

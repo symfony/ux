@@ -24,7 +24,6 @@ return static function (ContainerConfigurator $container): void {
                 service('.ux_design_tokens.registry'),
                 service('.ux_design_tokens.color_scheme'),
                 service('.ux_design_tokens.stylesheet_cache'),
-                service('asset_mapper')->nullOnInvalid(),
                 service('.ux_design_tokens.dumper.css'),
             ])
             ->tag('kernel.reset', ['method' => 'reset'])

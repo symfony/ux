@@ -22,11 +22,11 @@ use Twig\TwigFunction;
 #[CoversClass(DesignTokensExtension::class)]
 final class DesignTokensExtensionTest extends TestCase
 {
-    public function testDeclaresExactlyTheThreeFunctions(): void
+    public function testDeclaresExactlyTheTwoFunctions(): void
     {
         $names = array_map(static fn (TwigFunction $function): string => $function->getName(), new DesignTokensExtension()->getFunctions());
 
-        self::assertSame(['ux_token', 'ux_token_css', 'ux_token_stylesheet'], $names);
+        self::assertSame(['ux_token', 'ux_token_css'], $names);
     }
 
     /** @param list<string> $safe */
@@ -45,6 +45,5 @@ final class DesignTokensExtensionTest extends TestCase
     {
         yield 'ux_token' => ['ux_token', 'getToken', []];
         yield 'ux_token_css' => ['ux_token_css', 'renderCss', ['html']];
-        yield 'ux_token_stylesheet' => ['ux_token_stylesheet', 'renderStylesheet', ['html']];
     }
 }
