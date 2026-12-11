@@ -31,9 +31,14 @@ final class LintDesignTokensCommandTest extends TestCase
 {
     private TemporaryDirectory $directory;
     private string $valid;
+    private string|false $githubActions;
 
     protected function setUp(): void
     {
+        // On GitHub Actions, the command defaults to annotations; these tests read the text output.
+        $this->githubActions = getenv('GITHUB_ACTIONS');
+        putenv('GITHUB_ACTIONS');
+
         $this->directory = new TemporaryDirectory();
         $this->valid = $this->directory->write('valid.tokens.json', self::tokens());
         $this->directory->write('nested/invalid.tokens.json', '{"bad":{"$type":"dimension","$value":"12px"}}');
@@ -43,6 +48,7 @@ final class LintDesignTokensCommandTest extends TestCase
     protected function tearDown(): void
     {
         $this->directory->remove();
+        false === $this->githubActions ? putenv('GITHUB_ACTIONS') : putenv('GITHUB_ACTIONS='.$this->githubActions);
     }
 
     public function testLintsConfiguredFilesByDefault(): void

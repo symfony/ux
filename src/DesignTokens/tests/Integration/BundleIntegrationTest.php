@@ -283,7 +283,7 @@ final class BundleIntegrationTest extends TestCase
 
         $application = new Application($kernel);
         $lint = new CommandTester($application->find('lint:design-tokens'));
-        self::assertSame(0, $lint->execute([]));
+        self::assertSame(0, $lint->execute(['--format' => 'txt']));
         self::assertStringContainsString('document is valid', $lint->getDisplay());
 
         self::assertStringContainsString('The configured resolution holds', $lint->getDisplay());

@@ -33,7 +33,7 @@ final class ConfiguredTokenResolverCacheTest extends TestCase
     protected function setUp(): void
     {
         $this->directory = new TemporaryDirectory();
-        $this->cache = new ArrayAdapter(deepClone: false);
+        $this->cache = new ArrayAdapter(0, false);
     }
 
     protected function tearDown(): void

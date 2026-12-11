@@ -16,13 +16,13 @@ namespace Symfony\UX\DesignTokens\Resolver;
  *
  * @author Simon André <smn.andre@gmail.com>
  */
-final readonly class ResolverSource
+final class ResolverSource
 {
     /** @param array<array-key, mixed> $tokens */
     public function __construct(
-        public array $tokens,
-        public string $basePath,
-        public ?string $uri = null,
+        public readonly array $tokens,
+        public readonly string $basePath,
+        public readonly ?string $uri = null,
     ) {
     }
 }
