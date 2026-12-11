@@ -273,16 +273,17 @@ application default:
 
 Twig functions and registry methods accept other inputs for one call, and
 keep the configured value for every modifier the call does not name. An email
-has no dark mode, so it asks for the light value:
+has no dark mode, so it asks for the light value, and uses its ``hex``
+fallback (see `Twig`_):
 
 .. code-block:: html+twig
 
     {# templates/email/welcome.html.twig #}
-    <h1 style="color: {{ ux_token('color.action.primary', {scheme: 'light'}) }}">Welcome</h1>
+    <h1 style="color: {{ ux_token('color.action.primary', {scheme: 'light'}).value.hex }}">Welcome</h1>
 
 In PHP::
 
-    $tokens->get('color.action.primary', ['scheme' => 'dark']); // oklch(78% 0.11 255)
+    $tokens->get('color.action.primary', ['scheme' => 'dark']); // ColorToken, prints oklch(78% 0.11 255)
 
     $tokens->getModifiers();
     // ['scheme' => ['contexts' => ['light', 'dark'], 'default' => 'light']]
@@ -302,8 +303,8 @@ With TwigBundle installed, call ``ux_token_css()`` once in the document head:
         {{ ux_token_css() }}
     {% endblock %}
 
-The bundle generates this CSS from the token files: there is no CSS file to
-write or to keep in sync. ``ux_token_css()`` returns a complete ``<style>``
+The bundle generates this CSS from the token files: you write no CSS file and
+keep none in sync. ``ux_token_css()`` returns a complete ``<style>``
 element; do not wrap it in another one. The token file renders:
 
 .. code-block:: html
@@ -452,6 +453,14 @@ imports:
 CSS only accepts ``@import`` at the top of a stylesheet. This line works the
 same way with AssetMapper, Symfony Reprise and Webpack Encore.
 
+Pick one of the two ways, since each declares every variable:
+
+* the same tokens for every visitor: import ``tokens.css``, which the browser
+  caches;
+* tokens that depend on the request, such as a theme per user or tenant: call
+  ``ux_token_css()`` with the inputs of the request, or serve a stylesheet per
+  input from a controller (see `From PHP`_).
+
 The file is generated from the token files, so leave it out of version
 control, like the rest of ``var/``. ``cache:warmup`` writes it. In debug mode,
 the bundle writes it again before a page is rendered, each time a token file or
@@ -498,29 +507,53 @@ into the Node.js stage before that build.
 From PHP
 ........
 
-To produce the CSS in PHP, without the ``<style>`` element, use
-``CssDumper``. ``dump()`` writes one set of resolved tokens to ``:root``;
-``dumpColorSchemes()`` adds the dark block of `Light and Dark`_::
+A stylesheet per tenant cannot be one shared file, but it can still be cached
+by the browser: serve it from a controller. ``CssDumper`` writes the CSS of a
+resolution without the ``<style>`` element. ``dump()`` writes one set of
+resolved tokens to ``:root``; ``dumpColorSchemes()`` adds the dark block of
+`Light and Dark`_. With a Resolver that also has a ``brand`` modifier, one
+context per tenant::
 
-    // src/Controller/TokenStylesheetController.php
+    // src/Controller/BrandStylesheetController.php
     namespace App\Controller;
 
     use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+    use Symfony\Component\Routing\Attribute\Route;
     use Symfony\UX\DesignTokens\Dumper\CssDumper;
     use Symfony\UX\DesignTokens\TokenRegistryInterface;
 
-    final class TokenStylesheetController
+    final class BrandStylesheetController
     {
-        public function __invoke(TokenRegistryInterface $tokens): Response
+        #[Route('/brands/{brand}/tokens.css', name: 'brand_tokens')]
+        public function __invoke(string $brand, TokenRegistryInterface $tokens): Response
         {
+            if (!\in_array($brand, $tokens->getModifiers()['brand']['contexts'], true)) {
+                throw new NotFoundHttpException();
+            }
+
             $css = new CssDumper('dt')->dumpColorSchemes(
-                $tokens->resolve(['scheme' => 'light']),
-                $tokens->resolve(['scheme' => 'dark']),
+                $tokens->resolve(['brand' => $brand, 'scheme' => 'light']),
+                $tokens->resolve(['brand' => $brand, 'scheme' => 'dark']),
             );
 
-            return new Response($css, headers: ['Content-Type' => 'text/css; charset=utf-8']);
+            return new Response($css, headers: [
+                'Content-Type' => 'text/css; charset=utf-8',
+                'Cache-Control' => 'public, max-age=3600',
+            ]);
         }
     }
+
+The prefix given to ``CssDumper`` must match ``css_prefix``. The base template
+links the stylesheet of the current tenant:
+
+.. code-block:: html+twig
+
+    {# templates/base.html.twig #}
+    <link rel="stylesheet" href="{{ path('brand_tokens', {brand: app.user.brand}) }}">
+
+An unknown context would fail the resolution, so the controller checks it
+first and answers 404.
 
 Twig
 ~~~~
@@ -531,10 +564,23 @@ one token, and printing it gives its CSS value:
 
 .. code-block:: html+twig
 
-    {# templates/email/welcome.html.twig #}
-    <h1 style="color: {{ ux_token('color.action.primary') }}">Welcome</h1>
+    {# templates/components/logo.html.twig #}
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="8" fill="{{ ux_token('color.action.primary') }}"/>
+    </svg>
 
 Here it prints ``oklch(62% 0.18 255)``. A missing path fails the render.
+
+Many email clients, Outlook on Windows among them, do not support
+``oklch()``. In an email, print the ``hex`` fallback of the color instead:
+
+.. code-block:: html+twig
+
+    {# templates/email/welcome.html.twig #}
+    <h1 style="color: {{ ux_token('color.action.primary').value.hex }}">Welcome</h1>
+
+``.value`` is the structured value of the token (see `PHP`_), and ``hex`` the
+optional fallback of `Format`_: give one to every color an email uses.
 
 PHP
 ~~~

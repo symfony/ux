@@ -35,10 +35,10 @@ Render the tokens as CSS variables in the base template, and use them in your st
 }
 ```
 
-Where CSS variables do not work, such as in an email, read the value itself:
+Where CSS variables do not work, such as in an email, read the value itself. Many email clients do not support `oklch()`, so an email prints the `hex` fallback of the color:
 
 ```twig
-<h1 style="color: {{ ux_token('color.action.primary') }}">Welcome</h1>
+<h1 style="color: {{ ux_token('color.action.primary').value.hex }}">Welcome</h1>
 ```
 
 ## Resources

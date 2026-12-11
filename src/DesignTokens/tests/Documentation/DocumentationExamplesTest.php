@@ -21,6 +21,7 @@ use Twig\Environment;
 use Twig\Error\SyntaxError;
 use Twig\Loader\ArrayLoader;
 use Twig\Source;
+use Twig\TwigFunction;
 
 final class DocumentationExamplesTest extends TestCase
 {
@@ -125,6 +126,8 @@ final class DocumentationExamplesTest extends TestCase
     {
         $environment = new Environment(new ArrayLoader());
         $environment->addExtension(new DesignTokensExtension(new TokenRegistry()));
+        // Examples link routes as an application does; RoutingExtension is not installed here.
+        $environment->addFunction(new TwigFunction('path', static fn (): string => ''));
         $environment->parse($environment->tokenize(new Source($twig, $name)));
 
         return null;
