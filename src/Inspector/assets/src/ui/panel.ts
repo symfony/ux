@@ -18,6 +18,10 @@ const FRAMEWORKS: Array<[string, string]> = [
     ['turbo', 'Turbo'],
 ];
 
+type Theme = 'auto' | 'light' | 'dark';
+const THEMES: Theme[] = ['auto', 'light', 'dark'];
+const THEME_LABELS: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+
 export interface ActionCallbacks {
     target?: () => void;
     overlay?: () => void;
@@ -45,6 +49,8 @@ export class Panel {
     #filters: Set<string> = new Set(FRAMEWORKS.map(([name]) => name));
     #query = '';
     #monitorLabel!: HTMLElement;
+    #themeButton!: HTMLButtonElement;
+    #themeLabel!: HTMLSpanElement;
     #actions: ActionCallbacks = {};
     #actionButtons: Record<string, HTMLButtonElement> = {};
     #logTools!: HTMLElement;
@@ -446,6 +452,20 @@ export class Panel {
 
     #footer(): HTMLElement {
         this.#monitorLabel = el('span', { text: 'Watching' });
+        this.#themeLabel = el('span', { text: THEME_LABELS.auto });
+        this.#themeButton = el(
+            'button',
+            {
+                type: 'button',
+                class: 'footer-button',
+                title: 'Theme: Auto',
+                'aria-label': 'Theme: Auto',
+                dataset: { action: 'theme' },
+                on: { click: () => this.#cycleTheme() },
+            },
+            this.#themeLabel
+        );
+
         return el(
             'footer',
             {},
@@ -454,8 +474,24 @@ export class Panel {
                 { class: 'monitor-status', role: 'status' },
                 el('span', { class: 'live-dot', 'aria-hidden': 'true' }),
                 this.#monitorLabel
-            )
+            ),
+            this.#themeButton
         );
+    }
+
+    #applyTheme(theme: Theme): void {
+        if (theme === 'auto') this.#host.removeAttribute('theme');
+        else this.#host.setAttribute('theme', theme);
+
+        const label = `Theme: ${THEME_LABELS[theme]}`;
+        this.#themeLabel.textContent = THEME_LABELS[theme];
+        this.#themeButton.title = label;
+        this.#themeButton.setAttribute('aria-label', label);
+    }
+
+    #cycleTheme(): void {
+        const current = (this.#host.getAttribute('theme') ?? 'auto') as Theme;
+        this.#applyTheme(THEMES[(THEMES.indexOf(current) + 1) % THEMES.length]);
     }
 
     #updateCounts(): void {
