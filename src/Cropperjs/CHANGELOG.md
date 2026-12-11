@@ -3,6 +3,8 @@
 ## 3.9.1
 
 - Bound the offsets of the cropped area to the size of the image (security fix).
+- Bound the size of the cropped area to the size of the image (security fix).
+  **BC note:** a cropped area larger than the image is reduced to the size of the image. It keeps the pixels of the image it covers, but not the empty space around them.
 
 ## 3.5.0
 
