@@ -18,8 +18,8 @@ Twig, PHP and other build tools.
   a design file lives in the token file, and everything else reads it.
 * **Values, not strings.** In PHP, a token keeps the structure of the file: a color
   has a color space and components. CSS is one projection among several.
-* **Resolution on the server.** A theme per user, brand or tenant is a Resolver
-  input, not a rebuild.
+* **Resolution on the server.** A public site, a customer area, an admin or a
+  tenant is a Resolver input, not a rebuild; see `Areas and Tenants`_.
 
 Installation
 ------------
@@ -39,6 +39,41 @@ in ``config/bundles.php``::
 
 The Twig functions need TwigBundle. PHP code and the console commands work
 without it.
+
+Quick Start
+-----------
+
+Point the bundle at a token file, such as the one of `Format`_:
+
+.. code-block:: yaml
+
+    # config/packages/ux_design_tokens.yaml
+    ux_design_tokens:
+        paths:
+            - '%kernel.project_dir%/design/brand.tokens.json'
+
+Render the tokens as CSS variables in the base template:
+
+.. code-block:: twig
+
+    {# templates/base.html.twig #}
+    {% block stylesheets %}
+        {{ ux_token_css() }}
+    {% endblock %}
+
+Then use them in your stylesheets:
+
+.. code-block:: css
+
+    /* assets/styles/app.css */
+    .button {
+        background: var(--dt-color-action-primary);
+        border-radius: var(--dt-dimension-radius-control);
+    }
+
+The rest of this page covers the token file, themes such as dark mode, the
+stylesheet the browser can cache, several areas of one application, and the
+values in Twig, PHP and other formats.
 
 Token File
 ----------
@@ -457,9 +492,8 @@ Pick one of the two ways, since each declares every variable:
 
 * the same tokens for every visitor: import ``tokens.css``, which the browser
   caches;
-* tokens that depend on the request, such as a theme per user or tenant: call
-  ``ux_token_css()`` with the inputs of the request, or serve a stylesheet per
-  input from a controller (see `From PHP`_).
+* tokens that depend on the page or the request, such as an admin or a tenant:
+  see `Areas and Tenants`_.
 
 The file is generated from the token files, so leave it out of version
 control, like the rest of ``var/``. ``cache:warmup`` writes it. In debug mode,
@@ -467,9 +501,9 @@ the bundle writes it again before a page is rendered, each time a token file or
 the configuration changes. ``ux_token_css()`` inlines the same file while it is
 up to date.
 
-Editors that index the CSS files of the project, or that follow ``@import``,
-read the variables from this file and complete ``var(--dt-...)`` in your own
-stylesheets.
+An editor completes ``var(--dt-...)`` in your stylesheets when it indexes this
+file. Some editors exclude ``var/`` from the project; include
+``var/design-tokens/`` again in that case.
 
 AssetMapper
 ...........
@@ -504,56 +538,221 @@ build:
 With a multi-stage Docker build, copy ``var/design-tokens/`` from the PHP stage
 into the Node.js stage before that build.
 
-From PHP
-........
+Areas and Tenants
+~~~~~~~~~~~~~~~~~
 
-A stylesheet per tenant cannot be one shared file, but it can still be cached
-by the browser: serve it from a controller. ``CssDumper`` writes the CSS of a
-resolution without the ``<style>`` element. ``dump()`` writes one set of
-resolved tokens to ``:root``; ``dumpColorSchemes()`` adds the dark block of
-`Light and Dark`_. With a Resolver that also has a ``brand`` modifier, one
-context per tenant::
+A public site, a customer area and an admin share a brand, not a look: the
+customer area is softer, the admin denser. Each one is a context of an
+``area`` modifier. The brand file stays the only source, and each area
+overrides what sets it apart. ``design/account.tokens.json`` rounds the
+controls:
+
+.. code-block:: json
+
+    {
+        "dimension": {
+            "radius": {
+                "control": { "$value": { "value": 0.75, "unit": "rem" } }
+            }
+        }
+    }
+
+``design/admin.tokens.json`` squares them and tightens the spacing:
+
+.. code-block:: json
+
+    {
+        "dimension": {
+            "radius": {
+                "control": { "$value": { "value": 0.125, "unit": "rem" } }
+            },
+            "spacing": {
+                "md": { "$value": { "value": 0.5, "unit": "rem" } }
+            }
+        }
+    }
+
+The Resolver of `Themes`_ gets the ``area`` modifier, before ``scheme`` so that
+dark mode applies to every area:
+
+.. code-block:: json
+
+    {
+        "version": "2025.10",
+        "sets": {
+            "brand": { "sources": [{ "$ref": "brand.tokens.json" }] }
+        },
+        "modifiers": {
+            "area": {
+                "contexts": {
+                    "site": [],
+                    "account": [{ "$ref": "account.tokens.json" }],
+                    "admin": [{ "$ref": "admin.tokens.json" }]
+                },
+                "default": "site"
+            },
+            "scheme": {
+                "contexts": {
+                    "light": [],
+                    "dark": [{ "$ref": "dark.tokens.json" }]
+                },
+                "default": "light"
+            }
+        },
+        "resolutionOrder": [
+            { "$ref": "#/sets/brand" },
+            { "$ref": "#/modifiers/area" },
+            { "$ref": "#/modifiers/scheme" }
+        ]
+    }
+
+The site keeps the default context: ``tokens.css`` and ``ux_token_css()``
+without inputs serve it. Every other area loads its own tokens instead of
+those of the site.
+
+Customer Area
+.............
+
+The layout of the area renders its context, in place of the stylesheet of the
+site:
+
+.. code-block:: html+twig
+
+    {# templates/account/layout.html.twig #}
+    {% extends 'base.html.twig' %}
+
+    {% block stylesheets %}
+        {{ ux_token_css({area: 'account'}) }}
+        <link rel="stylesheet" href="{{ asset('styles/account.css') }}">
+    {% endblock %}
+
+``assets/styles/account.css`` holds the styles of the area, and does not
+import ``tokens.css``. The CSS follows every change of a token file, dark mode
+included, but the browser does not cache it: a few kilobytes on each page.
+
+To let the browser cache it, export it when you build the assets, into the
+directory of ``tokens.css``:
+
+.. code-block:: terminal
+
+    $ php bin/console ux:design-tokens:export css var/design-tokens/account.css --input=area=account
+
+Then import it at the top of the stylesheet of the area:
+
+.. code-block:: css
+
+    /* assets/styles/account.css */
+    @import '../../var/design-tokens/account.css';
+
+AssetMapper versions it like ``tokens.css``, and bundlers read it the same
+way. Nothing writes it again when a token changes: run the command in the
+build, before ``asset-map:compile`` or the bundler, and again in dev after
+editing a token file.
+
+Admin
+.....
+
+An admin built with its own templates works like the customer area.
+EasyAdmin 5.11 and later has a theme configured in PHP instead: give it the
+values of the tokens, and the admin follows the brand in both schemes::
+
+    // src/Controller/Admin/DashboardController.php
+    namespace App\Controller\Admin;
+
+    use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+    use Symfony\UX\DesignTokens\TokenRegistryInterface;
+
+    #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+    final class DashboardController extends AbstractDashboardController
+    {
+        public function __construct(private readonly TokenRegistryInterface $tokens)
+        {
+        }
+
+        public function configureDashboard(): Dashboard
+        {
+            $light = ['area' => 'admin', 'scheme' => 'light'];
+            $dark = ['area' => 'admin', 'scheme' => 'dark'];
+
+            return Dashboard::new()
+                ->setTitle('Acme')
+                ->setTheme(Theme::new()
+                    ->primaryColor(
+                        (string) $this->tokens->get('color.action.primary', $light),
+                        dark: (string) $this->tokens->get('color.action.primary', $dark),
+                    )
+                    ->radius((string) $this->tokens->get('dimension.radius.control', $light))
+                );
+        }
+    }
+
+EasyAdmin accepts hexadecimal, ``rgb()``, ``hsl()`` and ``oklch()`` colors
+without alpha, and lengths in ``px`` or ``rem``. For a color in another color
+space, such as ``color(srgb ...)``, pass its ``hex`` fallback:
+``$token->getValue()['hex']``.
+
+Tenant
+......
+
+A tenant is known only per request, and there may be too many to export. With
+a ``brand`` modifier that has one context per tenant, the layout can render the
+tokens of the current one with ``ux_token_css({brand: app.user.brand})``.
+
+To let the browser cache them, serve them from a controller. ``CssDumper``
+writes the CSS of resolved tokens without the ``<style>`` element: ``dump()``
+writes one resolution to ``:root``, and ``dumpColorSchemes()`` adds the dark
+block of `Light and Dark`_::
 
     // src/Controller/BrandStylesheetController.php
     namespace App\Controller;
 
+    use Symfony\Component\HttpFoundation\Request;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
     use Symfony\Component\Routing\Attribute\Route;
     use Symfony\UX\DesignTokens\Dumper\CssDumper;
+    use Symfony\UX\DesignTokens\Exception\ResolverException;
     use Symfony\UX\DesignTokens\TokenRegistryInterface;
 
     final class BrandStylesheetController
     {
         #[Route('/brands/{brand}/tokens.css', name: 'brand_tokens')]
-        public function __invoke(string $brand, TokenRegistryInterface $tokens): Response
+        public function __invoke(Request $request, string $brand, TokenRegistryInterface $tokens): Response
         {
-            if (!\in_array($brand, $tokens->getModifiers()['brand']['contexts'], true)) {
+            try {
+                $css = new CssDumper('dt')->dumpColorSchemes(
+                    $tokens->resolve(['brand' => $brand, 'scheme' => 'light']),
+                    $tokens->resolve(['brand' => $brand, 'scheme' => 'dark']),
+                );
+            } catch (ResolverException) {
                 throw new NotFoundHttpException();
             }
 
-            $css = new CssDumper('dt')->dumpColorSchemes(
-                $tokens->resolve(['brand' => $brand, 'scheme' => 'light']),
-                $tokens->resolve(['brand' => $brand, 'scheme' => 'dark']),
-            );
-
-            return new Response($css, headers: [
+            $response = new Response($css, headers: [
                 'Content-Type' => 'text/css; charset=utf-8',
-                'Cache-Control' => 'public, max-age=3600',
+                'Cache-Control' => 'public, no-cache',
             ]);
+            $response->setEtag(hash('xxh128', $css));
+            $response->isNotModified($request);
+
+            return $response;
         }
     }
 
-The prefix given to ``CssDumper`` must match ``css_prefix``. The base template
-links the stylesheet of the current tenant:
+The base template links the stylesheet of the current tenant:
 
 .. code-block:: html+twig
 
     {# templates/base.html.twig #}
     <link rel="stylesheet" href="{{ path('brand_tokens', {brand: app.user.brand}) }}">
 
-An unknown context would fail the resolution, so the controller checks it
-first and answers 404.
+An unknown tenant fails the resolution, and the controller answers 404. The
+prefix given to ``CssDumper`` must match ``css_prefix``. ``no-cache`` makes the
+browser ask again on each page, and the ETag turns the answer into an empty
+``304`` while the tokens stay the same.
 
 Twig
 ~~~~

@@ -126,8 +126,10 @@ final class DocumentationExamplesTest extends TestCase
     {
         $environment = new Environment(new ArrayLoader());
         $environment->addExtension(new DesignTokensExtension(new TokenRegistry()));
-        // Examples link routes as an application does; RoutingExtension is not installed here.
-        $environment->addFunction(new TwigFunction('path', static fn (): string => ''));
+        // Examples link routes and assets as an application does; those extensions are not installed here.
+        foreach (['path', 'asset'] as $function) {
+            $environment->addFunction(new TwigFunction($function, static fn (): string => ''));
+        }
         $environment->parse($environment->tokenize(new Source($twig, $name)));
 
         return null;
