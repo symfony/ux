@@ -438,8 +438,46 @@ Stylesheet
 ~~~~~~~~~~
 
 ``ux_token_css()`` writes the CSS into every response. When the stylesheet is
-the same for every visitor, ``ux_token_stylesheet()`` links it instead, so the
-browser caches it. It needs AssetMapper:
+the same for every visitor, let the browser cache it: the bundle also writes it
+to ``var/design-tokens/tokens.css``, a plain CSS file that your own stylesheet
+imports:
+
+.. code-block:: css
+
+    /* assets/styles/app.css */
+    @import '../../var/design-tokens/tokens.css';
+
+    /* ... your own styles */
+
+CSS only accepts ``@import`` at the top of a stylesheet. This line works the
+same way with AssetMapper, Symfony Reprise and Webpack Encore.
+
+The file is generated from the token files, so leave it out of version
+control, like the rest of ``var/``. ``cache:warmup`` writes it. In debug mode,
+the bundle writes it again before a page is rendered, each time a token file or
+the configuration changes. ``ux_token_css()`` inlines the same file while it is
+up to date.
+
+Editors that index the CSS files of the project, or that follow ``@import``,
+read the variables from this file and complete ``var(--dt-...)`` in your own
+stylesheets.
+
+AssetMapper
+...........
+
+The bundle registers the directory in AssetMapper, under the ``design-tokens``
+namespace. AssetMapper rewrites the ``@import`` to the versioned URL of the
+file, and ``asset-map:compile`` writes the stylesheet before it copies the
+assets to ``public/assets/``:
+
+.. code-block:: css
+
+    /* public/assets/styles/app-86glg3p.css */
+    @import "../design-tokens/tokens-8N5R9hk.css";
+
+To load the file with its own ``<link>`` tag, which the browser fetches without
+waiting for ``app.css``, call ``ux_token_stylesheet()`` in place of the
+``@import``:
 
 .. code-block:: twig
 
@@ -448,17 +486,30 @@ browser caches it. It needs AssetMapper:
 
 .. code-block:: html
 
-    <link rel="stylesheet" href="/assets/design-tokens/tokens-CuTbN4D.css">
+    <link rel="stylesheet" href="/assets/design-tokens/tokens-8N5R9hk.css">
 
-The file lives in the build directory. ``cache:warmup`` writes it, a debug
-kernel writes it again when a source changes, and ``asset-map:compile`` picks
-it up like any other asset. ``ux_token_css()`` inlines the same file while it
-is up to date.
+Symfony Reprise and Webpack Encore
+..................................
 
-With Webpack Encore or Symfony Reprise, keep ``ux_token_css()`` in the base
-template, next to the entry tags. To bundle the variables with your own CSS
-instead, export them to a file and import it from your stylesheet; see
-`Export`_.
+The rules end up in the CSS file of the entry, which
+``reprise_entry_link_tags()`` or ``encore_entry_link_tags()`` already loads. In
+dev, keep the watch mode or the dev server of your bundler running, so it
+rebuilds when the file changes.
+
+The file must exist before the bundler runs. In dev, the first request writes
+it. On a fresh checkout, in CI and for production, warm up the cache before the
+build:
+
+.. code-block:: terminal
+
+    $ php bin/console cache:warmup
+    $ npm run build
+
+With a multi-stage Docker build, copy ``var/design-tokens/`` from the PHP stage
+into the Node.js stage before that build.
+
+From PHP
+........
 
 To produce the CSS in PHP, without the ``<style>`` element, use
 ``CssDumper``. ``dump()`` writes one set of resolved tokens to ``:root``;
@@ -551,10 +602,11 @@ Commands
 Export
 ~~~~~~
 
-Rendering per request suits an application that changes theme per user. When
-the output is static, or another tool needs the tokens, export them to a file
-with ``ux:design-tokens:export``. The command takes a format and an output
-path; without a path, the result goes to standard output.
+The bundle keeps one stylesheet up to date, for the default selection of the
+application: see `Stylesheet`_. When another tool needs the tokens, in another
+format or for another selection, export them to a file with
+``ux:design-tokens:export``. The command takes a format and an output path;
+without a path, the result goes to standard output.
 
 Every format is generated from the resolved tokens, so none keeps the
 authoring structure of the source files:
@@ -797,18 +849,20 @@ Configuration
             light: light
             dark: dark
         css_prefix: dt
+        dump_directory: '%kernel.project_dir%/var/design-tokens'
 
-========================= ================ =========== ===============================
-Option                    Type             Default     Purpose
-========================= ================ =========== ===============================
-``paths``                 list of strings  ``[]``      Token files, merged in order
-``resolver.path``         string or null   ``null``    Resolver document
-``resolver.inputs``       map              ``{}``      Context selected per modifier
-``color_scheme.modifier`` string           ``scheme``  Modifier of the color schemes
-``color_scheme.light``    string           ``light``   Context written to ``:root``
-``color_scheme.dark``     string           ``dark``    Context written for dark
-``css_prefix``            string           ``dt``      Prefix of the CSS variables
-========================= ================ =========== ===============================
+========================= ================ ========================================== =====================================
+Option                    Type             Default                                    Purpose
+========================= ================ ========================================== =====================================
+``paths``                 list of strings  ``[]``                                     Token files, merged in order
+``resolver.path``         string or null   ``null``                                   Resolver document
+``resolver.inputs``       map              ``{}``                                     Context selected per modifier
+``color_scheme.modifier`` string           ``scheme``                                 Modifier of the color schemes
+``color_scheme.light``    string           ``light``                                  Context written to ``:root``
+``color_scheme.dark``     string           ``dark``                                   Context written for dark
+``css_prefix``            string           ``dt``                                     Prefix of the CSS variables
+``dump_directory``        string           ``%kernel.project_dir%/var/design-tokens`` Directory of the generated stylesheet
+========================= ================ ========================================== =====================================
 
 The bundle reads nothing until ``paths`` or ``resolver.path`` is set.
 

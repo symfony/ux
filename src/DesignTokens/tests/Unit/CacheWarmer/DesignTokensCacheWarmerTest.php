@@ -43,12 +43,7 @@ final class DesignTokensCacheWarmerTest extends TestCase
     {
         self::assertSame([], $this->warmer()->warmUp($this->buildDir, $this->buildDir));
 
-        self::assertStringContainsString('--dt-color-action-primary:', (string) file_get_contents($this->directory().'/tokens.css'));
-    }
-
-    private function directory(): string
-    {
-        return StylesheetCache::directory($this->buildDir);
+        self::assertStringContainsString('--dt-color-action-primary:', (string) file_get_contents($this->buildDir.'/dump/tokens.css'));
     }
 
     private function warmer(): DesignTokensCacheWarmer
@@ -56,6 +51,7 @@ final class DesignTokensCacheWarmerTest extends TestCase
         return new DesignTokensCacheWarmer(new StylesheetCache(
             new ConfiguredTokenResolver(resolverPath: \dirname(__DIR__, 2).'/Fixtures/color-scheme/theme.resolver.json'),
             new CssDumper('dt'),
+            $this->buildDir.'/dump',
             $this->buildDir,
         ));
     }

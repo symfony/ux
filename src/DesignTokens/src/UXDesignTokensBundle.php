@@ -22,7 +22,6 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\UX\DesignTokens\Attribute\AsDesignTokensDumper;
-use Symfony\UX\DesignTokens\CacheWarmer\StylesheetCache;
 use Symfony\UX\DesignTokens\Dumper\DumperInterface;
 use Symfony\UX\DesignTokens\Exception\InvalidArgumentException;
 use Symfony\UX\DesignTokens\Exception\LogicException;
@@ -34,6 +33,8 @@ use Symfony\UX\DesignTokens\Exception\RuntimeException;
 final class UXDesignTokensBundle extends AbstractBundle
 {
     public const ASSET_NAMESPACE = 'design-tokens';
+
+    private const DUMP_DIRECTORY = '%kernel.project_dir%/var/design-tokens';
 
     protected string $extensionAlias = 'ux_design_tokens';
 
@@ -107,6 +108,11 @@ final class UXDesignTokensBundle extends AbstractBundle
                     ->end()
                     ->info('Application-owned prefix for generated CSS custom properties.')
                 ->end()
+                ->scalarNode('dump_directory')
+                    ->defaultValue(self::DUMP_DIRECTORY)
+                    ->cannotBeEmpty()
+                    ->info('Directory where the stylesheet is written, for AssetMapper, bundlers and editors to read.')
+                ->end()
             ->end()
         ;
     }
@@ -133,6 +139,8 @@ final class UXDesignTokensBundle extends AbstractBundle
         $resolverPath = \is_string($resolver['path'] ?? null)
             ? $this->resolveProjectPath($resolver['path'], $projectDir, $builder)
             : null;
+        $dumpDirectory = $config['dump_directory'];
+        \assert(\is_string($dumpDirectory));
 
         $container->parameters()
             ->set('.ux_design_tokens.paths', $paths)
@@ -143,6 +151,7 @@ final class UXDesignTokensBundle extends AbstractBundle
             ->set('.ux_design_tokens.color_scheme.light', $colorScheme['light'])
             ->set('.ux_design_tokens.color_scheme.dark', $colorScheme['dark'])
             ->set('.ux_design_tokens.css_prefix', $config['css_prefix'])
+            ->set('.ux_design_tokens.dump_directory', $this->resolveProjectPath($dumpDirectory, $projectDir, $builder))
         ;
 
         // A path built from an environment variable is unknown until runtime.
@@ -171,7 +180,7 @@ final class UXDesignTokensBundle extends AbstractBundle
         $container->import('../config/services.php');
 
         // Invalidates a stylesheet written with another configuration.
-        $builder->getDefinition('.ux_design_tokens.stylesheet_cache')->replaceArgument(6, hash('xxh128', serialize([
+        $builder->getDefinition('.ux_design_tokens.stylesheet_cache')->replaceArgument(7, hash('xxh128', serialize([
             $paths,
             $resolverPath,
             $resolver['inputs'],
@@ -191,6 +200,10 @@ final class UXDesignTokensBundle extends AbstractBundle
 
         if ($this->isAssetMapperAvailable($builder)) {
             $container->import('../config/asset_mapper.php');
+        }
+
+        if ($builder->hasParameter('kernel.debug') && $builder->getParameter('kernel.debug')) {
+            $container->import('../config/debug.php');
         }
     }
 
@@ -229,15 +242,26 @@ final class UXDesignTokensBundle extends AbstractBundle
             return;
         }
 
-        $buildDir = $builder->getParameter('kernel.build_dir');
-        \assert(\is_string($buildDir));
+        $projectDir = $builder->getParameter('kernel.project_dir');
+        \assert(\is_string($projectDir));
+
+        // The configuration is not processed yet: the last value given wins, as it will then.
+        $directory = self::DUMP_DIRECTORY;
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $config) {
+            $configured = \is_array($config) ? $config['dump_directory'] ?? null : null;
+            if (\is_string($configured) && '' !== $configured) {
+                $directory = $configured;
+            }
+        }
+        $directory = $this->resolveProjectPath($directory, $projectDir, $builder);
 
         // AssetMapper refuses to start on a mapped directory that does not exist.
-        $directory = StylesheetCache::directory($buildDir);
-        try {
-            new Filesystem()->mkdir($directory);
-        } catch (IOExceptionInterface $e) {
-            throw new RuntimeException(\sprintf('Could not create the design token stylesheet directory "%s".', $directory), previous: $e);
+        if (!$this->holdsEnvPlaceholder($directory, $builder)) {
+            try {
+                new Filesystem()->mkdir($directory);
+            } catch (IOExceptionInterface $e) {
+                throw new RuntimeException(\sprintf('Could not create the design token stylesheet directory "%s".', $directory), previous: $e);
+            }
         }
 
         $builder->prependExtensionConfig('framework', [

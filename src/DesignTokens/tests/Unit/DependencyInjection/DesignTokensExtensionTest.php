@@ -28,13 +28,14 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\ParameterBag\EnvPlaceholderParameterBag;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\UX\DesignTokens\Attribute\AsDesignTokensDumper;
-use Symfony\UX\DesignTokens\CacheWarmer\StylesheetCache;
 use Symfony\UX\DesignTokens\Dumper\DumperInterface;
 use Symfony\UX\DesignTokens\Exception\LogicException;
 use Symfony\UX\DesignTokens\ResolvedTokens;
 use Symfony\UX\DesignTokens\Resolver\DocumentLoaderInterface;
 use Symfony\UX\DesignTokens\Resolver\TokenResolverInterface;
+use Symfony\UX\DesignTokens\Tests\Fixtures\TemporaryDirectory;
 use Symfony\UX\DesignTokens\TokenRegistry;
 use Symfony\UX\DesignTokens\TokenRegistryInterface;
 use Symfony\UX\DesignTokens\UXDesignTokensBundle;
@@ -78,6 +79,9 @@ final class DesignTokensExtensionTest extends TestCase
             ['color_scheme' => ['modifier' => 'mode', 'light' => 'day', 'dark' => 'night']],
             ['.ux_design_tokens.color_scheme.modifier' => 'mode', '.ux_design_tokens.color_scheme.light' => 'day', '.ux_design_tokens.color_scheme.dark' => 'night'],
         ];
+        yield 'default dump directory' => [[], ['.ux_design_tokens.dump_directory' => sys_get_temp_dir().'/var/design-tokens']];
+        yield 'relative dump directory' => [['dump_directory' => 'var/tokens'], ['.ux_design_tokens.dump_directory' => sys_get_temp_dir().'/var/tokens']];
+        yield 'absolute dump directory' => [['dump_directory' => '/srv/tokens'], ['.ux_design_tokens.dump_directory' => '/srv/tokens']];
         yield 'paths built from an environment variable' => [
             ['paths' => ['%env(TOKENS_FILE)%'], 'resolver' => ['path' => '%env(resolve:RESOLVER_FILE)%']],
             ['.ux_design_tokens.paths' => ['%env(TOKENS_FILE)%'], '.ux_design_tokens.resolver_path' => '%env(resolve:RESOLVER_FILE)%'],
@@ -141,6 +145,24 @@ final class DesignTokensExtensionTest extends TestCase
         yield 'Twig extension' => ['.ux_design_tokens.twig_extension', 'twig.extension', [[]]];
         yield 'Twig runtime' => ['.ux_design_tokens.twig_runtime', 'twig.runtime', [[]]];
         yield 'AssetMapper compile listener' => ['.ux_design_tokens.asset_compile_listener', 'kernel.event_listener', [['event' => PreAssetsCompileEvent::class, 'method' => '__invoke']]];
+        yield 'stylesheet refresh listener' => ['.ux_design_tokens.refresh_stylesheet_listener', 'kernel.event_listener', [['event' => KernelEvents::REQUEST, 'method' => '__invoke', 'priority' => 33]]];
+    }
+
+    public function testRefreshesTheStylesheetOnRequestsInDebugOnly(): void
+    {
+        $container = $this->createContainer();
+        $container->setParameter('kernel.debug', false);
+        $this->load([], $container);
+
+        self::assertFalse($container->has('.ux_design_tokens.refresh_stylesheet_listener'));
+    }
+
+    public function testWritesTheStylesheetIntoTheDumpDirectoryAndItsStampIntoTheBuildDirectory(): void
+    {
+        $arguments = $this->load(['dump_directory' => '/srv/tokens'])->getDefinition('.ux_design_tokens.stylesheet_cache')->getArguments();
+
+        self::assertSame('%.ux_design_tokens.dump_directory%', (string) $arguments[2]);
+        self::assertSame('%kernel.build_dir%', (string) $arguments[3]);
     }
 
     public function testTagsADumperWithItsFormatOnly(): void
@@ -216,7 +238,7 @@ final class DesignTokensExtensionTest extends TestCase
 
     public function testFingerprintsTheConfigurationTheStylesheetsDependOn(): void
     {
-        $fingerprint = fn (array $config): string => $this->load($config)->getDefinition('.ux_design_tokens.stylesheet_cache')->getArgument(6);
+        $fingerprint = fn (array $config): string => $this->load($config)->getDefinition('.ux_design_tokens.stylesheet_cache')->getArgument(7);
 
         $default = $fingerprint(['paths' => ['/tokens/a.tokens.json']]);
 
@@ -269,7 +291,7 @@ final class DesignTokensExtensionTest extends TestCase
     {
         $root = \dirname(__DIR__, 3);
         $offenders = [];
-        foreach (['config/services.php', 'config/asset_mapper.php'] as $file) {
+        foreach (['config/services.php', 'config/asset_mapper.php', 'config/debug.php'] as $file) {
             if (str_contains((string) file_get_contents($root.'/'.$file), 'Twig')) {
                 $offenders[] = $file;
             }
@@ -291,20 +313,58 @@ final class DesignTokensExtensionTest extends TestCase
         self::assertSame([], $offenders);
     }
 
-    public function testTheRenderedStylesheetsAreMappedForAssetMapper(): void
+    /** @param list<array<string, mixed>> $configs */
+    #[DataProvider('dumpDirectories')]
+    public function testTheDumpDirectoryIsMappedForAssetMapper(array $configs, string $directory): void
+    {
+        $project = new TemporaryDirectory();
+        $container = $this->createContainer();
+        $container->setParameter('kernel.project_dir', $project->path());
+        $this->configure($container, $configs);
+
+        try {
+            $this->prepend($container);
+
+            self::assertSame(
+                [$project->path($directory) => UXDesignTokensBundle::ASSET_NAMESPACE],
+                $container->getExtensionConfig('framework')[0]['asset_mapper']['paths'],
+            );
+            self::assertDirectoryExists($project->path($directory));
+        } finally {
+            $project->remove();
+        }
+    }
+
+    /** @return iterable<string, array{list<array<string, mixed>>, string}> */
+    public static function dumpDirectories(): iterable
+    {
+        yield 'default' => [[], 'var/design-tokens'];
+        yield 'configured' => [[['dump_directory' => 'var/tokens']], 'var/tokens'];
+        yield 'built from a parameter' => [[['dump_directory' => '%kernel.project_dir%/build/tokens']], 'build/tokens'];
+        yield 'the last configuration wins' => [[['dump_directory' => 'var/first'], ['paths' => []], ['dump_directory' => 'var/last']], 'var/last'];
+    }
+
+    public function testADumpDirectoryBuiltFromAnEnvironmentVariableIsMappedAsIs(): void
     {
         $container = $this->createContainer();
-        $bundle = new UXDesignTokensBundle();
+        $this->configure($container, [['dump_directory' => '%env(TOKENS_DUMP_DIR)%']]);
 
-        $instanceof = [];
-        $bundle->prependExtension(new ContainerConfigurator($container, new PhpFileLoader($container, new FileLocator()), $instanceof, __FILE__, __FILE__), $container);
+        $this->prepend($container);
 
-        $directory = sys_get_temp_dir().'/'.StylesheetCache::DIRECTORY;
         self::assertSame(
-            [$directory => UXDesignTokensBundle::ASSET_NAMESPACE],
+            ['%env(TOKENS_DUMP_DIR)%' => UXDesignTokensBundle::ASSET_NAMESPACE],
             $container->getExtensionConfig('framework')[0]['asset_mapper']['paths'],
         );
-        self::assertDirectoryExists($directory);
+    }
+
+    public function testNothingIsMappedWithoutAssetMapper(): void
+    {
+        $container = $this->createContainer();
+        $container->setParameter('kernel.bundles_metadata', []);
+
+        $this->prepend($container);
+
+        self::assertSame([], $container->getExtensionConfig('framework'));
     }
 
     public function testAllowedRootsCoverTheProjectAndEveryConfiguredSourceDirectory(): void
@@ -333,6 +393,23 @@ final class DesignTokensExtensionTest extends TestCase
         $extension->load([] === $config ? [] : [$config], $container);
 
         return $container;
+    }
+
+    /** @param list<array<string, mixed>> $configs */
+    private function configure(ContainerBuilder $container, array $configs): void
+    {
+        $extension = new UXDesignTokensBundle()->getContainerExtension();
+        self::assertNotNull($extension);
+        $container->registerExtension($extension);
+        foreach ($configs as $config) {
+            $container->loadFromExtension('ux_design_tokens', $config);
+        }
+    }
+
+    private function prepend(ContainerBuilder $container): void
+    {
+        $instanceof = [];
+        new UXDesignTokensBundle()->prependExtension(new ContainerConfigurator($container, new PhpFileLoader($container, new FileLocator()), $instanceof, __FILE__, __FILE__), $container);
     }
 
     private function createContainer(): ContainerBuilder

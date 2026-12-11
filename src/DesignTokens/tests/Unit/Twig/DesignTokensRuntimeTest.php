@@ -157,12 +157,12 @@ final class DesignTokensRuntimeTest extends TestCase
         new DesignTokensRuntime($registry)->renderCss();
     }
 
-    public function testInlineCssDoesNotWriteIntoTheBuildDirectory(): void
+    public function testInlineCssWritesNoStylesheet(): void
     {
-        $buildDir = sys_get_temp_dir().'/ux-design-tokens-inline-'.bin2hex(random_bytes(6));
+        $directory = sys_get_temp_dir().'/ux-design-tokens-inline-'.bin2hex(random_bytes(6));
 
-        self::assertStringContainsString('--dt-', self::colorSchemeRuntime(stylesheets: self::stylesheets($buildDir))->renderCss());
-        self::assertDirectoryDoesNotExist($buildDir);
+        self::assertStringContainsString('--dt-', self::colorSchemeRuntime(stylesheets: self::stylesheets($directory))->renderCss());
+        self::assertDirectoryDoesNotExist($directory);
     }
 
     public function testTheWrittenStylesheetIsServedWithoutResolving(): void
@@ -170,7 +170,7 @@ final class DesignTokensRuntimeTest extends TestCase
         $directory = self::warmedDirectory();
 
         try {
-            self::assertStringContainsString('--dt-accent: rebeccapurple;', self::warmedRuntime($directory)->renderCss());
+            self::assertStringContainsString('--dt-accent: 1;', self::warmedRuntime($directory)->renderCss());
         } finally {
             $directory->remove();
         }
@@ -193,19 +193,21 @@ final class DesignTokensRuntimeTest extends TestCase
     private static function warmedDirectory(): TemporaryDirectory
     {
         $directory = new TemporaryDirectory();
-        $directory->write(StylesheetCache::DIRECTORY.'/'.StylesheetCache::STYLESHEET, ':root { --dt-accent: rebeccapurple; }');
+        $tokens = $directory->write('accent.tokens.json', ['accent' => ['$type' => 'number', '$value' => 1]]);
+        new StylesheetCache(new ConfiguredTokenResolver(paths: [$tokens]), new CssDumper('dt'), $directory->path('dump'), $directory->path('build'))->path();
 
         return $directory;
     }
 
-    private static function warmedRuntime(TemporaryDirectory $buildDir): DesignTokensRuntime
+    /** The runtime resolves no token of its own: what it renders comes from the written stylesheet. */
+    private static function warmedRuntime(TemporaryDirectory $directory): DesignTokensRuntime
     {
-        return new DesignTokensRuntime(new TokenRegistry(), stylesheets: self::stylesheets($buildDir->path()));
+        return new DesignTokensRuntime(new TokenRegistry(), stylesheets: self::stylesheets($directory->path()));
     }
 
-    private static function stylesheets(string $buildDir): StylesheetCache
+    private static function stylesheets(string $directory): StylesheetCache
     {
-        return new StylesheetCache(new ConfiguredTokenResolver(), new CssDumper('dt'), $buildDir);
+        return new StylesheetCache(new ConfiguredTokenResolver(), new CssDumper('dt'), $directory.'/dump', $directory.'/build');
     }
 
     private static function colorSchemeRuntime(string $resolver = 'theme.resolver.json', ColorScheme $colorScheme = new ColorScheme(), ?StylesheetCache $stylesheets = null): DesignTokensRuntime

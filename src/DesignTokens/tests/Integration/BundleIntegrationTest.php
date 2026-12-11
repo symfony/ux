@@ -17,9 +17,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\UX\DesignTokens\CacheWarmer\DesignTokensCacheWarmer;
 use Symfony\UX\DesignTokens\Command\ExportDesignTokensCommand;
 use Symfony\UX\DesignTokens\Command\LintDesignTokensCommand;
+use Symfony\UX\DesignTokens\EventListener\RefreshStylesheetListener;
 use Symfony\UX\DesignTokens\TokenRegistry;
 use Symfony\UX\DesignTokens\TokenRegistryInterface;
 use Symfony\UX\DesignTokens\Twig\DesignTokensExtension;
@@ -36,6 +38,7 @@ use Twig\Environment;
 #[CoversClass(DtcgValidator::class)]
 #[CoversClass(Normalizer::class)]
 #[CoversClass(DesignTokensCacheWarmer::class)]
+#[CoversClass(RefreshStylesheetListener::class)]
 final class BundleIntegrationTest extends TestCase
 {
     /** @var list<IntegrationTestKernel> */
@@ -202,6 +205,36 @@ final class BundleIntegrationTest extends TestCase
         }
     }
 
+    public function testADebugKernelWritesTheStylesheetAgainBeforeARequestIsHandled(): void
+    {
+        $directory = sys_get_temp_dir().'/ux-design-tokens-edit-'.bin2hex(random_bytes(4));
+        new Filesystem()->mirror(\dirname(__DIR__).'/Fixtures/color-scheme', $directory);
+        $config = ['resolver' => ['path' => $directory.'/theme.resolver.json']];
+        $cacheDir = sys_get_temp_dir().'/ux-design-tokens-kernel-'.bin2hex(random_bytes(6));
+
+        try {
+            self::assertStringContainsString('--dt-color-action-primary: color(srgb 0.2 0.4 0.8);', $this->stylesheetAfterARequest($config, $cacheDir));
+
+            $light = $directory.'/light.tokens.json';
+            new Filesystem()->dumpFile($light, str_replace('"primary": { "$value": "{color.palette.primary-light}" }', '"primary": { "$value": { "colorSpace": "srgb", "components": [0.9, 0.1, 0.1] } }', (string) file_get_contents($light)));
+            new Filesystem()->touch($light, time() + 10);
+
+            self::assertStringContainsString('--dt-color-action-primary: color(srgb 0.9 0.1 0.1);', $this->stylesheetAfterARequest($config, $cacheDir));
+        } finally {
+            new Filesystem()->remove($directory);
+        }
+    }
+
+    public function testAKernelOutsideDebugLeavesRequestsAlone(): void
+    {
+        $kernel = $this->boot([
+            'resolver' => ['path' => \dirname(__DIR__).'/Fixtures/color-scheme/theme.resolver.json'],
+        ]);
+
+        self::assertSame(200, $kernel->handle(Request::create('/'))->getStatusCode());
+        self::assertFileDoesNotExist($kernel->getDumpDir().'/tokens.css');
+    }
+
     public function testThePreloadScriptHoldsNoStylesheet(): void
     {
         $kernel = $this->boot([
@@ -210,7 +243,7 @@ final class BundleIntegrationTest extends TestCase
         $tester = new CommandTester(new Application($kernel)->find('cache:warmup'));
 
         self::assertSame(0, $tester->execute([]));
-        self::assertFileExists($kernel->getBuildDir().'/ux_design_tokens/tokens.css');
+        self::assertFileExists($kernel->getDumpDir().'/tokens.css');
 
         $preload = glob($kernel->getBuildDir().'/*.preload.php') ?: [];
         self::assertNotSame([], $preload);
@@ -293,7 +326,7 @@ final class BundleIntegrationTest extends TestCase
         self::assertStringContainsString('--my-color-action-primary:', $html);
     }
 
-    public function testTheWarmedStylesheetIsServedFromTheBuildDirectory(): void
+    public function testTheWarmedStylesheetIsServedFromTheDumpDirectory(): void
     {
         $kernel = $this->boot([
             'resolver' => ['path' => \dirname(__DIR__).'/Fixtures/color-scheme/theme.resolver.json'],
@@ -303,9 +336,10 @@ final class BundleIntegrationTest extends TestCase
         self::assertInstanceOf(DesignTokensCacheWarmer::class, $warmer);
         $warmer->warmUp($kernel->getCacheDir(), $kernel->getBuildDir());
 
-        $stylesheet = $kernel->getBuildDir().'/ux_design_tokens/tokens.css';
+        $stylesheet = $kernel->getDumpDir().'/tokens.css';
         self::assertFileExists($stylesheet);
         self::assertDarkScheme((string) file_get_contents($stylesheet));
+        self::assertSame(['tokens.css'], array_values(array_diff((array) scandir($kernel->getDumpDir()), ['.', '..'])));
 
         $twig = $kernel->getContainer()->get('test.twig');
         self::assertInstanceOf(Environment::class, $twig);
@@ -332,6 +366,17 @@ final class BundleIntegrationTest extends TestCase
         \assert($twig instanceof Environment);
 
         return $twig->createTemplate('{{ ux_token_css() }}')->render();
+    }
+
+    /** @param array<string, mixed> $config */
+    private function stylesheetAfterARequest(array $config, string $cacheDir): string
+    {
+        $kernel = new IntegrationTestKernel($config, $cacheDir, true);
+        $this->kernels[] = $kernel;
+
+        self::assertSame(200, $kernel->handle(Request::create('/'))->getStatusCode());
+
+        return (string) file_get_contents($kernel->getDumpDir().'/tokens.css');
     }
 
     private static function assertDarkScheme(string $css): void

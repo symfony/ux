@@ -30,17 +30,20 @@ use Symfony\UX\DesignTokens\Resolver\TokenResolverInterface;
  */
 final class StylesheetCache
 {
-    public const DIRECTORY = 'ux_design_tokens';
-
     public const STYLESHEET = 'tokens.css';
 
+    private const STAMP = 'ux_design_tokens/stylesheet';
+
     /**
+     * @param string                          $dumpDir       where the stylesheet is written, for AssetMapper, bundlers and editors to read
+     * @param string                          $buildDir      where the hash of the written stylesheet is kept, next to the resources it depends on
      * @param array<string, string|int|float> $defaultInputs
      * @param string                          $fingerprint   identifies the configuration the stylesheet depends on
      */
     public function __construct(
         private readonly TokenResolverInterface $resolver,
         private readonly CssDumper $css,
+        private readonly string $dumpDir,
         private readonly string $buildDir,
         private readonly array $defaultInputs = [],
         private readonly ColorScheme $colorScheme = new ColorScheme(),
@@ -49,49 +52,60 @@ final class StylesheetCache
     ) {
     }
 
-    public static function directory(string $buildDir): string
-    {
-        return $buildDir.'/'.self::DIRECTORY;
-    }
-
     /** Path of the up-to-date stylesheet, written when missing or stale. */
     public function path(): string
     {
-        $cache = $this->cache();
-        if (!$cache->isFresh()) {
-            [$css, $documents] = $this->render();
-            $resources = [new ConfigurationResource($this->fingerprint), new ReflectionClassResource(new \ReflectionClass($this->css))];
-            foreach ($documents as $document) {
-                if (is_file($document)) {
-                    $resources[] = new FileResource($document);
-                }
-            }
-            $cache->write($css, $resources);
+        $stylesheet = $this->dumpDir.'/'.self::STYLESHEET;
+        $stamp = $this->stamp();
+        if ($stamp->isFresh() && is_file($stylesheet) && hash_file('xxh128', $stylesheet) === file_get_contents($stamp->getPath())) {
+            return $stylesheet;
         }
 
-        return $cache->getPath();
+        [$css, $documents] = $this->render();
+        $hash = hash('xxh128', $css);
+        // A bundler in watch mode rebuilds every time the file is written.
+        if (!is_file($stylesheet) || $hash !== hash_file('xxh128', $stylesheet)) {
+            new Filesystem()->dumpFile($stylesheet, $css);
+        }
+
+        $resources = [new ConfigurationResource($this->fingerprint), new ReflectionClassResource(new \ReflectionClass($this->css))];
+        foreach ($documents as $document) {
+            if (is_file($document)) {
+                $resources[] = new FileResource($document);
+            }
+        }
+        $stamp->write($hash, $resources);
+
+        return $stylesheet;
     }
 
     /** The stylesheet contents when up to date, without writing anything. */
     public function read(): ?string
     {
-        $cache = $this->cache();
-        if (!$cache->isFresh()) {
+        $stamp = $this->stamp();
+        if (!$stamp->isFresh()) {
             return null;
         }
 
+        $filesystem = new Filesystem();
         try {
-            return new Filesystem()->readFile($cache->getPath());
+            $css = $filesystem->readFile($this->dumpDir.'/'.self::STYLESHEET);
+
+            return hash('xxh128', $css) === $filesystem->readFile($stamp->getPath()) ? $css : null;
         } catch (IOExceptionInterface) {
             return null;
         }
     }
 
-    private function cache(): ConfigCacheInterface
+    /**
+     * The dump directory is shared by every environment and open to other tools,
+     * so the stamp holds the hash of the stylesheet this environment wrote.
+     */
+    private function stamp(): ConfigCacheInterface
     {
         $checkers = $this->debug ? [new SelfCheckingResourceChecker(), new ConfigurationResource($this->fingerprint)] : [];
 
-        return new ResourceCheckerConfigCache(self::directory($this->buildDir).'/'.self::STYLESHEET, $checkers);
+        return new ResourceCheckerConfigCache($this->buildDir.'/'.self::STAMP, $checkers);
     }
 
     /** @return array{string, list<string>} */

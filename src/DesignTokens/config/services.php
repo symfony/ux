@@ -104,6 +104,7 @@ return static function (ContainerConfigurator $container): void {
             ->args([
                 service('.ux_design_tokens.resolver'),
                 service('.ux_design_tokens.dumper.css'),
+                param('.ux_design_tokens.dump_directory'),
                 param('kernel.build_dir'),
                 param('.ux_design_tokens.resolver_inputs'),
                 service('.ux_design_tokens.color_scheme'),

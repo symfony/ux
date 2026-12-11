@@ -44,13 +44,14 @@ final class WarmDesignTokensOnAssetCompileListenerTest extends TestCase
         $warmer = new DesignTokensCacheWarmer(new StylesheetCache(
             new ConfiguredTokenResolver(resolverPath: \dirname(__DIR__, 2).'/Fixtures/color-scheme/theme.resolver.json'),
             new CssDumper('dt'),
+            $this->buildDir.'/dump',
             $this->buildDir,
         ));
         $output = new BufferedOutput();
 
         new WarmDesignTokensOnAssetCompileListener($warmer, $this->buildDir)(new PreAssetsCompileEvent($output));
 
-        self::assertFileExists(StylesheetCache::directory($this->buildDir).'/tokens.css');
+        self::assertFileExists($this->buildDir.'/dump/tokens.css');
         self::assertStringContainsString('Rendering the design token stylesheet...', $output->fetch());
     }
 }

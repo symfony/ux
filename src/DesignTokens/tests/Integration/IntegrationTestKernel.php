@@ -18,7 +18,9 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\DesignTokens\UXDesignTokensBundle;
 
 /** @internal */
@@ -57,6 +59,16 @@ final class IntegrationTestKernel extends Kernel
         return $this->testCacheDir.'/log';
     }
 
+    public function getDumpDir(): string
+    {
+        return $this->testCacheDir.'/dump';
+    }
+
+    public function page(): Response
+    {
+        return new Response();
+    }
+
     protected function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new class implements CompilerPassInterface {
@@ -82,12 +94,17 @@ final class IntegrationTestKernel extends Kernel
             'secret' => 'ux-design-tokens-test',
             'test' => true,
         ]);
-        $container->extension('ux_design_tokens', $this->bundleConfig);
+        $container->extension('ux_design_tokens', $this->bundleConfig + ['dump_directory' => $this->getDumpDir()]);
 
         $services = $container->services();
         $services->alias('test.cache_warmer', '.ux_design_tokens.cache_warmer')
             ->public()
         ;
         $services->alias('test.twig', 'twig')->public();
+    }
+
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $routes->add('page', '/')->controller([$this, 'page']);
     }
 }

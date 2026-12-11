@@ -12,6 +12,7 @@
 namespace Symfony\UX\DesignTokens\Tests\Unit\CacheWarmer;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\DesignTokens\CacheWarmer\StylesheetCache;
@@ -80,10 +81,53 @@ final class StylesheetCacheTest extends TestCase
         self::assertStringContainsString('--app-c: 1;', (string) file_get_contents($path));
     }
 
+    public function testWritesTheStylesheetAloneIntoTheDumpDirectory(): void
+    {
+        $path = $this->cache(debug: true)->path();
+
+        self::assertSame($this->directory.'/dump/tokens.css', $path);
+        self::assertSame(['tokens.css'], array_values(array_diff((array) scandir($this->directory.'/dump'), ['.', '..'])));
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testWritesAgainAStylesheetThatWasRemoved(bool $debug): void
+    {
+        $cache = $this->cache($debug);
+        new Filesystem()->remove($cache->path());
+
+        self::assertStringContainsString('--dt-c: 1;', (string) file_get_contents($cache->path()));
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testWritesAgainAStylesheetAnotherEnvironmentReplaced(bool $debug): void
+    {
+        $cache = $this->cache($debug);
+        new Filesystem()->dumpFile($cache->path(), ':root { --app-c: 3; }');
+
+        self::assertStringContainsString('--dt-c: 1;', (string) file_get_contents($cache->path()));
+    }
+
+    public function testLeavesAStylesheetUntouchedWhenItsContentIsTheSame(): void
+    {
+        $cache = $this->cache(debug: true);
+        $path = $cache->path();
+        $written = time() - 3600;
+        new Filesystem()->touch($path, $written);
+        $this->rewrite('a.tokens.json', '{"c":{"$type":"number","$value":1},"d":{"$ref":"b.json#/d"}}');
+
+        $cache->path();
+
+        clearstatcache();
+        self::assertSame($written, filemtime($path));
+    }
+
     public function testReadsNothingWithoutWritingAMissingStylesheet(): void
     {
         self::assertNull($this->cache(debug: true)->read());
         self::assertDirectoryDoesNotExist($this->directory.'/build');
+        self::assertDirectoryDoesNotExist($this->directory.'/dump');
     }
 
     public function testReadsAStylesheetThatIsFresh(): void
@@ -103,11 +147,30 @@ final class StylesheetCacheTest extends TestCase
         self::assertNull($cache->read());
     }
 
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testReadsNothingFromAStylesheetAnotherEnvironmentReplaced(bool $debug): void
+    {
+        $cache = $this->cache($debug);
+        new Filesystem()->dumpFile($cache->path(), ':root { --app-c: 3; }');
+
+        self::assertNull($cache->read());
+    }
+
+    public function testReadsNothingOnceTheStylesheetIsRemoved(): void
+    {
+        $cache = $this->cache(debug: false);
+        new Filesystem()->remove($cache->path());
+
+        self::assertNull($cache->read());
+    }
+
     public function testWritesTheDarkSchemeOfTheDefaultSelection(): void
     {
         $css = (string) file_get_contents(new StylesheetCache(
             new ConfiguredTokenResolver(resolverPath: \dirname(__DIR__, 2).'/Fixtures/color-scheme/theme.resolver.json'),
             new CssDumper('dt'),
+            $this->directory.'/dump',
             $this->directory.'/build',
         )->path());
 
@@ -128,6 +191,7 @@ final class StylesheetCacheTest extends TestCase
         return new StylesheetCache(
             new ConfiguredTokenResolver(paths: [$this->directory.'/a.tokens.json']),
             new CssDumper($prefix),
+            $this->directory.'/dump',
             $this->directory.'/build',
             debug: $debug,
             fingerprint: $fingerprint,
