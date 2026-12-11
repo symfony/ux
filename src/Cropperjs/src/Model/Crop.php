@@ -106,15 +106,29 @@ class Crop
 
         // Crop
         if ($this->options['width'] && $this->options['height']) {
-            $image->crop(
-                (int) round($this->options['width']),
-                (int) round($this->options['height']),
-                (int) round($this->options['x']),
-                (int) round($this->options['y'])
-            );
+            [$x, $width] = self::boundToTheImage($this->options['x'] ?? 0, $this->options['width'], $image->width());
+            [$y, $height] = self::boundToTheImage($this->options['y'] ?? 0, $this->options['height'], $image->height());
+
+            $image->crop($width, $height, $x, $y);
         }
 
         return $image;
+    }
+
+    /**
+     * Intervention Image allocates the cropped area at its full size.
+     *
+     * @return array{int, int} The offset and the size of the cropped area on one axis
+     */
+    private static function boundToTheImage(int|float $offset, int|float $size, int $imageSize): array
+    {
+        if ($size > $imageSize) {
+            // Keep the pixels of the image that the area covers, without the empty space around them
+            $offset = $offset < 0 ? min(0, $offset + $size - $imageSize) : $offset;
+            $size = $imageSize;
+        }
+
+        return [(int) round($offset), (int) round($size)];
     }
 
     public function getOptions(): string

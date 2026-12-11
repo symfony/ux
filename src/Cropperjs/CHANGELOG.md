@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Bound the size of the cropped area to the size of the image (security fix).
+  **BC note:** a cropped area larger than the image is reduced to the size of the image. It keeps the pixels of the image it covers, but not the empty space around them.
+
 ## 2.36.4
 
 - Throw an `\InvalidArgumentException` from `Crop::setOptions()` when the options are not a JSON object or when a numeric option is not a finite number, and report it as a form error in `CropperType`
