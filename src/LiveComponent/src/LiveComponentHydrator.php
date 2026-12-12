@@ -188,6 +188,9 @@ final class LiveComponentHydrator
         $attributes = new ComponentAttributes($dehydratedOriginalProps->getPropValue(self::ATTRIBUTES_KEY, []), $this->twig->getRuntime(EscaperRuntime::class));
         $dehydratedOriginalProps->removePropValue(self::ATTRIBUTES_KEY);
 
+        // Avoid scanning all keys for each LiveProp when no nested paths were sent.
+        $hasOriginalPaths = $dehydratedOriginalProps->hasNestedPaths();
+        $hasUpdatedPaths = $dehydratedUpdatedProps->hasNestedPaths();
         $needProcessOnUpdatedHooks = [];
         $updatedObjects = 0;
 
@@ -233,7 +236,7 @@ final class LiveComponentHydrator
                 }
             }
 
-            if (!$hasUpdatedIdentity || $updatedPropertyValue === $propertyValue) {
+            if ($hasOriginalPaths && (!$hasUpdatedIdentity || $updatedPropertyValue === $propertyValue)) {
                 $originalWritablePaths = $this->calculateWritablePaths($propMetadata, $propertyValue, $dehydratedOriginalProps, $frontendName, $component::class);
                 $propertyValue = $this->setWritablePaths(
                     $originalWritablePaths,
@@ -261,13 +264,15 @@ final class LiveComponentHydrator
             /*
              | 4) Set UPDATED "writable paths" data for this LiveProp.
              */
-            $updatedWritablePaths = $this->calculateWritablePaths($propMetadata, $propertyValue, $dehydratedUpdatedProps, $frontendName, $component::class);
-            $propertyValue = $this->setWritablePaths(
-                $updatedWritablePaths,
-                $frontendName,
-                $propertyValue,
-                $dehydratedUpdatedProps,
-            );
+            if ($hasUpdatedPaths) {
+                $updatedWritablePaths = $this->calculateWritablePaths($propMetadata, $propertyValue, $dehydratedUpdatedProps, $frontendName, $component::class);
+                $propertyValue = $this->setWritablePaths(
+                    $updatedWritablePaths,
+                    $frontendName,
+                    $propertyValue,
+                    $dehydratedUpdatedProps,
+                );
+            }
 
             try {
                 $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
