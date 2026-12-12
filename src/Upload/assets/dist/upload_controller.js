@@ -972,6 +972,10 @@ var upload_controller_default = class extends Controller {
 			type: String,
 			default: "File type not allowed"
 		},
+		labelFolderNotAllowed: {
+			type: String,
+			default: "Folders cannot be uploaded. Open the folder and select its files."
+		},
 		labelSummaryAllComplete: {
 			type: String,
 			default: "%count% files uploaded"
@@ -1135,8 +1139,20 @@ var upload_controller_default = class extends Controller {
 		event.preventDefault();
 		this.dragCounter = 0;
 		this.removeDropzoneActive();
-		if (this.isDisabled()) return;
-		if (event.dataTransfer?.files) this.addFiles(Array.from(event.dataTransfer.files));
+		if (this.isDisabled() || !event.dataTransfer) return;
+		const files = [];
+		let folderDropped = false;
+		for (const item of Array.from(event.dataTransfer.items)) {
+			if ("file" !== item.kind) continue;
+			if (item.webkitGetAsEntry?.()?.isDirectory) {
+				folderDropped = true;
+				continue;
+			}
+			const file = item.getAsFile();
+			if (file) files.push(file);
+		}
+		this.addFiles(files);
+		if (folderDropped) this.addError(this.labelFolderNotAllowedValue);
 	}
 	dragover(event) {
 		event.preventDefault();

@@ -185,6 +185,55 @@ describe('UxUploadController: basics', () => {
         });
     });
 
+    describe('dropped folders', () => {
+        const droppedItem = (file: File, isDirectory = false) => ({
+            kind: 'file',
+            type: file.type,
+            getAsFile: () => file,
+            webkitGetAsEntry: () => ({ name: file.name, isFile: !isDirectory, isDirectory }),
+        });
+
+        const dropEventWithEntries = (items: ReturnType<typeof droppedItem>[]): Event => {
+            const event = new Event('drop', { bubbles: true, cancelable: true });
+            Object.defineProperty(event, 'dataTransfer', {
+                value: { items, files: items.map((item) => item.getAsFile()) },
+            });
+
+            return event;
+        };
+
+        it('refuses a dropped folder and says why', async () => {
+            const element = await mount({ autoUpload: false, multiple: true });
+            const dropzone = element.querySelector('[data-ux-upload-target="dropzone"]') as HTMLElement;
+
+            dropzone.dispatchEvent(dropEventWithEntries([droppedItem(new File([], 'reports'), true)]));
+
+            expect(element.querySelectorAll('.ux-upload__item')).toHaveLength(0);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'Folders cannot be uploaded. Open the folder and select its files.',
+            ]);
+        });
+
+        it('adds the files dropped together with a folder', async () => {
+            const element = await mount({ autoUpload: false, multiple: true });
+            const dropzone = element.querySelector('[data-ux-upload-target="dropzone"]') as HTMLElement;
+
+            dropzone.dispatchEvent(
+                dropEventWithEntries([
+                    droppedItem(new File([], 'reports'), true),
+                    droppedItem(new File(['{}'], 'single.json', { type: 'application/json' })),
+                ])
+            );
+
+            expect(Array.from(element.querySelectorAll('.ux-upload__name'), (name) => name.textContent)).toEqual([
+                'single.json',
+            ]);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'Folders cannot be uploaded. Open the folder and select its files.',
+            ]);
+        });
+    });
+
     describe('events', () => {
         it('dispatches progress and complete events with their detail', async () => {
             const element = await mount();

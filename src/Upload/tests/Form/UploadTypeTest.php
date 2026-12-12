@@ -611,6 +611,13 @@ final class UploadTypeTest extends TestCase
         $this->formFactory->create(UploadType::class, options: ['layout' => 'gallery']);
     }
 
+    public function testPassesTheFolderMessageToTheController(): void
+    {
+        $view = $this->formFactory->create(UploadType::class, options: ['multiple' => true])->createView();
+
+        self::assertSame('Folders cannot be uploaded. Open the folder and select its files.', $view->vars['stimulus_values']['labelFolderNotAllowed']);
+    }
+
     private function factory(
         ?ContainerInterface $uploaders = null,
         ?UploadPolicySigner $policySigner = null,

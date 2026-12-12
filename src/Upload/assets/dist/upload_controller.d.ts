@@ -214,6 +214,10 @@ export default class export_default extends Controller<HTMLElement> {
       type: StringConstructor;
       default: string;
     };
+    labelFolderNotAllowed: {
+      type: StringConstructor;
+      default: string;
+    };
     labelSummaryAllComplete: {
       type: StringConstructor;
       default: string;
@@ -315,6 +319,7 @@ export default class export_default extends Controller<HTMLElement> {
   labelMaxFilesValue: string;
   labelFileTooLargeValue: string;
   labelFileTypeNotAllowedValue: string;
+  labelFolderNotAllowedValue: string;
   labelSummaryAllCompleteValue: string;
   labelSummaryUploadingValue: string;
   labelSummaryPartialValue: string;

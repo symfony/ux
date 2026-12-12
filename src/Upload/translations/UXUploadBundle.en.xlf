@@ -46,6 +46,10 @@
                 <source>ux_upload.file_type_not_allowed</source>
                 <target>File type not allowed</target>
             </trans-unit>
+            <trans-unit id="folder_not_allowed">
+                <source>ux_upload.folder_not_allowed</source>
+                <target>Folders cannot be uploaded. Open the folder and select its files.</target>
+            </trans-unit>
             <trans-unit id="summary_all_complete">
                 <source>ux_upload.summary_all_complete</source>
                 <target>%count% files uploaded</target>
