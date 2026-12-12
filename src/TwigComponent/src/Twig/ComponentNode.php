@@ -57,9 +57,8 @@ final class ComponentNode extends Node implements NodeOutputInterface
         $canYield = $isTwig4 || method_exists(Environment::class, 'useYield');
         $useYield = $isTwig4 || ($canYield && $compiler->getEnvironment()->useYield());
 
-        $componentRuntime = $compiler->getVarName();
         $compiler
-               ->write(\sprintf('$%s = $this->env->getRuntime(', $componentRuntime))
+               ->write('$componentRuntime ??= $this->env->getRuntime(')
                ->string(ComponentRuntime::class)
                ->raw(");\n");
 
@@ -124,13 +123,13 @@ final class ComponentNode extends Node implements NodeOutputInterface
         $compiler->raw(";\n");
 
         /*
-         * Block 1) PreCreateForRender handling
+         * Block 1) Handle PreCreateForRender
          *
-         * We call code to trigger the PreCreateForRender event. If the event returns
-         * a string, we return that string and skip the rest of the rendering process.
+         * If a listener supplies the rendered output, emit it and skip
+         * component creation and template rendering.
          */
         $compiler
-            ->write(\sprintf('$preRendered = $%s->preRender(', $componentRuntime))
+            ->write('$preRendered = $componentRuntime->preRender(')
             ->raw(\sprintf('$%s, $%s', $componentName, $props))
             ->raw(");\n");
 
@@ -151,14 +150,13 @@ final class ComponentNode extends Node implements NodeOutputInterface
             ->indent();
 
         /*
-         * Block 2) Create the component & return render info
+         * Block 2) Create the component and prepare its context
          *
-         * We call code that creates the component and dispatches the
-         * PreRender event. The result $preRenderEvent variable holds
-         * the final template, template index & variables.
+         * Let the runtime apply any PreRender listeners and return the template
+         * variables, including "__parent__" and "outerBlocks".
          */
         $compiler
-            ->write(\sprintf('$preRenderEvent = $%s->startEmbedComponent(', $componentRuntime))
+            ->write('$embeddedContext = $componentRuntime->startEmbeddedContext(')
             ->raw(\sprintf('$%s, $%s, ', $componentName, $props))
             ->raw($this->getAttribute('only') ? '[]' : '$context')
             ->raw(', ')
@@ -167,39 +165,33 @@ final class ComponentNode extends Node implements NodeOutputInterface
             ->raw($this->getAttribute('embedded_index'))
             ->raw(");\n");
 
-        // The variables already hold "__parent__" (used in the extends of the embedded template) and "outerBlocks".
-        // Writing to them here would copy them, because the event holds them too.
-        $compiler
-            ->write('$embeddedContext = $preRenderEvent->getVariables();')
-            ->raw("\n");
-
         /*
-         * Block 3) Update the block stack
+         * Block 3) Prepare the embedded blocks
          *
-         * Add the blocks to the block stack and get the converted embedded blocks.
+         * Convert the host blocks when the component uses outer blocks.
+         * Otherwise, reuse the blocks passed through from the outer scope.
          */
         if ($this->getAttribute('uses_outer_blocks')) {
             $compiler->write('$embeddedBlocks = $embeddedContext["outerBlocks"]->convert($blocks, ')
                 ->raw($this->getAttribute('embedded_index'))
                 ->raw(", \$this, \$hostEmbeddedTemplateIndex);\n");
         } else {
-            $compiler->write('$embeddedBlocks = $embeddedContext["outerBlocks"]->passThrough($blocks, $passedThroughBlocks);')
+            $compiler->write('$embeddedBlocks = $passedThroughBlocks ?? $embeddedContext["outerBlocks"]->passThrough($blocks, $passedThroughBlocks);')
                 ->raw("\n");
         }
 
         /*
-         * Block 4) Render the component template
+         * Block 4) Render the embedded template
          *
-         * This will actually render the child component template.
+         * Load the template once per embed site in a loop. Each iteration
+         * renders it with the current component context and blocks.
          */
-        if ($useYield) {
-            $compiler->write('yield from ');
-        }
+        $compiler->write($useYield ? 'yield from ' : '')->raw('($'.$compiler->getVarName().' ??= ');
 
         // Support for Twig ^3.21
         if (method_exists(Template::class, 'load')) {
             $compiler
-               ->write('$this->load(')
+               ->raw('$this->load(')
                ->string($this->getAttribute('embedded_template'))
                ->raw(', ')
                ->repr($this->getTemplateLine())
@@ -208,7 +200,7 @@ final class ComponentNode extends Node implements NodeOutputInterface
                ->raw(')');
         } else {
             $compiler
-                ->write('$this->loadTemplate(')
+                ->raw('$this->loadTemplate(')
                 ->string($this->getAttribute('embedded_template'))
                 ->raw(', ')
                 ->repr($this->getTemplateName())
@@ -220,15 +212,15 @@ final class ComponentNode extends Node implements NodeOutputInterface
         }
 
         if ($useYield) {
-            $compiler->raw('->unwrap()->yield(');
+            $compiler->raw(')->unwrap()->yield(');
         } else {
-            $compiler->raw('->display(');
+            $compiler->raw(')->display(');
         }
         $compiler
             ->raw('$embeddedContext, $embeddedBlocks')
             ->raw(");\n");
 
-        $compiler->write(\sprintf('$%s->finishEmbedComponent();', $componentRuntime))
+        $compiler->write('$componentRuntime->finishEmbedComponent();')
             ->raw("\n")
         ;
 

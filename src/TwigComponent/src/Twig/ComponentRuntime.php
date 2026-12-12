@@ -12,6 +12,7 @@
 namespace Symfony\UX\TwigComponent\Twig;
 
 use Psr\Container\ContainerInterface;
+use Symfony\UX\TwigComponent\ComponentRenderer;
 use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Symfony\UX\TwigComponent\ComponentStack;
 use Symfony\UX\TwigComponent\Event\PreRenderEvent;
@@ -60,6 +61,15 @@ final class ComponentRuntime
     public function startEmbedComponent(string $name, array $props, array $context, string $hostTemplateName, int $index): PreRenderEvent
     {
         return $this->renderer->startEmbeddedComponentRender($name, $props, $context, $hostTemplateName, $index);
+    }
+
+    public function startEmbeddedContext(string $name, array $props, array $context, string $hostTemplateName, int $index): array
+    {
+        if ($this->renderer instanceof ComponentRenderer) {
+            return $this->renderer->prepareEmbeddedComponent($name, $props, $context, $hostTemplateName, $index, true);
+        }
+
+        return $this->renderer->startEmbeddedComponentRender($name, $props, $context, $hostTemplateName, $index)->getVariables();
     }
 
     public function provide(string $key, mixed $value): void

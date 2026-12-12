@@ -19,6 +19,33 @@ use Twig\Environment;
  */
 final class EmbeddedComponentTest extends KernelTestCase
 {
+    public function testTheParentTemplateCanChangeBetweenIterations(): void
+    {
+        $template = self::getContainer()->get(Environment::class)->createTemplate(<<<'TWIG'
+            {% for type in ['default', 'custom', 'default'] %}
+                {% component 'method_template_component' with {type: type} %}{% endcomponent %}
+            {% endfor %}
+            TWIG);
+
+        self::assertMatchesRegularExpression('/Default.*Custom.*Default/s', $template->render());
+    }
+
+    public function testEachIterationKeepsItsOwnPropsAndBlocks(): void
+    {
+        $template = self::getContainer()->get(Environment::class)->createTemplate(<<<'TWIG'
+            {% for value in values -%}
+                <twig:GenericElement element="div" data-row="{{ value }}">first-{{ value }}</twig:GenericElement>
+                <twig:BasicComponent>second-{{ value }}</twig:BasicComponent>
+            {%- endfor %}
+            TWIG);
+
+        $output = $template->render(['values' => ['a', 'b']]);
+        self::assertStringContainsString('first-a', $output);
+        self::assertStringContainsString('second-b', $output);
+        self::assertSame(1, substr_count($output, 'data-row="a"'));
+        self::assertSame(1, substr_count($output, 'data-row="b"'));
+    }
+
     /**
      * Rule 1: A block is not passed into an embedded component, since it would be rendered in place ànd in the
      * component's template.

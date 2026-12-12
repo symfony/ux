@@ -92,6 +92,14 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
 
     public function startEmbeddedComponentRender(string $name, array $props, array $context, string $hostTemplateName, int $index): PreRenderEvent
     {
+        return $this->prepareEmbeddedComponent($name, $props, $context, $hostTemplateName, $index, false);
+    }
+
+    /**
+     * @return ($contextOnly is true ? array : PreRenderEvent)
+     */
+    public function prepareEmbeddedComponent(string $name, array $props, array $context, string $hostTemplateName, int $index, bool $contextOnly): PreRenderEvent|array
+    {
         // Writing the key unconditionally would copy the caller's context, even when it already holds it
         if (true !== ($context[PreRenderEvent::EMBEDDED] ?? null)) {
             $context[PreRenderEvent::EMBEDDED] = true;
@@ -101,7 +109,7 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         $mounted->addExtraMetadata('hostTemplate', $hostTemplateName);
         $mounted->addExtraMetadata('embeddedTemplateIndex', $index);
 
-        return $this->pushAndPreRender($mounted, $context, true);
+        return $this->pushAndPreRender($mounted, $context, true, $contextOnly);
     }
 
     public function finishEmbeddedComponentRender(): void
@@ -113,12 +121,12 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         }
     }
 
-    private function pushAndPreRender(MountedComponent $mounted, array $context = [], bool $embedded = false): PreRenderEvent
+    private function pushAndPreRender(MountedComponent $mounted, array $context = [], bool $embedded = false, bool $contextOnly = false): PreRenderEvent|array
     {
         $this->componentStack->push($mounted);
 
         try {
-            return $this->preRender($mounted, $context, $embedded);
+            return $this->preRender($mounted, $context, $embedded, $contextOnly);
         } catch (\Throwable $e) {
             $this->componentStack->pop();
 
@@ -126,7 +134,7 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         }
     }
 
-    private function preRender(MountedComponent $mounted, array $context = [], bool $embedded = false): PreRenderEvent
+    private function preRender(MountedComponent $mounted, array $context = [], bool $embedded = false, bool $contextOnly = false): PreRenderEvent|array
     {
         $component = $mounted->getComponent();
         $metadata = $this->factory->metadataFor($mounted->getName());
@@ -165,16 +173,23 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         }
         $variables['__context'] = $context;
 
-        // Without listeners, creating the event without the variables and setting them once complete spares a copy of them
-        $event ??= new PreRenderEvent($mounted, $metadata, []);
+        // Compiled templates only need the context. A dynamic template still needs the event to resolve its name.
+        if (!$contextOnly || $metadata->getTemplateFromMethod()) {
+            $event ??= new PreRenderEvent($mounted, $metadata, []);
+        }
 
         if ($embedded) {
             // Used by the "extends" of the embedded template; a template wrapper spares Twig from resolving its name again
-            $variables['__parent__'] = $this->parentTemplates[$template = $event->getTemplate()] ??= $this->twig->load($template);
+            $template = isset($event) ? $event->getTemplate() : $metadata->getTemplate();
+            $variables['__parent__'] = $this->parentTemplates[$template] ??= $this->twig->load($template);
             $variables['outerBlocks'] ??= new BlockStack();
         }
 
-        return $event->setVariables($variables);
+        if (isset($event)) {
+            $event->setVariables($variables);
+        }
+
+        return $contextOnly ? $variables : $event;
     }
 
     public function reset(): void
