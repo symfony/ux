@@ -199,6 +199,7 @@ final class UXUploadBundleExtensionTest extends TestCase
         yield 'chunk size below the minimum' => [['chunk_size' => '32K'], '"chunk_size" must be at least 64K'];
         yield 'chunk size above the maximum' => [['chunk_size' => '65M'], '"chunk_size" cannot exceed'];
         yield 'negative maximum size' => [['max_size' => -1], '"max_size" cannot be negative'];
+        yield 'policy lifetime below the minimum' => [['policy_ttl' => 0], 'too small for path "ux_upload.policy_ttl"'];
         yield 'named uploader chunk size below the minimum' => [['uploaders' => ['documents' => ['chunk_size' => '32K']]], '"uploaders.documents.chunk_size" must be at least 64K'];
         yield 'named uploader chunk size above the maximum' => [['uploaders' => ['documents' => ['chunk_size' => '65M']]], '"uploaders.documents.chunk_size" cannot exceed'];
         yield 'named uploader parallelism above the maximum' => [['uploaders' => ['documents' => ['parallel_chunks' => 11]]], null];
@@ -346,6 +347,35 @@ final class UXUploadBundleExtensionTest extends TestCase
         self::assertGreaterThanOrEqual(time() + 118, (int) $payload['x']);
         self::assertLessThanOrEqual(time() + 120, (int) $payload['x']);
         self::assertSame($upload->getExpiresAt()->getTimestamp(), (int) $payload['e']);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, int}>
+     */
+    public static function policyLifetimes(): iterable
+    {
+        yield 'default' => [[], 3600];
+        yield 'configured' => [['policy_ttl' => 7200], 7200];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('policyLifetimes')]
+    public function testPolicyTtlSetsTheLifetimeOfTheFieldPolicy(array $config, int $lifetime): void
+    {
+        $container = $this->bootKernel($config);
+        $requestStack = self::service($container, 'test.request_stack', RequestStack::class);
+        $request = Request::create('/form');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $requestStack->push($request);
+        $policyToken = self::service($container, 'test.form_factory', FormFactoryInterface::class)->create(UploadType::class)->createView()->vars['stimulus_values']['policyToken'];
+        $requestStack->pop();
+
+        self::assertIsString($policyToken);
+        parse_str($policyToken, $payload);
+        self::assertGreaterThanOrEqual(time() + $lifetime - 2, (int) $payload['e']);
+        self::assertLessThanOrEqual(time() + $lifetime, (int) $payload['e']);
     }
 
     public function testConfiguredRateLimiterThrottlesInitialization(): void

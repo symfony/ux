@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Add the `policy_ttl` option to set how long the upload policy of a rendered field stays valid
+
 ## 3.9.1
 
 - Accept signed upload tokens only in the form they were issued, and refuse the paths of completed uploads outside of `completed_prefix` (security fix).
