@@ -76,8 +76,9 @@ class BroadcastListenerTest extends TestCase
         try {
             $entityManager->flush();
             $this->fail('The flush should have failed.');
-        } catch (UniqueConstraintViolationException) {
+        } catch (\Exception $e) {
             // postFlush is not dispatched, so the membership is still collected
+            $this->assertInstanceOf(UniqueConstraintViolationException::class, $e);
         }
 
         // what the "services_resetter" does between two requests of a long-running process
