@@ -340,6 +340,11 @@ export class Uploader {
             let message = 'Failed to remove upload';
             try {
                 const error = await response.json();
+                // The endpoint no longer accepts this token (expired, or bound to another owner or field):
+                // the page can neither remove nor submit it, so taking it out of the form is all that is left
+                if (404 === response.status && typeof error.error === 'string') {
+                    return;
+                }
                 if (error.error) message = error.error;
             } catch {
                 // Response body is not JSON

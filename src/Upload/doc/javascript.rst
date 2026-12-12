@@ -49,6 +49,8 @@ request sends its signed token and, when available, CSRF and field-policy
 credentials. The backend verifies signature, expiration and upload context
 before deleting the temporary object.
 
+When the endpoint answers 404 with its JSON error, because the token has expired or belongs to another owner or field, the item leaves the form and no error is shown.
+
 Removing an in-progress item cancels its pending session instead.
 
 Standalone ``Uploader``
@@ -121,6 +123,8 @@ Use ``cancel(uploadId)`` to abort and delete a pending session,
 ``resume(uploadId)`` for local scheduling, ``cancelFile(file)`` to abort an
 in-flight direct request, and ``remove(token)`` for a completed temporary
 object.
+
+``remove(token)`` also resolves when the endpoint answers 404 with its JSON error.
 
 The third ``onInit`` argument is ``true`` only when the selected transport is
 resumable. It is therefore also ``true`` when a direct request receives ``413``

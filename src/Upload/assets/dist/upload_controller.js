@@ -247,6 +247,7 @@ var Uploader = class {
 			let message = "Failed to remove upload";
 			try {
 				const error = await response.json();
+				if (404 === response.status && typeof error.error === "string") return;
 				if (error.error) message = error.error;
 			} catch {}
 			throw new Error(message);
