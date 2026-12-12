@@ -12,7 +12,7 @@ Actions
 
 .. code-block:: javascript
 
-    // controllers/gallery_controller.js
+    // assets/controllers/gallery_controller.js
     import { Controller } from "@hotwired/stimulus"
 
     export default class extends Controller {
@@ -101,18 +101,17 @@ page_down  PageDown
 [0-9]      [0-9]
 =========  ==========
 
-To filter by another key, add a mapping to ``keyMappings`` in a custom schema.
+To filter by another key, add a mapping to the ``keyMappings`` of the
+application schema:
 
 .. code-block:: javascript
 
-    import { Application, defaultSchema } from "@hotwired/stimulus"
+    // assets/stimulus_bootstrap.js
+    import { startStimulusApp } from "@symfony/stimulus-bundle"
 
-    const customSchema = {
-      ...defaultSchema,
-      keyMappings: { ...defaultSchema.keyMappings, rename: "F2" },
-    }
+    const application = startStimulusApp()
 
-    const app = Application.start(document.documentElement, customSchema)
+    application.schema.keyMappings.rename = "F2"
 
 Use ``rename`` as the key filter. With the button focused, pressing ``F2``
 invokes the same action as activating the button.
@@ -195,15 +194,16 @@ Custom action option  Description
 You can register your own action options with the
 ``Application.registerActionOption`` method.
 
-For example, consider that a ``<details>`` element will dispatch a [toggle][]
+For example, consider that a ``<details>`` element will dispatch a `toggle`_
 event whenever it's toggled. A custom ``:open`` action option would help to
 route events whenever the element is toggled *open*:
 
 .. code-block:: javascript
 
-    import { Application } from "@hotwired/stimulus"
+    // assets/stimulus_bootstrap.js
+    import { startStimulusApp } from "@symfony/stimulus-bundle"
 
-    const application = Application.start()
+    const application = startStimulusApp()
 
     application.registerActionOption("open", ({ event }) => {
       if (event.type == "toggle") {
@@ -219,9 +219,10 @@ element is toggled *closed*. Declaring the action descriptor option with a
 
 .. code-block:: javascript
 
-    import { Application } from "@hotwired/stimulus"
+    // assets/stimulus_bootstrap.js
+    import { startStimulusApp } from "@symfony/stimulus-bundle"
 
-    const application = Application.start()
+    const application = startStimulusApp()
 
     application.registerActionOption("open", ({ event, value }) => {
       if (event.type == "toggle") {
@@ -242,15 +243,10 @@ Name        Description
 ==========  =======================================================================================================
 name        String: The option's name (``"open"`` in the example above)
 value       Boolean: The value of the option (``:open`` would yield ``true``, ``:!open`` would yield ``false``)
-event       [Event][]: The event instance, including with the ``params`` action parameters on the submitter element
-element     [Element]: The element where the action descriptor is declared
+event       `Event`_: The event instance, including with the ``params`` action parameters on the submitter element
+element     `Element`_: The element where the action descriptor is declared
 controller  The ``Controller`` instance which would receive the method call
 ==========  =======================================================================================================
-
-[toggle]:
-https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement/toggle_event
-[Event]: https://developer.mozilla.org/en-US/docs/web/api/event [Element]:
-https://developer.mozilla.org/en-US/docs/Web/API/element
 
 Event Objects
 -------------
@@ -415,3 +411,6 @@ controller share the same submitter element:
 
 .. _`KeyboardEvent`: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
 .. _`DOM event listener options`: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Parameters
+.. _`toggle`: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement/toggle_event
+.. _`Event`: https://developer.mozilla.org/en-US/docs/Web/API/Event
+.. _`Element`: https://developer.mozilla.org/en-US/docs/Web/API/Element

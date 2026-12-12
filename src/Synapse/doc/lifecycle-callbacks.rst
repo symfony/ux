@@ -106,8 +106,8 @@ scenarios:
 * one of the element's parent elements has its contents replaced by
   ``Element#innerHTML=``
 * the element's ``data-controller`` attribute is removed or modified
-* the document installs a new ``<body>`` element, such as during a Turbo page
-  change
+* the document installs a new ``<body>`` element, such as during a
+  `Symfony UX Turbo`_ page change
 
 When a controller becomes disconnected, Synapse calls its ``disconnect()``
 method.
@@ -125,8 +125,8 @@ scenarios:
 * one of the element's parent elements has its contents replaced by
   ``Element#innerHTML=``
 * the element's ``data-{identifier}-target`` attribute is removed or modified
-* the document installs a new ``<body>`` element, such as during a Turbo page
-  change
+* the document installs a new ``<body>`` element, such as during a
+  `Symfony UX Turbo`_ page change
 
 When a target becomes disconnected, Synapse calls its controller's
 ``[name]TargetDisconnected()`` method, passing the target element as a
@@ -163,3 +163,4 @@ call to ``[name]TargetDisconnected()`` for that same target.
 
 .. _`DOM MutationObserver API`: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
 .. _`microtask`: https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/
+.. _`Symfony UX Turbo`: https://symfony.com/bundles/ux-turbo/current/index.html

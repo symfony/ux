@@ -42,7 +42,7 @@ Modules
 Define your controller classes in JavaScript modules, one per file. Export each
 controller class as the module's default object, as in the example above.
 
-Place these modules in the ``controllers/`` directory. Name the files
+Place these modules in the ``assets/controllers/`` directory. Name the files
 ``[identifier]_controller.js``, where ``[identifier]`` corresponds to each
 controller's identifier.
 
@@ -56,14 +56,14 @@ identifier from the attribute's value and creates a new instance of the
 corresponding controller class.
 
 For example, this element has a controller which is an instance of the class
-defined in ``controllers/reference_controller.js``:
+defined in ``assets/controllers/reference_controller.js``:
 
 .. code-block:: html
 
     <div data-controller="reference"></div>
 
-The following is an example of how Synapse will generate identifiers for
-controllers in its require context:
+The following is an example of how `StimulusBundle`_ generates identifiers for
+the controllers of that directory:
 
 =================================  =======================
 If your controller file is named…  its identifier will be…
@@ -152,22 +152,30 @@ When an identifier is composed of more than one word, write the words in
 kebab-case (i.e., by using dashes: ``date-picker``, ``list-item``).
 
 In filenames, separate multiple words using either underscores or dashes
-(snake_case or kebab-case: ``controllers/date_picker_controller.js``,
-``controllers/list-item-controller.js``).
+(snake_case or kebab-case: ``assets/controllers/date_picker_controller.js``,
+``assets/controllers/list-item-controller.js``).
 
 Registration
 ------------
+
+In a Symfony application, `StimulusBundle`_ loads and registers the controller
+classes of the ``assets/controllers/`` directory, following the conventions
+above. Register a controller manually when it lives somewhere else.
 
 Registering Controllers Manually
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To manually register a controller class with an identifier, first import the
-class, then call the ``Application#register`` method on your application
-object:
+class, then call the ``Application#register`` method on the application object
+that ``startStimulusApp()`` returns:
 
 .. code-block:: javascript
 
-    import DatePickerController from "./controllers/date_picker_controller"
+    // assets/stimulus_bootstrap.js
+    import { startStimulusApp } from "@symfony/stimulus-bundle"
+    import DatePickerController from "./date_picker/controller.js"
+
+    const application = startStimulusApp()
 
     application.register("date-picker", DatePickerController)
 
@@ -191,7 +199,7 @@ factors are met – such a given user agent – you can overwrite the static
 
 .. code-block:: javascript
 
-    class UnloadableController extends ApplicationController {
+    class UnloadableController extends Controller {
       static get shouldLoad() {
         return false
       }
@@ -352,3 +360,4 @@ the more general way of using events, but if you must, this is how:
 .. _`Event.bubbles`: https://developer.mozilla.org/en-US/docs/Web/API/Event/bubbles
 .. _`Event.cancelable`: https://developer.mozilla.org/en-US/docs/Web/API/Event/cancelable
 .. _`CustomEvent`: https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent
+.. _`StimulusBundle`: https://symfony.com/bundles/StimulusBundle/current/index.html

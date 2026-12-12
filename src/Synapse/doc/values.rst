@@ -15,7 +15,7 @@ on the same element as the ``data-controller`` attribute.
 
 .. code-block:: javascript
 
-    // controllers/loader_controller.js
+    // assets/controllers/loader_controller.js
     import { Controller } from "@hotwired/stimulus"
 
     export default class extends Controller {
