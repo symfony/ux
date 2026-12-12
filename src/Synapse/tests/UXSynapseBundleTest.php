@@ -9,15 +9,15 @@
  * file that was distributed with this source code.
  */
 
-namespace Symfony\UX\Stimulus\Tests;
+namespace Symfony\UX\Synapse\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\UX\Stimulus\UXStimulusBundle;
+use Symfony\UX\Synapse\UXSynapseBundle;
 
-final class UXStimulusBundleTest extends TestCase
+final class UXSynapseBundleTest extends TestCase
 {
     public function testPrependsAssetsPathWithAssetMapperBundle(): void
     {
@@ -30,14 +30,14 @@ final class UXStimulusBundleTest extends TestCase
 
         self::assertCount(1, $config);
         $paths = $config[0]['asset_mapper']['paths'];
-        self::assertSame(['@symfony/ux-stimulus'], array_values($paths));
+        self::assertSame(['@symfony/ux-synapse'], array_values($paths));
         self::assertSame(\dirname(__DIR__).'/assets/dist', array_key_first($paths));
     }
 
     public function testPrependsAssetsPathWithLegacyFrameworkBundle(): void
     {
         $filesystem = new Filesystem();
-        $directory = sys_get_temp_dir().'/stimulus-framework-'.bin2hex(random_bytes(6));
+        $directory = sys_get_temp_dir().'/synapse-framework-'.bin2hex(random_bytes(6));
         $filesystem->dumpFile($directory.'/Resources/config/asset_mapper.php', '<?php');
 
         try {
@@ -46,7 +46,7 @@ final class UXStimulusBundleTest extends TestCase
             $filesystem->remove($directory);
         }
 
-        self::assertSame(['@symfony/ux-stimulus'], array_values($config[0]['asset_mapper']['paths']));
+        self::assertSame(['@symfony/ux-synapse'], array_values($config[0]['asset_mapper']['paths']));
     }
 
     /**
@@ -80,7 +80,7 @@ final class UXStimulusBundleTest extends TestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.build_dir', sys_get_temp_dir().'/build');
         $container->setParameter('kernel.bundles_metadata', $bundles);
-        new UXStimulusBundle()->getContainerExtension()->prepend($container);
+        new UXSynapseBundle()->getContainerExtension()->prepend($container);
 
         return $container->getExtensionConfig('framework');
     }

@@ -1,7 +1,7 @@
 {
-    "name": "symfony/ux-stimulus",
+    "name": "symfony/ux-synapse",
     "type": "symfony-bundle",
-    "description": "Stimulus for Symfony: a fork of Stimulus maintained by Symfony UX",
+    "description": "Synapse: a fork of Stimulus maintained by Symfony UX",
     "keywords": [
         "symfony-ux",
         "stimulus",
@@ -36,12 +36,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Symfony\\UX\\Stimulus\\": "src/"
+            "Symfony\\UX\\Synapse\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Symfony\\UX\\Stimulus\\Tests\\": "tests/"
+            "Symfony\\UX\\Synapse\\Tests\\": "tests/"
         }
     },
     "extra": {

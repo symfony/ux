@@ -8,7 +8,7 @@
 
 The fork starts from the `main` branch of Stimulus, which has had no release since 3.2.2. Compared to `@hotwired/stimulus` 3.2.2:
 
-- The package ships one ES module, `dist/stimulus.js`. The UMD build, the legacy `stimulus` package and its `stimulus/webpack-helpers` module are not part of the fork.
+- The package ships one ES module, `dist/synapse.js`. The UMD build, the legacy `stimulus` package and its `stimulus/webpack-helpers` module are not part of the fork.
 - Actions on the same element and event run in the order of the `data-action` attribute, even when some use `:stop`, `:prevent` or `:self`
 - An event with a colon in its name, like `dialog:capture`, no longer shares a listener with the `dialog` event listened to with the `:capture` option
 - An action with a key filter, like `keydown.enter`, ignores `keydown`, `keyup` and `keypress` events that are not a `KeyboardEvent`. Chrome dispatches such events when the user accepts an autocomplete suggestion.

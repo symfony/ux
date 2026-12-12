@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { openStimulusPage, stimulusModuleUrl } from './stimulus_page';
+import { openSynapsePage, synapseModuleUrl } from './synapse_page';
 
 test.describe('Actions', () => {
     test('bubbling events in a form with a control named contains', async ({ page }) => {
-        await openStimulusPage(
+        await openSynapsePage(
             page,
             `
             <form data-controller="c" data-action="click->c#log">
@@ -32,7 +32,7 @@ test.describe('Actions', () => {
             await nextFrame();
 
             return (form.contains as unknown) === input;
-        }, stimulusModuleUrl);
+        }, synapseModuleUrl);
 
         await page.click('button');
         const logged = await page.evaluate(() => (window as any).logged);
@@ -48,14 +48,14 @@ test.describe('Application start', () => {
         <html>
             <head>
                 <meta charset="utf-8">
-                <script src="/stimulus.classic.js"></script>
+                <script src="/synapse.classic.js"></script>
                 <script>
                     window.messages = [];
 
                     function startApplication() {
                         const startState = document.readyState;
-                        const application = Stimulus.Application.start();
-                        application.register('a', class extends Stimulus.Controller {
+                        const application = Synapse.Application.start();
+                        application.register('a', class extends Synapse.Controller {
                             static targets = ['item'];
 
                             connect() {
@@ -95,7 +95,7 @@ test.describe('Application start', () => {
 
     for (const { startState, connectStates } of cases) {
         test(`starting an application when the document is ${startState}`, async ({ page }) => {
-            await openStimulusPage(page, html);
+            await openSynapsePage(page, html);
 
             await page.waitForFunction(() => (window as any).messages.length === 3);
             const messages = await page.evaluate(() => (window as any).messages);
@@ -109,17 +109,17 @@ test.describe('Application start', () => {
 
 test.describe('Native classes', () => {
     test('a controller class registered from a classic script', async ({ page }) => {
-        await openStimulusPage(
+        await openSynapsePage(
             page,
             `
-            <script src="/stimulus.classic.js"></script>
+            <script src="/synapse.classic.js"></script>
             <div data-controller="es6">
                 <button data-action="es6#log">Log</button>
             </div>
             <script>
                 window.logged = [];
-                const application = Stimulus.Application.start();
-                application.register('es6', class extends Stimulus.Controller {
+                const application = Synapse.Application.start();
+                application.register('es6', class extends Synapse.Controller {
                     log(event) {
                         window.logged.push([event.type, event.currentTarget.tagName]);
                     }
@@ -137,7 +137,7 @@ test.describe('Native classes', () => {
 
 test.describe('AttributeObserver', () => {
     test('observes descendants of a form with a control named contains', async ({ page }) => {
-        await openStimulusPage(
+        await openSynapsePage(
             page,
             `
             <form>
@@ -168,7 +168,7 @@ test.describe('AttributeObserver', () => {
             observer.stop();
 
             return { shadowed: (form.contains as unknown) === form.querySelector('input'), matched, unmatched };
-        }, stimulusModuleUrl);
+        }, synapseModuleUrl);
 
         expect(result.shadowed).toBe(true);
         expect(result.matched).toEqual(['initial', 'added']);
@@ -178,7 +178,7 @@ test.describe('AttributeObserver', () => {
 
 test.describe('SelectorObserver', () => {
     test('should unmatch when element gets removed', async ({ page }) => {
-        await openStimulusPage(
+        await openSynapsePage(
             page,
             `
             <div id="container" data-test="one two">
@@ -212,7 +212,7 @@ test.describe('SelectorObserver', () => {
             observer.stop();
 
             return calls.slice(callCountAfterStart);
-        }, stimulusModuleUrl);
+        }, synapseModuleUrl);
 
         expect(calls).toEqual([
             ['selectorUnmatched', 'container'],

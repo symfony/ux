@@ -227,13 +227,13 @@ importers:
 
   src/Router/assets: {}
 
-  src/Stimulus/assets: {}
-
   src/StimulusBundle/assets:
     dependencies:
       '@hotwired/stimulus':
         specifier: ^3.0.0
         version: 3.2.2
+
+  src/Synapse/assets: {}
 
   src/Translator/assets:
     devDependencies:

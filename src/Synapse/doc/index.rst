@@ -1,20 +1,20 @@
-Symfony UX Stimulus
-===================
+Symfony UX Synapse
+==================
 
-Symfony UX Stimulus is a fork of `Stimulus`_, maintained by
+Symfony UX Synapse is a fork of `Stimulus`_, maintained by
 `the Symfony UX initiative`_. It keeps the Stimulus API and the HTML
 attributes (``data-controller``, ``data-action``, ...): an existing controller
 runs on it unchanged.
 
-It ships as the ``symfony/ux-stimulus`` Composer package and the
-``@symfony/ux-stimulus`` npm package.
+It ships as the ``symfony/ux-synapse`` Composer package and the
+``@symfony/ux-synapse`` npm package.
 
 Installation
 ------------
 
 .. code-block:: terminal
 
-    $ composer require symfony/ux-stimulus
+    $ composer require symfony/ux-synapse
 
 In Symfony UX 3.x, the UX packages and third-party controllers still import
 ``@hotwired/stimulus``. To run them on this package, make that name resolve to
@@ -31,7 +31,7 @@ the package::
     return [
         // ...
         '@hotwired/stimulus' => [
-            'path' => './vendor/symfony/ux-stimulus/assets/dist/stimulus.js',
+            'path' => './vendor/symfony/ux-synapse/assets/dist/synapse.js',
         ],
     ];
 
@@ -50,7 +50,7 @@ With `Symfony Reprise`_ or `Webpack Encore`_, add an alias in ``package.json``:
 
     {
         "dependencies": {
-            "@hotwired/stimulus": "npm:@symfony/ux-stimulus@^3"
+            "@hotwired/stimulus": "npm:@symfony/ux-synapse@^3"
         }
     }
 

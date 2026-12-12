@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Symfony\UX\Stimulus;
+namespace Symfony\UX\Synapse;
 
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -19,9 +19,9 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
  */
-final class UXStimulusBundle extends AbstractBundle
+final class UXSynapseBundle extends AbstractBundle
 {
-    protected string $extensionAlias = 'ux_stimulus';
+    protected string $extensionAlias = 'ux_synapse';
 
     public function getPath(): string
     {
@@ -37,7 +37,7 @@ final class UXStimulusBundle extends AbstractBundle
         $builder->prependExtensionConfig('framework', [
             'asset_mapper' => [
                 'paths' => [
-                    $this->getPath().'/assets/dist' => '@symfony/ux-stimulus',
+                    $this->getPath().'/assets/dist' => '@symfony/ux-synapse',
                 ],
             ],
         ]);

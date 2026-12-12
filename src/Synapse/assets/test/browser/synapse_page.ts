@@ -1,18 +1,18 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 
-const origin = 'http://stimulus.test';
-const distFile = new URL('../../dist/stimulus.js', import.meta.url);
+const origin = 'http://synapse.test';
+const distFile = new URL('../../dist/synapse.js', import.meta.url);
 
-export const stimulusModuleUrl = `${origin}/stimulus.js`;
+export const synapseModuleUrl = `${origin}/synapse.js`;
 
-export async function openStimulusPage(page: Page, html: string): Promise<void> {
+export async function openSynapsePage(page: Page, html: string): Promise<void> {
     const module = await readFile(distFile, 'utf8');
-    const classicScript = module.replace(/^export \{/m, 'window.Stimulus = {');
+    const classicScript = module.replace(/^export \{/m, 'window.Synapse = {');
     const files: Record<string, { body: string; contentType: string }> = {
         '/': { body: html, contentType: 'text/html' },
-        '/stimulus.js': { body: module, contentType: 'text/javascript' },
-        '/stimulus.classic.js': { body: classicScript, contentType: 'text/javascript' },
+        '/synapse.js': { body: module, contentType: 'text/javascript' },
+        '/synapse.classic.js': { body: classicScript, contentType: 'text/javascript' },
     };
 
     await page.route(`${origin}/**`, (route) => {

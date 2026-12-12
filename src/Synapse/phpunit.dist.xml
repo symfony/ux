@@ -16,7 +16,7 @@
     </php>
 
     <testsuites>
-        <testsuite name="Symfony UX Stimulus Test Suite">
+        <testsuite name="Symfony UX Synapse Test Suite">
             <directory>./tests</directory>
         </testsuite>
     </testsuites>
