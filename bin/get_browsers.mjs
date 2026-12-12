@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { Browser, BrowserTag, detectBrowserPlatform, install, resolveBuildId } from '@puppeteer/browsers';
 
@@ -12,7 +13,13 @@ const installBrowserCommonOpts = {
 // see https://browsersl.ist/#q=defaults+and+fully+supports+es6-module
 
 export async function getBrowsers({ chromeLowest = '130.0.6669.0' } = {}) {
-    return {
+    // Resolving "chrome@latest" requests the Chrome for Testing API, and Playwright loads its config
+    // again in every worker: resolve the browsers once and pass them on through the environment.
+    if (process.env.UX_BROWSERS) {
+        return JSON.parse(process.env.UX_BROWSERS);
+    }
+
+    const browsers = {
         'chrome@lowest': await install({
             ...installBrowserCommonOpts,
             browser: Browser.CHROME,
@@ -47,8 +54,16 @@ export async function getBrowsers({ chromeLowest = '130.0.6669.0' } = {}) {
         //     buildId: await resolveBuildId(Browser.FIREFOX, platform, BrowserTag.NIGHTLY),
         // }),
     };
+    process.env.UX_BROWSERS = JSON.stringify(browsers);
+
+    return browsers;
 }
 
 if (import.meta.main) {
     console.log('Browsers installed:', await getBrowsers());
+
+    // On GitHub Actions, the next steps of the job reuse them.
+    if (process.env.GITHUB_ENV) {
+        appendFileSync(process.env.GITHUB_ENV, `UX_BROWSERS=${process.env.UX_BROWSERS}\n`);
+    }
 }
