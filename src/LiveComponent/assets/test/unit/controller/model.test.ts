@@ -691,6 +691,26 @@ describe('LiveController data-model Tests', () => {
         await waitFor(() => expect(test.element).toHaveTextContent('Food: carrot'));
     });
 
+    it('gives the "real" value of a select without an empty value to the next field of the same model', async () => {
+        const test = await createTest(
+            { food: '' },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <select data-model="food">
+                    <option value="carrot">🥕</option>
+                    <option value="brocolli">🥦</option>
+                </select>
+
+                <input data-model="food" data-testid="food-copy">
+            </div>
+        `
+        );
+
+        const copy = getByTestId(test.element, 'food-copy');
+
+        expect(copy).toHaveValue('carrot');
+    });
+
     it('notices when the selected option of a select mapped via a form is removed on re-render', async () => {
         const test = await createTest(
             { food: 'carrot', diet: '' },

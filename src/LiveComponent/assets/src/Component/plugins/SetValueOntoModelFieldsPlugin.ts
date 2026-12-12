@@ -31,6 +31,7 @@ export default class implements PluginInterface {
      */
     private synchronizeValueOfModelFields(component: Component): void {
         const unsyncedModels = component.getUnsyncedModels();
+        const values = new Map<string, any>();
 
         component.element.querySelectorAll('[data-model]').forEach((element: Element) => {
             if (!(element instanceof HTMLElement)) {
@@ -57,7 +58,11 @@ export default class implements PluginInterface {
                 return;
             }
 
-            const value = component.valueStore.get(modelName);
+            // reading a nested model copies it: do it once per model, not once per checkbox
+            if (!values.has(modelName)) {
+                values.set(modelName, component.valueStore.get(modelName));
+            }
+            const value = values.get(modelName);
             if (value !== undefined) {
                 setValueOnElement(element, value);
             }
@@ -66,6 +71,7 @@ export default class implements PluginInterface {
             // https://github.com/symfony/ux/issues/469
             if (element instanceof HTMLSelectElement && !element.multiple) {
                 component.valueStore.set(modelName, getValueFromElement(element, component.valueStore));
+                values.delete(modelName);
             }
         });
 

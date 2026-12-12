@@ -348,8 +348,10 @@ function setValueOnElement(element, value) {
 			return;
 		}
 		if (element.type === "checkbox") {
-			if (Array.isArray(value)) element.checked = value.some((val) => val == element.value);
-			else if (element.hasAttribute("value")) element.checked = element.value == value;
+			if (Array.isArray(value)) {
+				const checkboxValue = element.value;
+				element.checked = value.some((val) => val == checkboxValue);
+			} else if (element.hasAttribute("value")) element.checked = element.value == value;
 			else element.checked = value;
 			return;
 		}
@@ -2378,6 +2380,7 @@ var SetValueOntoModelFieldsPlugin_default = class {
 	}
 	synchronizeValueOfModelFields(component) {
 		const unsyncedModels = component.getUnsyncedModels();
+		const values = /* @__PURE__ */ new Map();
 		component.element.querySelectorAll("[data-model]").forEach((element) => {
 			if (!(element instanceof HTMLElement)) throw new Error("Invalid element using data-model.");
 			if (element instanceof HTMLFormElement) return;
@@ -2386,9 +2389,13 @@ var SetValueOntoModelFieldsPlugin_default = class {
 			if (!modelDirective) return;
 			const modelName = modelDirective.action;
 			if (unsyncedModels.includes(modelName)) return;
-			const value = component.valueStore.get(modelName);
+			if (!values.has(modelName)) values.set(modelName, component.valueStore.get(modelName));
+			const value = values.get(modelName);
 			if (value !== void 0) setValueOnElement(element, value);
-			if (element instanceof HTMLSelectElement && !element.multiple) component.valueStore.set(modelName, getValueFromElement(element, component.valueStore));
+			if (element instanceof HTMLSelectElement && !element.multiple) {
+				component.valueStore.set(modelName, getValueFromElement(element, component.valueStore));
+				values.delete(modelName);
+			}
 		});
 		this.synchronizeValueOfSelectsMappedViaForm(component);
 	}
