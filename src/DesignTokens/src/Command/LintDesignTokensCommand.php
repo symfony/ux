@@ -265,7 +265,7 @@ final class LintDesignTokensCommand extends Command
     /** @return iterable<string> */
     private function filesInDirectory(string $path): iterable
     {
-        $directory = new \RecursiveDirectoryIterator($path, \RecursiveDirectoryIterator::SKIP_DOTS);
+        $directory = new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::UNIX_PATHS);
         for ($directory->rewind(); $directory->valid(); $directory->next()) {
             $filename = $directory->getPathname();
             if ($directory->isDir()) {

@@ -72,7 +72,7 @@ final class DesignTokensExtensionTest extends TestCase
         yield 'custom paths' => [['paths' => ['/tokens/base.json']], ['.ux_design_tokens.paths' => ['/tokens/base.json']]];
         yield 'custom resolver' => [
             ['resolver' => ['path' => 'theme.resolver.json', 'inputs' => ['theme' => 'dark']]],
-            ['.ux_design_tokens.resolver_path' => sys_get_temp_dir().'/theme.resolver.json', '.ux_design_tokens.resolver_inputs' => ['theme' => 'dark']],
+            ['.ux_design_tokens.resolver_path' => Path::join(sys_get_temp_dir(), 'theme.resolver.json'), '.ux_design_tokens.resolver_inputs' => ['theme' => 'dark']],
         ];
         yield 'default color scheme' => [[], ['.ux_design_tokens.color_scheme.modifier' => 'scheme', '.ux_design_tokens.color_scheme.light' => 'light', '.ux_design_tokens.color_scheme.dark' => 'dark']];
         yield 'custom color scheme' => [
@@ -80,7 +80,7 @@ final class DesignTokensExtensionTest extends TestCase
             ['.ux_design_tokens.color_scheme.modifier' => 'mode', '.ux_design_tokens.color_scheme.light' => 'day', '.ux_design_tokens.color_scheme.dark' => 'night'],
         ];
         yield 'default dump directory' => [[], ['.ux_design_tokens.dump_directory' => sys_get_temp_dir().'/var/design-tokens']];
-        yield 'relative dump directory' => [['dump_directory' => 'var/tokens'], ['.ux_design_tokens.dump_directory' => sys_get_temp_dir().'/var/tokens']];
+        yield 'relative dump directory' => [['dump_directory' => 'var/tokens'], ['.ux_design_tokens.dump_directory' => Path::join(sys_get_temp_dir(), 'var/tokens')]];
         yield 'absolute dump directory' => [['dump_directory' => '/srv/tokens'], ['.ux_design_tokens.dump_directory' => '/srv/tokens']];
         yield 'paths built from an environment variable' => [
             ['paths' => ['%env(TOKENS_FILE)%'], 'resolver' => ['path' => '%env(resolve:RESOLVER_FILE)%']],
@@ -230,8 +230,8 @@ final class DesignTokensExtensionTest extends TestCase
             static fn (FileResource $resource): string => $resource->getResource(),
             self::resources($container, FileResource::class),
         );
-        self::assertContains($tokenPath, $fileResources);
-        self::assertContains($resolverPath, $fileResources);
+        self::assertContains(realpath($tokenPath), $fileResources);
+        self::assertContains(realpath($resolverPath), $fileResources);
 
         self::assertSame([], self::resources($container, DirectoryResource::class));
     }
@@ -297,7 +297,7 @@ final class DesignTokensExtensionTest extends TestCase
             }
         }
 
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/src')) as $php) {
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/src', \FilesystemIterator::UNIX_PATHS)) as $php) {
             if (!$php->isFile() || 'php' !== $php->getExtension()) {
                 continue;
             }
@@ -326,7 +326,7 @@ final class DesignTokensExtensionTest extends TestCase
             $this->prepend($container);
 
             self::assertSame(
-                [$project->path($directory) => UXDesignTokensBundle::ASSET_NAMESPACE],
+                [Path::join($project->path(), $directory) => UXDesignTokensBundle::ASSET_NAMESPACE],
                 $container->getExtensionConfig('framework')[0]['asset_mapper']['paths'],
             );
             self::assertDirectoryExists($project->path($directory));

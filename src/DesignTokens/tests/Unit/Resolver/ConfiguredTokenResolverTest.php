@@ -133,6 +133,10 @@ final class ConfiguredTokenResolverTest extends TestCase
 
     public function testRejectsAnUnreadableConfiguredFile(): void
     {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('chmod() does not make a file unreadable on Windows.');
+        }
+
         $directory = new TemporaryDirectory();
         $path = $directory->write('app.tokens.json', '{}');
         new Filesystem()->chmod($path, 0o000);

@@ -287,6 +287,10 @@ final class LintDesignTokensCommandTest extends TestCase
 
     public function testFixReportsADocumentItCannotRewrite(): void
     {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('chmod() does not make a directory read-only on Windows.');
+        }
+
         $file = $this->directory->write('locked/theme.tokens.json', self::tokens());
         new Filesystem()->chmod($locked = \dirname($file), 0o500);
 
@@ -314,6 +318,10 @@ final class LintDesignTokensCommandTest extends TestCase
 
     public function testAnUnreadableDocumentIsReported(): void
     {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('chmod() does not make a file unreadable on Windows.');
+        }
+
         $unreadable = $this->directory->write('unreadable.tokens.json', self::tokens());
         new Filesystem()->chmod($unreadable, 0o000);
 

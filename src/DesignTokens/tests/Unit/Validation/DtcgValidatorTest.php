@@ -78,6 +78,10 @@ final class DtcgValidatorTest extends TestCase
     #[DataProvider('fileErrors')]
     public function testReportsFileErrors(string $name, ?string $contents, bool $readable, string $exception, string $message): void
     {
+        if (!$readable && '\\' === \DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('chmod() does not make a file unreadable on Windows.');
+        }
+
         $directory = new TemporaryDirectory();
         $path = null === $contents ? $directory->path($name) : $directory->write($name, $contents);
         if (!$readable) {

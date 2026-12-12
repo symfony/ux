@@ -14,6 +14,7 @@ namespace Symfony\UX\DesignTokens\Tests\Unit\Resolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Path;
 use Symfony\UX\DesignTokens\Exception\InvalidArgumentException;
 use Symfony\UX\DesignTokens\Exception\ResolverException;
 use Symfony\UX\DesignTokens\Resolver\ArrayDocumentLoader;
@@ -113,7 +114,7 @@ final class ResolverDocumentTest extends TestCase
         $sources = $this->load(['resolutionOrder' => [self::set([['$ref' => 'nested/tokens.json']])]])->sourceDescriptors();
 
         self::assertCount(1, $sources);
-        self::assertSame($this->directory->path('nested'), $sources[0]->basePath);
+        self::assertSame(Path::canonicalize($this->directory->path('nested')), $sources[0]->basePath);
         self::assertSame('nested/tokens.json', $sources[0]->uri);
     }
 
