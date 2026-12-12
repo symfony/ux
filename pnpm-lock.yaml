@@ -227,6 +227,8 @@ importers:
 
   src/Router/assets: {}
 
+  src/Stimulus/assets: {}
+
   src/StimulusBundle/assets:
     dependencies:
       '@hotwired/stimulus':
