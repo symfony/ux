@@ -168,6 +168,25 @@ describe('UxUploadController: basics', () => {
             expect(dropzone.classList.contains('is-active')).toBe(false);
             expect(element.querySelectorAll('.ux-upload__item')).toHaveLength(0);
         });
+
+        it('keeps one of the files dropped on a single file field and shows the limit message', async () => {
+            const element = await mount({ maxFiles: 1, autoUpload: false });
+            const dropzone = element.querySelector('[data-ux-upload-target="dropzone"]') as HTMLElement;
+
+            dropzone.dispatchEvent(
+                dropEvent([
+                    new File(['a'], 'first.txt', { type: 'text/plain' }),
+                    new File(['b'], 'second.txt', { type: 'text/plain' }),
+                ])
+            );
+
+            expect(Array.from(element.querySelectorAll('.ux-upload__name'), (name) => name.textContent)).toEqual([
+                'first.txt',
+            ]);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'Maximum number of files reached',
+            ]);
+        });
     });
 
     describe('file list rendering', () => {
@@ -224,6 +243,100 @@ describe('UxUploadController: basics', () => {
 
             const listEl = element.querySelector('[data-ux-upload-target="list"]') as HTMLElement;
             expect(listEl.querySelectorAll('.ux-upload__item')).toHaveLength(2);
+        });
+
+        it('shows the limit message when files are left out', async () => {
+            const element = await mount({ maxFiles: 2, autoUpload: false, multiple: true });
+
+            triggerFileSelect(element, [
+                new File(['1'], 'file1.txt', { type: 'text/plain' }),
+                new File(['2'], 'file2.txt', { type: 'text/plain' }),
+                new File(['3'], 'file3.txt', { type: 'text/plain' }),
+            ]);
+
+            expect(Array.from(element.querySelectorAll('.ux-upload__name'), (name) => name.textContent)).toEqual([
+                'file1.txt',
+                'file2.txt',
+            ]);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'Maximum number of files reached',
+            ]);
+        });
+
+        it('shows no message when the files fill the last free slots', async () => {
+            const element = await mount({ maxFiles: 2, autoUpload: false, multiple: true });
+
+            triggerFileSelect(element, [
+                new File(['1'], 'file1.txt', { type: 'text/plain' }),
+                new File(['2'], 'file2.txt', { type: 'text/plain' }),
+            ]);
+
+            expect(element.querySelectorAll('.ux-upload__item')).toHaveLength(2);
+            expect((element.querySelector('[data-ux-upload-target="error"]') as HTMLElement).hidden).toBe(true);
+        });
+
+        it('shows the limit message when the list is already full', async () => {
+            const element = await mount({ maxFiles: 2, autoUpload: false, multiple: true });
+            triggerFileSelect(element, [
+                new File(['1'], 'file1.txt', { type: 'text/plain' }),
+                new File(['2'], 'file2.txt', { type: 'text/plain' }),
+            ]);
+
+            triggerFileSelect(element, [new File(['3'], 'file3.txt', { type: 'text/plain' })]);
+
+            expect(element.querySelectorAll('.ux-upload__item')).toHaveLength(2);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'Maximum number of files reached',
+            ]);
+        });
+
+        it('does not count a refused file against the limit', async () => {
+            const element = await mount({
+                maxFiles: 2,
+                autoUpload: false,
+                multiple: true,
+                allowedTypes: ['text/plain'],
+            });
+
+            triggerFileSelect(element, [
+                new File(['x'], 'refused.exe', { type: 'application/x-msdownload' }),
+                new File(['1'], 'file1.txt', { type: 'text/plain' }),
+                new File(['2'], 'file2.txt', { type: 'text/plain' }),
+            ]);
+
+            expect(Array.from(element.querySelectorAll('.ux-upload__name'), (name) => name.textContent)).toEqual([
+                'file1.txt',
+                'file2.txt',
+            ]);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'File type not allowed',
+            ]);
+        });
+
+        it('shows the limit message once, after the errors of the refused files', async () => {
+            const element = await mount({
+                maxFiles: 2,
+                autoUpload: false,
+                multiple: true,
+                allowedTypes: ['text/plain'],
+            });
+
+            triggerFileSelect(element, [
+                new File(['1'], 'file1.txt', { type: 'text/plain' }),
+                new File(['2'], 'file2.txt', { type: 'text/plain' }),
+                new File(['3'], 'file3.txt', { type: 'text/plain' }),
+                new File(['4'], 'file4.txt', { type: 'text/plain' }),
+                new File(['x'], 'refused.exe', { type: 'application/x-msdownload' }),
+            ]);
+
+            expect(Array.from(element.querySelectorAll('.ux-upload__name'), (name) => name.textContent)).toEqual([
+                'file1.txt',
+                'file2.txt',
+            ]);
+            expect(Array.from(element.querySelectorAll('.ux-upload__error'), (error) => error.textContent)).toEqual([
+                'File type not allowed',
+                'Maximum number of files reached',
+            ]);
         });
     });
 });
