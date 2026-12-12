@@ -6,7 +6,7 @@ In HTML, a *CSS class* defines a set of styles which can be applied to elements
 using the ``class`` attribute.
 
 CSS classes are a convenient tool for changing styles and playing animations
-programmatically. For example, a Stimulus controller might add a "loading"
+programmatically. For example, a Synapse controller might add a "loading"
 class to an element when it is performing an operation in the background, and
 then style that class in CSS to display a progress indicator:
 
@@ -20,7 +20,7 @@ then style that class in CSS to display a progress indicator:
       background-image: url(throbber.svg) no-repeat;
     }
 
-As an alternative to hard-coding classes with JavaScript strings, Stimulus lets
+As an alternative to hard-coding classes with JavaScript strings, Synapse lets
 you refer to CSS classes by *logical name* using a combination of data
 attributes and controller properties.
 
@@ -77,7 +77,7 @@ classes with spaces:
 Properties
 ----------
 
-For each logical name defined in the ``static classes`` array, Stimulus adds
+For each logical name defined in the ``static classes`` array, Synapse adds
 the following *CSS class properties* to your controller:
 
 ===========  ==============================  =================================================================================
@@ -127,7 +127,7 @@ Combine this with `spread syntax`_ to apply multiple classes at once:
 
 .. note::
 
-    Stimulus will throw an error if you attempt to access a CSS class
+    Synapse will throw an error if you attempt to access a CSS class
     property when a matching CSS class attribute is not present.
 
 Naming Conventions
@@ -158,7 +158,7 @@ In HTML, write CSS class attributes in kebab-case:
           data-search-no-results-class="search--empty">
 
 When constructing CSS class attributes, follow the conventions for identifiers
-as described in :ref:`Controllers: Naming Conventions <stimulus-naming-conventions>`.
+as described in :ref:`Controllers: Naming Conventions <synapse-naming-conventions>`.
 
 .. _`DOM classList API`: https://developer.mozilla.org/en-US/docs/Web/API/Element/classList
 .. _`spread syntax`: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax

@@ -101,7 +101,7 @@ export class ValueObserver implements StringMapObserverDelegate {
                 changedMethod.call(this.receiver, value, oldValue);
             } catch (error) {
                 if (error instanceof TypeError) {
-                    error.message = `Stimulus Value "${this.context.identifier}.${descriptor.name}" - ${error.message}`;
+                    error.message = `Synapse Value "${this.context.identifier}.${descriptor.name}" - ${error.message}`;
                 }
 
                 throw error;

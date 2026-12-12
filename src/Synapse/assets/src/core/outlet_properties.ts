@@ -44,7 +44,7 @@ function propertiesForOutletDefinition(name: string) {
                 }
 
                 throw new Error(
-                    `Missing outlet element "${name}" for host controller "${this.identifier}". Stimulus couldn't find a matching outlet element using selector "${selector}".`
+                    `Missing outlet element "${name}" for host controller "${this.identifier}". Synapse couldn't find a matching outlet element using selector "${selector}".`
                 );
             },
         },
@@ -81,7 +81,7 @@ function propertiesForOutletDefinition(name: string) {
                     return outletElement;
                 } else {
                     throw new Error(
-                        `Missing outlet element "${name}" for host controller "${this.identifier}". Stimulus couldn't find a matching outlet element using selector "${selector}".`
+                        `Missing outlet element "${name}" for host controller "${this.identifier}". Synapse couldn't find a matching outlet element using selector "${selector}".`
                     );
                 }
             },

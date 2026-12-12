@@ -21,7 +21,7 @@ Methods
 You may define any of the following methods in your controller:
 
 =========================================  ===================================================
-Method                                     Invoked by Stimulus…
+Method                                     Invoked by Synapse…
 =========================================  ===================================================
 initialize()                               Once, when the controller is first instantiated
 [name]TargetConnected(target: Element)     Anytime a target is connected to the DOM
@@ -40,18 +40,18 @@ conditions are true:
   ``document.documentElement``, the ``<html>`` element)
 * its identifier is present in the element's ``data-controller`` attribute
 
-When a controller becomes connected, Stimulus calls its ``connect()`` method.
+When a controller becomes connected, Synapse calls its ``connect()`` method.
 
 Actions
 ~~~~~~~
 
-Stimulus starts listening for a controller's :doc:`actions <actions>` when the
+Synapse starts listening for a controller's :doc:`actions <actions>` when the
 controller connects, before calling its ``connect()`` method. The
 ``initialize()`` method runs earlier, before any of the controller's actions
 are bound.
 
 This means that events dispatched synchronously from ``initialize()``, for
-example with :ref:`this.dispatch() <stimulus-cross-controller-events>`, won't
+example with :ref:`this.dispatch() <synapse-cross-controller-events>`, won't
 invoke actions that route to the same controller. Dispatch them from
 ``connect()`` instead:
 
@@ -88,7 +88,7 @@ are true:
 * its identifier is present in the element's ``data-{identifier}-target``
   attribute
 
-When a target becomes connected, Stimulus calls its controller's
+When a target becomes connected, Synapse calls its controller's
 ``[name]TargetConnected()`` method, passing the target element as a parameter.
 The ``[name]TargetConnected()`` lifecycle callbacks will fire *before* the
 controller's ``connect()`` callback.
@@ -109,7 +109,7 @@ scenarios:
 * the document installs a new ``<body>`` element, such as during a Turbo page
   change
 
-When a controller becomes disconnected, Stimulus calls its ``disconnect()``
+When a controller becomes disconnected, Synapse calls its ``disconnect()``
 method.
 
 Targets
@@ -128,7 +128,7 @@ scenarios:
 * the document installs a new ``<body>`` element, such as during a Turbo page
   change
 
-When a target becomes disconnected, Stimulus calls its controller's
+When a target becomes disconnected, Synapse calls its controller's
 ``[name]TargetDisconnected()`` method, passing the target element as a
 parameter. The ``[name]TargetDisconnected()`` lifecycle callbacks will fire
 *after* the controller's ``disconnect()`` callback.
@@ -139,19 +139,19 @@ Reconnection
 A disconnected controller may become connected again at a later time.
 
 When this happens, such as after removing the controller's element from the
-document and then re-attaching it, Stimulus will reuse the element's previous
+document and then re-attaching it, Synapse will reuse the element's previous
 controller instance, calling its ``connect()`` method multiple times.
 
 Similarly, a disconnected target may be connected again at a later time.
-Stimulus will invoke its controller's ``[name]TargetConnected()`` method
+Synapse will invoke its controller's ``[name]TargetConnected()`` method
 multiple times.
 
 Order and Timing
 ----------------
 
-Stimulus watches the page for changes asynchronously using the `DOM MutationObserver API`_.
+Synapse watches the page for changes asynchronously using the `DOM MutationObserver API`_.
 
-This means that Stimulus calls your controller's lifecycle methods
+This means that Synapse calls your controller's lifecycle methods
 asynchronously after changes are made to the document, in the next `microtask`_
 following each change.
 

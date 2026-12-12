@@ -2,8 +2,8 @@
 Using Typescript
 ================
 
-Stimulus itself is written in `TypeScript`_ and provides types directly over
-its package. The following documentation shows how to define types for Stimulus
+Synapse itself is written in `TypeScript`_ and provides types directly over
+its package. The following documentation shows how to define types for Synapse
 properties.
 
 Define Controller Element Type
@@ -45,7 +45,7 @@ use of them within the controller.
 
 .. note::
 
-    The ``declare`` keyword avoids overriding the existing Stimulus property,
+    The ``declare`` keyword avoids overriding the existing Synapse property,
     and just defines the type for TypeScript.
 
 Define Target Properties
@@ -74,7 +74,7 @@ as a generic HTML element.
 
 .. note::
 
-    The ``declare`` keyword avoids overriding the existing Stimulus property,
+    The ``declare`` keyword avoids overriding the existing Synapse property,
     and just defines the type for TypeScript.
 
 Custom properties and methods

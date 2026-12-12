@@ -19,3 +19,4 @@ The fork starts from the `main` branch of Stimulus, which has had no release sin
 - A controller element with a form control named `contains` no longer throws `TypeError: this.element.contains is not a function`
 - Registering a controller that overrides `context`, `application`, `scope`, `element`, `identifier`, `targets`, `outlets`, `classes` or `data` logs a warning
 - Find a controller from its element faster, and update outlets faster, on pages with many controllers
+- Error and warning messages name Synapse instead of Stimulus

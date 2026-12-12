@@ -1005,7 +1005,7 @@ var ValueObserver = class {
 				if (rawOldValue) oldValue = descriptor.reader(rawOldValue);
 				changedMethod.call(this.receiver, value, oldValue);
 			} catch (error) {
-				if (error instanceof TypeError) error.message = `Stimulus Value "${this.context.identifier}.${descriptor.name}" - ${error.message}`;
+				if (error instanceof TypeError) error.message = `Synapse Value "${this.context.identifier}.${descriptor.name}" - ${error.message}`;
 				throw error;
 			}
 		}
@@ -1601,7 +1601,7 @@ var TargetSet = class {
 			const { identifier } = this;
 			const attributeName = this.schema.targetAttribute;
 			const revisedAttributeName = this.schema.targetAttributeForScope(identifier);
-			this.guide.warn(element, `target:${targetName}`, `Please replace ${attributeName}="${identifier}.${targetName}" with ${revisedAttributeName}="${targetName}". The ${attributeName} attribute is deprecated and will be removed in a future version of Stimulus.`);
+			this.guide.warn(element, `target:${targetName}`, `Please replace ${attributeName}="${identifier}.${targetName}" with ${revisedAttributeName}="${targetName}". The ${attributeName} attribute is deprecated and will be removed in a future version of Synapse.`);
 		}
 		return element;
 	}
@@ -1909,7 +1909,7 @@ var Application = class {
 	}
 	warnAboutOverriddenReservedProperties({ identifier, controllerConstructor }) {
 		overriddenReservedPropertyNames(controllerConstructor).forEach((name) => {
-			this.logger.warn(`The "${identifier}" controller defines "${name}", which Stimulus relies on. Overriding it can break the controller.`);
+			this.logger.warn(`The "${identifier}" controller defines "${name}", which Synapse relies on. Overriding it can break the controller.`);
 		});
 	}
 	logFormattedMessage(identifier, functionName, detail = {}) {
@@ -1990,7 +1990,7 @@ function propertiesForOutletDefinition(name) {
 				if (outletController) return outletController;
 				throw new Error(`The provided outlet element is missing an outlet controller "${name}" instance for host controller "${this.identifier}"`);
 			}
-			throw new Error(`Missing outlet element "${name}" for host controller "${this.identifier}". Stimulus couldn't find a matching outlet element using selector "${selector}".`);
+			throw new Error(`Missing outlet element "${name}" for host controller "${this.identifier}". Synapse couldn't find a matching outlet element using selector "${selector}".`);
 		} },
 		[`${camelizedName}Outlets`]: { get() {
 			const outlets = this.outlets.findAll(name);
@@ -2005,7 +2005,7 @@ function propertiesForOutletDefinition(name) {
 			const outletElement = this.outlets.find(name);
 			const selector = this.outlets.getSelectorForOutletName(name);
 			if (outletElement) return outletElement;
-			else throw new Error(`Missing outlet element "${name}" for host controller "${this.identifier}". Stimulus couldn't find a matching outlet element using selector "${selector}".`);
+			else throw new Error(`Missing outlet element "${name}" for host controller "${this.identifier}". Synapse couldn't find a matching outlet element using selector "${selector}".`);
 		} },
 		[`${camelizedName}OutletElements`]: { get() {
 			return this.outlets.findAll(name);
@@ -2105,7 +2105,7 @@ function parseValueTypeObject(payload) {
 	if (onlyDefault) return typeFromDefaultValue;
 	if (typeFromObject !== typeFromDefaultValue) {
 		const propertyPath = controller ? `${controller}.${token}` : token;
-		throw new Error(`The specified default value for the Stimulus Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of "${typeObject.default}" is of type "${typeFromDefaultValue}".`);
+		throw new Error(`The specified default value for the Synapse Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of "${typeObject.default}" is of type "${typeFromDefaultValue}".`);
 	}
 	if (fullObject) return typeFromObject;
 }

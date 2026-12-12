@@ -2,7 +2,7 @@ import { mergeConfig } from 'vitest/config';
 import configShared from '../../../vitest.config.base.mjs';
 
 export default mergeConfig(configShared, {
-    // The upstream tests declare the properties Stimulus generates as plain class fields,
+    // The upstream tests declare the properties Synapse generates as plain class fields,
     // which would shadow them with the standard class field semantics.
     oxc: {
         assumptions: { setPublicClassFields: true },
@@ -11,7 +11,7 @@ export default mergeConfig(configShared, {
     test: {
         // The value tests write invalid values on purpose: the observer rethrows the error outside the test.
         onUnhandledError(error) {
-            if (error.message?.startsWith('Stimulus Value "test.')) {
+            if (error.message?.startsWith('Synapse Value "test.')) {
                 return false;
             }
         },

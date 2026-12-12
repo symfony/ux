@@ -102,7 +102,7 @@ export default class ActionOrderingTests extends LogControllerTestCase {
         );
     }
 
-    async 'test actions with only Stimulus action options share one event listener'() {
+    async 'test actions with only Synapse action options share one event listener'() {
         this.application.registerActionOption('custom', () => true);
         this.actionValue = 'c#log:prevent c#log2:self d#log2:custom c#log3';
         await this.nextFrame;

@@ -44,7 +44,7 @@ array:
 Properties
 ----------
 
-For each target name defined in the ``static targets`` array, Stimulus adds the
+For each target name defined in the ``static targets`` array, Synapse adds the
 following properties to your controller, where ``[name]`` corresponds to the
 target's name:
 
@@ -105,7 +105,7 @@ the controller, where ``[name]`` is the name of the target you want to observe
 for additions or removals. The method receives the element as the first
 argument.
 
-Stimulus invokes each element callback any time its target elements are added
+Synapse invokes each element callback any time its target elements are added
 or removed. When the controller is connected or disconnected from the document,
 these callbacks are invoked *before* ``connect()`` and *after* ``disconnect()``
 lifecycle hooks.

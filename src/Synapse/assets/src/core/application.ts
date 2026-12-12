@@ -94,7 +94,7 @@ export class Application implements ErrorHandler {
     private warnAboutOverriddenReservedProperties({ identifier, controllerConstructor }: Definition) {
         overriddenReservedPropertyNames(controllerConstructor).forEach((name) => {
             this.logger.warn(
-                `The "${identifier}" controller defines "${name}", which Stimulus relies on. Overriding it can break the controller.`
+                `The "${identifier}" controller defines "${name}", which Synapse relies on. Overriding it can break the controller.`
             );
         });
     }

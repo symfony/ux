@@ -147,7 +147,7 @@ export function parseValueTypeObject(payload: ValueTypeObjectPayload) {
         const propertyPath = controller ? `${controller}.${token}` : token;
 
         throw new Error(
-            `The specified default value for the Stimulus Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of "${typeObject.default}" is of type "${typeFromDefaultValue}".`
+            `The specified default value for the Synapse Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of "${typeObject.default}" is of type "${typeFromDefaultValue}".`
         );
     }
 

@@ -81,7 +81,7 @@ export class TargetSet {
                 element,
                 `target:${targetName}`,
                 `Please replace ${attributeName}="${identifier}.${targetName}" with ${revisedAttributeName}="${targetName}". ` +
-                    `The ${attributeName} attribute is deprecated and will be removed in a future version of Stimulus.`
+                    `The ${attributeName} attribute is deprecated and will be removed in a future version of Synapse.`
             );
         }
         return element;

@@ -66,7 +66,7 @@ String   Itself                      Itself
 Properties and Attributes
 -------------------------
 
-Stimulus automatically generates getter, setter, and existential properties for
+Synapse automatically generates getter, setter, and existential properties for
 each value defined in a controller. These properties are linked to data
 attributes on the controller's element:
 
@@ -124,7 +124,7 @@ the name of the value you want to observe for changes. The method receives its
 decoded value as the first argument and the decoded previous value as the
 second argument.
 
-Stimulus invokes each change callback after the controller is initialized and
+Synapse invokes each change callback after the controller is initialized and
 again any time its associated data attribute changes. This includes changes as
 a result of assignment to the value's setter.
 

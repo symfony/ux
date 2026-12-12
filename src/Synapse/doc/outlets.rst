@@ -2,15 +2,15 @@
 Outlets
 =======
 
-*Outlets* let you reference Stimulus *controller instances* and their
-*controller element* from within another Stimulus Controller by using CSS
+*Outlets* let you reference Synapse *controller instances* and their
+*controller element* from within another Synapse Controller by using CSS
 selectors.
 
 The use of Outlets helps with cross-controller communication and coordination
 as an alternative to dispatching custom events on controller elements.
 
-They are conceptually similar to :doc:`Stimulus Targets <targets>` but with the
-difference that they reference a Stimulus controller instance plus its
+They are conceptually similar to :doc:`Synapse Targets <targets>` but with the
+difference that they reference a Synapse controller instance plus its
 associated controller element.
 
 .. code-block:: html
@@ -71,7 +71,7 @@ outlets on this controller:
 Properties
 ----------
 
-For each outlet defined in the ``static outlets`` array, Stimulus adds five
+For each outlet defined in the ``static outlets`` array, Synapse adds five
 properties to your controller, where ``[name]`` corresponds to the outlet's
 controller identifier:
 
@@ -87,7 +87,7 @@ Plural       ``[name]OutletElements``  ``Array<Element>``      Returns the Cont
 
 .. note::
 
-    For nested Stimulus controller properties, make sure to omit
+    For nested Synapse controller properties, make sure to omit
     namespace delimiters in order to correctly access the referenced outlet:
 
 .. code-block:: javascript
@@ -154,7 +154,7 @@ property on `Element`_:
 Outlet Callbacks
 ----------------
 
-Outlet callbacks are specially named functions called by Stimulus to let you
+Outlet callbacks are specially named functions called by Synapse to let you
 respond to whenever an outlet is added or removed from the page.
 
 To observe outlet changes, define a function named ``[name]OutletConnected()``
@@ -181,7 +181,7 @@ Outlets are Assumed to be Present
 
 When you access an Outlet property in a Controller, you assert that at least
 one corresponding Outlet is present. If the declaration is missing and no
-matching outlet is found Stimulus will throw an exception:
+matching outlet is found Synapse will throw an exception:
 
 .. code-block:: html
 
@@ -202,7 +202,7 @@ you must first check the presence of the Outlet using the existential property:
 Referencing Non-Controller Elements
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Stimulus will throw an exception if you try to declare an element as an outlet
+Synapse will throw an exception if you try to declare an element as an outlet
 which doesn't have a corresponding ``data-controller`` and identifier on it:
 
 .. code-block:: html

@@ -2,7 +2,7 @@
 Controllers
 ===========
 
-A *controller* is the basic organizational unit of a Stimulus application.
+A *controller* is the basic organizational unit of a Synapse application.
 
 .. code-block:: javascript
 
@@ -19,7 +19,7 @@ exported by the ``@hotwired/stimulus`` module.
 Properties
 ----------
 
-Every controller belongs to a Stimulus ``Application`` instance and is
+Every controller belongs to a Synapse ``Application`` instance and is
 associated with an HTML element. Within a controller class, you can access the
 controller's:
 
@@ -27,12 +27,12 @@ controller's:
 * HTML element, via the ``this.element`` property
 * identifier, via the ``this.identifier`` property
 
-Stimulus relies on these properties as well as ``this.context``,
+Synapse relies on these properties as well as ``this.context``,
 ``this.scope``, ``this.targets``, ``this.outlets``, ``this.classes``, and
 ``this.data``. Avoid reusing these names for fields, getters, or methods in
 your controllers.
 
-When registering a controller, Stimulus warns about overrides on its prototype
+When registering a controller, Synapse warns about overrides on its prototype
 or on an inherited subclass prototype. JavaScript initializes instance fields
 later, when it constructs the controller.
 
@@ -51,7 +51,7 @@ Identifiers
 
 An *identifier* is the name you use to reference a controller class in HTML.
 
-When you add a ``data-controller`` attribute to an element, Stimulus reads the
+When you add a ``data-controller`` attribute to an element, Synapse reads the
 identifier from the attribute's value and creates a new instance of the
 corresponding controller class.
 
@@ -62,7 +62,7 @@ defined in ``controllers/reference_controller.js``:
 
     <div data-controller="reference"></div>
 
-The following is an example of how Stimulus will generate identifiers for
+The following is an example of how Synapse will generate identifiers for
 controllers in its require context:
 
 =================================  =======================
@@ -77,7 +77,7 @@ local-time-controller.js           local-time
 Scopes
 ------
 
-When Stimulus connects a controller to an element, that element and all of its
+When Synapse connects a controller to an element, that element and all of its
 children make up the controller's *scope*.
 
 For example, the ``<div>`` and ``<h1>`` below are part of the controller's
@@ -141,7 +141,7 @@ controller class:
 
 Here, each ``<li>`` has its own instance of the ``list-item`` controller.
 
-.. _stimulus-naming-conventions:
+.. _synapse-naming-conventions:
 
 Naming Conventions
 ------------------
@@ -245,9 +245,9 @@ The ``afterLoad`` method will get called as soon as the controller has been
 registered, even if no controlled elements exist in the DOM. The function will
 be called bound to the original controller constructor along with two
 arguments; the ``identifier`` that was used when registering the controller and
-the Stimulus application instance.
+the Synapse application instance.
 
-.. _stimulus-cross-controller-events:
+.. _synapse-cross-controller-events:
 
 Cross-Controller Coordination With Events
 -----------------------------------------

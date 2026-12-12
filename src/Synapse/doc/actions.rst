@@ -40,7 +40,7 @@ descriptor*. In this descriptor:
 Event Shorthand
 ~~~~~~~~~~~~~~~
 
-Stimulus lets you shorten the action descriptors for some common element/event
+Synapse lets you shorten the action descriptors for some common element/event
 pairs, such as the button/click pair above, by omitting the event name:
 
 .. code-block:: html
@@ -170,7 +170,7 @@ to specify `DOM event listener options`_.
          data-action="scroll->gallery#layout:!passive">
       <img data-action="click->gallery#open:capture">
 
-Stimulus supports the following action options:
+Synapse supports the following action options:
 
 =============  =========================
 Action option  DOM event listener option
@@ -181,7 +181,7 @@ Action option  DOM event listener option
 ``:!passive``  ``{ passive: false }``
 =============  =========================
 
-On top of that, Stimulus also supports the following action options which are
+On top of that, Synapse also supports the following action options which are
 not natively supported by the DOM event listener options:
 
 ====================  ====================================================================
@@ -304,7 +304,7 @@ time the element's value changes:
 
     <input type="text" data-action="focus->field#highlight input->search#update">
 
-When an element has more than one action for the same event, Stimulus invokes
+When an element has more than one action for the same event, Synapse invokes
 the actions from left to right in the order that their descriptors appear.
 
 If any of those actions use ``:capture``, ``:once``, ``:passive``, or

@@ -96,12 +96,12 @@ export default class ValuePropertiesTests extends ControllerTestCase(ValueContro
 
         this.assert.throws(() => typeObject({ type: Boolean, default: 'something else' }), {
             name: 'Error',
-            message: `The specified default value for the Stimulus Value "test.url" must match the defined type "boolean". The provided default value of "something else" is of type "string".`,
+            message: `The specified default value for the Synapse Value "test.url" must match the defined type "boolean". The provided default value of "something else" is of type "string".`,
         });
 
         this.assert.throws(() => typeObject({ type: Boolean, default: 'true' }), {
             name: 'Error',
-            message: `The specified default value for the Stimulus Value "test.url" must match the defined type "boolean". The provided default value of "true" is of type "string".`,
+            message: `The specified default value for the Synapse Value "test.url" must match the defined type "boolean". The provided default value of "true" is of type "string".`,
         });
     }
 

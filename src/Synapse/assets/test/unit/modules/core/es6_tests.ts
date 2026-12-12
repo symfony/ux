@@ -13,11 +13,11 @@ export default class ES6Tests extends LogControllerTestCase {
   `;
 
     fixtureScript = `
-    _stimulus.application.register("es6", class extends _stimulus.LogController {})
+    _synapse.application.register("es6", class extends _synapse.LogController {})
   `;
 
     async renderFixture() {
-        (window as any)['_stimulus'] = { LogController, application: this.application };
+        (window as any)['_synapse'] = { LogController, application: this.application };
         await super.renderFixture();
 
         const scriptElement = document.createElement('script');
@@ -28,7 +28,7 @@ export default class ES6Tests extends LogControllerTestCase {
 
     async teardown() {
         this.application.unload('test');
-        delete (window as any)['_stimulus'];
+        delete (window as any)['_synapse'];
     }
 
     async 'test ES6 controller classes'() {
