@@ -158,13 +158,6 @@ In filenames, separate multiple words using either underscores or dashes
 Registration
 ------------
 
-If you use Stimulus for Rails with an import map or Webpack together with the
-``@hotwired/stimulus-webpack-helpers`` package, your application will
-automatically load and register controller classes following the conventions
-above.
-
-If not, your application must manually load and register each controller class.
-
 Registering Controllers Manually
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
