@@ -325,10 +325,9 @@ final class DesignTokensExtensionTest extends TestCase
         try {
             $this->prepend($container);
 
-            self::assertSame(
-                [Path::join($project->path(), $directory) => UXDesignTokensBundle::ASSET_NAMESPACE],
-                $container->getExtensionConfig('framework')[0]['asset_mapper']['paths'],
-            );
+            $paths = $container->getExtensionConfig('framework')[0]['asset_mapper']['paths'];
+            self::assertSame([UXDesignTokensBundle::ASSET_NAMESPACE], array_values($paths));
+            self::assertSame(Path::join($project->path(), $directory), Path::canonicalize((string) array_key_first($paths)));
             self::assertDirectoryExists($project->path($directory));
         } finally {
             $project->remove();
