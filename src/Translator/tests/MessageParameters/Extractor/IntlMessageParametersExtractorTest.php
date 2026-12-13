@@ -74,6 +74,26 @@ class IntlMessageParametersExtractorTest extends TestCase
         ];
 
         yield [
+            '{count, plural, one {{count} item} other {{count} items}}',
+            ['count' => ['type' => 'number']],
+        ];
+
+        yield [
+            '{expires, date, short} ({expires})',
+            ['expires' => ['type' => 'date']],
+        ];
+
+        yield [
+            '{expires} ({expires, date, short})',
+            ['expires' => ['type' => 'date']],
+        ];
+
+        yield [
+            '{plan, select, free {The {plan} plan} other {A paid plan}}',
+            ['plan' => ['type' => 'string', 'values' => ['free', 'other']]],
+        ];
+
+        yield [
             '{framework} is {what}!',
             [
                 'framework' => ['type' => 'string'],
