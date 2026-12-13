@@ -329,7 +329,7 @@ final class IntlMessageParser
 
         // argument name
         $value = $this->parseIdentifierIfPossible()['value'];
-        if (!$value) {
+        if ('' === $value) {
             return $this->error(
                 ErrorKind::MALFORMED_ARGUMENT,
                 new Location($openingBracePosition, clone $this->position)
