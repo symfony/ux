@@ -24,7 +24,10 @@ use Symfony\Component\PropertyInfo\PropertyWriteInfo;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
+use Symfony\UX\TwigComponent\Event\PostRenderEvent;
+use Symfony\UX\TwigComponent\Event\PreCreateForRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 use Twig\Environment;
 use Twig\Extra\Html\HtmlAttr\MergeableInterface;
 use Twig\Runtime\EscaperRuntime;
@@ -36,6 +39,14 @@ use Twig\Runtime\EscaperRuntime;
  */
 final class ComponentFactory implements ResetInterface
 {
+    private const EVENTS = [
+        PreCreateForRenderEvent::class,
+        PreMountEvent::class,
+        PostMountEvent::class,
+        PreRenderEvent::class,
+        PostRenderEvent::class,
+    ];
+
     /** @var array<class-string, array<string, bool>> The parameters of each mount() method, true when the parameter has a default value */
     private array $mountParameters = [];
     /** @var array<class-string, list<\ReflectionParameter>> */
@@ -47,6 +58,9 @@ final class ComponentFactory implements ResetInterface
 
     /** @var array<string, ComponentMetadata> */
     private array $metadata = [];
+
+    /** @var array<string, array<class-string, true>> The events no listener can act on, by component name */
+    private array $silentEvents = [];
 
     /**
      * Set when the dispatcher can be asked whether an event has listeners,
@@ -132,8 +146,9 @@ final class ComponentFactory implements ResetInterface
     {
         $originalData = $data;
         $name = $componentMetadata->getName();
-        $dispatchPreMount = $this->hasListenersFor(PreMountEvent::class, $componentMetadata, $data);
-        $dispatchPostMount = $this->hasListenersFor(PostMountEvent::class, $componentMetadata, $data);
+        $silentEvents = $this->silentEvents[$name] ??= $this->findSilentEvents($componentMetadata);
+        $dispatchPreMount = !isset($silentEvents[PreMountEvent::class]) && $this->hasListenersFor(PreMountEvent::class, $componentMetadata, $data);
+        $dispatchPostMount = !isset($silentEvents[PostMountEvent::class]) && $this->hasListenersFor(PostMountEvent::class, $componentMetadata, $data);
 
         // Without mount listeners, nothing can change the data of an anonymous component: it has no hooks and no properties
         if (!$dispatchPreMount && !$dispatchPostMount && $component instanceof AnonymousComponent) {
@@ -222,6 +237,10 @@ final class ComponentFactory implements ResetInterface
      */
     public function hasListenersFor(string $eventClass, string|ComponentMetadata $component, array $props): bool
     {
+        if (\is_string($component) && isset($this->silentEvents[$component][$eventClass])) {
+            return false;
+        }
+
         if (null === $this->introspectableDispatcher) {
             return true;
         }
@@ -241,6 +260,47 @@ final class ComponentFactory implements ResetInterface
         }
 
         return $this->introspectableDispatcher->hasListeners($eventClass);
+    }
+
+    /**
+     * The events that are never dispatched for the given component, whatever its props.
+     *
+     * @internal
+     *
+     * @return array<class-string, true>
+     */
+    public function silentEventsFor(ComponentMetadata $metadata): array
+    {
+        return $this->silentEvents[$metadata->getName()] ??= $this->findSilentEvents($metadata);
+    }
+
+    /**
+     * @return array<class-string, true>
+     */
+    private function findSilentEvents(ComponentMetadata $metadata): array
+    {
+        // Listeners added at runtime may act on any component
+        if (null === $this->introspectableDispatcher || $this->countsRuntimeListeners) {
+            return [];
+        }
+
+        $silentEvents = [];
+        foreach (self::EVENTS as $eventClass) {
+            if (null === $scope = $this->listenerScopes[$eventClass] ?? null) {
+                if (!$this->introspectableDispatcher->hasListeners($eventClass)) {
+                    $silentEvents[$eventClass] = true;
+                }
+
+                continue;
+            }
+
+            [$scopedMetadataKey, $scopedProps] = $scope;
+            if (!$scopedProps && null !== $scopedMetadataKey && !$metadata->get($scopedMetadataKey, false)) {
+                $silentEvents[$eventClass] = true;
+            }
+        }
+
+        return $silentEvents;
     }
 
     private function mount(object $component, array &$data, ComponentMetadata $componentMetadata): void
@@ -361,6 +421,7 @@ final class ComponentFactory implements ResetInterface
         $this->writableProperties = [];
         $this->liveActionMutators = [];
         $this->metadata = [];
+        $this->silentEvents = [];
     }
 
     private function writeProperty(object $component, string|int $property, mixed $value, bool $direct, ComponentMetadata $componentMetadata): void

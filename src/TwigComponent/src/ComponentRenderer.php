@@ -31,6 +31,9 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
     /** @var array<string, TemplateWrapper> */
     private array $parentTemplates = [];
 
+    /** @var array<string, bool> */
+    private array $silentPostRender = [];
+
     public function __construct(
         private Environment $twig,
         private EventDispatcherInterface $dispatcher,
@@ -84,9 +87,7 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         } finally {
             $mounted = $this->componentStack->pop();
 
-            if ($this->factory->hasListenersFor(PostRenderEvent::class, $mounted->getName(), $mounted->getInputProps())) {
-                $this->dispatcher->dispatch(new PostRenderEvent($mounted));
-            }
+            $this->postRender($mounted);
         }
     }
 
@@ -116,7 +117,17 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
     {
         $mounted = $this->componentStack->pop();
 
-        if ($this->factory->hasListenersFor(PostRenderEvent::class, $mounted->getName(), $mounted->getInputProps())) {
+        $this->postRender($mounted);
+    }
+
+    private function postRender(MountedComponent $mounted): void
+    {
+        $name = $mounted->getName();
+        if ($this->silentPostRender[$name] ??= isset($this->factory->silentEventsFor($this->factory->metadataFor($name))[PostRenderEvent::class])) {
+            return;
+        }
+
+        if ($this->factory->hasListenersFor(PostRenderEvent::class, $name, $mounted->getInputProps())) {
             $this->dispatcher->dispatch(new PostRenderEvent($mounted));
         }
     }
@@ -148,7 +159,7 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
         $inputProps = $mounted->getInputProps();
         $variables = array_merge($context, $inputProps, $classProps);
         $variables[$metadata->getAttributesVar()] = $mounted->getAttributes();
-        if ($this->factory->hasListenersFor(PreRenderEvent::class, $metadata, $inputProps)) {
+        if (!isset($this->factory->silentEventsFor($metadata)[PreRenderEvent::class]) && $this->factory->hasListenersFor(PreRenderEvent::class, $metadata, $inputProps)) {
             $event = new PreRenderEvent($mounted, $metadata, $variables);
             $this->dispatcher->dispatch($event);
             $variables = $event->getVariables();
@@ -196,6 +207,7 @@ final class ComponentRenderer implements ComponentRendererInterface, ResetInterf
     {
         $this->templateClasses = [];
         $this->parentTemplates = [];
+        $this->silentPostRender = [];
         $this->componentStack->reset();
     }
 }
