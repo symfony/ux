@@ -68,7 +68,7 @@ test.describe('CalendarLink', () => {
         const outlook = await hrefByProvider(page, 'outlook');
         expect(outlook).toContain('subject=Company%20Holiday');
         expect(outlook).toContain('startdt=2030-06-15');
-        expect(outlook).toContain('enddt=2030-06-15');
+        expect(outlook).toContain('enddt=2030-06-16');
         expect(outlook).toContain('allday=true');
         expect(outlook).not.toContain('startdt=2030-06-15T');
 
