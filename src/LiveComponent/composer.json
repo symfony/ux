@@ -54,7 +54,7 @@
         "symfony/twig-bundle": "^5.4|^6.0|^7.0|^8.0",
         "symfony/uid": "^5.4|^6.0|^7.0|^8.0",
         "symfony/validator": "^5.4|^6.0|^7.0|^8.0",
-        "zenstruck/browser": "^1.2.0",
+        "zenstruck/browser": "^1.2.0 <1.16",
         "zenstruck/foundry": "^2.0"
     },
     "conflict": {
