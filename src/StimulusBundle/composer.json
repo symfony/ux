@@ -26,7 +26,7 @@
         "symfony/framework-bundle": "^5.4|^6.0|^7.0|^8.0",
         "symfony/phpunit-bridge": "^5.4|^6.0|^7.0|^8.0",
         "symfony/twig-bundle": "^5.4|^6.0|^7.0|^8.0",
-        "zenstruck/browser": "^1.4"
+        "zenstruck/browser": "^1.4 <1.16"
     },
     "conflict": {
         "symfony/asset-mapper": ">=8.2"

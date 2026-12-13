@@ -47,7 +47,7 @@
         "symfony/twig-bundle": "^6.3|^7.0|^8.0",
         "symfony/uid": "^6.3|^7.0|^8.0",
         "twig/twig": "^2.14.7|^3.0.4",
-        "zenstruck/browser": "^1.1",
+        "zenstruck/browser": "^1.1 <1.16",
         "zenstruck/foundry": "^2.0"
     },
     "conflict": {
