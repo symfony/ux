@@ -136,7 +136,10 @@ final class ComponentFactory implements ResetInterface
             return $this->mountFromObject(new AnonymousComponent(), $data, $metadata);
         }
 
-        return $this->mountFromObject($this->components->get($metadata->getName()), $data, $metadata);
+        $class = $metadata->getInstantiableClass();
+        $component = null !== $class ? new $class() : $this->components->get($metadata->getName());
+
+        return $this->mountFromObject($component, $data, $metadata);
     }
 
     /**
@@ -224,7 +227,9 @@ final class ComponentFactory implements ResetInterface
             return new AnonymousComponent();
         }
 
-        return $this->components->get($metadata->getName());
+        $class = $metadata->getInstantiableClass();
+
+        return null !== $class ? new $class() : $this->components->get($metadata->getName());
     }
 
     /**

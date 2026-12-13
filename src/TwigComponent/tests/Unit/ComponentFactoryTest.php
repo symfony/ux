@@ -33,6 +33,7 @@ use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreCreateForRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
 use Symfony\UX\TwigComponent\Event\PreRenderEvent;
+use Symfony\UX\TwigComponent\Tests\Fixtures\Component\BasicComponent;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -244,6 +245,43 @@ class ComponentFactoryTest extends TestCase
         $silentEvents = $factory->silentEventsFor($metadata);
 
         $this->assertArrayNotHasKey(PostRenderEvent::class, $silentEvents);
+    }
+
+    public function testAnInstantiableComponentIsCreatedWithoutTheContainer(): void
+    {
+        $components = $this->createMock(ContainerInterface::class);
+        $components->expects($this->never())->method('get');
+        $factory = $this->createFactoryWithComponents($components, [
+            'key' => 'basic',
+            'template' => 'basic.html.twig',
+            'service_id' => 'basic',
+            'class' => BasicComponent::class,
+            'instantiable_class' => BasicComponent::class,
+        ]);
+
+        $firstComponent = $factory->create('basic')->getComponent();
+        $secondComponent = $factory->get('basic');
+
+        $this->assertInstanceOf(BasicComponent::class, $firstComponent);
+        $this->assertInstanceOf(BasicComponent::class, $secondComponent);
+        $this->assertNotSame($firstComponent, $secondComponent);
+    }
+
+    public function testAComponentThatIsNotInstantiableIsCreatedByTheContainer(): void
+    {
+        $component = new BasicComponent();
+        $components = $this->createMock(ContainerInterface::class);
+        $components->expects($this->once())->method('get')->with('basic')->willReturn($component);
+        $factory = $this->createFactoryWithComponents($components, [
+            'key' => 'basic',
+            'template' => 'basic.html.twig',
+            'service_id' => 'basic',
+            'class' => BasicComponent::class,
+        ]);
+
+        $createdComponent = $factory->create('basic')->getComponent();
+
+        $this->assertSame($component, $createdComponent);
     }
 
     public function testMountWritesAPublicPropertyWithoutThePropertyAccessor(): void
@@ -586,6 +624,22 @@ class ComponentFactoryTest extends TestCase
             [],
             $this->createStub(Environment::class),
             $listenerScopes,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $config The config of the "basic" component
+     */
+    private function createFactoryWithComponents(ContainerInterface $components, array $config): ComponentFactory
+    {
+        return new ComponentFactory(
+            $this->createStub(ComponentTemplateFinderInterface::class),
+            $components,
+            new PropertyAccessor(),
+            new EventDispatcher(),
+            ['basic' => $config],
+            [],
+            new Environment(new ArrayLoader()),
         );
     }
 

@@ -125,6 +125,16 @@ final class ComponentMetadata
         return $this->config['mount_parameters'] ?? null;
     }
 
+    /**
+     * @return class-string|null The class to create with "new", when the container would do nothing more
+     *
+     * @internal
+     */
+    public function getInstantiableClass(): ?string
+    {
+        return $this->config['instantiable_class'] ?? null;
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         return $this->config[$key] ?? $default;
