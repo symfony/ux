@@ -97,8 +97,12 @@ jobs:
               uses: shivammathur/setup-php@690cb7c9d81dbfe51eba732cfca0a00ca42db777
               with:
                   php-version: ${{ matrix.php-version }}
-                  extensions: ${{ matrix.os == 'windows-latest' && 'pdo_sqlite,sqlite3,fileinfo,gd,zip' || '' }}
+                  extensions: ${{ matrix.os == 'windows-latest' && 'pdo_sqlite,sqlite3,fileinfo,gd,zip,sodium' || '' }}
                   tools: flex
+
+            - name: Allow lcobucci/jwt on PHP 8.1
+              run: |
+                  composer config --global --json policy.advisories.ignore-id '{"PKSA-gxrx-sxdy-684f": "No fixed release supports PHP 8.1"}'
 
             - name: Get composer cache directory
               id: composer-cache
