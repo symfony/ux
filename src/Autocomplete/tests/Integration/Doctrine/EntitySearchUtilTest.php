@@ -86,7 +86,7 @@ class EntitySearchUtilTest extends KernelTestCase
     /**
      * @dataProvider provideSignedIntegerSearches
      */
-    public function testItSearchesSignedIntegerFields(string $query, string $field, array $expected): void
+    public function testItSearchesSignedIntegerFields(string $query, string $field, array $expected)
     {
         ProductFactory::createOne(['name' => 'Credit', 'price' => -12, 'category' => CategoryFactory::new(['sortOrder' => -32768])]);
         ProductFactory::createOne(['name' => 'Debit', 'price' => 12, 'category' => CategoryFactory::new(['sortOrder' => 32767])]);
