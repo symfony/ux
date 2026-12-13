@@ -316,4 +316,33 @@ final class IcsBuilderTest extends TestCase
 
         $this->assertStringContainsString("RRULE:FREQ=WEEKLY;COUNT=10\r\n", $ics);
     }
+
+    public function testUntilOfAllDayEventIsDate(): void
+    {
+        $event = new CalendarEvent(
+            title: 'Trip',
+            start: new \DateTimeImmutable('2026-05-14', new \DateTimeZone('Europe/Paris')),
+            end: new \DateTimeImmutable('2026-05-14', new \DateTimeZone('Europe/Paris')),
+            allDay: true,
+            recurrence: CalendarRecurrence::daily(interval: 2, until: new \DateTimeImmutable('2026-05-20', new \DateTimeZone('Europe/Paris'))),
+        );
+
+        $ics = $this->builder->build($event);
+
+        $this->assertStringContainsString("RRULE:FREQ=DAILY;INTERVAL=2;UNTIL=20260520\r\n", $ics);
+    }
+
+    public function testUntilOfTimedEventIsUtc(): void
+    {
+        $event = new CalendarEvent(
+            title: 'Standup',
+            start: new \DateTimeImmutable('2026-05-14 09:00', new \DateTimeZone('Europe/Paris')),
+            end: new \DateTimeImmutable('2026-05-14 09:30', new \DateTimeZone('Europe/Paris')),
+            recurrence: CalendarRecurrence::daily(until: new \DateTimeImmutable('2026-05-20 18:00', new \DateTimeZone('Europe/Paris'))),
+        );
+
+        $ics = $this->builder->build($event);
+
+        $this->assertStringContainsString("RRULE:FREQ=DAILY;UNTIL=20260520T160000Z\r\n", $ics);
+    }
 }

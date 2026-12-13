@@ -20,7 +20,21 @@ final class CalendarRecurrence
 {
     private function __construct(
         public readonly string $rrule,
+        private readonly ?\DateTimeImmutable $until = null,
     ) {
+    }
+
+    /**
+     * @internal
+     */
+    public function getRrule(bool $allDay): string
+    {
+        if (!$allDay || null === $this->until) {
+            return $this->rrule;
+        }
+
+        // UNTIL must be a date when DTSTART is a date, see https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.10
+        return preg_replace('/UNTIL=[^;]+/', 'UNTIL='.$this->until->format('Ymd'), $this->rrule);
     }
 
     public static function minutely(int $interval = 1, ?int $count = null, ?\DateTimeInterface $until = null): self
@@ -73,11 +87,10 @@ final class CalendarRecurrence
         }
 
         if (null !== $until) {
-            $parts[] = 'UNTIL='.\DateTimeImmutable::createFromInterface($until)
-                ->setTimezone(new \DateTimeZone('UTC'))
-                ->format('Ymd\THis\Z');
+            $until = \DateTimeImmutable::createFromInterface($until);
+            $parts[] = 'UNTIL='.$until->setTimezone(new \DateTimeZone('UTC'))->format('Ymd\THis\Z');
         }
 
-        return new self(implode(';', $parts));
+        return new self(implode(';', $parts), $until);
     }
 }
