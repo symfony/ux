@@ -30,6 +30,13 @@ final class ComponentExtension extends AbstractExtension
         ];
     }
 
+    public function getNodeVisitors(): array
+    {
+        return [
+            new ComponentAttributesNodeVisitor(),
+        ];
+    }
+
     public function getTokenParsers(): array
     {
         return [
