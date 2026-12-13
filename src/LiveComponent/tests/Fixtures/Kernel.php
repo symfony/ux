@@ -104,6 +104,8 @@ final class Kernel extends BaseKernel
 
     protected function configureContainer(ContainerConfigurator $c): void
     {
+        $frameworkBundleVersion = InstalledVersions::getVersion('symfony/framework-bundle');
+
         $c->extension('framework', [
             'csrf_protection' => ['enabled' => false],
             'secret' => 'S3CRET',
@@ -117,13 +119,13 @@ final class Kernel extends BaseKernel
             'validation' => [
                 'email_validation_mode' => 'html5',
             ],
-            ...(self::VERSION_ID >= 60200 ? [
+            ...(version_compare($frameworkBundleVersion, '6.2.0', '>=') ? [
                 'handle_all_throwables' => true,
             ] : []),
-            ...(self::VERSION_ID >= 60400 && self::VERSION_ID < 70400 ? [
+            ...(version_compare($frameworkBundleVersion, '6.4.0', '>=') && version_compare($frameworkBundleVersion, '7.4.0', '<') ? [
                 'annotations' => ['enabled' => false]
             ] : []),
-            ...(self::VERSION_ID >= 70300 ? [
+            ...(version_compare($frameworkBundleVersion, '7.3.0', '>=') ? [
                 'session' => [
                     'storage_factory_id' => 'session.storage.factory.mock_file',
                     'cookie_secure' => 'auto',
@@ -131,7 +133,7 @@ final class Kernel extends BaseKernel
                     'handler_id' => null,
                 ]
             ] : []),
-            ...(self::VERSION_ID >= 70300 ? [
+            ...(version_compare($frameworkBundleVersion, '7.3.0', '>=') ? [
                 'property_info' => ['with_constructor_extractor' => false],
             ] : []),
         ]);
