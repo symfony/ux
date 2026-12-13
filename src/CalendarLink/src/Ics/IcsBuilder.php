@@ -195,8 +195,8 @@ final class IcsBuilder
     }
 
     /**
-     * The STANDARD and DAYLIGHT rules in effect around $reference, each expressed as a yearly
-     * recurring transition so the VTIMEZONE stays valid for open-ended recurrences.
+     * The STANDARD and DAYLIGHT rules in effect at $reference. They start before it, as a rule doesn't apply to
+     * the dates before its onset, and are repeated every year so the VTIMEZONE stays valid for open-ended recurrences.
      *
      * @return list<list<string>>
      */
@@ -205,21 +205,27 @@ final class IcsBuilder
         $refTs = $reference->getTimestamp();
         $transitions = $tz->getTransitions($refTs - self::TWO_YEARS, $refTs + self::TWO_YEARS);
 
-        // Keep the most recent STANDARD and DAYLIGHT transitions; they define the yearly rule.
-        $latest = [];
+        $onsets = [];
+        $recurring = [];
         for ($i = 1, $count = \count($transitions); $i < $count; ++$i) {
             $type = $transitions[$i]['isdst'] ? 'DAYLIGHT' : 'STANDARD';
-            $latest[$type] = [$transitions[$i], $transitions[$i - 1]];
-        }
 
-        if ([] === $latest) {
-            // A zone without DST transitions: a single fixed STANDARD offset.
-            return [$this->timezoneRule('STANDARD', $transitions[0], $transitions[0], false)];
+            if (!isset($onsets[$type]) || $transitions[$i]['ts'] <= $refTs) {
+                $onsets[$type] = $i;
+                $recurring[$type] = false;
+            } else {
+                $recurring[$type] = $transitions[$i]['offset'] === $transitions[$onsets[$type]]['offset'];
+            }
         }
 
         $rules = [];
-        foreach ($latest as $type => [$transition, $previous]) {
-            $rules[] = $this->timezoneRule($type, $transition, $previous, true);
+        if ([] === $onsets || $transitions[min($onsets)]['ts'] > $refTs) {
+            // No transition before $reference: the offset is the one in effect since the start of the period.
+            $rules[] = $this->timezoneRule($transitions[0]['isdst'] ? 'DAYLIGHT' : 'STANDARD', $transitions[0], $transitions[0], false);
+        }
+
+        foreach ($onsets as $type => $i) {
+            $rules[] = $this->timezoneRule($type, $transitions[$i], $transitions[$i - 1], $recurring[$type]);
         }
 
         return $rules;

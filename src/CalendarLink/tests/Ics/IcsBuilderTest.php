@@ -176,6 +176,63 @@ final class IcsBuilderTest extends TestCase
         $this->assertStringContainsString("RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\n", $ics);
     }
 
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function vtimezoneOnsetProvider(): iterable
+    {
+        yield 'summer time' => ['2026-07-01 09:00', ['STANDARD 20251026T030000', 'DAYLIGHT 20260329T020000']];
+        yield 'winter time' => ['2026-12-01 09:00', ['STANDARD 20261025T030000', 'DAYLIGHT 20260329T020000']];
+        yield 'day of the transition' => ['2026-03-29 09:00', ['STANDARD 20251026T030000', 'DAYLIGHT 20260329T020000']];
+    }
+
+    /**
+     * @param list<string> $expectedOnsets
+     */
+    #[DataProvider('vtimezoneOnsetProvider')]
+    public function testVtimezoneRulesStartBeforeTheEvent(string $start, array $expectedOnsets): void
+    {
+        $event = new CalendarEvent(
+            title: 'Standup',
+            start: new \DateTimeImmutable($start, new \DateTimeZone('Europe/Paris')),
+            end: new \DateTimeImmutable($start.' +30 minutes', new \DateTimeZone('Europe/Paris')),
+        );
+
+        preg_match_all('/BEGIN:(STANDARD|DAYLIGHT)\r\nDTSTART:(\S+)/', $this->builder->build($event), $matches, \PREG_SET_ORDER);
+
+        $this->assertEqualsCanonicalizing($expectedOnsets, array_map(static fn (array $match) => $match[1].' '.$match[2], $matches));
+    }
+
+    public function testZoneThatStoppedUsingDstEmitsNonRecurringRules(): void
+    {
+        // Iran has not changed the clocks since September 2022
+        $event = new CalendarEvent(
+            title: 'Standup',
+            start: new \DateTimeImmutable('2023-06-01 09:00', new \DateTimeZone('Asia/Tehran')),
+            end: new \DateTimeImmutable('2023-06-01 09:30', new \DateTimeZone('Asia/Tehran')),
+        );
+
+        $ics = $this->builder->build($event);
+
+        $this->assertStringContainsString("BEGIN:STANDARD\r\nDTSTART:20220922T000000\r\nTZOFFSETFROM:+0430\r\nTZOFFSETTO:+0330\r\n", $ics);
+        $this->assertStringNotContainsString('RRULE', $ics);
+    }
+
+    public function testZoneBeforeItsFirstTransitionStartsWithTheCurrentOffset(): void
+    {
+        // Kazakhstan moved to a single time zone on March 1, 2024
+        $event = new CalendarEvent(
+            title: 'Standup',
+            start: new \DateTimeImmutable('2023-06-01 09:00', new \DateTimeZone('Asia/Almaty')),
+            end: new \DateTimeImmutable('2023-06-01 09:30', new \DateTimeZone('Asia/Almaty')),
+        );
+
+        $ics = $this->builder->build($event);
+
+        $this->assertStringContainsString("BEGIN:STANDARD\r\nDTSTART:20210601T090000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0600\r\n", $ics);
+        $this->assertStringContainsString("BEGIN:STANDARD\r\nDTSTART:20240301T000000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0500\r\n", $ics);
+    }
+
     public function testZoneWithoutDstEmitsSingleFixedObservance(): void
     {
         $event = new CalendarEvent(
