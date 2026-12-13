@@ -63,6 +63,10 @@ jobs:
                   php-version: ${{ matrix.php-version }}
                   tools: flex
 
+            - name: Allow lcobucci/jwt on PHP 8.1
+              run: |
+                  composer config --global --json policy.advisories.ignore-id '{"PKSA-gxrx-sxdy-684f": "No fixed release supports PHP 8.1"}'
+
             - name: Install root dependencies
               uses: ramsey/composer-install@5c2bcf28d7b060ef3c601d7b476d5430a7b46c27
               with:
