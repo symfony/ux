@@ -55,7 +55,8 @@ final class IntlMessageParametersExtractor implements ExtractorInterface
                     break;
 
                 case Type::ARGUMENT:
-                    $parameters[$node['value']] = ['type' => 'string'];
+                    // the same argument can have a format somewhere else, like in "{count, plural, other {{count} items}}"
+                    $parameters[$node['value']] ??= ['type' => 'string'];
                     break;
 
                 case Type::NUMBER:
