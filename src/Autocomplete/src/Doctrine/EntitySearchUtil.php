@@ -40,8 +40,9 @@ class EntitySearchUtil
 
         $lowercaseQuery = mb_strtolower($query);
         $isNumericQuery = is_numeric($query);
-        $isSmallIntegerQuery = ctype_digit($query) && $query >= -32768 && $query <= 32767;
-        $isIntegerQuery = ctype_digit($query) && $query >= -2147483648 && $query <= 2147483647;
+        $hasIntegerSyntax = 1 === preg_match('/\A-?[0-9]+\z/', $query);
+        $isSmallIntegerQuery = $hasIntegerSyntax && $query >= -32768 && $query <= 32767;
+        $isIntegerQuery = $hasIntegerSyntax && $query >= -2147483648 && $query <= 2147483647;
         $isUuidQuery = class_exists(Uuid::class) && Uuid::isValid($query);
         $isUlidQuery = class_exists(Ulid::class) && Ulid::isValid($query);
 

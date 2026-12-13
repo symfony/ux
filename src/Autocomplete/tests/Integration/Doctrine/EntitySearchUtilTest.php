@@ -84,6 +84,32 @@ class EntitySearchUtilTest extends KernelTestCase
     }
 
     /**
+     * @dataProvider provideSignedIntegerSearches
+     */
+    public function testItSearchesSignedIntegerFields(string $query, string $field, array $expected): void
+    {
+        ProductFactory::createOne(['name' => 'Credit', 'price' => -12, 'category' => CategoryFactory::new(['sortOrder' => -32768])]);
+        ProductFactory::createOne(['name' => 'Debit', 'price' => 12, 'category' => CategoryFactory::new(['sortOrder' => 32767])]);
+
+        $results = $this->callAddSearchClass($query, [$field, 'name']);
+        $this->assertSame($expected, array_map(static fn (Product $product) => $product->getName(), $results));
+    }
+
+    public static function provideSignedIntegerSearches(): iterable
+    {
+        yield 'negative integer' => ['-12', 'price', ['Credit']];
+        yield 'smallint minimum' => ['-32768', 'category.sortOrder', ['Credit']];
+        yield 'positive integer' => ['12', 'price', ['Debit']];
+        yield 'smallint maximum' => ['32767', 'category.sortOrder', ['Debit']];
+        yield 'decimal' => ['-12.0', 'price', []];
+        yield 'plus sign' => ['+12', 'price', []];
+        yield 'repeated minus' => ['--12', 'price', []];
+        yield 'smallint underflow' => ['-32769', 'category.sortOrder', []];
+        yield 'integer underflow' => ['-2147483649', 'price', []];
+        yield 'text' => ['credit', 'price', ['Credit']];
+    }
+
+    /**
      * @return array<Product>
      */
     private function callAddSearchClass(string $search, ?array $searchableProperties = null): array

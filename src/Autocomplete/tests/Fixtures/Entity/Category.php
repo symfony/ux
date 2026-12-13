@@ -29,6 +29,9 @@ class Category
     #[ORM\Column()]
     private ?string $code = null;
 
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    public ?int $sortOrder = null;
+
     #[ORM\OneToMany(mappedBy: 'category', targetEntity: Product::class)]
     private Collection $products;
 
