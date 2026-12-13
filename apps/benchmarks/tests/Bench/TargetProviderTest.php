@@ -17,13 +17,13 @@ use PHPUnit\Framework\TestCase;
 
 final class TargetProviderTest extends TestCase
 {
-    public function testItListsSixteenTargetsInPackageOrder(): void
+    public function testItListsTwentyTwoTargetsInPackageOrder(): void
     {
         $provider = new TargetProvider();
 
         $names = array_map(static fn (Target $target): string => $target->name, $provider->targets());
 
-        self::assertSame(['css/tailwind', 'css/ux-css', 'twig-component/dashboard', 'live/dashboard', 'live/props', 'live/table-search', 'live/table-select', 'live/table-bulk-delete', 'live/table-next-page', 'live/form-validate', 'live/featured-toggle', 'live/stats-refresh', 'live/props-update', 'icons/grid', 'map/leaflet', 'map/google'], $names);
+        self::assertSame(['css/tailwind', 'css/ux-css', 'twig-component/dashboard', 'twig-component/syntax-include', 'twig-component/syntax-embed', 'twig-component/syntax-function-class', 'twig-component/syntax-function-anonymous', 'twig-component/syntax-block-class', 'twig-component/syntax-block-anonymous', 'live/dashboard', 'live/props', 'live/table-search', 'live/table-select', 'live/table-bulk-delete', 'live/table-next-page', 'live/form-validate', 'live/featured-toggle', 'live/stats-refresh', 'live/props-update', 'icons/grid', 'map/leaflet', 'map/google'], $names);
     }
 
     public function testOnlyFiltersByPrefix(): void
@@ -44,7 +44,7 @@ final class TargetProviderTest extends TestCase
 
         $targets = $provider->only([]);
 
-        self::assertCount(16, $targets);
+        self::assertCount(22, $targets);
     }
 
     public function testPackagesAreListedOnceInOrder(): void
