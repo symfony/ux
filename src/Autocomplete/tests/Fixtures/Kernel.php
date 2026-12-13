@@ -131,7 +131,7 @@ final class Kernel extends BaseKernel
                 $doctrineConfig['orm']['auto_generate_proxy_classes'] = true;
 
                 if (version_compare($doctrineBundleVersion, '2.8.0', '>=')) {
-                    $doctrineConfig['orm']['enable_lazy_ghost_objects'] = true;
+                    $doctrineConfig['orm']['enable_lazy_ghost_objects'] = class_exists(\Doctrine\Persistence\Reflection\RuntimeReflectionProperty::class);
                 }
 
                 if (version_compare($doctrineBundleVersion, '2.12.0', '>=')) {
