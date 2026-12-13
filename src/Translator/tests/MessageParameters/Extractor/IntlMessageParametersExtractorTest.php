@@ -66,6 +66,14 @@ class IntlMessageParametersExtractorTest extends TestCase
         ];
 
         yield [
+            '{0} is {1}!',
+            [
+                '0' => ['type' => 'string'],
+                '1' => ['type' => 'string'],
+            ],
+        ];
+
+        yield [
             '{framework} is {what}!',
             [
                 'framework' => ['type' => 'string'],
