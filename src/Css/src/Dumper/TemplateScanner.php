@@ -14,6 +14,7 @@ namespace Symfony\UX\Css\Dumper;
 use Symfony\UX\Css\Twig\CssNodeVisitor;
 use Twig\Environment;
 use Twig\Error\Error;
+use Twig\Source;
 
 /**
  * Parses a template, without compiling it to PHP, to collect the style hashes of its css() and cva() calls.
@@ -37,7 +38,16 @@ final class TemplateScanner
      */
     public function scan(string $name): array
     {
-        $source = $this->twig->getLoader()->getSourceContext($name);
+        return $this->scanSource($this->twig->getLoader()->getSourceContext($name));
+    }
+
+    /**
+     * @return array{path: string, styles: list<array<array-key, mixed>>}
+     *
+     * @throws Error when the template cannot be parsed or a css() or cva() call is invalid
+     */
+    public function scanSource(Source $source): array
+    {
         $code = $source->getCode();
         if (!str_contains($code, 'css(') && !str_contains($code, 'cva(')) {
             return ['path' => $source->getPath(), 'styles' => []];

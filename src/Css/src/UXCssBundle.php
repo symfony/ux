@@ -23,6 +23,7 @@ use Symfony\UX\Css\DependencyInjection\Compiler\TemplateIteratorPass;
 use Symfony\UX\Css\DependencyInjection\PandaConfigConverter;
 use Symfony\UX\Css\Dumper\StylesheetDumper;
 use Symfony\UX\Css\Dumper\TemplateScanner;
+use Symfony\UX\Css\Dumper\TokenUsageScanner;
 use Symfony\UX\Css\Engine\ClassNameGenerator;
 use Symfony\UX\Css\Engine\Engine;
 use Symfony\UX\Css\Engine\PandaConfig;
@@ -129,6 +130,11 @@ final class UXCssBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('token_usage_paths')
+                    ->info('Files, and directories of CSS, JavaScript and TypeScript files, that may use the CSS variable of a token. Outside of debug, a token is only written when the stylesheet, a template or one of these files uses it.')
+                    ->scalarPrototype()->end()
+                    ->defaultValue(['%kernel.project_dir%/assets'])
+                ->end()
                 ->arrayNode('static_css')
                     ->info('Values to write in the stylesheet even when no template uses them as is, for css() calls with dynamic values.')
                     ->addDefaultsIfNotSet()
@@ -222,6 +228,8 @@ final class UXCssBundle extends AbstractBundle
         $services
             ->set('ux_css.static_css', StaticCss::class)
                 ->args([service('ux_css.engine')])
+            ->set('ux_css.token_usage_scanner', TokenUsageScanner::class)
+                ->args([$config['token_usage_paths']])
             ->set('ux_css.template_scanner', TemplateScanner::class)
                 ->args([service('twig'), service('ux_css.twig.node_visitor')])
             ->set('ux_css.stylesheet_dumper', StylesheetDumper::class)
@@ -237,6 +245,7 @@ final class UXCssBundle extends AbstractBundle
                     $staticRules,
                     '%kernel.cache_dir%/ux_css/classes.json',
                     $configHash,
+                    service('ux_css.token_usage_scanner'),
                 ])
             ->set('ux_css.cache_warmer', StylesheetCacheWarmer::class)
                 ->args([service('ux_css.stylesheet_dumper')])

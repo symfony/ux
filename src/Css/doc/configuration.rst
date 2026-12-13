@@ -43,6 +43,12 @@ Every option of the bundle, with its default value:
         # selector) with a "level" ("parent" or "element")
         preflight: false
 
+        # Files, and directories of CSS, JavaScript and TypeScript files, that
+        # may use the CSS variable of a token. Outside of debug, a token is only
+        # written when the stylesheet, a template or one of these files uses it
+        token_usage_paths:
+            - '%kernel.project_dir%/assets'
+
         # Values to write to the stylesheet even when no template uses them,
         # for css() calls with values only known at runtime
         static_css:
@@ -175,6 +181,22 @@ option of Panda CSS. See :doc:`preflight`.
     ``parent`` (the default) writes the reset for the elements inside the
     scope, and ``element`` writes it for the elements that match the scope.
     Setting ``level`` requires a ``scope``.
+
+token_usage_paths
+-----------------
+
+**type**: ``array`` **default**: ``['%kernel.project_dir%/assets']``
+
+Paths read for the CSS variables of tokens, as in ``var(--colors-primary)``.
+Outside of debug mode, the tokens they use are written to the stylesheet.
+
+A path can be:
+
+* a directory, read for its CSS, JavaScript and TypeScript files (``.css``,
+  ``.js``, ``.mjs``, ``.jsx``, ``.ts`` and ``.tsx``);
+* a file, read whatever its extension.
+
+A path that does not exist is ignored. See :doc:`production`.
 
 static_css
 ----------

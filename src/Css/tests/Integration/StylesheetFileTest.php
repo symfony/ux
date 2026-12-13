@@ -73,6 +73,53 @@ final class StylesheetFileTest extends TestCase
         $this->assertStringContainsString('.targetCurrent\:fw_bold:target-current{font-weight:bold}', $css);
     }
 
+    public function testCacheWarmupOnlyWritesTheTokensInUse(): void
+    {
+        $config = self::CONFIG;
+        $config['tokens']['colors'] += ['blue' => '#00f', 'green' => '#0f0', 'pink' => '#f0f', 'cyan' => '#0ff', 'teal' => '#088', 'unused' => '#000'];
+        $config['token_usage_paths'] = [$this->projectDir.'/assets', $this->projectDir.'/styles/theme.css', $this->projectDir.'/missing'];
+        $this->writeTemplate('inline.html.twig', '<p style="color: var(--colors-green)"></p>');
+        $this->writeFile('assets/styles/app.css', '.title { color: var(--colors-blue); }');
+        $this->writeFile('assets/app.js', 'const color = "var(--colors-cyan)";');
+        $this->writeFile('assets/controllers/theme_controller.ts', 'this.element.style.setProperty("color", "var(--colors-teal)");');
+        $this->writeFile('assets/notes.md', 'The `--colors-unused` variable is not used.');
+        $this->writeFile('styles/theme.css', '.theme { color: var(--colors-pink); }');
+        $this->bootKernel(debug: false, config: $config);
+
+        $css = $this->readStylesheet();
+
+        $this->assertStringContainsString('--spacing-md:1rem', $css);
+        $this->assertStringContainsString('--colors-red:#f00', $css);
+        $this->assertStringContainsString('--colors-green:#0f0', $css);
+        $this->assertStringContainsString('--colors-blue:#00f', $css);
+        $this->assertStringContainsString('--colors-pink:#f0f', $css);
+        $this->assertStringContainsString('--colors-cyan:#0ff', $css);
+        $this->assertStringContainsString('--colors-teal:#088', $css);
+        $this->assertStringNotContainsString('--colors-unused', $css);
+    }
+
+    public function testCacheWarmupReadsTheFilesOfTheAssetsDirectoryByDefault(): void
+    {
+        $config = self::CONFIG;
+        $config['tokens']['colors'] += ['blue' => '#00f', 'unused' => '#000'];
+        $this->writeFile('assets/styles/app.css', '.title { color: var(--colors-blue); }');
+        $this->bootKernel(debug: false, config: $config);
+
+        $css = $this->readStylesheet();
+
+        $this->assertStringContainsString('--colors-blue:#00f', $css);
+        $this->assertStringNotContainsString('--colors-unused', $css);
+    }
+
+    public function testEveryTokenIsWrittenInDebug(): void
+    {
+        $config = self::CONFIG;
+        $config['tokens']['colors'] += ['unused' => '#000'];
+        $this->bootKernel(config: $config);
+
+        $this->assertStringContainsString('--colors-unused: #000;', $this->readStylesheet());
+    }
+
     public function testCacheWarmupWritesThePreflightFirstWhenItIsEnabled(): void
     {
         $this->bootKernel(debug: false, config: self::CONFIG + ['preflight' => true]);
@@ -364,6 +411,11 @@ final class StylesheetFileTest extends TestCase
         $path = $this->projectDir.'/templates/'.$name;
         file_put_contents($path, $code);
         touch($path, $modifiedAt ?? time() - 60);
+    }
+
+    private function writeFile(string $path, string $content): void
+    {
+        new Filesystem()->dumpFile($this->projectDir.'/'.$path, $content);
     }
 
     private function stylesheetPath(): string
