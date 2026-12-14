@@ -152,17 +152,17 @@ Omit the header and compose body content, actions, and dismissal controls direct
 
 ### Color schemes
 
-Combine contextual background and foreground utilities for stronger visual emphasis.
+Combine contextual background and foreground utilities for stronger visual emphasis. Set `data-bs-theme="dark"` on the toast for a light close icon.
 
 ```twig {"preview":true}
 <div class="d-flex flex-column gap-3">
     {% for color in ['primary', 'success', 'danger'] %}
-        <twig:Toast :autohide="false" class="text-bg-{{ color }} border-0">
+        <twig:Toast :autohide="false" class="text-bg-{{ color }} border-0" data-bs-theme="dark">
             <div class="d-flex">
                 <twig:Toast:Body>
                     A {{ color }} toast with matching contextual color.
                 </twig:Toast:Body>
-                <button type="button" class="btn-close me-2 m-auto" data-bs-theme="dark" data-bs-dismiss="toast" aria-label="Close"></button>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         </twig:Toast>
     {% endfor %}

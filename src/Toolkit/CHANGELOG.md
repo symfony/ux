@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- [Shadcn] Fix a menu or a popover opened from an `InputGroup:Addon` restyling its `input-group` from the fields it contains, or moving the focus to the input of the group on a click
+- [Bootstrap] Set the `data-bs-theme="dark"` color mode on the toast instead of its close button in the `Color schemes` example of `toast`
+
 ## 3.9.0
 
 - [daisyUI v5] Add the `daisyui-5` kit, with the `button` recipe

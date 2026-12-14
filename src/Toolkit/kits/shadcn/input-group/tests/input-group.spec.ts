@@ -102,4 +102,28 @@ describeRecipe('shadcn/input-group', () => {
 
         await expect(favorite).toBeFocused();
     });
+
+    test('leaves the focus in a menu opened from an addon', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/input-group/dropdown');
+        await page.getByRole('button', { name: 'More' }).click();
+        const menu = page.getByRole('menu');
+        await expect(menu).toBeVisible();
+
+        // The padding of the menu, not one of its items.
+        await menu.click({ position: { x: 2, y: 2 } });
+
+        await expect(page.getByPlaceholder('Enter file name')).not.toBeFocused();
+    });
+
+    test('ignores the state of the fields inside a menu opened from an addon', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/input-group/dropdown');
+        const group = page.locator('[data-slot="input-group"]').first();
+        await page.getByRole('button', { name: 'More' }).click();
+
+        await page.getByRole('menuitem', { name: 'Settings' }).evaluate((item: HTMLButtonElement) => {
+            item.disabled = true;
+        });
+
+        await expect(group).toHaveCSS('opacity', '1');
+    });
 });
