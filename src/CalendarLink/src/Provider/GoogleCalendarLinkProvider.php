@@ -49,7 +49,7 @@ final class GoogleCalendarLinkProvider implements CalendarLinkProviderInterface
 
         if (null !== $event->recurrence) {
             // Google expects the literal "RRULE:" prefix.
-            $params['recur'] = 'RRULE:'.$event->recurrence->rrule;
+            $params['recur'] = 'RRULE:'.$event->recurrence->getRrule($event->allDay);
         }
 
         // Google Calendar deeplinks do not support reminders; $event->reminders is intentionally ignored.

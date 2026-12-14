@@ -68,7 +68,7 @@ final class IcsBuilder
         }
 
         if (null !== $event->recurrence) {
-            $lines[] = 'RRULE:'.$event->recurrence->rrule;
+            $lines[] = 'RRULE:'.$event->recurrence->getRrule($event->allDay);
         }
 
         foreach ($event->reminders as $reminder) {

@@ -13,6 +13,7 @@ namespace Symfony\UX\CalendarLink\Tests\Provider;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\UX\CalendarLink\CalendarEvent;
+use Symfony\UX\CalendarLink\CalendarRecurrence;
 use Symfony\UX\CalendarLink\Provider\GoogleCalendarLinkProvider;
 
 final class GoogleCalendarLinkProviderTest extends TestCase
@@ -54,5 +55,22 @@ final class GoogleCalendarLinkProviderTest extends TestCase
         parse_str(parse_url($link->url, \PHP_URL_QUERY), $params);
 
         $this->assertSame('20260714/20260715', $params['dates']);
+    }
+
+    public function testUntilOfAllDayEventIsDate(): void
+    {
+        $provider = new GoogleCalendarLinkProvider();
+        $event = new CalendarEvent(
+            title: 'Trip',
+            start: new \DateTimeImmutable('2026-05-14', new \DateTimeZone('Europe/Paris')),
+            end: new \DateTimeImmutable('2026-05-14', new \DateTimeZone('Europe/Paris')),
+            allDay: true,
+            recurrence: CalendarRecurrence::daily(until: new \DateTimeImmutable('2026-05-20', new \DateTimeZone('Europe/Paris'))),
+        );
+
+        $link = $provider->generate($event);
+        parse_str(parse_url($link->url, \PHP_URL_QUERY), $params);
+
+        $this->assertSame('RRULE:FREQ=DAILY;UNTIL=20260520', $params['recur']);
     }
 }
