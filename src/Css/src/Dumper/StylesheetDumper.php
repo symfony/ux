@@ -16,6 +16,7 @@ use Symfony\UX\Css\CssGenerator;
 use Symfony\UX\Css\Engine\StaticCss;
 use Symfony\UX\Css\Twig\CssSyntaxError;
 use Twig\Environment;
+use Twig\Error\LoaderError;
 use Twig\Loader\LoaderInterface;
 
 /**
@@ -215,6 +216,8 @@ final class StylesheetDumper
 
             try {
                 $this->twig->removeCache($name);
+            } catch (LoaderError) {
+                continue;
             } catch (\LogicException) {
                 return;
             }

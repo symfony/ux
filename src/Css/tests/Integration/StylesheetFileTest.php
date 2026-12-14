@@ -208,6 +208,22 @@ final class StylesheetFileTest extends TestCase
         $twig->render('home.html.twig');
     }
 
+    public function testAConfigChangeAfterATemplateWasDeletedCompilesTheOthersAgain(): void
+    {
+        $buildDir = TestKernel::temporaryDirectory();
+        $kernel = $this->bootKernel(buildDir: $buildDir);
+        $this->service($kernel, 'twig')->render('home.html.twig');
+        new Filesystem()->remove($this->projectDir.'/templates/card.html.twig');
+        $config = ['tokens' => self::CONFIG['tokens'], 'semantic_tokens' => ['colors' => ['fg' => '{colors.red}']]];
+        $changedKernel = $this->bootKernel(config: $config, buildDir: $buildDir);
+        $twig = $this->service($changedKernel, 'twig');
+
+        $this->expectException(SyntaxError::class);
+        $this->expectExceptionMessage('Unknown colors token "primary"');
+
+        $twig->render('home.html.twig');
+    }
+
     public function testTheFileIsNotRewrittenWhenNothingChanged(): void
     {
         $kernel = $this->bootKernel();
