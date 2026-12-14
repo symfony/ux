@@ -28,7 +28,8 @@ abstract class AbstractOutlookCalendarLinkProvider implements CalendarLinkProvid
             'rru' => 'addevent',
             'subject' => $event->title,
             'startdt' => $this->formatDate($event->start, $event->allDay),
-            'enddt' => $this->formatDate($event->end, $event->allDay),
+            // The end of all-day events is exclusive.
+            'enddt' => $this->formatDate($event->allDay ? $event->end->modify('+1 day') : $event->end, $event->allDay),
         ];
 
         if ($event->allDay) {

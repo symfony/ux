@@ -56,6 +56,6 @@ final class Office365CalendarLinkProviderTest extends TestCase
 
         $this->assertSame('true', $params['allday']);
         $this->assertSame('2026-07-14', $params['startdt']);
-        $this->assertSame('2026-07-14', $params['enddt']);
+        $this->assertSame('2026-07-15', $params['enddt']);
     }
 }

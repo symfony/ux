@@ -39,7 +39,7 @@ final class OutlookCalendarLinkProviderTest extends TestCase
         $this->assertSame('2026-05-14T18:00:00Z', $params['enddt']);
     }
 
-    public function testAllDayEvent(): void
+    public function testAllDayEventEndIsExclusive(): void
     {
         $provider = new OutlookCalendarLinkProvider();
         $event = new CalendarEvent(
@@ -55,6 +55,6 @@ final class OutlookCalendarLinkProviderTest extends TestCase
 
         $this->assertSame('true', $params['allday']);
         $this->assertSame('2026-07-14', $params['startdt']);
-        $this->assertSame('2026-07-14', $params['enddt']);
+        $this->assertSame('2026-07-15', $params['enddt']);
     }
 }
