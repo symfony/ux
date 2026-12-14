@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- [Shadcn] Fix a field inside a menu or a popover opened from an `InputGroup:Addon` showing the `input-group` as focused, invalid or disabled, and a click inside that popup moving the focus to the input of the group
+
 ## 3.9.1
 
 - Refuse to install a recipe when a symbolic link would lead one of its files out of the destination directory, before writing any file (security fix).
