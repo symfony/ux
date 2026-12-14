@@ -540,9 +540,30 @@ Doctrine entity objects are a special case for ``LiveProp``::
         public Post $post;
     }
 
-If the ``Post`` object is persisted, its dehydrated to the entity's ``id`` and then
-hydrated back by querying the database. If the object is unpersisted, it's dehydrated
-to an empty array, then hydrated back by creating an *empty* object
+Pass the entity to the component when you first render it:
+
+.. code-block:: twig
+
+    {{ component('EditPost', { post: post }) }}
+
+By default, the component assigns the ``post`` prop to ``$this->post``.
+If you add a ``mount()`` method with a ``$post`` argument, the method receives
+the value instead. Assign it to the property yourself::
+
+    public function mount(Post $post): void
+    {
+        $this->post = $post;
+    }
+
+Other props that don't match a ``mount()`` argument are still assigned
+automatically. See the `Twig Component mount documentation`_.
+
+On subsequent Ajax requests, the component hydrates its state without
+calling ``mount()`` again. Use ``#[PostHydrate]`` to run code after hydration.
+
+If the ``Post`` object is persisted, it's dehydrated to the entity's ``id`` and
+then hydrated back by querying the database. If the object is unpersisted, it's
+dehydrated to an empty array, then hydrated back by creating an *empty* object
 (i.e. ``new Post()``).
 
 Arrays of Doctrine entities and other "simple" values like ``DateTime`` are also
