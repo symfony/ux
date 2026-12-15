@@ -60,7 +60,9 @@ final class AutocompleteEntityTypeSubscriber implements EventSubscriberInterface
         $queryBuilder = $options['query_builder'] ?: $repository->createQueryBuilder('o');
         $rootAlias = $queryBuilder->getRootAliases()[0];
 
-        if (!isset($data['autocomplete']) || '' === $data['autocomplete']) {
+        $submitted = $data['autocomplete'] ?? '';
+
+        if ('' === $submitted || [] === $submitted || ($options['multiple'] && !\is_array($submitted))) {
             $options['choices'] = [];
         } else {
             $idField = $options['id_reader']->getIdField();
@@ -70,25 +72,21 @@ final class AutocompleteEntityTypeSubscriber implements EventSubscriberInterface
                 $params = [];
                 $idx = 0;
 
-                foreach ($data['autocomplete'] as $id) {
+                foreach ($submitted as $id) {
                     $params[":id_$idx"] = [$id, $idType];
                     ++$idx;
                 }
 
-                if ($params) {
-                    $queryBuilder
-                        ->andWhere(\sprintf("$rootAlias.$idField IN (%s)", implode(', ', array_keys($params))))
-                    ;
-                    foreach ($params as $key => $param) {
-                        $queryBuilder->setParameter($key, $param[0], $param[1]);
-                    }
+                $queryBuilder->andWhere(\sprintf("$rootAlias.$idField IN (%s)", implode(', ', array_keys($params))));
+                foreach ($params as $key => $param) {
+                    $queryBuilder->setParameter($key, $param[0], $param[1]);
                 }
 
                 $options['choices'] = $queryBuilder->getQuery()->getResult();
             } else {
                 $options['choices'] = $queryBuilder
                     ->andWhere("$rootAlias.$idField = :id")
-                    ->setParameter('id', $data['autocomplete'], $idType)
+                    ->setParameter('id', $submitted, $idType)
                     ->getQuery()
                     ->getResult();
             }
