@@ -37,6 +37,7 @@ use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadata;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
 use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 use Symfony\UX\LiveComponent\Util\DehydratedProps;
+use Symfony\UX\LiveComponent\Util\LivePropWriter;
 use Symfony\UX\LiveComponent\Util\TypeHelper;
 use Symfony\UX\TwigComponent\ComponentAttributes;
 use Twig\Environment;
@@ -54,6 +55,8 @@ final class LiveComponentHydrator
 
     public const CHECKSUM_SLOT_PROPS = 'props';
     public const CHECKSUM_SLOT_PROPS_FROM_PARENT = 'propsFromParent';
+
+    private LivePropWriter $propWriter;
 
     /**
      * The number of objects that the updated props of a request can load through hydration extensions.
@@ -75,6 +78,8 @@ final class LiveComponentHydrator
         if (!$secret) {
             throw new \InvalidArgumentException('A non-empty secret is required.');
         }
+
+        $this->propWriter = new LivePropWriter($propertyAccessor);
     }
 
     public function dehydrate(object $component, ComponentAttributes $attributes, LiveComponentMetadata $componentMetadata): DehydratedProps
@@ -199,7 +204,7 @@ final class LiveComponentHydrator
 
             if ($unmodifiedPropMetadata->hasModifier()) {
                 // the modifier may read the value of the prop itself, which is only known now
-                $this->propertyAccessor->setValue($component, $propMetadata->getName(), $propertyValue);
+                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
                 $propMetadata = $unmodifiedPropMetadata->withModifier($component);
             }
 
@@ -230,7 +235,7 @@ final class LiveComponentHydrator
             }
 
             // set this value now, in case the user sends bad data later
-            $this->propertyAccessor->setValue($component, $propMetadata->getName(), $propertyValue);
+            $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
 
             /*
              | 3) Set UPDATED data for this LiveProp if one was sent.
@@ -256,7 +261,7 @@ final class LiveComponentHydrator
             );
 
             try {
-                $this->propertyAccessor->setValue($component, $propMetadata->getName(), $propertyValue);
+                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
             } catch (PropertyAccessExceptionInterface $exception) {
                 // This is a writable field. The user likely sent a value that was
                 // unexpected and can't be set - e.g. a string field for an `int` property.
