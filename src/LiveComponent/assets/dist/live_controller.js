@@ -124,6 +124,12 @@ var BackendResponse_default = class {
 	isRenderSkipped() {
 		return this.response.headers.has("X-Live-No-Render");
 	}
+	isHtmlPage() {
+		if (this.response.url && new URL(this.response.url).origin !== window.location.origin) return false;
+		const contentType = this.response.headers.get("Content-Type") ?? "";
+		const disposition = this.response.headers.get("Content-Disposition") ?? "";
+		return /^text\/html\s*(;|$)/i.test(contentType.trim()) && !/^attachment/i.test(disposition.trim());
+	}
 	async parse() {
 		const htmlLength = this.response.headers.get("X-Live-Html-Length");
 		if (null === htmlLength) {
@@ -1748,7 +1754,7 @@ var Component = class {
 				this.isRenderRequested ||= isRenderRequested;
 				this.hooks.triggerHook("loading.state:finished", this.element);
 				this.hooks.triggerHook("response:error", backendResponse, controls);
-				if (controls.displayError) this.renderError(html);
+				if (controls.displayError) this.renderError(html, backendResponse.isHtmlPage());
 				this.backendRequest = null;
 				thisPromiseResolve(backendResponse);
 				if (this.isRequestPending) {
@@ -1872,7 +1878,7 @@ var Component = class {
 			this.tryStartingRequest();
 		}, this.calculateDebounce(debounce));
 	}
-	renderError(html) {
+	renderError(html, isHtmlPage) {
 		let modal = document.getElementById("live-component-error");
 		if (modal) modal.innerHTML = "";
 		else {
@@ -1896,9 +1902,12 @@ var Component = class {
 		document.body.prepend(modal);
 		document.body.style.overflow = "hidden";
 		if (iframe.contentWindow) {
-			iframe.contentWindow.document.open();
-			iframe.contentWindow.document.write(html);
-			iframe.contentWindow.document.close();
+			const errorDocument = iframe.contentWindow.document;
+			errorDocument.open();
+			errorDocument.write(isHtmlPage ? html : "<pre></pre>");
+			errorDocument.close();
+			const pre = isHtmlPage ? null : errorDocument.querySelector("pre");
+			if (pre) pre.textContent = html;
 		}
 		const closeModal = (modal) => {
 			modal?.remove();

@@ -16,6 +16,7 @@ declare class export_default$2 {
   getDownloadUrl(): string | null;
   isRemoved(): boolean;
   isRenderSkipped(): boolean;
+  isHtmlPage(): boolean;
   private parse;
 }
 declare class export_default$1 {
