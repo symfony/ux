@@ -136,6 +136,10 @@ final class UrlGeneratorParityTest extends TestCase
         yield 'dot after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => '.'], 'path', []];
         yield 'empty value after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => ''], 'path', []];
         yield 'encoded slash stays encoded' => ['files', ['path' => 'a%2Fb'], 'path', []];
+        yield 'path starting with two slashes' => ['catch_all', ['path' => '/evil.example/x'], 'path', []];
+        yield 'path starting with two slashes after a base url' => ['catch_all', ['path' => '/evil.example'], 'path', ['baseUrl' => '/app.php']];
+        yield 'path starting with two slashes in a url' => ['catch_all', ['path' => '/evil.example'], 'url', []];
+        yield 'path starting with two slashes in a relative path' => ['catch_all', ['path' => '/evil.example'], 'relative', ['pathInfo' => '/blog/foo']];
         yield 'host with a slash' => ['host_and_path', ['tenant' => 'evil/', 'id' => 1], 'url', []];
         yield 'host with a fragment' => ['host_and_path', ['tenant' => 'evil#', 'id' => 1], 'url', []];
         yield 'host with a backslash' => ['host_and_path', ['tenant' => 'evil\\', 'id' => 1], 'url', []];
@@ -175,6 +179,7 @@ final class UrlGeneratorParityTest extends TestCase
         $routes->add('fragment', new Route('/fragment', ['_fragment' => 'top']));
         $routes->add('files', new Route('/files/{path}', [], ['path' => '.+']));
         $routes->add('dotted', new Route('/dotted/{name}.{extension}', [], ['name' => '.+', 'extension' => '.*']));
+        $routes->add('catch_all', new Route('/{path}', [], ['path' => '.+']));
         $routes->add('any_host', new Route('/any', [], ['host' => '.+'], [], '{host}'));
 
         return $routes;

@@ -210,10 +210,16 @@ function doGenerate(
         }
     }
 
-    url =
-        referenceType === RELATIVE_PATH
-            ? getRelativePath(getPathInfo(context), url)
-            : schemeAuthority + getBaseUrl(context) + url;
+    if (referenceType === RELATIVE_PATH) {
+        url = getRelativePath(getPathInfo(context), url);
+    } else {
+        url = schemeAuthority + getBaseUrl(context) + url;
+
+        // Without scheme and host, a URL that starts with "//" would point to another host
+        if (schemeAuthority === '' && url.startsWith('//')) {
+            url = `/%2F${url.slice(2)}`;
+        }
+    }
 
     let extra: Record<string, unknown> = {};
     for (const key of Object.keys(parameters)) {
@@ -270,8 +276,11 @@ export function getRelativePath(basePath: string, targetPath: string): string {
     const colonPosition = path.indexOf(':');
     const slashPosition = path.indexOf('/');
 
+    // Browsers read a leading backslash as a slash and ignore leading spaces and control characters
     return path === '' ||
         path[0] === '/' ||
+        path[0] === '\\' ||
+        path.charCodeAt(0) <= 0x20 ||
         (colonPosition !== -1 && (colonPosition < slashPosition || slashPosition === -1))
         ? `./${path}`
         : path;

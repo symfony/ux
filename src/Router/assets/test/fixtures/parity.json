@@ -353,6 +353,19 @@
             "hostTokens": [],
             "schemes": []
         },
+        "catch_all": {
+            "tokens": [
+                [
+                    "variable",
+                    "/",
+                    ".+",
+                    "path"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [],
+            "schemes": []
+        },
         "any_host": {
             "tokens": [
                 [
@@ -1669,6 +1682,86 @@
                 "httpsPort": 443
             },
             "expected": "/files/a%2Fb"
+        },
+        {
+            "description": "path starting with two slashes",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example/x"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/%2Fevil.example/x"
+        },
+        {
+            "description": "path starting with two slashes after a base url",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "/app.php",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/app.php//evil.example"
+        },
+        {
+            "description": "path starting with two slashes in a url",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://localhost//evil.example"
+        },
+        {
+            "description": "path starting with two slashes in a relative path",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "relative",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/blog/foo",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "..//evil.example"
         },
         {
             "description": "host with a slash",
