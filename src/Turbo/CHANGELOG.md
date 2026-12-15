@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Build the default Mercure topic of an entity whose identifier is an association from the identifier of the related entity, instead of its string representation, so that two entities can't get the same topic (security fix).
+  **BC note:** this changes the topic of such entities. Pages rendered before the upgrade need to be reloaded.
+
 ## 2.36.4
 
 - Throw an `\InvalidArgumentException` when `TurboStream::action()` receives an attribute name that is not a valid HTML attribute name
