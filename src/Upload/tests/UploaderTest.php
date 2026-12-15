@@ -490,8 +490,10 @@ final class UploaderTest extends TestCase
     {
         $dispatcher = new EventDispatcher();
         $attempt = 0;
-        $dispatcher->addListener(UploadAssembledEvent::class, static function () use (&$attempt): void {
+        $assembledPath = null;
+        $dispatcher->addListener(UploadAssembledEvent::class, static function (UploadAssembledEvent $event) use (&$attempt, &$assembledPath): void {
             if (1 === ++$attempt) {
+                $assembledPath = $event->getUpload()->getStoragePath();
                 throw new \RuntimeException('scanner unavailable');
             }
         });
@@ -507,6 +509,7 @@ final class UploaderTest extends TestCase
         }
         self::assertNotNull($this->storage->getMetadata($pending->uploadId));
         self::assertSame([0], $this->storage->listChunks($pending->uploadId));
+        self::assertFalse($this->storage->exists($assembledPath));
 
         $completed = $uploader->completeUpload($pending->uploadId);
         self::assertSame('retry.txt', $completed->getClientOriginalName());
@@ -552,6 +555,16 @@ final class UploaderTest extends TestCase
         $this->expectExceptionMessage('File size must be greater than zero');
 
         $this->uploader->initializeUpload('empty.txt', $fileSize, 'text/plain');
+    }
+
+    #[TestWith(['', 'text/plain', null], 'empty filename')]
+    #[TestWith(['empty.txt', '', null], 'empty MIME type')]
+    #[TestWith(['empty.txt', 'text/plain', ''], 'empty hash')]
+    public function testInitializeUploadRejectsMetadataThatCannotComplete(string $filename, string $mimeType, ?string $hash): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->uploader->initializeUpload($filename, 4, $mimeType, $hash);
     }
 
     /**

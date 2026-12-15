@@ -4,6 +4,7 @@
 
 - Accept signed upload tokens only in the form they were issued, and refuse the paths of completed uploads outside of `completed_prefix` (security fix).
 - Ignore uploads made without the policy of a field in Live targets, and add `#[UploadTarget(field: ...)]` to accept the uploads of one field only (security fix).
+- Remove the assembled file when an upload fails to complete, and refuse uploads with an empty file name, MIME type or hash (security fix).
 
 ## 3.8
 
