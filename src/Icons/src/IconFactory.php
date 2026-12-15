@@ -234,7 +234,10 @@ final class IconFactory
         foreach ($element->attributes as $attribute) {
             // The local name is what matters: fromFile() keys the attributes of the root element by local
             // name, and XML parsers resolve prefixes, so "x:onload" or "q:href" have to be checked too.
-            if ($this->isDangerousAttribute($attribute->localName, $attribute->value)) {
+            // saveXML() writes the prefix as is, so "data-x:y" is a data-* attribute for browsers.
+            if ($this->isDangerousAttribute($attribute->localName, $attribute->value)
+                || str_starts_with(strtolower($attribute->nodeName), 'data-')
+            ) {
                 $dangerous[] = $attribute;
             }
         }
@@ -303,6 +306,11 @@ final class IconFactory
 
         // Event handlers (onload, onclick, onbegin, ...).
         if (str_starts_with($name, 'on')) {
+            return true;
+        }
+
+        // Stimulus, Turbo and LiveComponent run code from data-* attributes, like data-controller or data-action
+        if (str_starts_with($name, 'data-')) {
             return true;
         }
 

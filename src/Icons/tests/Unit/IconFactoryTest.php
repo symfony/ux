@@ -137,6 +137,18 @@ final class IconFactoryTest extends TestCase
         }
     }
 
+    public function testFromFileSanitizesDataAttributesOfTheRootElement()
+    {
+        $filename = tempnam(sys_get_temp_dir(), 'ux_icon_');
+        try {
+            file_put_contents($filename, '<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="urn:x" data-controller="live" x:data-live-url-value="https://example.com/" viewBox="0 0 24 24"><path d="M0 0"/></svg>');
+
+            $this->assertSame(['viewBox' => '0 0 24 24'], (new IconFactory())->fromFile($filename)->getAttributes());
+        } finally {
+            unlink($filename);
+        }
+    }
+
     public function testFromFileKeepsStyleCdataAsText()
     {
         $filename = tempnam(sys_get_temp_dir(), 'ux_icon_');
@@ -165,6 +177,13 @@ final class IconFactoryTest extends TestCase
         yield 'ontoggle' => ['<rect ontoggle="x"/>', '<rect></rect>'];
         yield 'uppercase ONLOAD' => ['<rect ONLOAD="x"/>', '<rect></rect>'];
         yield 'mixed-case OnLoad' => ['<rect OnLoad="x" d="m"/>', '<rect d="m"></rect>'];
+
+        // Stimulus, Turbo and LiveComponent run code from data-* attributes
+        yield 'data-controller' => ['<g data-controller="live" data-live-url-value="https://example.com/" data-poll="$render"/>', '<g></g>'];
+        yield 'data-action (nested)' => ['<g><path data-action="mousemove@window->live#action" data-live-action-param="save" d="z"/></g>', '<g><path d="z"></path></g>'];
+        yield 'mixed-case Data-Controller' => ['<rect Data-Controller="live" d="m"/>', '<rect d="m"></rect>'];
+        yield 'prefixed data-controller' => ['<path xmlns:x="urn:x" x:data-controller="live" d="M0 0"/>', '<path xmlns:x="urn:x" d="M0 0"></path>'];
+        yield 'data-* name made with a prefix' => ['<path xmlns:data-x="urn:x" data-x:y="1" d="M0 0"/>', '<path xmlns:data-x="urn:x" d="M0 0"></path>'];
 
         // Script-capable elements
         yield 'script' => ['<script>alert(1)</script><path d="y"/>', '<path d="y"></path>'];
