@@ -18,11 +18,14 @@ class ChecksumCalculator
     {
     }
 
-    public function calculateForArray(array $data): string
+    /**
+     * @param string $path The path of the endpoint the data is signed for
+     */
+    public function calculateForArray(array $data, string $path): string
     {
         $this->sortKeysRecursively($data);
 
-        return base64_encode(hash_hmac('sha256', json_encode($data), $this->secret, true));
+        return base64_encode(hash_hmac('sha256', $path."\0".json_encode($data), $this->secret, true));
     }
 
     private function sortKeysRecursively(array &$data): void

@@ -114,7 +114,7 @@ final class AutocompleteChoiceTypeExtension extends AbstractTypeExtension
     {
         $this->validateExtraOptions($extraOptions);
 
-        $extraOptions[self::CHECKSUM_KEY] = $this->checksumCalculator->calculateForArray($extraOptions);
+        $extraOptions[self::CHECKSUM_KEY] = $this->checksumCalculator->calculateForArray($extraOptions, $this->getUrlPath($url));
         $extraOptions = base64_encode(json_encode($extraOptions));
 
         return \sprintf(
@@ -123,6 +123,17 @@ final class AutocompleteChoiceTypeExtension extends AbstractTypeExtension
             $this->hasUrlParameters($url) ? '&' : '?',
             http_build_query(['extra_options' => $extraOptions]),
         );
+    }
+
+    /**
+     * Returns the decoded path of the URL, which the controller compares with the path of the request.
+     */
+    private function getUrlPath(string $url): string
+    {
+        $path = preg_replace('{[?#].*}s', '', $url);
+        $path = preg_replace('{^(?:[a-z][a-z0-9+.\-]*:)?//[^/]*}i', '', $path);
+
+        return rawurldecode($path);
     }
 
     private function hasUrlParameters(string $url): bool
