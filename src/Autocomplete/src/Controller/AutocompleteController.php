@@ -53,6 +53,11 @@ class AutocompleteController
             throw new NotFoundHttpException(\sprintf('No autocompleter found for "%s". Available autocompleters are: (%s)', $alias, implode(', ', $this->autocompleteFieldRegistry->getAutocompleterNames())));
         }
 
+        $route = $this->autocompleteFieldRegistry->getAutocompleterRoute($alias);
+        if (null !== $route && $route !== ($request->attributes->get('_canonical_route') ?? $request->attributes->get('_route'))) {
+            throw new NotFoundHttpException(\sprintf('Autocompleter "%s" is only served by route "%s".', $alias, $route));
+        }
+
         if ($autocompleter instanceof OptionsAwareAutocompleterInterface || $autocompleter instanceof OptionsAwareEntityAutocompleterInterface) {
             $extraOptions = $this->getExtraOptionsFromRequest($request);
             $autocompleter->setOptions([self::EXTRA_OPTIONS => $extraOptions]);

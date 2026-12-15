@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Serve an autocomplete field only on the route configured in its attribute (security fix).
+  **BC note:** other routes now return a 404 for the field, like a route given with the `autocomplete_url` option. The attribute must use the name of the route, not one of its aliases.
+
 ## 3.9.0
 
 - Restrict the results of an Ajax-powered entity field to its `choices` when this option is set.
