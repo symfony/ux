@@ -236,4 +236,29 @@ final class IconFactoryTest extends TestCase
         yield 'wrapped svgs' => ['invalid3'];
         yield 'empty svg' => ['invalid4'];
     }
+
+    /**
+     * @dataProvider provideFilesWithEntityReferences
+     */
+    #[DataProvider('provideFilesWithEntityReferences')]
+    public function testFromFileReplacesEntityReferences(string $content, string $expected): void
+    {
+        $filename = tempnam(sys_get_temp_dir(), 'ux_icon_');
+        try {
+            file_put_contents($filename, '<!DOCTYPE svg [<!ENTITY colon ""><!ENTITY c ":"><!ENTITY t "text">]><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'.$content.'</svg>');
+
+            $this->assertSame($expected, new IconFactory()->fromFile($filename)->getInnerSvg());
+        } finally {
+            unlink($filename);
+        }
+    }
+
+    public static function provideFilesWithEntityReferences(): iterable
+    {
+        // browsers read "&colon;" as ":", not as the empty string that the DTD of the file declares
+        yield 'href' => ['<a href="javascript&colon;alert(1)"><path d="M0 0"/></a>', '<a href="javascriptalert(1)"><path d="M0 0"></path></a>'];
+        yield 'href with the scheme in an entity' => ['<a href="javascript&c;alert(1)"><path d="M0 0"/></a>', '<a><path d="M0 0"></path></a>'];
+        yield 'smil attributeName' => ['<a><set attributeName="xlink&colon;href" to="javascript:alert(1)"/><path d="M0 0"/></a>', '<a><set attributeName="xlinkhref" to="javascript:alert(1)"></set><path d="M0 0"></path></a>'];
+        yield 'text' => ['<text>&t;</text>', '<text></text>'];
+    }
 }
