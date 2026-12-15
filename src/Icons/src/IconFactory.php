@@ -48,6 +48,10 @@ final class IconFactory
             throw new \RuntimeException(\sprintf('The icon file "%s" does not contain a valid SVG.', $filename), previous: $e);
         }
 
+        if (null !== $document->doctype && null !== $document->documentElement) {
+            $this->replaceEntityReferences($document->documentElement);
+        }
+
         $svgElement = $this->singleSvgElement($document, $filename);
 
         $this->sanitizeElement($svgElement);
@@ -188,6 +192,37 @@ final class IconFactory
         }
 
         return $removed;
+    }
+
+    /**
+     * Entities declared in the DTD of a file are not replaced while parsing, and their references
+     * would be written out as "&name;", which browsers read as HTML character references instead.
+     */
+    private function replaceEntityReferences(\DOMElement $element): void
+    {
+        foreach ($element->attributes as $attribute) {
+            foreach ($attribute->childNodes as $child) {
+                if ($child instanceof \DOMEntityReference) {
+                    // The value has its entities replaced: it's the value that the sanitizer checks.
+                    // It's set as a text node, since the value setter would read "&name;" in it as a reference again.
+                    $value = $attribute->value;
+                    while (null !== $attribute->firstChild) {
+                        $attribute->removeChild($attribute->firstChild);
+                    }
+                    $attribute->appendChild($attribute->ownerDocument->createTextNode($value));
+
+                    break;
+                }
+            }
+        }
+
+        foreach (iterator_to_array($element->childNodes) as $child) {
+            if ($child instanceof \DOMEntityReference) {
+                $element->removeChild($child);
+            } elseif ($child instanceof \DOMElement) {
+                $this->replaceEntityReferences($child);
+            }
+        }
     }
 
     private function sanitizeAttributes(\DOMElement $element): bool
