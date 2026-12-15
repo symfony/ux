@@ -89,6 +89,55 @@ describe('LiveController Error Handling', () => {
         expect(test.element).toHaveTextContent('Original component text');
     });
 
+    it('parses an HTML page in the error modal', async () => {
+        const test = await createTest(
+            {},
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <button data-action="live#action" data-live-action-param="save">Save</button>
+            </div>
+        `
+        );
+
+        test.expectsAjaxCall()
+            .serverWillReturnCustomResponse(500, '<html><body><h1>An error occurred</h1></body></html>', {
+                'Content-Type': 'text/html; charset=UTF-8',
+            })
+            .expectActionCalled('save');
+
+        getByText(test.element, 'Save').click();
+
+        await waitFor(() => expect(getErrorElement()).not.toBeNull());
+        const errorDocument = getErrorElement()?.querySelector('iframe')?.contentDocument;
+        expect(errorDocument?.querySelector('h1')).toHaveTextContent('An error occurred');
+    });
+
+    it.each([
+        [{ 'Content-Type': 'text/plain; charset=UTF-8' }],
+        [{ 'Content-Type': 'application/json' }],
+        [{ 'Content-Type': 'text/html', 'Content-Disposition': 'attachment; filename="error.html"' }],
+    ])('displays a response that is not an HTML page as text in the error modal (%o)', async (headers) => {
+        const test = await createTest(
+            {},
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <button data-action="live#action" data-live-action-param="save">Save</button>
+            </div>
+        `
+        );
+
+        const body = 'Seat 12 is booked by <b>Mallory</b><img src="x" onerror="parent.document.title = 1">';
+        test.expectsAjaxCall().serverWillReturnCustomResponse(409, body, headers).expectActionCalled('save');
+
+        getByText(test.element, 'Save').click();
+
+        await waitFor(() => expect(getErrorElement()).not.toBeNull());
+        const errorDocument = getErrorElement()?.querySelector('iframe')?.contentDocument;
+        expect(errorDocument?.querySelector('b')).toBeNull();
+        expect(errorDocument?.querySelector('img')).toBeNull();
+        expect(errorDocument?.body).toHaveTextContent(body);
+    });
+
     it('triggers response:error hook', async () => {
         const test = await createTest(
             {},

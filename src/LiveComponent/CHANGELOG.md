@@ -3,6 +3,7 @@
 ## 2.36.5
 
 - Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
+- Display a response that is not an HTML page of the same origin as text in the error modal, instead of parsing it as HTML (security fix).
 
 ## 2.36
 
