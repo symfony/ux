@@ -41,6 +41,9 @@ final class WithActionsNamedLikeMutators
     #[LiveProp(writable: true, modifier: 'modifyCost')]
     public string $cost = '';
 
+    #[LiveProp]
+    public int $score = 0;
+
     public array $calledActions = [];
 
     #[LiveAction]
@@ -97,6 +100,15 @@ final class WithActionsNamedLikeMutators
     public function setCost(#[LiveArg] string $cost): void
     {
         $this->calledActions[] = __FUNCTION__;
+    }
+
+    #[LiveAction]
+    #[IsGranted('ROLE_ADMIN')]
+    public function getScore(): int
+    {
+        $this->calledActions[] = __FUNCTION__;
+
+        return 50;
     }
 
     public function modifyCost(LiveProp $prop): LiveProp

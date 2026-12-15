@@ -6,6 +6,7 @@
 - Display a response that is not an HTML page of the same origin as text in the error modal, instead of parsing it as HTML (security fix).
 - Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
 - Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
+- Read a prop directly instead of calling the `LiveAction` named like its getter when rendering a component.
 - Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
 - Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
 
