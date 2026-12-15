@@ -122,6 +122,93 @@ final class InstallerTest extends KernelTestCase
         }
     }
 
+    public function testRefusesToWriteThroughADirectoryLinkThatLeavesTheDestination()
+    {
+        $this->filesystem->mkdir([$this->tmpDir.'/project', $this->tmpDir.'/outside']);
+        $this->filesystem->symlink($this->tmpDir.'/outside', $this->tmpDir.'/project/templates');
+        $kit = $this->createKit('shadcn');
+
+        $this->expectExceptionObject(new \RuntimeException('Refusing to write "templates/components/Button.html.twig": a symbolic link leads it out of the target directory.'));
+        try {
+            $this->createInstaller()->installRecipe($kit, $kit->getRecipe('button'), $this->tmpDir.'/project', false);
+        } finally {
+            $this->assertDirectoryDoesNotExist($this->tmpDir.'/outside/components');
+        }
+    }
+
+    public function testRefusesToWriteThroughADanglingFileLinkThatLeavesTheDestination()
+    {
+        $this->filesystem->mkdir([$this->tmpDir.'/project/templates/components', $this->tmpDir.'/outside']);
+        $this->filesystem->symlink($this->tmpDir.'/outside/Button.html.twig', $this->tmpDir.'/project/templates/components/Button.html.twig');
+        $kit = $this->createKit('shadcn');
+
+        $this->expectExceptionObject(new \RuntimeException('Refusing to write "templates/components/Button.html.twig": a symbolic link leads it out of the target directory.'));
+        try {
+            $this->createInstaller()->installRecipe($kit, $kit->getRecipe('button'), $this->tmpDir.'/project', false);
+        } finally {
+            $this->assertFileDoesNotExist($this->tmpDir.'/outside/Button.html.twig');
+        }
+    }
+
+    public function testWritesNothingWhenALinkLeadsAFileOutOfTheDestination()
+    {
+        $this->filesystem->mkdir([$this->tmpDir.'/project/templates/components', $this->tmpDir.'/outside']);
+        $this->filesystem->symlink($this->tmpDir.'/outside', $this->tmpDir.'/project/templates/components/Table');
+        $kit = $this->createKit('shadcn');
+
+        $this->expectExceptionObject(new \RuntimeException('Refusing to write "templates/components/Table/Body.html.twig": a symbolic link leads it out of the target directory.'));
+        try {
+            $this->createInstaller()->installRecipe($kit, $kit->getRecipe('table'), $this->tmpDir.'/project', false);
+        } finally {
+            $this->assertFileDoesNotExist($this->tmpDir.'/project/templates/components/Table.html.twig');
+            $this->assertFileDoesNotExist($this->tmpDir.'/outside/Body.html.twig');
+        }
+    }
+
+    public function testInstallsThroughLinksThatStayInTheDestination()
+    {
+        $this->filesystem->mkdir($this->tmpDir.'/project/resources/views');
+        $this->filesystem->symlink($this->tmpDir.'/project', $this->tmpDir.'/current');
+        $this->filesystem->symlink($this->tmpDir.'/project/resources/views', $this->tmpDir.'/project/templates');
+        $kit = $this->createKit('shadcn');
+
+        $this->createInstaller()->installRecipe($kit, $kit->getRecipe('button'), $this->tmpDir.'/current', false);
+
+        $this->assertFileExists($this->tmpDir.'/project/resources/views/components/Button.html.twig');
+    }
+
+    public function testReplacesAHardLinkToAFileOutsideTheDestination()
+    {
+        $this->filesystem->mkdir([$this->tmpDir.'/project/templates/components', $this->tmpDir.'/outside']);
+        file_put_contents($this->tmpDir.'/outside/Button.html.twig', 'outside');
+        touch($this->tmpDir.'/outside/Button.html.twig', 1);
+        link($this->tmpDir.'/outside/Button.html.twig', $this->tmpDir.'/project/templates/components/Button.html.twig');
+        $kit = $this->createKit('shadcn');
+
+        (new Installer($this->filesystem, static fn () => true))->installRecipe($kit, $kit->getRecipe('button'), $this->tmpDir.'/project', false);
+
+        $this->assertStringNotEqualsFile($this->tmpDir.'/project/templates/components/Button.html.twig', 'outside');
+        $this->assertStringEqualsFile($this->tmpDir.'/outside/Button.html.twig', 'outside');
+    }
+
+    public function testForcedInstallReplacesAHardLinkToAFileOutsideTheDestination()
+    {
+        $this->filesystem->mkdir([$this->tmpDir.'/project/templates/components', $this->tmpDir.'/outside']);
+        file_put_contents($this->tmpDir.'/outside/Button.html.twig', 'outside');
+        link($this->tmpDir.'/outside/Button.html.twig', $this->tmpDir.'/project/templates/components/Button.html.twig');
+        $kit = $this->createKit('shadcn');
+
+        $this->createInstaller()->installRecipe($kit, $kit->getRecipe('button'), $this->tmpDir.'/project', true);
+
+        $this->assertStringNotEqualsFile($this->tmpDir.'/project/templates/components/Button.html.twig', 'outside');
+        $this->assertStringEqualsFile($this->tmpDir.'/outside/Button.html.twig', 'outside');
+    }
+
+    private function createInstaller(): Installer
+    {
+        return new Installer($this->filesystem, static fn () => throw new \BadFunctionCallException('The installer should not ask for confirmation.'));
+    }
+
     private function createKit(string $kitName): Kit
     {
         return self::getContainer()->get('ux_toolkit.kit.kit_factory')->createKitFromAbsolutePath(Path::join(__DIR__, '../../kits', $kitName));
