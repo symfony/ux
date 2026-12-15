@@ -7,6 +7,7 @@
 - Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
 - Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
 - Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
+- Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
 
 ## 3.8
 
