@@ -75,6 +75,67 @@ class CropTest extends TestCase
         $this->assertSame(100, imagesy($image));
     }
 
+    public function testGetCroppedImageLargerThanTheImage(): void
+    {
+        $crop = new Crop(new ImageManager(), $this->testImagePath);
+        $crop->setOptions(json_encode([
+            'x' => 0,
+            'y' => 0,
+            'width' => 10000,
+            'height' => 10000,
+        ]));
+
+        $start = microtime(true);
+        $image = imagecreatefromstring($crop->getCroppedImage('png', applyRotation: true));
+
+        $this->assertLessThan(1, microtime(true) - $start);
+        $this->assertSame(200, imagesx($image));
+        $this->assertSame(100, imagesy($image));
+    }
+
+    public function testGetCroppedImageLargerThanTheImageKeepsThePixelsItCovers(): void
+    {
+        $source = $this->createTwoColorImage();
+
+        try {
+            // The 300x120 region at (-150, -10) covers the columns 0 to 149 of the 200x100 image
+            $crop = new Crop(new ImageManager(), $source);
+            $crop->setOptions(json_encode([
+                'x' => -150,
+                'y' => -10,
+                'width' => 300,
+                'height' => 120,
+            ]));
+            $result = $crop->getCroppedImage('png', applyRotation: true);
+        } finally {
+            unlink($source);
+        }
+
+        $image = imagecreatefromstring($result);
+        $this->assertSame(200, imagesx($image));
+        $this->assertSame(100, imagesy($image));
+
+        $red = imagecolorat($image, 100, 50);
+        $this->assertGreaterThan(200, ($red >> 16) & 0xFF, 'The column 50 of the image should be red');
+        $this->assertLessThan(80, $red & 0xFF, 'The column 50 of the image should not be blue');
+
+        $blue = imagecolorat($image, 175, 50);
+        $this->assertGreaterThan(200, $blue & 0xFF, 'The column 125 of the image should be blue');
+        $this->assertLessThan(80, ($blue >> 16) & 0xFF, 'The column 125 of the image should not be red');
+    }
+
+    private function createTwoColorImage(): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'crop_test_two_color_').'.png';
+
+        $image = imagecreatetruecolor(200, 100);
+        imagefilledrectangle($image, 0, 0, 99, 99, imagecolorallocate($image, 255, 0, 0));
+        imagefilledrectangle($image, 100, 0, 199, 99, imagecolorallocate($image, 0, 0, 255));
+        imagepng($image, $path);
+
+        return $path;
+    }
+
     /**
      * @group legacy
      */
