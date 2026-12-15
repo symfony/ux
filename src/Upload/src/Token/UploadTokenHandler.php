@@ -90,11 +90,19 @@ final class UploadTokenHandler
      *
      * Live Component targets replace the Form field binding with their
      * #[UploadTarget] allow-list. Owner and tenant binding remain mandatory.
+     * An upload made without the policy of a field is refused, since the
+     * limits of that field were not applied to it.
      */
-    public function resolveForLiveTarget(?string $token, ?string $uploader = null): ?UploadedFile
+    public function resolveForLiveTarget(?string $token, ?string $uploader = null, ?string $fieldName = null): ?UploadedFile
     {
         $upload = $this->resolveToken($token, null, true);
-        if (null !== $upload && null !== $uploader && !hash_equals($uploader, $upload->getUploaderName())) {
+        if (null === $upload || null === $upload->getFieldName()) {
+            return null;
+        }
+        if (null !== $uploader && !hash_equals($uploader, $upload->getUploaderName())) {
+            return null;
+        }
+        if (null !== $fieldName && !hash_equals($fieldName, $upload->getFieldName())) {
             return null;
         }
 

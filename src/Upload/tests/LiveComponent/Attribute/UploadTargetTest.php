@@ -25,4 +25,12 @@ final class UploadTargetTest extends TestCase
 
         new UploadTarget('');
     }
+
+    public function testRejectsAnEmptyFieldName(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('cannot be empty');
+
+        new UploadTarget(field: '');
+    }
 }

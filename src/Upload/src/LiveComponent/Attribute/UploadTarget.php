@@ -21,6 +21,9 @@ namespace Symfony\UX\Upload\LiveComponent\Attribute;
  * attribute is the allow-list that prevents writing arbitrary properties.
  *
  * Set $uploader to accept only tokens produced by that named uploader.
+ * Set $field to the full path of the UploadType field that feeds the
+ * property, like "profile_photo.photo", to accept only the uploads made with
+ * the policy of that field.
  * The property must also be a nullable string #[LiveProp].
  *
  * @see \Symfony\UX\Upload\LiveComponent\ComponentWithUploadTrait
@@ -30,10 +33,13 @@ namespace Symfony\UX\Upload\LiveComponent\Attribute;
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 final class UploadTarget
 {
-    public function __construct(public ?string $uploader = null)
+    public function __construct(public ?string $uploader = null, public ?string $field = null)
     {
         if ('' === $this->uploader) {
             throw new \InvalidArgumentException('The upload target uploader cannot be empty.');
+        }
+        if ('' === $this->field) {
+            throw new \InvalidArgumentException('The upload target field cannot be empty.');
         }
     }
 }

@@ -49,7 +49,7 @@ property also clears the rendered field::
         use DefaultActionTrait;
 
         #[LiveProp]
-        #[UploadTarget(uploader: 'avatars')]
+        #[UploadTarget(uploader: 'avatars', field: 'profile_photo.photo')]
         public ?string $photo = null;
 
         public function __construct(private readonly FormFactoryInterface $formFactory)
@@ -118,7 +118,10 @@ property name is a controller value.
 Symfony Forms bind upload tokens to their complete field path. A Live target
 uses the explicit ``#[UploadTarget]`` property as its authorization boundary.
 Signature, expiration, temporary path, owner, tenant and uploader are still
-verified server-side.
+verified server-side. A Live target only accepts uploads made with the policy
+of a field. Set ``field`` to the full path of the field that the component
+renders. Otherwise, the policy of another field of the same uploader is
+accepted too, with its own ``max_size`` and ``allowed_types`` options.
 
 Clear and Persist
 -----------------
