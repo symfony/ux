@@ -3,6 +3,7 @@
 ## 2.36.5
 
 - Do not load every entity of a deprecated `ParentEntityAutocompleteType` field with the `multiple` option when the submitted value is not a list of identifiers (security fix).
+- Serve an autocomplete field only on the route configured in its attribute (security fix).
 
 ## 2.36.2
 

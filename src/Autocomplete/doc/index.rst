@@ -471,6 +471,9 @@ Then specify this new route on the attribute::
         // ...
     }
 
+The field is then only served by this route: the other routes of the
+autocomplete controller return a 404 for it.
+
 Extending Tom Select
 --------------------
 

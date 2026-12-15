@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\CategoryFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\CategoryTagFactory;
+use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\IngredientFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductTagFactory;
 use Zenstruck\Browser\Test\HasBrowser;
@@ -78,6 +79,22 @@ class FieldAutocompleterTest extends KernelTestCase
             ])
             ->assertSuccessful()
             ->assertJsonMatches('length(results)', 3)
+        ;
+    }
+
+    public function testItIsOnlyServedByTheRouteOfItsAttribute()
+    {
+        IngredientFactory::createOne(['name' => 'Flour']);
+        CategoryFactory::createOne(['name' => 'foo']);
+
+        $this->browser()
+            ->get('/alt/test/autocomplete/alternate_route_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('length(results)', 1)
+            ->get('/test/autocomplete/alternate_route_autocomplete_type')
+            ->assertStatus(404)
+            ->get('/alt/test/autocomplete/category_autocomplete_type')
+            ->assertStatus(404)
         ;
     }
 

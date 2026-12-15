@@ -18,14 +18,26 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  */
 final class AutocompleterRegistry
 {
+    /**
+     * @param array<string, string> $routes The route that serves each autocompleter, by alias
+     */
     public function __construct(
         private ServiceLocator $autocompletersLocator,
+        private array $routes = [],
     ) {
     }
 
     public function getAutocompleter(string $alias): ?EntityAutocompleterInterface
     {
         return $this->autocompletersLocator->has($alias) ? $this->autocompletersLocator->get($alias) : null;
+    }
+
+    /**
+     * Returns the only route that serves the autocompleter, or null when any route can serve it.
+     */
+    public function getAutocompleterRoute(string $alias): ?string
+    {
+        return $this->routes[$alias] ?? null;
     }
 
     /**
