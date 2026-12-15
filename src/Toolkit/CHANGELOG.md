@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.9.1
+
+- Refuse to install a recipe when a symbolic link would lead one of its files out of the destination directory, before writing any file (security fix).
+
 ## 3.9.0
 
 - [daisyUI v5] Add the `daisyui-5` kit, with the `button` recipe
