@@ -217,6 +217,7 @@ final class IconFactoryTest extends TestCase
         yield 'unclosed tag' => ['<path d="M0 0"'];
         yield 'mismatched tags' => ['<g><path d="z"></g>'];
         yield 'stray ampersand' => ['<path d="a & b"/>'];
+        yield 'NUL byte after the end of the svg' => ["<path d=\"M0 0\"/></svg>\0<img src=x onerror=alert(1)>"];
     }
 
     public static function provideValidFiles(): iterable
