@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.36.5
+
+- Escape `-` as `%2D` in the values of composite identifiers in default Mercure topics, so that two entities can't get the same topic (security fix).
+  **BC note:** this changes the topic of an entity when a value of its composite identifier contains a `-`. Pages rendered before the upgrade need to be reloaded, and topics built by the app itself need the same change.
+
 ## 2.36.4
 
 - Throw an `\InvalidArgumentException` when `TurboStream::action()` receives an attribute name that is not a valid HTML attribute name
