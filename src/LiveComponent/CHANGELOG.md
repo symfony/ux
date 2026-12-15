@@ -4,6 +4,7 @@
 
 - Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
 - Display a response that is not an HTML page of the same origin as text in the error modal, instead of parsing it as HTML (security fix).
+- Leave the previous entity untouched when the identity of a `LiveProp` changes, instead of applying the writable paths of the previous request to it (security fix).
 
 ## 2.36
 
