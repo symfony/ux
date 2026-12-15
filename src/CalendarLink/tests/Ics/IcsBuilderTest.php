@@ -319,6 +319,39 @@ final class IcsBuilderTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string}>
+     */
+    public static function malformedUtf8Provider(): iterable
+    {
+        yield 'continuation bytes' => [str_repeat("\x80", 200)];
+        yield 'continuation bytes after text' => [str_repeat('a', 60).str_repeat("\xBF", 80).'b'];
+        yield 'lead bytes' => [str_repeat("\xF0", 200)];
+        yield 'ISO-8859-1' => [str_repeat("\xE9", 200)];
+    }
+
+    #[DataProvider('malformedUtf8Provider')]
+    public function testLineFoldingReplacesMalformedUtf8(string $text): void
+    {
+        $event = new CalendarEvent(
+            title: $text,
+            start: new \DateTimeImmutable('2026-05-14 09:00', new \DateTimeZone('UTC')),
+            end: new \DateTimeImmutable('2026-05-14 10:00', new \DateTimeZone('UTC')),
+            description: $text,
+            location: $text,
+            url: 'https://example.com/'.$text,
+            reminders: [CalendarReminder::before(minutes: 15, description: $text)],
+        );
+
+        $ics = $this->builder->build($event);
+
+        $this->assertTrue(mb_check_encoding($ics, 'UTF-8'));
+        foreach (explode("\r\n", $ics) as $line) {
+            $this->assertLessThanOrEqual(75, \strlen($line), \sprintf('Line "%s" exceeds 75 octets.', $line));
+        }
+        $this->assertStringContainsString("\r\nSUMMARY:".mb_scrub($text, 'UTF-8')."\r\n", str_replace("\r\n ", '', $ics));
+    }
+
+    /**
      * @return iterable<string, array{CalendarReminder, string}>
      */
     public static function triggerFormatProvider(): iterable
