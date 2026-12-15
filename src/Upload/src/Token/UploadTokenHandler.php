@@ -108,6 +108,10 @@ final class UploadTokenHandler
         }
 
         parse_str($token, $parsedPayload);
+        // UriSigner checks its own reading of the token, which differs from parse_str() on control characters
+        if (http_build_query($parsedPayload, '', '&') !== $token) {
+            return null;
+        }
         $payload = [];
         foreach ($parsedPayload as $key => $value) {
             if (!\is_string($key) || !\is_string($value)) {
@@ -203,12 +207,14 @@ final class UploadTokenHandler
 
     private function isTemporaryPath(string $path): bool
     {
-        $prefix = trim($this->completedPrefix, '/');
+        $prefix = trim($this->completedPrefix, '/').'/';
+        if (!str_starts_with($path, $prefix) || str_contains($path, "\0")) {
+            return false;
+        }
 
-        return '' !== $prefix
-            && !str_starts_with($path, '/')
-            && !str_contains($path, "\0")
-            && !\in_array('..', explode('/', $path), true)
-            && str_starts_with($path, $prefix.'/');
+        // Flysystem reads "\" as a separator too
+        $segments = explode('/', strtr(substr($path, \strlen($prefix)), '\\', '/'));
+
+        return !array_intersect($segments, ['', '.', '..']);
     }
 }

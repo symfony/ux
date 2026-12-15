@@ -80,4 +80,17 @@ final class UploadPolicySignerTest extends TestCase
         self::assertNotNull($signer->resolve($wellFormed));
         self::assertNull($signer->resolve($malformed));
     }
+
+    public function testPolicyThatIsNotInTheFormItWasIssuedIsRejected(): void
+    {
+        $uriSigner = new UriSigner('secret');
+        $signer = new UploadPolicySigner($uriSigner);
+        $token = $signer->issue('documents', 1000, ['application/pdf'], 1, 'profile.documents');
+        $edited = http_build_query(['k' => 'p', 'u' => 'documents', 's' => 1000, 't' => '', 'n' => 1, 'f' => 'profile.documents', 'e' => time() + 3600]);
+
+        self::assertTrue($uriSigner->check('?'.$edited."&\0".substr($token, 1)));
+        self::assertNull($signer->resolve($edited."&\0".substr($token, 1)));
+        self::assertNull($signer->resolve($edited.'&'.$token));
+        self::assertNull($signer->resolve($token.'&'));
+    }
 }

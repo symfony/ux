@@ -45,6 +45,10 @@ final class ResumeTokenHandler
             return null;
         }
         parse_str($token, $payload);
+        // UriSigner checks its own reading of the token, which differs from parse_str() on control characters
+        if (http_build_query($payload, '', '&') !== $token) {
+            return null;
+        }
         // All three token types are signed by the same uri_signer, so each payload
         // carries its own kind: a token cannot be replayed as another type.
         if ('r' !== ($payload['k'] ?? null)) {
