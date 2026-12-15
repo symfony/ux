@@ -12,8 +12,9 @@
 namespace Symfony\UX\Turbo\Tests\Fixtures;
 
 use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\ORMSetup;
+use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 
 /**
@@ -25,21 +26,30 @@ final class EntityManagerFactory
 {
     public static function create(): EntityManager
     {
-        $config = ORMSetup::createAttributeMetadataConfiguration(
-            paths: [__DIR__.'/Entity'],
-            isDevMode: true,
-        );
+        $config = new Configuration();
+        $config->setMetadataDriverImpl(new AttributeDriver([__DIR__.'/Entity']));
 
-        // @phpstan-ignore function.alreadyNarrowedType (ORM 2 has no native lazy objects, and needs none)
-        if (method_exists($config, 'enableNativeLazyObjects')) {
+        // @phpstan-ignore function.alreadyNarrowedType, function.impossibleType (native lazy objects need ORM 3.4)
+        if (\PHP_VERSION_ID >= 80400 && method_exists($config, 'enableNativeLazyObjects')) {
             $config->enableNativeLazyObjects(true);
+        } else {
+            $config->setProxyDir(sys_get_temp_dir());
+            $config->setProxyNamespace('Proxies');
+            $config->setAutoGenerateProxyClasses(true);
         }
 
-        $entityManager = new EntityManager(
-            DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config),
-            $config,
-        );
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config);
 
+        // ORM < 2.13 has a protected constructor
+        if ((new \ReflectionMethod(EntityManager::class, '__construct'))->isPublic()) {
+            // @phpstan-ignore new.protectedConstructor, arguments.count
+            $entityManager = new EntityManager($connection, $config);
+        } else {
+            // @phpstan-ignore staticMethod.notFound
+            $entityManager = EntityManager::create($connection, $config);
+        }
+
+        // @phpstan-ignore argument.type (ORM 2.9 doesn't type the metadata as a list)
         (new SchemaTool($entityManager))->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
 
         return $entityManager;

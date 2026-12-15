@@ -38,8 +38,8 @@ class IdAccessorTest extends TestCase
         $idAccessor = $this->createIdAccessor();
 
         $this->assertNotSame(
-            implode('-', $idAccessor->getEntityId(new Membership(new Player(1), new Team(2, 'Red')))),
-            implode('-', $idAccessor->getEntityId(new Membership(new Player(1), new Team(3, 'Red')))),
+            implode('-', $idAccessor->getEntityId(new Membership(new Player(1), new Team(2, 'Red'))) ?? []),
+            implode('-', $idAccessor->getEntityId(new Membership(new Player(1), new Team(3, 'Red'))) ?? []),
         );
     }
 
