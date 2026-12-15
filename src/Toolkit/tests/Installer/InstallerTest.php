@@ -138,6 +138,10 @@ final class InstallerTest extends KernelTestCase
 
     public function testRefusesToWriteThroughADanglingFileLinkThatLeavesTheDestination()
     {
+        if ('\\' === \DIRECTORY_SEPARATOR) {
+            $this->markTestSkipped('Windows does not support creating "broken" symlinks');
+        }
+
         $this->filesystem->mkdir([$this->tmpDir.'/project/templates/components', $this->tmpDir.'/outside']);
         $this->filesystem->symlink($this->tmpDir.'/outside/Button.html.twig', $this->tmpDir.'/project/templates/components/Button.html.twig');
         $kit = $this->createKit('shadcn');
