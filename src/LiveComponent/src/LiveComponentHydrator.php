@@ -434,10 +434,11 @@ final class LiveComponentHydrator
 
     /**
      * @param self::CHECKSUM_SLOT_* $slot
+     * @param string                $childId the id of the child component that the props from a parent are for
      */
-    public function addChecksumToData(array $data, string $componentName, string $slot): array
+    public function addChecksumToData(array $data, string $componentName, string $slot, string $childId = ''): array
     {
-        $data[self::CHECKSUM_KEY] = $this->calculateChecksum($data, $componentName, $slot);
+        $data[self::CHECKSUM_KEY] = $this->calculateChecksum($data, $componentName, $slot, $childId);
 
         return $data;
     }
@@ -483,14 +484,15 @@ final class LiveComponentHydrator
     /**
      * @param self::CHECKSUM_SLOT_* $slot
      */
-    private function calculateChecksum(array $dehydratedPropsData, string $componentName, string $slot): string
+    private function calculateChecksum(array $dehydratedPropsData, string $componentName, string $slot, string $childId = ''): string
     {
         // sort so it is always consistent (frontend could have re-ordered data)
         $this->recursiveKeySort($dehydratedPropsData);
 
         // bind the MAC to (component name, slot) so a blob minted for component A cannot be replayed as component B,
-        // and a `props` blob cannot be replayed as `propsFromParent` (or vice-versa)
-        $preImage = $componentName."\0".$slot."\0".json_encode($dehydratedPropsData);
+        // and a `props` blob cannot be replayed as `propsFromParent` (or vice-versa);
+        // `propsFromParent` blobs are also bound to their child, so that they cannot be replayed on its siblings
+        $preImage = $componentName."\0".$slot."\0".('' !== $childId ? $childId."\0" : '').json_encode($dehydratedPropsData);
 
         return base64_encode(hash_hmac('sha256', $preImage, $this->secret, true));
     }
@@ -498,7 +500,7 @@ final class LiveComponentHydrator
     /**
      * @param self::CHECKSUM_SLOT_* $slot
      */
-    private function verifyChecksum(array $identifierPops, string $componentName, string $slot, string $error = 'Invalid checksum sent when updating the live component.'): void
+    private function verifyChecksum(array $identifierPops, string $componentName, string $slot, string $error = 'Invalid checksum sent when updating the live component.', string $childId = ''): void
     {
         if (!\array_key_exists(self::CHECKSUM_KEY, $identifierPops)) {
             throw new HydrationException(\sprintf('Missing "%s" key.', self::CHECKSUM_KEY));
@@ -510,7 +512,7 @@ final class LiveComponentHydrator
             throw new HydrationException($error);
         }
 
-        $expectedChecksum = $this->calculateChecksum($identifierPops, $componentName, $slot);
+        $expectedChecksum = $this->calculateChecksum($identifierPops, $componentName, $slot, $childId);
 
         if (hash_equals($expectedChecksum, $sentChecksum)) {
             return;
@@ -878,7 +880,9 @@ final class LiveComponentHydrator
         // if a parent component is requesting some updates to the props, verify
         // their checksum and apply them as "original props"
         if (\count($updatedPropsFromParent) > 0) {
-            $this->verifyChecksum($updatedPropsFromParent, $componentName, self::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'Invalid checksum for the data sent from the parent component.');
+            $attributes = $dehydratedOriginalProps->getPropValue(self::ATTRIBUTES_KEY, []);
+            $childId = \is_array($attributes) ? (string) ($attributes['id'] ?? '') : '';
+            $this->verifyChecksum($updatedPropsFromParent, $componentName, self::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'Invalid checksum for the data sent from the parent component.', $childId);
             unset($updatedPropsFromParent[self::CHECKSUM_KEY]);
             foreach ($updatedPropsFromParent as $key => $value) {
                 $dehydratedOriginalProps->addPropValue($key, $value);
