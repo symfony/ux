@@ -204,6 +204,54 @@ class CropTest extends TestCase
     }
 
     #[DataProvider('provideDrivers')]
+    public function testGetCroppedImageLargerThanTheImage(string $driver): void
+    {
+        $crop = $this->createCrop($driver, [
+            'x' => 0,
+            'y' => 0,
+            'width' => 10000,
+            'height' => 10000,
+        ]);
+
+        $start = microtime(true);
+        $image = imagecreatefromstring($crop->getCroppedImage('png'));
+
+        $this->assertLessThan(1, microtime(true) - $start);
+        $this->assertSame(200, imagesx($image));
+        $this->assertSame(100, imagesy($image));
+    }
+
+    #[DataProvider('provideDrivers')]
+    public function testGetCroppedImageLargerThanTheImageKeepsThePixelsItCovers(string $driver): void
+    {
+        $source = $this->createTwoColorImage();
+
+        try {
+            // The 300x120 region at (-150, -10) covers the columns 0 to 149 of the 200x100 image
+            $result = $this->createCrop($driver, [
+                'x' => -150,
+                'y' => -10,
+                'width' => 300,
+                'height' => 120,
+            ], $source)->getCroppedImage('png');
+        } finally {
+            unlink($source);
+        }
+
+        $image = imagecreatefromstring($result);
+        $this->assertSame(200, imagesx($image));
+        $this->assertSame(100, imagesy($image));
+
+        $red = imagecolorat($image, 100, 50);
+        $this->assertGreaterThan(200, ($red >> 16) & 0xFF, 'The column 50 of the image should be red');
+        $this->assertLessThan(80, $red & 0xFF, 'The column 50 of the image should not be blue');
+
+        $blue = imagecolorat($image, 175, 50);
+        $this->assertGreaterThan(200, $blue & 0xFF, 'The column 125 of the image should be blue');
+        $this->assertLessThan(80, ($blue >> 16) & 0xFF, 'The column 125 of the image should not be red');
+    }
+
+    #[DataProvider('provideDrivers')]
     public function testGetCroppedImageRespectsMaxSize(string $driver): void
     {
         $crop = $this->createCrop($driver);
@@ -320,5 +368,7 @@ class CropTest extends TestCase
         yield 'string rotate' => ['{"width":1,"height":2,"rotate":"90"}'];
         yield 'infinite width' => ['{"width":1e999,"height":2}'];
         yield 'infinite scaleX' => ['{"scaleX":-1e999}'];
+        yield 'negative width' => ['{"width":-10000,"height":2}'];
+        yield 'negative height' => ['{"width":1,"height":-10000}'];
     }
 }

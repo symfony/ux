@@ -103,12 +103,18 @@ class Crop
     }
 
     /**
-     * The GD driver of Intervention Image iterates over the distance to the cropped area.
+     * Intervention Image allocates the cropped area at its full size, and its GD driver iterates over the distance to it.
      *
      * @return array{int, int} The offset and the size of the cropped area on one axis
      */
     private static function boundToTheImage(int|float $offset, int|float $size, int $imageSize): array
     {
+        if ($size > $imageSize) {
+            // Keep the pixels of the image that the area covers, without the empty space around them
+            $offset = $offset < 0 ? min(0, $offset + $size - $imageSize) : $offset;
+            $size = $imageSize;
+        }
+
         // Beyond these bounds, the cropped area covers no pixel of the image
         $offset = max(-$size, min($imageSize, $offset));
 
@@ -172,6 +178,12 @@ class Crop
         foreach (['x', 'y', 'width', 'height', 'rotate', 'scaleX', 'scaleY'] as $key) {
             if (isset($decoded[$key]) && (!\is_int($decoded[$key]) && !\is_float($decoded[$key]) || !is_finite($decoded[$key]))) {
                 throw new \InvalidArgumentException(\sprintf('The crop option "%s" must be a finite number.', $key));
+            }
+        }
+
+        foreach (['width', 'height'] as $key) {
+            if (isset($decoded[$key]) && $decoded[$key] < 0) {
+                throw new \InvalidArgumentException(\sprintf('The crop option "%s" must not be negative.', $key));
             }
         }
 
