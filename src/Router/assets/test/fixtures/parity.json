@@ -366,6 +366,29 @@
             "hostTokens": [],
             "schemes": []
         },
+        "adjacent": {
+            "tokens": [
+                [
+                    "variable",
+                    "",
+                    ".+",
+                    "second"
+                ],
+                [
+                    "variable",
+                    "/",
+                    "[^/]+",
+                    "first"
+                ],
+                [
+                    "text",
+                    "/adjacent"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [],
+            "schemes": []
+        },
         "any_host": {
             "tokens": [
                 [
@@ -1682,6 +1705,96 @@
                 "httpsPort": 443
             },
             "expected": "/files/a%2Fb"
+        },
+        {
+            "description": "encoded slash checked as a slash against the requirement",
+            "name": "blog_show",
+            "parameters": {
+                "slug": "1%2Fdelete"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"slug\" for route \"blog_show\" must match \"[^/]+\" (\"1%2Fdelete\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "lowercase encoded slash checked as is against the requirement",
+            "name": "blog_show",
+            "parameters": {
+                "slug": "1%2fdelete"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/blog/1%252fdelete"
+        },
+        {
+            "description": "encoded slashes around dot segments",
+            "name": "files",
+            "parameters": {
+                "path": "..%2F..%2Fadmin"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"path\" for route \"files\" must not add \".\" or \"..\" segments to the path (\"..%2F..%2Fadmin\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "encoded slash after a dot segment from the next parameter",
+            "name": "adjacent",
+            "parameters": {
+                "first": "..",
+                "second": "%2Fadmin"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"first\" for route \"adjacent\" must not add \".\" or \"..\" segments to the path (\"..\" given) to generate a corresponding URL."
+            }
         },
         {
             "description": "path starting with two slashes",

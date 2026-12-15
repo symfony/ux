@@ -130,9 +130,14 @@ function doGenerate(
             !Object.hasOwn(defaults, token.name) ||
             (value != null && toPhpString(value) !== toPhpString(defaults[token.name]))
         ) {
-            checkRequirement(token, value, name);
             const stringValue = toPhpString(value);
-            if (/[./]/.test(stringValue) && DOT_SEGMENT.test(token.prefix + stringValue + url.split('/', 1)[0])) {
+            // "%2F" is kept as is in the generated path and the matcher decodes it to "/"
+            const decodedValue = stringValue.replaceAll('%2F', '/');
+            checkRequirement(token, decodedValue, name, stringValue);
+            if (
+                /[./]/.test(decodedValue) &&
+                DOT_SEGMENT.test(token.prefix + decodedValue + url.replaceAll('%2F', '/').split('/', 1)[0])
+            ) {
                 throw new InvalidParameterError(
                     `Parameter "${token.name}" for route "${name}" must not add "." or ".." segments to the path ("${stringValue}" given) to generate a corresponding URL.`
                 );
@@ -286,10 +291,15 @@ export function getRelativePath(basePath: string, targetPath: string): string {
         : path;
 }
 
-function checkRequirement(token: Extract<CompiledToken, { variable: true }>, value: unknown, name: string): void {
-    if (token.regex !== null && !token.regex.test(toPhpString(value))) {
+function checkRequirement(
+    token: Extract<CompiledToken, { variable: true }>,
+    value: string,
+    name: string,
+    given: string = value
+): void {
+    if (token.regex !== null && !token.regex.test(value)) {
         throw new InvalidParameterError(
-            `Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${toPhpString(value)}" given) to generate a corresponding URL.`
+            `Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${given}" given) to generate a corresponding URL.`
         );
     }
 }
