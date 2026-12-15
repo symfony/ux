@@ -93,15 +93,26 @@ class Crop
 
         // Crop
         if ($this->options['width'] && $this->options['height']) {
-            $image->crop(
-                (int) round($this->options['width']),
-                (int) round($this->options['height']),
-                (int) round($this->options['x']),
-                (int) round($this->options['y'])
-            );
+            [$x, $width] = self::boundToTheImage($this->options['x'] ?? 0, $this->options['width'], $image->width());
+            [$y, $height] = self::boundToTheImage($this->options['y'] ?? 0, $this->options['height'], $image->height());
+
+            $image->crop($width, $height, $x, $y);
         }
 
         return $image;
+    }
+
+    /**
+     * The GD driver of Intervention Image iterates over the distance to the cropped area.
+     *
+     * @return array{int, int} The offset and the size of the cropped area on one axis
+     */
+    private static function boundToTheImage(int|float $offset, int|float $size, int $imageSize): array
+    {
+        // Beyond these bounds, the cropped area covers no pixel of the image
+        $offset = max(-$size, min($imageSize, $offset));
+
+        return [(int) round($offset), (int) round($size)];
     }
 
     private function scaleDown(object $image, int $maxWidth, int $maxHeight): void
