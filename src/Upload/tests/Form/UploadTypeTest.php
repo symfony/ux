@@ -384,6 +384,37 @@ final class UploadTypeTest extends TestCase
         self::assertEquals([$first, $second], $multiple->getData());
     }
 
+    public function testAMultipleFieldRefusesTheSameUploadTwice(): void
+    {
+        $upload = $this->stage('default', 'text/plain', 10, 'ux_upload');
+        $entry = json_decode($this->payload($upload), true, flags: \JSON_THROW_ON_ERROR);
+        $otherToken = json_decode($this->formFactory->create(UploadType::class, $upload)->createView()->vars['value'], true, flags: \JSON_THROW_ON_ERROR);
+
+        foreach ([[$entry, $entry], [$entry, ['token' => $otherToken['token']]]] as $entries) {
+            $form = $this->formFactory->create(UploadType::class, options: ['multiple' => true]);
+            $form->submit(json_encode($entries, \JSON_THROW_ON_ERROR));
+
+            self::assertFalse($form->isSynchronized());
+        }
+    }
+
+    public function testRowsOfACollectionRefuseTheSameUploadTwice(): void
+    {
+        $upload = $this->stage('default', 'text/plain', 10, 'post.attachments.*');
+        $payload = json_encode(['token' => $this->tokenHandler->generate($upload, new UploadContext(fieldName: 'post.attachments.*'))], \JSON_THROW_ON_ERROR);
+
+        $post = $this->formFactory->createNamedBuilder('post', FormType::class)
+            ->add('attachments', CollectionType::class, [
+                'entry_type' => UploadType::class,
+                'allow_add' => true,
+            ])
+            ->getForm();
+        $post->submit(['attachments' => [$payload, $payload]]);
+
+        self::assertTrue($post->get('attachments')->get('0')->isSynchronized());
+        self::assertFalse($post->get('attachments')->get('1')->isSynchronized());
+    }
+
     public function testEmptyAndUnsupportedModelValuesNormalizePredictably(): void
     {
         $single = $this->formFactory->create(UploadType::class);
