@@ -6,6 +6,7 @@
 - Reject icon bodies that contain a NUL byte (security fix).
 - Replace the references to entities declared in the DTD of an icon file with their value in attributes, and remove them from text (security fix).
 - Remove `data-*` attributes from the SVG of icons, but keep the ones passed to `ux_icon()` or set with `icon_attributes` (security fix).
+- Keep only the SVG elements that icons need, and remove other elements like `<noscript>`, `<frame>` or `<base>` (security fix).
 
 ## 3.9.0
 
