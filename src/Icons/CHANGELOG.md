@@ -3,6 +3,7 @@
 ## 2.36.5
 
 - Reject icon attribute names that contain characters other than letters, digits, `_`, `:`, `.`, `@` and `-` (security fix).
+- Reject icon bodies that contain a NUL byte (security fix).
 
 ## 2.36.1
 
