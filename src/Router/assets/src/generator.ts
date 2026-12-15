@@ -6,6 +6,7 @@ import {
     isEmptyPhpArray,
     isPhpArray,
     isPhpTruthy,
+    isValidIpv6,
     looseEquals,
     rawUrlEncode,
     toPhpString,
@@ -33,6 +34,7 @@ interface CompiledRoute {
 
 const UNRESERVED_CHARS_AND_SLASH = /^[A-Za-z0-9\-._~/]*$/;
 const DOT_SEGMENT = /(?:^|\/)\.\.?(?:\/|$)/;
+const FORBIDDEN_HOST_CHARS = /[\x00-\x20#%/:<>?@[\\\]^|\x7F\u3002\uFF0E\uFF61]/;
 const compiledRoutes = new WeakMap<RouteDefinition, CompiledRoute>();
 
 export function generate(
@@ -171,9 +173,10 @@ function doGenerate(
         let routeHost = '';
         for (const token of compiled.hostTokens) {
             if (token.variable) {
-                const value = mergedParameters[token.name];
+                const value = toPhpString(mergedParameters[token.name]);
                 checkRequirement(token, value, name);
-                routeHost = token.prefix + toPhpString(value) + routeHost;
+                checkHost(token, value, name);
+                routeHost = token.prefix + value + routeHost;
             } else {
                 routeHost = token.text + routeHost;
             }
@@ -278,6 +281,18 @@ function checkRequirement(token: Extract<CompiledToken, { variable: true }>, val
     if (token.regex !== null && !token.regex.test(toPhpString(value))) {
         throw new InvalidParameterError(
             `Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${toPhpString(value)}" given) to generate a corresponding URL.`
+        );
+    }
+}
+
+// Characters that are forbidden in a host, or that IDNA maps to ".", can change which host the URL points to
+function checkHost(token: Extract<CompiledToken, { variable: true }>, value: string, name: string): void {
+    if (
+        FORBIDDEN_HOST_CHARS.test(value) &&
+        !(value.startsWith('[') && value.endsWith(']') && isValidIpv6(value.slice(1, -1)))
+    ) {
+        throw new InvalidParameterError(
+            `Parameter "${token.name}" for route "${name}" must not contain characters that are forbidden in a host ("${value}" given) to generate a corresponding URL.`
         );
     }
 }

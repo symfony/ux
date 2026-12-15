@@ -136,6 +136,19 @@ final class UrlGeneratorParityTest extends TestCase
         yield 'dot after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => '.'], 'path', []];
         yield 'empty value after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => ''], 'path', []];
         yield 'encoded slash stays encoded' => ['files', ['path' => 'a%2Fb'], 'path', []];
+        yield 'host with a slash' => ['host_and_path', ['tenant' => 'evil/', 'id' => 1], 'url', []];
+        yield 'host with a fragment' => ['host_and_path', ['tenant' => 'evil#', 'id' => 1], 'url', []];
+        yield 'host with a backslash' => ['host_and_path', ['tenant' => 'evil\\', 'id' => 1], 'url', []];
+        yield 'host with an at sign' => ['host_and_path', ['tenant' => 'user@evil', 'id' => 1], 'url', []];
+        yield 'host with a port' => ['any_host', ['host' => 'evil.example:8080'], 'url', []];
+        yield 'host with a fullwidth dot' => ['host_and_path', ['tenant' => 'evil．example', 'id' => 1], 'url', []];
+        yield 'host with an ideographic dot' => ['host_and_path', ['tenant' => 'evil。example', 'id' => 1], 'url', []];
+        yield 'host with a halfwidth ideographic dot' => ['host_and_path', ['tenant' => 'evil｡example', 'id' => 1], 'url', []];
+        yield 'host with a space' => ['host_and_path', ['tenant' => 'evil example', 'id' => 1], 'network', []];
+        yield 'ipv6 host' => ['any_host', ['host' => '[2001:db8::1]'], 'url', []];
+        yield 'invalid ipv6 host' => ['any_host', ['host' => '[evil.example]'], 'url', []];
+        yield 'unclosed ipv6 host' => ['any_host', ['host' => '[::1'], 'url', []];
+        yield 'plain host' => ['any_host', ['host' => 'sub.example.org'], 'url', []];
         yield 'unknown route' => ['unknown', [], 'path', []];
     }
 
@@ -162,6 +175,7 @@ final class UrlGeneratorParityTest extends TestCase
         $routes->add('fragment', new Route('/fragment', ['_fragment' => 'top']));
         $routes->add('files', new Route('/files/{path}', [], ['path' => '.+']));
         $routes->add('dotted', new Route('/dotted/{name}.{extension}', [], ['name' => '.+', 'extension' => '.*']));
+        $routes->add('any_host', new Route('/any', [], ['host' => '.+'], [], '{host}'));
 
         return $routes;
     }

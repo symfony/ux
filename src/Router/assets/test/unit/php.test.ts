@@ -4,6 +4,7 @@ import {
     encodePath,
     httpBuildQuery,
     isPhpTruthy,
+    isValidIpv6,
     looseEquals,
     rawUrlEncode,
     toPhpString,
@@ -93,5 +94,22 @@ describe('looseEquals', () => {
         [false, '', true],
     ])('%s == %s', (a, b, expected) => {
         expect(looseEquals(a, b)).toBe(expected);
+    });
+});
+
+describe('isValidIpv6', () => {
+    it.each([
+        ['::1', true],
+        ['2001:db8::1', true],
+        ['::ffff:192.0.2.1', true],
+        ['', false],
+        ['evil.example', false],
+        ['192.0.2.1', false],
+        ['::1]@evil.example[', false],
+        ['2001:db8::g', false],
+    ])('%s', (ip, expected) => {
+        const valid = isValidIpv6(ip);
+
+        expect(valid).toBe(expected);
     });
 });

@@ -352,6 +352,24 @@
             "defaults": {},
             "hostTokens": [],
             "schemes": []
+        },
+        "any_host": {
+            "tokens": [
+                [
+                    "text",
+                    "/any"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [
+                [
+                    "variable",
+                    "",
+                    ".+",
+                    "host"
+                ]
+            ],
+            "schemes": []
         }
     },
     "cases": [
@@ -1651,6 +1669,307 @@
                 "httpsPort": 443
             },
             "expected": "/files/a%2Fb"
+        },
+        {
+            "description": "host with a slash",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil/",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil/\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a fragment",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil#",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil#\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a backslash",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil\\",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil\\\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with an at sign",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "user@evil",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"user@evil\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a port",
+            "name": "any_host",
+            "parameters": {
+                "host": "evil.example:8080"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"evil.example:8080\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a fullwidth dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil．example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil．example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with an ideographic dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil。example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil。example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a halfwidth ideographic dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil｡example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil｡example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a space",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil example",
+                "id": 1
+            },
+            "referenceType": "network",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[2001:db8::1]"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://[2001:db8::1]/any"
+        },
+        {
+            "description": "invalid ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[evil.example]"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"[evil.example]\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "unclosed ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[::1"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"[::1\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "plain host",
+            "name": "any_host",
+            "parameters": {
+                "host": "sub.example.org"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://sub.example.org/any"
         },
         {
             "description": "unknown route",
