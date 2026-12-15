@@ -49,6 +49,23 @@ final class Broadcaster implements BroadcasterInterface
         $this->expressionLanguage = class_exists(ExpressionLanguage::class) ? new ExpressionLanguage() : null;
     }
 
+    /**
+     * @internal
+     *
+     * @param array<array-key, mixed> $id
+     */
+    public static function getEntityTopic(string $class, array $id): string
+    {
+        $id = array_map(static fn (mixed $value): string => rawurlencode((string) $value), $id);
+
+        // A "-" in a value of a composite identifier must not be confused with the separator of the values
+        if (1 < \count($id)) {
+            $id = str_replace('-', '%2D', $id);
+        }
+
+        return \sprintf(self::TOPIC_PATTERN, rawurlencode($class), implode('-', $id));
+    }
+
     public function broadcast(object $entity, string $action, array $options): void
     {
         if (isset($options['transports']) && !\in_array($this->name, (array) $options['transports'], true)) {
@@ -93,7 +110,7 @@ final class Broadcaster implements BroadcasterInterface
                 throw new \InvalidArgumentException(\sprintf('Cannot broadcast entity of class "%s": the option "topics" is empty and "id" is missing.', $entityClass));
             }
 
-            $options['topics'] = (array) \sprintf(self::TOPIC_PATTERN, rawurlencode($entityClass), rawurlencode(implode('-', (array) $options['id'])));
+            $options['topics'] = (array) self::getEntityTopic($entityClass, (array) $options['id']);
         }
 
         $update = new Update(
