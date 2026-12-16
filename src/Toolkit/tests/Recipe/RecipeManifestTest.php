@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /*
  * This file is part of the Symfony package.
  *
@@ -24,7 +22,7 @@ use Symfony\UX\Toolkit\Recipe\RecipeType;
 
 final class RecipeManifestTest extends TestCase
 {
-    public function testFromJsonWithInvalidJson()
+    public function testFromJsonWithInvalidJson(): void
     {
         $this->expectException(\JsonException::class);
         $this->expectExceptionMessage('Syntax error');
@@ -32,7 +30,7 @@ final class RecipeManifestTest extends TestCase
         RecipeManifest::fromJson('test');
     }
 
-    public function testFromJsonWithEmpty()
+    public function testFromJsonWithEmpty(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Property "type" is required.');
@@ -40,7 +38,7 @@ final class RecipeManifestTest extends TestCase
         RecipeManifest::fromJson('{}');
     }
 
-    public function testFromJsonWithInvalidType()
+    public function testFromJsonWithInvalidType(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The recipe type "test" is not supported, valid types are "block", "component".');
@@ -52,7 +50,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithMissingName()
+    public function testFromJsonWithMissingName(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Property "name" is required.');
@@ -64,7 +62,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithMissingDescription()
+    public function testFromJsonWithMissingDescription(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Property "description" is required.');
@@ -77,7 +75,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithInvalidDependencies()
+    public function testFromJsonWithInvalidDependencies(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The "dependencies" property must be an object.');
@@ -95,7 +93,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithInvalidPhpDependency()
+    public function testFromJsonWithInvalidPhpDependency(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The dependency #0 of type "composer" must be a non-empty string.');
@@ -115,7 +113,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithInvalidNpmDependency()
+    public function testFromJsonWithInvalidNpmDependency(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The dependency #0 of type "npm" must be a non-empty string.');
@@ -136,7 +134,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithInvalidImportmapDependency()
+    public function testFromJsonWithInvalidImportmapDependency(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The dependency #0 of type "importmap" must be a non-empty string.');
@@ -158,7 +156,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithInvalidRecipeDependency()
+    public function testFromJsonWithInvalidRecipeDependency(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The dependency #0 of type "recipe" must be a non-empty string.');
@@ -181,7 +179,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithTraversalInCopyFilesSource()
+    public function testFromJsonWithTraversalInCopyFilesSource(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The path "../../../../tmp/PWNED" must not escape its target directory.');
@@ -198,7 +196,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithTraversalInCopyFilesDestination()
+    public function testFromJsonWithTraversalInCopyFilesDestination(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The path "../../../../tmp/PWNED" must not escape its target directory.');
@@ -215,7 +213,7 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
-    public function testFromJsonWithBackslashTraversalInCopyFilesDestination()
+    public function testFromJsonWithBackslashTraversalInCopyFilesDestination(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The path "..\\..\\tmp\\PWNED" must not escape its target directory.');
@@ -232,10 +230,27 @@ final class RecipeManifestTest extends TestCase
             JSON);
     }
 
+    public function testFromJsonWithDestinationReservedByGitInCopyFiles(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path ".git/" is reserved by Git.');
+
+        RecipeManifest::fromJson(<<<JSON
+                {
+                    "type": "component",
+                    "name": "MyComponent",
+                    "description": "An incredible component",
+                    "copy-files": {
+                        "vcs/": ".git/"
+                    }
+                }
+            JSON);
+    }
+
     /**
      * @dataProvider provideGlobCopyFilesSources
      */
-    public function testFromJsonWithGlobCharactersInCopyFilesSource(string $source)
+    public function testFromJsonWithGlobCharactersInCopyFilesSource(string $source): void
     {
         $json = json_encode([
             'type' => 'component',
@@ -264,7 +279,7 @@ final class RecipeManifestTest extends TestCase
     /**
      * @dataProvider provideInvalidDependencies
      */
-    public function testFromJsonWithInvalidDependencyVersionOrName(string $type, string $dependency)
+    public function testFromJsonWithInvalidDependencyVersionOrName(string $type, string $dependency): void
     {
         $json = json_encode([
             'type' => 'component',
@@ -301,7 +316,7 @@ final class RecipeManifestTest extends TestCase
     /**
      * @dataProvider provideValidVersions
      */
-    public function testFromJsonWithValidDependencyVersions(string $composerVersion, string $npmVersion)
+    public function testFromJsonWithValidDependencyVersions(string $composerVersion, string $npmVersion): void
     {
         $json = json_encode([
             'type' => 'component',
@@ -332,7 +347,7 @@ final class RecipeManifestTest extends TestCase
         yield ['dev-main', 'latest'];
     }
 
-    public function testFromJsonWithMinimumValidData()
+    public function testFromJsonWithMinimumValidData(): void
     {
         $manifest = RecipeManifest::fromJson(<<<JSON
                 {
@@ -352,7 +367,7 @@ final class RecipeManifestTest extends TestCase
         $this->assertEquals([], $manifest->dependencies);
     }
 
-    public function testFromJsonWithValidData()
+    public function testFromJsonWithValidData(): void
     {
         $manifest = RecipeManifest::fromJson(<<<JSON
                 {

@@ -3,6 +3,7 @@
 ## 2.36.5
 
 - Refuse to install a recipe when a symbolic link would lead one of its files out of the destination directory, before writing any file (security fix).
+- Refuse to install files of a recipe in a `.git` directory.
 
 ## 2.36.4
 
