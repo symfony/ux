@@ -1175,6 +1175,12 @@ Live components __are__ actually Symfony controllers so you can add
 controller attributes (i.e. ``#[IsGranted]``) to either the entire class
 or just a single action.
 
+The props of the component are hydrated before its controller attributes are
+checked, so these attributes can read them. For example, with Symfony 8.1 or
+higher, ``#[IsGranted('EDIT', subject: new Expression('this.post'))]`` checks
+access to the ``post`` LiveProp. The ``onUpdated`` and ``#[PostHydrate]`` hooks
+are called only once access is granted.
+
 .. caution::
 
     Several actions can be sent in a single request, to the ``_batch`` URL of

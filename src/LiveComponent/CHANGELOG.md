@@ -6,6 +6,8 @@
 - Make the props of components expire 24 hours after their render. Change this lifetime with the `live_component.props_lifetime` option or with `#[AsLiveComponent(propsLifetime: ...)]`, or set it to `false` to disable it.
   A request sent with expired props gets a 400 response with an `X-Live-Props-Expired` header, and the browser dispatches a cancelable `live:props-expired` event.
   **BC note:** pages rendered before the upgrade, or left idle for longer than the lifetime, get this error on their next request.
+- Call the `onUpdated` and `#[PostHydrate]` hooks of a component once its controller attributes, like `#[IsGranted]`, are checked, instead of before them.
+  The props are still hydrated first, so that these attributes can read them.
 
 ## 3.9.1
 

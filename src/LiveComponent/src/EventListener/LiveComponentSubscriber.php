@@ -70,11 +70,19 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
      */
     private \WeakMap $calledControllers;
 
+    /**
+     * The "onUpdated" and #[PostHydrate] hooks of the mounted components, to call once the controller attributes of their action are checked.
+     *
+     * @var \WeakMap<MountedComponent, \Closure(): void>
+     */
+    private \WeakMap $pendingHooks;
+
     public function __construct(
         private ContainerInterface $container,
         private bool $testMode = false,
     ) {
         $this->calledControllers = new \WeakMap();
+        $this->pendingHooks = new \WeakMap();
     }
 
     public static function getSubscribedServices(): array
@@ -256,6 +264,11 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
         }
 
         if ($mounted = $request->attributes->get('_mounted_component')) {
+            if ($hooks = $this->pendingHooks[$mounted] ?? null) {
+                unset($this->pendingHooks[$mounted]);
+                $hooks();
+            }
+
             $this->calledControllers[$mounted] = true;
         }
     }
@@ -550,7 +563,8 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
         $metadataFactory = $this->container->get(LiveComponentMetadataFactory::class);
         \assert($metadataFactory instanceof LiveComponentMetadataFactory);
 
-        $componentAttributes = $hydrator->hydrate(
+        // controller attributes, like #[IsGranted], can read the props, but the hooks wait until these attributes are checked
+        [$componentAttributes, $hooks] = $hydrator->hydrateProps(
             $component,
             $this->parseDataFor($request)['props'],
             $this->parseDataFor($request)['updated'],
@@ -559,6 +573,7 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
         );
 
         $mountedComponent = new MountedComponent($componentName, $component, $componentAttributes);
+        $this->pendingHooks[$mountedComponent] = $hooks;
 
         $mountedComponent->addExtraMetadata(
             InterceptChildComponentRenderSubscriber::CHILDREN_FINGERPRINTS_METADATA_KEY,

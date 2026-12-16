@@ -185,6 +185,19 @@ final class LiveComponentHydrator
      */
     public function hydrate(object $component, array $props, array $updatedProps, LiveComponentMetadata $componentMetadata, array $updatedPropsFromParent = []): ComponentAttributes
     {
+        [$attributes, $callHooks] = $this->hydrateProps($component, $props, $updatedProps, $componentMetadata, $updatedPropsFromParent);
+        $callHooks();
+
+        return $attributes;
+    }
+
+    /**
+     * Same as hydrate(), but returns the "onUpdated" and #[PostHydrate] hooks in a closure instead of calling them.
+     *
+     * @return array{ComponentAttributes, \Closure(): void}
+     */
+    public function hydrateProps(object $component, array $props, array $updatedProps, LiveComponentMetadata $componentMetadata, array $updatedPropsFromParent = []): array
+    {
         $dehydratedOriginalProps = $this->combineAndValidateProps(
             $props,
             $updatedPropsFromParent,
@@ -294,16 +307,16 @@ final class LiveComponentHydrator
             }
         }
 
-        // Run 'onUpdated' hooks after all props have been initialized.
-        foreach ($needProcessOnUpdatedHooks as $frontendName => $propMetadata) {
-            $this->processOnUpdatedHook($component, $frontendName, $propMetadata, $dehydratedUpdatedProps, $dehydratedOriginalProps);
-        }
+        return [$attributes, function () use ($component, $needProcessOnUpdatedHooks, $dehydratedUpdatedProps, $dehydratedOriginalProps): void {
+            // Run 'onUpdated' hooks after all props have been initialized.
+            foreach ($needProcessOnUpdatedHooks as $frontendName => $propMetadata) {
+                $this->processOnUpdatedHook($component, $frontendName, $propMetadata, $dehydratedUpdatedProps, $dehydratedOriginalProps);
+            }
 
-        foreach ($this->liveComponentMetadataFactory->postHydrateMethods($component) as $method) {
-            $component->{$method}();
-        }
-
-        return $attributes;
+            foreach ($this->liveComponentMetadataFactory->postHydrateMethods($component) as $method) {
+                $component->{$method}();
+            }
+        }];
     }
 
     /**
