@@ -20,6 +20,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
@@ -31,6 +32,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\UX\Upload\Event\UploadAssembledEvent;
 use Symfony\UX\Upload\Form\UploadType;
 use Symfony\UX\Upload\Policy\UploadPolicySigner;
 use Symfony\UX\Upload\Security\UploadContext;
@@ -169,6 +171,39 @@ final class UploadTypeTest extends TestCase
         self::assertSame(11, $upload->getSize());
         self::assertSame('ux_upload', $upload->getFieldName());
         self::assertSame('hello world', $this->storage->read($upload->getStoragePath()));
+    }
+
+    public function testAFileSubmittedWithoutJavaScriptIsNotStoredWhenTheCsrfTokenIsRefused(): void
+    {
+        $dispatcher = new EventDispatcher();
+        $assembled = 0;
+        $dispatcher->addListener(UploadAssembledEvent::class, static function () use (&$assembled): void {
+            ++$assembled;
+        });
+        $uploader = new Uploader($this->storage, $this->createStub(UploadUrlGeneratorInterface::class), $dispatcher);
+        $router = $this->createStub(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturn('/upload/init');
+        $csrf = $this->createStub(CsrfTokenManagerInterface::class);
+        $csrf->method('getToken')->willReturn(new CsrfToken('profile', 'valid'));
+        $csrf->method('isTokenValid')->willReturnCallback(static fn (CsrfToken $token): bool => 'valid' === $token->getValue());
+        $type = new UploadType($router, $this->tokenHandler, new ServiceLocator(['default' => static fn (): Uploader => $uploader]), allowAnonymous: true);
+        $factory = Forms::createFormFactoryBuilder()
+            ->addExtension(new HttpFoundationExtension())
+            ->addExtension(new CsrfExtension($csrf))
+            ->addExtension(new PreloadedExtension([$type], []))
+            ->getFormFactory();
+
+        $form = $factory->createNamedBuilder('profile')->add('document', UploadType::class)->getForm();
+        $form->submit(['document' => $this->nativeFile('planted'), '_token' => 'invalid']);
+        self::assertFalse($form->isValid());
+        self::assertNull($form->get('document')->getData());
+        self::assertSame(0, $assembled);
+
+        $form = $factory->createNamedBuilder('profile')->add('document', UploadType::class)->getForm();
+        $form->submit(['document' => $this->nativeFile('hello'), '_token' => 'valid']);
+        self::assertTrue($form->isValid());
+        self::assertInstanceOf(UploadedFile::class, $form->get('document')->getData());
+        self::assertSame(1, $assembled);
     }
 
     public function testTheViewRendersTheStoredUploadNeverTheSubmittedFile(): void

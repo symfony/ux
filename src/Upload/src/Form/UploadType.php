@@ -17,6 +17,7 @@ use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
@@ -26,6 +27,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\Upload\Exception\ExceptionInterface;
@@ -171,6 +173,19 @@ final class UploadType extends AbstractType
                 throw new TransformationFailedException('The submitted upload payload is invalid.');
             }
         ));
+        // The CSRF listener of the root form runs before its fields are submitted
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+            if (!$event->getData() instanceof HttpUploadedFile && !\is_array($event->getData())) {
+                return;
+            }
+            foreach ($event->getForm()->getRoot()->getErrors() as $error) {
+                if ($error instanceof FormError && $error->getCause() instanceof CsrfToken) {
+                    $event->setData(null);
+
+                    return;
+                }
+            }
+        });
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void

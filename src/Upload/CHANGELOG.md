@@ -5,6 +5,7 @@
 - Accept signed upload tokens only in the form they were issued, and refuse the paths of completed uploads outside of `completed_prefix` (security fix).
 - Use the uploader configured under `uploaders.default` in the upload endpoints, like `UploadType` does.
 - Ignore uploads made without the policy of a field in Live targets, and add `#[UploadTarget(field: ...)]` to accept the uploads of one field only (security fix).
+- Don't store a file submitted without JavaScript when the CSRF token of the form is invalid.
 - Remove the assembled file when an upload fails to complete, and refuse uploads with an empty file name, MIME type or hash (security fix).
 - Refuse a form submission that contains the same upload twice, in one field or in several rows of a collection (security fix).
 
