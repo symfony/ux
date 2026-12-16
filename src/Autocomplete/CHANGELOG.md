@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Fix the Tom Select widget disappearing when Turbo 8 morphs the page (for example after an invalid form submission with `turbo_refresh_method('morph')`, or with a morph Turbo Stream or Turbo Frame): the widget is now rebuilt.
+
 ## 3.9.1
 
 - Load the submitted entities with a query on the field of a mapped `choice_value`, instead of loading all the entities of the query builder.

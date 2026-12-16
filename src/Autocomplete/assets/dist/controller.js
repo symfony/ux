@@ -26,6 +26,10 @@ var controller_default = class extends Controller {
 		});
 	}
 	connect() {
+		this.initializeFromElement();
+		this.element.addEventListener("turbo:before-morph-element", this.onBeforeMorph);
+	}
+	initializeFromElement() {
 		if (this.selectElement) this.originalOptions = this.createOptionsDataStructure(this.selectElement);
 		this.initializeTomSelect();
 	}
@@ -43,7 +47,11 @@ var controller_default = class extends Controller {
 		this.startMutationObserver();
 	}
 	disconnect() {
+		this.element.removeEventListener("turbo:before-morph-element", this.onBeforeMorph);
 		this.stopMutationObserver();
+		this.destroyTomSelect();
+	}
+	destroyTomSelect() {
 		if (!this.tomSelect) return;
 		let currentSelectedValues = [];
 		let currentHtml = "";
@@ -265,6 +273,8 @@ var controller_default = class extends Controller {
 		const preConnectPayload = { options };
 		this.dispatchEvent("pre-connect", preConnectPayload);
 		const tomSelect = new TomSelect(this.formElement, options);
+		tomSelect.wrapper.id = `${this.element.id}-ts-wrapper`;
+		if (!tomSelect.wrapper.contains(tomSelect.dropdown)) tomSelect.dropdown.id = `${this.element.id}-ts-dropdown-wrapper`;
 		const connectPayload = {
 			tomSelect,
 			options
@@ -284,6 +294,37 @@ var controller_default = class extends Controller {
 		if (this.preloadValue === "true") return true;
 		return this.preloadValue;
 	}
+	onBeforeMorph = (event) => {
+		const { detail } = event;
+		if (event.target !== this.element || !detail?.newElement || event.defaultPrevented || !this.tomSelect) return;
+		const previous = this.tomSelect;
+		const document = this.element.ownerDocument;
+		const wasObserving = this.isObserving;
+		const wasFocused = document.activeElement === previous.control_input;
+		const query = previous.control_input.value;
+		const wasOpen = previous.isOpen;
+		const url = this.urlValue;
+		this.stopMutationObserver();
+		queueMicrotask(() => {
+			if (!this.element.isConnected || this.tomSelect !== previous) return;
+			if (event.defaultPrevented) {
+				if (wasObserving) this.startMutationObserver();
+				return;
+			}
+			const tabindex = this.element.getAttribute("tabindex");
+			this.destroyTomSelect();
+			if (tabindex === null) this.element.removeAttribute("tabindex");
+			else this.element.setAttribute("tabindex", tabindex);
+			this.initializeFromElement();
+			const { activeElement } = document;
+			if (wasFocused && (activeElement === document.body || activeElement === this.element) && this.tomSelect && this.tomSelect.settings.mode === previous.settings.mode && this.urlValue === url && !this.formElement.disabled) {
+				this.tomSelect.focus();
+				this.tomSelect.setTextboxValue(query);
+				if (query && this.tomSelect.settings.shouldLoad.call(this.tomSelect, query)) this.tomSelect.load(query);
+				this.tomSelect.refreshOptions(wasOpen);
+			}
+		});
+	};
 	resetTomSelect() {
 		if (this.tomSelect) {
 			this.dispatchEvent("before-reset", { tomSelect: this.tomSelect });

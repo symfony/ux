@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Autocomplete Turbo Morph Test{% endblock %}
+
+{% block stylesheets %}
+    {{ turbo_refresh_method('morph') }}
+{% endblock %}
+
+{% block main %}
+    <div class="container mt-4" data-test-id="test-page">
+        <h1>Autocomplete with Turbo morphing</h1>
+
+        {% if frame %}
+            <turbo-frame id="results" refresh="morph" src="{{ path('app_test_autocomplete_turbo_morph_frame', app.request.query.all) }}"></turbo-frame>
+        {% else %}
+            {{ block('form') }}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block frame %}
+    <turbo-frame id="results">{{ block('form') }}</turbo-frame>
+{% endblock %}
+
+{% block stream %}
+    <turbo-stream action="replace" method="morph" target="form">
+        <template>{{ block('form') }}</template>
+    </turbo-stream>
+{% endblock %}
+
+{% block form %}
+    {% set movies = {movie_1: 'The Matrix (1999)', movie_2: 'Inception (2010)'} %}
+    {% set values = remote ? {url: path('app_test_autocomplete_movie')} : {} %}
+
+    <form id="form" method="post">
+        <div id="field">
+            {% if 'before' == alert %}
+                <div role="alert">Choose again</div>
+            {% endif %}
+            <label for="movie">Movie</label>
+            <select id="movie" name="movie" {{ stimulus_controller('symfony/ux-autocomplete/autocomplete', values) }}>
+                {% for value, label in movies|filter((label, value) => not remote or value == selected) %}
+                    <option value="{{ value }}"{{ value == selected ? ' selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if 'after' == alert %}
+                <div role="alert">Choose again</div>
+            {% endif %}
+            <div class="hint">A movie you like</div>
+        </div>
+        <button>Save</button>
+    </form>
+{% endblock %}

@@ -70,6 +70,11 @@ export default class extends Controller {
     }
 
     connect() {
+        this.initializeFromElement();
+        this.element.addEventListener('turbo:before-morph-element', this.onBeforeMorph);
+    }
+
+    private initializeFromElement(): void {
         if (this.selectElement) {
             this.originalOptions = this.createOptionsDataStructure(this.selectElement);
         }
@@ -104,8 +109,12 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.element.removeEventListener('turbo:before-morph-element', this.onBeforeMorph);
         this.stopMutationObserver();
+        this.destroyTomSelect();
+    }
 
+    private destroyTomSelect(): void {
         if (!this.tomSelect) {
             return;
         }
@@ -491,6 +500,11 @@ export default class extends Controller {
         const preConnectPayload: AutocompletePreConnectOptions = { options };
         this.dispatchEvent('pre-connect', preConnectPayload);
         const tomSelect = new TomSelect(this.formElement, options);
+        // Keep Turbo from matching generated widget nodes to server-rendered siblings.
+        tomSelect.wrapper.id = `${this.element.id}-ts-wrapper`;
+        if (!tomSelect.wrapper.contains(tomSelect.dropdown)) {
+            tomSelect.dropdown.id = `${this.element.id}-ts-dropdown-wrapper`;
+        }
         const connectPayload: AutocompleteConnectOptions = { tomSelect, options };
         this.dispatchEvent('connect', connectPayload);
 
@@ -516,6 +530,63 @@ export default class extends Controller {
 
         return this.preloadValue;
     }
+
+    private onBeforeMorph = (event: Event): void => {
+        const { detail } = event as CustomEvent<{ newElement?: Element }>;
+        if (event.target !== this.element || !detail?.newElement || event.defaultPrevented || !this.tomSelect) {
+            return;
+        }
+
+        const previous = this.tomSelect;
+        const document = this.element.ownerDocument;
+        const wasObserving = this.isObserving;
+        const wasFocused = document.activeElement === previous.control_input;
+        const query = previous.control_input.value;
+        const wasOpen = previous.isOpen;
+        const url = this.urlValue;
+        this.stopMutationObserver();
+
+        queueMicrotask(() => {
+            if (!this.element.isConnected || this.tomSelect !== previous) {
+                return;
+            }
+
+            if (event.defaultPrevented) {
+                if (wasObserving) {
+                    this.startMutationObserver();
+                }
+
+                return;
+            }
+
+            // TomSelect's destroy restores its initial tabindex. Keep the morphed one.
+            const tabindex = this.element.getAttribute('tabindex');
+            this.destroyTomSelect();
+            if (tabindex === null) {
+                this.element.removeAttribute('tabindex');
+            } else {
+                this.element.setAttribute('tabindex', tabindex);
+            }
+            this.initializeFromElement();
+
+            const { activeElement } = document;
+            if (
+                wasFocused &&
+                (activeElement === document.body || activeElement === this.element) &&
+                this.tomSelect &&
+                this.tomSelect.settings.mode === previous.settings.mode &&
+                this.urlValue === url &&
+                !this.formElement.disabled
+            ) {
+                this.tomSelect.focus();
+                this.tomSelect.setTextboxValue(query);
+                if (query && this.tomSelect.settings.shouldLoad.call(this.tomSelect, query)) {
+                    this.tomSelect.load(query);
+                }
+                this.tomSelect.refreshOptions(wasOpen);
+            }
+        });
+    };
 
     private resetTomSelect(): void {
         if (this.tomSelect) {
