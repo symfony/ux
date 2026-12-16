@@ -38,6 +38,10 @@ final class UrlGeneratorParityTest extends TestCase
 
     public function testFixtureIsUpToDate(): void
     {
+        if (!self::isEncodedSlashCheckedAsSlash()) {
+            self::markTestSkipped('The fixture needs a version of symfony/routing that checks %2F as a slash when generating URLs.');
+        }
+
         $routes = self::createRoutes();
         $normalizer = new RouteNormalizer();
         $fixture = ['defaultLocale' => self::DEFAULT_LOCALE, 'routes' => [], 'cases' => []];
@@ -136,6 +140,10 @@ final class UrlGeneratorParityTest extends TestCase
         yield 'dot after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => '.'], 'path', []];
         yield 'empty value after a dot prefix' => ['dotted', ['name' => 'a', 'extension' => ''], 'path', []];
         yield 'encoded slash stays encoded' => ['files', ['path' => 'a%2Fb'], 'path', []];
+        yield 'encoded slash checked as a slash against the requirement' => ['blog_show', ['slug' => '1%2Fdelete'], 'path', []];
+        yield 'lowercase encoded slash checked as is against the requirement' => ['blog_show', ['slug' => '1%2fdelete'], 'path', []];
+        yield 'encoded slashes around dot segments' => ['files', ['path' => '..%2F..%2Fadmin'], 'path', []];
+        yield 'encoded slash after a dot segment from the next parameter' => ['adjacent', ['first' => '..', 'second' => '%2Fadmin'], 'path', []];
         yield 'path starting with two slashes' => ['catch_all', ['path' => '/evil.example/x'], 'path', []];
         yield 'path starting with two slashes after a base url' => ['catch_all', ['path' => '/evil.example'], 'path', ['baseUrl' => '/app.php']];
         yield 'path starting with two slashes in a url' => ['catch_all', ['path' => '/evil.example'], 'url', []];
@@ -180,6 +188,7 @@ final class UrlGeneratorParityTest extends TestCase
         $routes->add('files', new Route('/files/{path}', [], ['path' => '.+']));
         $routes->add('dotted', new Route('/dotted/{name}.{extension}', [], ['name' => '.+', 'extension' => '.*']));
         $routes->add('catch_all', new Route('/{path}', [], ['path' => '.+']));
+        $routes->add('adjacent', new Route('/adjacent/{first}{second}', [], ['first' => '[^/]+', 'second' => '.+']));
         $routes->add('any_host', new Route('/any', [], ['host' => '.+'], [], '{host}'));
 
         return $routes;
@@ -191,6 +200,20 @@ final class UrlGeneratorParityTest extends TestCase
      *
      * @return array{expected: string}|array{error: array{name: string, message: string}}
      */
+    private static function isEncodedSlashCheckedAsSlash(): bool
+    {
+        $routes = new RouteCollection();
+        $routes->add('test', new Route('/{slug}', [], ['slug' => '[^/]+']));
+
+        try {
+            new UrlGenerator($routes, new RequestContext())->generate('test', ['slug' => 'a%2Fb']);
+        } catch (InvalidParameterException) {
+            return true;
+        }
+
+        return false;
+    }
+
     private static function generate(RouteCollection $routes, string $name, array $parameters, string $referenceType, array $context): array
     {
         $requestContext = new RequestContext($context['baseUrl'], 'GET', $context['host'], $context['scheme'], $context['httpPort'], $context['httpsPort'], $context['pathInfo']);

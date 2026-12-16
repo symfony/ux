@@ -203,9 +203,10 @@ function doGenerate(compiled, defaults, schemes, parameters, name, referenceType
 		}
 		const value = mergedParameters[token.name];
 		if (!optional || token.important || !Object.hasOwn(defaults, token.name) || value != null && toPhpString(value) !== toPhpString(defaults[token.name])) {
-			checkRequirement(token, value, name);
 			const stringValue = toPhpString(value);
-			if (/[./]/.test(stringValue) && DOT_SEGMENT.test(token.prefix + stringValue + url.split("/", 1)[0])) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must not add "." or ".." segments to the path ("${stringValue}" given) to generate a corresponding URL.`);
+			const decodedValue = stringValue.replaceAll("%2F", "/");
+			checkRequirement(token, decodedValue, name, stringValue);
+			if (/[./]/.test(decodedValue) && DOT_SEGMENT.test(token.prefix + decodedValue + url.replaceAll("%2F", "/").split("/", 1)[0])) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must not add "." or ".." segments to the path ("${stringValue}" given) to generate a corresponding URL.`);
 			url = token.prefix + stringValue + url;
 			optional = false;
 		}
@@ -295,8 +296,8 @@ function getRelativePath(basePath, targetPath) {
 	const slashPosition = path.indexOf("/");
 	return path === "" || path[0] === "/" || path[0] === "\\" || path.charCodeAt(0) <= 32 || colonPosition !== -1 && (colonPosition < slashPosition || slashPosition === -1) ? `./${path}` : path;
 }
-function checkRequirement(token, value, name) {
-	if (token.regex !== null && !token.regex.test(toPhpString(value))) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${toPhpString(value)}" given) to generate a corresponding URL.`);
+function checkRequirement(token, value, name, given = value) {
+	if (token.regex !== null && !token.regex.test(value)) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must match "${token.source}" ("${given}" given) to generate a corresponding URL.`);
 }
 function checkHost(token, value, name) {
 	if (FORBIDDEN_HOST_CHARS.test(value) && !(value.startsWith("[") && value.endsWith("]") && isValidIpv6(value.slice(1, -1)))) throw new InvalidParameterError(`Parameter "${token.name}" for route "${name}" must not contain characters that are forbidden in a host ("${value}" given) to generate a corresponding URL.`);
