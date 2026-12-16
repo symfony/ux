@@ -1,0 +1,31 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-03T21:49:23Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/smnandre/ux/tree/stimulus-typed-controllers/src/Synapse/assets/dist"><b>Synapse</b></a></td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/stimulus-typed-controllers/src/Synapse/assets/dist/synapse.d.ts"><code>synapse.d.ts</code></a></td>
+            <td>
+                    <code>19.53 kB</code>
+                    / <code>3.75 kB</code>
+                </td><td>
+                    <code>25.41 kB</code><sup>+30% 📈</sup>
+                    / <code>5.05 kB</code><sup>+35% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/stimulus-typed-controllers/src/Synapse/assets/dist/synapse.js"><code>synapse.js</code></a></td>
+            <td>
+                    <code>95.35 kB</code>
+                    / <code>19.27 kB</code>
+                </td><td>
+                    <code>98.3 kB</code><sup>+3% 📈</sup>
+                    / <code>20.02 kB</code><sup>+4% 📈</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
