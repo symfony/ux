@@ -6,6 +6,8 @@
 - Serve an autocomplete field only on the route configured in its attribute (security fix).
 - Keep the extra options that a field sets by default when the autocomplete request has none.
 - Bind the checksum of the extra options to the path of the autocomplete endpoint, so that the endpoint of a field refuses the extra options of another field (security fix).
+- Load the submitted entities with a query on the field of a mapped `choice_value`, instead of loading all the entities of the query builder.
+  **BC note:** the submitted value is now compared with the value stored in this field, so a getter that changes this value doesn't find the choice anymore.
 
 ## 2.36.2
 

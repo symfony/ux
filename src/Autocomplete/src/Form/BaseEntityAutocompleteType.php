@@ -11,15 +11,21 @@
 
 namespace Symfony\UX\Autocomplete\Form;
 
+use Symfony\Bridge\Doctrine\Form\ChoiceList\DoctrineChoiceLoader;
+use Symfony\Bridge\Doctrine\Form\ChoiceList\ORMQueryBuilderLoader;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\ChoiceList\Factory\Cache\ChoiceLoader;
+use Symfony\Component\Form\ChoiceList\Loader\ChoiceLoaderInterface;
 use Symfony\Component\Form\ChoiceList\Loader\LazyChoiceLoader;
 use Symfony\Component\Form\Exception\RuntimeException;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\Autocomplete\Form\ChoiceList\Loader\ExtraLazyChoiceLoader;
+use Symfony\UX\Autocomplete\Form\ChoiceList\Loader\FieldValueChoiceLoader;
 
 /**
  * All form types that want to expose autocomplete functionality should use this for its getParent().
@@ -42,6 +48,8 @@ final class BaseEntityAutocompleteType extends AbstractType
             if (null === $loader) {
                 return null;
             }
+
+            $loader = self::createFieldValueChoiceLoader($options, $loader);
 
             if (class_exists(LazyChoiceLoader::class)) {
                 return new LazyChoiceLoader($loader);
@@ -88,6 +96,30 @@ final class BaseEntityAutocompleteType extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'ux_entity_autocomplete';
+    }
+
+    /**
+     * Returns a loader that queries the submitted values on the field read by "choice_value", if any, instead of loading all choices.
+     */
+    private static function createFieldValueChoiceLoader(Options $options, ChoiceLoaderInterface $loader): ChoiceLoaderInterface
+    {
+        $choiceValue = $options['choice_value'];
+
+        if (!$loader instanceof ChoiceLoader || !$loader->getOption() instanceof DoctrineChoiceLoader
+            || (!\is_string($choiceValue) && !$choiceValue instanceof PropertyPathInterface)
+            || !$options['em']->getClassMetadata($options['class'])->hasField($field = (string) $choiceValue)
+        ) {
+            return $loader;
+        }
+
+        $queryBuilder = $options['query_builder'] ?? $options['em']->getRepository($options['class'])->createQueryBuilder('e');
+
+        // getEntitiesByIds() matches the values against the identifiers when the query has a limit or an offset, which bound the number of choices anyway
+        if (null !== $queryBuilder->getMaxResults() || 0 < (int) $queryBuilder->getFirstResult()) {
+            return $loader;
+        }
+
+        return new FieldValueChoiceLoader($loader, new ORMQueryBuilderLoader($queryBuilder), $field);
     }
 
     /**
