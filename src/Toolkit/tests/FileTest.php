@@ -48,6 +48,14 @@ final class FileTest extends TestCase
         new File('templates/components/Button.html.twig', '../../../../tmp/PWNED.html.twig');
     }
 
+    public function testShouldFailIfDestinationPathIsReservedByGit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The path ".git/commondir" is reserved by Git.');
+
+        new File('vcs/commondir', '.git/commondir');
+    }
+
     public function testCanInstantiateFile(): void
     {
         $file = new File('src-templates/components/Button.html.twig', 'dist-templates/components/Button.html.twig');

@@ -16,6 +16,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Process\Process;
 use Symfony\UX\Toolkit\Command\InstallCommand;
 use Symfony\UX\Toolkit\Installer\InstallationDirectories;
 use Symfony\UX\Toolkit\Kit\Kit;
@@ -302,6 +303,34 @@ class InstallCommandTest extends KernelTestCase
 
         $result->assertOutputContains(\PHP_EOL."-    variant = 'outline',".\PHP_EOL);
         $this->assertStringNotContainsString("\e[", $result->output());
+    }
+
+    public function testShouldNotUseTheGitConfigurationOfTheProjectToShowTheDiff(): void
+    {
+        new Process(['git', 'init', '--quiet'], $this->tmpDir)->mustRun();
+        $this->filesystem->appendToFile($this->tmpDir.'/.git/config', "[filter \"project\"]\n\tclean = \"echo ran > filter-ran.txt; cat\"\n");
+        $this->filesystem->dumpFile($this->tmpDir.'/.git/info/attributes', "* filter=project\n");
+
+        $installedFile = $this->tmpDir.'/templates/components/Button.html.twig';
+        $command = \sprintf('ux:install button --kit=shadcn --destination="%s"', str_replace('\\', '\\\\', $this->tmpDir));
+        $this->consoleCommand($command)->execute()->assertSuccessful();
+        $localContent = str_replace("variant = 'default',", "variant = 'outline',", $this->filesystem->readFile($installedFile));
+        $this->filesystem->dumpFile($installedFile, $localContent);
+
+        $cwd = getcwd();
+        chdir($this->tmpDir);
+        try {
+            $result = $this->consoleCommand($command)->addInput('no')->execute();
+        } finally {
+            chdir($cwd);
+        }
+
+        $result
+            ->assertSuccessful()
+            ->assertOutputContains(\PHP_EOL."-    variant = 'outline',".\PHP_EOL)
+            ->assertOutputContains(\PHP_EOL."+    variant = 'default',".\PHP_EOL)
+        ;
+        $this->assertFileDoesNotExist($this->tmpDir.'/filter-ran.txt');
     }
 
     public function testShouldAskWithoutDiffWhenGitIsNotAvailable(): void

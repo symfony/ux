@@ -294,7 +294,9 @@ class InstallCommand extends Command
         try {
             $this->filesystem->dumpFile($newFile, $newContents);
 
-            $process = new Process([$git, 'diff', '--no-index', '--no-ext-diff', '--color=never', '--', $existingFile, $newFile]);
+            // The repository around the files could configure Git to run commands.
+            // GIT_DIR keeps Git out of any repository, since nothing can exist below a file.
+            $process = new Process([$git, 'diff', '--no-index', '--no-ext-diff', '--color=never', '--', $existingFile, $newFile], null, ['GIT_DIR' => $newFile.'/.git']);
             $process->run();
         } finally {
             $this->filesystem->remove($newFile);

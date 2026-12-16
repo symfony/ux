@@ -41,6 +41,7 @@ final class File implements \Stringable
 
         Assert::pathDoesNotEscapeDirectory($this->sourceRelativePathName);
         Assert::pathDoesNotEscapeDirectory($this->destinationRelativePathName);
+        Assert::pathIsNotReservedByGit($this->destinationRelativePathName);
     }
 
     /**
