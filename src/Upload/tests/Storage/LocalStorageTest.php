@@ -69,6 +69,17 @@ final class LocalStorageTest extends TestCase
         }
     }
 
+    public function testInitiateLeavesNothingWhenTheMetadataCannotBeEncoded(): void
+    {
+        try {
+            $this->storage->initiate('invalid-metadata', ['filename' => "\xff", 'totalChunks' => 1]);
+            $this->fail('Expected JsonException');
+        } catch (\JsonException) {
+        }
+
+        self::assertSame([], glob($this->tempDir.'/.tmp/*'));
+    }
+
     public function testGetDirectoryReturnsConfiguredPath(): void
     {
         self::assertSame($this->tempDir, $this->storage->getDirectory());

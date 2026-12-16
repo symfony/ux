@@ -256,10 +256,11 @@ final class LocalStorage extends AbstractStorage implements PrunableStorageInter
 
     protected function doInitiate(string $uploadId, array $metadata): void
     {
+        $json = json_encode($metadata, \JSON_THROW_ON_ERROR);
         $uploadDir = $this->getUploadDir($uploadId);
         $this->filesystem->mkdir($uploadDir);
 
-        $this->filesystem->dumpFile($uploadDir.'/metadata.json', json_encode($metadata, \JSON_THROW_ON_ERROR));
+        $this->filesystem->dumpFile($uploadDir.'/metadata.json', $json);
         $this->filesystem->dumpFile($this->pendingMarker($uploadId, self::pendingKey($metadata)), '');
     }
 
