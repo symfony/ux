@@ -120,6 +120,25 @@ final class Assert
     }
 
     /**
+     * Assert that a relative path is not in a ".git" directory, whose configuration can make Git run commands.
+     *
+     * Like Git, this also refuses the other names that some filesystems give to this directory.
+     *
+     * @throws \InvalidArgumentException if the path is reserved by Git
+     */
+    public static function pathIsNotReservedByGit(string $path): void
+    {
+        foreach (preg_split('#[\\\\/]+#', $path, -1, \PREG_SPLIT_NO_EMPTY) as $segment) {
+            // HFS+ ignores these code points, NTFS ignores trailing dots and spaces and accepts "GIT~1" and alternate data streams
+            $segment = preg_replace('/[\x{200C}-\x{200F}\x{202A}-\x{202E}\x{206A}-\x{206F}\x{FEFF}]/u', '', $segment) ?? $segment;
+
+            if (1 === preg_match('/^(?:\.git|git~\d+)[. ]*(?::.*)?$/Di', $segment)) {
+                throw new \InvalidArgumentException(\sprintf('The path "%s" is reserved by Git.', $path));
+            }
+        }
+    }
+
+    /**
      * Assert that a relative path does not contain glob characters, so that it is always read literally.
      *
      * @throws \InvalidArgumentException if the path contains a glob character

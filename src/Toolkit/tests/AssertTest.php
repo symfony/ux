@@ -19,7 +19,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidKitNames
      */
-    public function testValidKitName(string $name)
+    public function testValidKitName(string $name): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -53,7 +53,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidKitNames
      */
-    public function testInvalidKitName(string $name)
+    public function testInvalidKitName(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid kit name "%s".', $name));
@@ -85,7 +85,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidComponentNames
      */
-    public function testValidComponentName(string $name)
+    public function testValidComponentName(string $name): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -109,7 +109,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidComponentNames
      */
-    public function testInvalidComponentName(string $name)
+    public function testInvalidComponentName(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid component name "%s".', $name));
@@ -146,7 +146,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidPhpPackageNames
      */
-    public function testValidPhpPackageName(string $name)
+    public function testValidPhpPackageName(string $name): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -162,7 +162,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidPhpPackageNames
      */
-    public function testInvalidPhpPackageName(string $name)
+    public function testInvalidPhpPackageName(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid PHP package name "%s".', $name));
@@ -181,7 +181,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidNpmPackageNames
      */
-    public function testValidNpmPackageName(string $name)
+    public function testValidNpmPackageName(string $name): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -205,7 +205,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidNpmPackageNames
      */
-    public function testInvalidNpmPackageName(string $name)
+    public function testInvalidNpmPackageName(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid NPM package name "%s".', $name));
@@ -234,7 +234,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideNonEscapingPaths
      */
-    public function testPathDoesNotEscapeDirectoryWithValidPath(string $path)
+    public function testPathDoesNotEscapeDirectoryWithValidPath(string $path): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -254,7 +254,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideEscapingPaths
      */
-    public function testPathDoesNotEscapeDirectoryWithTraversingPath(string $path)
+    public function testPathDoesNotEscapeDirectoryWithTraversingPath(string $path): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('The path "%s" must not escape its target directory.', $path));
@@ -274,9 +274,61 @@ class AssertTest extends TestCase
     }
 
     /**
+     * @dataProvider providePathsNotReservedByGit
+     */
+    public function testPathIsNotReservedByGitWithValidPath(string $path): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        Assert::pathIsNotReservedByGit($path);
+    }
+
+    public static function providePathsNotReservedByGit(): iterable
+    {
+        yield ['templates/components/Button.html.twig'];
+        yield ['templates/components/Head/'];
+        yield ['assets/head'];
+        yield ['HEAD'];
+        yield ['.gitignore'];
+        yield ['.gitattributes'];
+        yield ['.github/workflows/ci.yaml'];
+        yield ['assets/.gitkeep'];
+        yield ['docs/git/config'];
+        yield ['docs/x.git/config'];
+    }
+
+    /**
+     * @dataProvider providePathsReservedByGit
+     */
+    public function testPathIsNotReservedByGitWithGitPath(string $path): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('The path "%s" is reserved by Git.', $path));
+
+        Assert::pathIsNotReservedByGit($path);
+    }
+
+    public static function providePathsReservedByGit(): iterable
+    {
+        yield ['.git'];
+        yield ['.git/'];
+        yield ['.git/commondir'];
+        yield ['./.git/config'];
+        yield ['vendor/acme/package/.git/config'];
+        yield ['.git\\config'];
+        // Other names of this directory on case-insensitive filesystems, on NTFS and on HFS+
+        yield ['.GIT/config'];
+        yield ['.git./config'];
+        yield ['.git . /config'];
+        yield ['.git::$INDEX_ALLOCATION/config'];
+        yield ['GIT~1/config'];
+        yield [".g\u{200C}it/config"];
+    }
+
+    /**
      * @dataProvider provideGlobFreePaths
      */
-    public function testPathHasNoGlobCharactersWithValidPath(string $path)
+    public function testPathHasNoGlobCharactersWithValidPath(string $path): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -293,7 +345,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideGlobPaths
      */
-    public function testPathHasNoGlobCharactersWithGlobPath(string $path)
+    public function testPathHasNoGlobCharactersWithGlobPath(string $path): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('The path "%s" must not contain glob characters.', $path));
@@ -315,7 +367,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidConstraintVersions
      */
-    public function testConstraintVersionWithValidVersion(string $version)
+    public function testConstraintVersionWithValidVersion(string $version): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -352,7 +404,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidConstraintVersions
      */
-    public function testConstraintVersionWithInvalidVersion(string $version)
+    public function testConstraintVersionWithInvalidVersion(string $version): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid constraint version "%s".', $version));
@@ -392,7 +444,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideValidImportmapPackageNames
      */
-    public function testImportmapPackageNameWithValidName(string $name)
+    public function testImportmapPackageNameWithValidName(string $name): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -410,7 +462,7 @@ class AssertTest extends TestCase
     /**
      * @dataProvider provideInvalidImportmapPackageNames
      */
-    public function testImportmapPackageNameWithInvalidName(string $name)
+    public function testImportmapPackageNameWithInvalidName(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(\sprintf('Invalid importmap package name "%s".', $name));
