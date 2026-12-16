@@ -23,6 +23,11 @@ class ChecksumCalculator
      */
     public function calculateForArray(array $data, string $path): string
     {
+        // checked here rather than in the constructor, so that forms work without a secret as long as they have no extra options
+        if ('' === $this->secret) {
+            throw new \LogicException('A non-empty secret is required to compute the checksum of the extra options.');
+        }
+
         $this->sortKeysRecursively($data);
 
         return base64_encode(hash_hmac('sha256', $path."\0".json_encode($data, \JSON_PRESERVE_ZERO_FRACTION), $this->secret, true));

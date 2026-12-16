@@ -9,6 +9,7 @@
 - Keep floats distinct from integers in the checksum of the extra options.
 - Bind the checksum of the extra options to the path of the autocomplete endpoint, so that the endpoint of a field refuses the extra options of another field (security fix).
 - Keep the extra options that a field sets by default when the autocomplete request has none.
+- Throw when rendering a field with extra options while the secret is empty, instead of signing the options with an empty key.
 
 ## 3.9.0
 

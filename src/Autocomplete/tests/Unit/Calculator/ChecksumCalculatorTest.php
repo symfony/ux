@@ -16,6 +16,13 @@ use Symfony\UX\Autocomplete\Checksum\ChecksumCalculator;
 
 final class ChecksumCalculatorTest extends TestCase
 {
+    public function testCalculateChecksumWithAnEmptySecret(): void
+    {
+        $this->expectException(\LogicException::class);
+
+        new ChecksumCalculator('')->calculateForArray(['test' => 'test'], '/autocomplete/foo');
+    }
+
     public function testCalculateChecksumForArray(): void
     {
         $this->assertSame(
