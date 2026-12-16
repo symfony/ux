@@ -119,4 +119,17 @@ describe('executeMorphdom', () => {
         expect(agree.checked).toBe(true);
         expect(agree).not.toHaveAttribute('value');
     });
+
+    it('creates a new SVG element that contains an element with an id in the SVG namespace', () => {
+        const from = htmlToElement('<div><svg><path id="shape" d="M0 0"></path></svg></div>');
+        document.body.append(from);
+        const shape = from.querySelector('#shape');
+        const to = htmlToElement('<div><svg><g fill="red"><path id="shape" d="M0 0"></path></g></svg></div>');
+
+        executeMorphdom(from, to, [], getValueFromElement, new ExternalMutationTracker(from, () => true));
+
+        const group = from.querySelector('svg')?.firstElementChild;
+        expect(group?.namespaceURI).toBe('http://www.w3.org/2000/svg');
+        expect(group?.firstElementChild).toBe(shape);
+    });
 });

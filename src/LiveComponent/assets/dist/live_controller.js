@@ -482,19 +482,18 @@ var Idiomorph = (function() {
 		restoreFocus: true
 	};
 	function morph(oldNode, newContent, config = {}) {
-		oldNode = normalizeElement(oldNode);
+		const oldElt = normalizeElement(oldNode);
 		const newNode = normalizeParent(newContent);
-		const ctx = createMorphContext(oldNode, newNode, config);
-		const morphedNodes = saveAndRestoreFocus(ctx, () => {
-			return withHeadBlocking(ctx, oldNode, newNode, (ctx) => {
+		return withHeadBlocking(createMorphContext(oldElt, newNode, config), oldElt, newNode, (ctx) => {
+			const morphedNodes = saveAndRestoreFocus(ctx, () => {
 				if (ctx.morphStyle === "innerHTML") {
-					morphChildren(ctx, oldNode, newNode);
-					return Array.from(oldNode.childNodes);
-				} else return morphOuterHTML(ctx, oldNode, newNode);
+					morphChildren(ctx, oldElt, newNode);
+					return Array.from(oldElt.childNodes);
+				} else return morphOuterHTML(ctx, oldElt, newNode);
 			});
+			ctx.pantry.remove();
+			return morphedNodes;
 		});
-		ctx.pantry.remove();
-		return morphedNodes;
 	}
 	function morphOuterHTML(ctx, oldNode, newNode) {
 		const oldParent = normalizeParent(oldNode);
@@ -503,20 +502,22 @@ var Idiomorph = (function() {
 	}
 	function saveAndRestoreFocus(ctx, fn) {
 		if (!ctx.config.restoreFocus) return fn();
-		let activeElement = document.activeElement;
-		if (!(activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement)) return fn();
+		let activeElement = ctx.doc.activeElement;
+		if (!(is.inputElement(activeElement) || is.textAreaElement(activeElement))) return fn();
 		const { id: activeElementId, selectionStart, selectionEnd } = activeElement;
 		const results = fn();
-		if (activeElementId && activeElementId !== document.activeElement?.getAttribute("id")) {
-			activeElement = ctx.target.querySelector(`[id="${activeElementId}"]`);
+		if (activeElementId && activeElementId !== ctx.doc.activeElement?.getAttribute("id")) {
+			activeElement = ctx.target.querySelector(`[id="${CSS.escape(activeElementId)}"]`);
 			activeElement?.focus();
 		}
-		if (activeElement && !activeElement.selectionEnd && selectionEnd) activeElement.setSelectionRange(selectionStart, selectionEnd);
+		if (activeElement && !activeElement.selectionEnd && selectionEnd) try {
+			activeElement.setSelectionRange(selectionStart, selectionEnd);
+		} catch {}
 		return results;
 	}
 	const morphChildren = (function() {
 		function morphChildren(ctx, oldParent, newParent, insertionPoint = null, endPoint = null) {
-			if (oldParent instanceof HTMLTemplateElement && newParent instanceof HTMLTemplateElement) {
+			if (is.templateElement(oldParent) && is.templateElement(newParent)) {
 				oldParent = oldParent.content;
 				newParent = newParent.content;
 			}
@@ -531,7 +532,7 @@ var Idiomorph = (function() {
 						continue;
 					}
 				}
-				if (newChild instanceof Element) {
+				if (is.element(newChild)) {
 					const newChildId = newChild.getAttribute("id");
 					if (ctx.persistentIds.has(newChildId)) {
 						const movedChild = moveBeforeById(oldParent, newChildId, insertionPoint, ctx);
@@ -552,13 +553,13 @@ var Idiomorph = (function() {
 		function createNode(oldParent, newChild, insertionPoint, ctx) {
 			if (ctx.callbacks.beforeNodeAdded(newChild) === false) return null;
 			if (ctx.idMap.has(newChild)) {
-				const newEmptyChild = document.createElement(newChild.tagName);
+				const newEmptyChild = ctx.doc.createElementNS(newChild.namespaceURI, newChild.localName);
 				oldParent.insertBefore(newEmptyChild, insertionPoint);
 				morphNode(newEmptyChild, newChild, ctx);
 				ctx.callbacks.afterNodeAdded(newEmptyChild);
 				return newEmptyChild;
 			} else {
-				const newClonedChild = document.importNode(newChild, true);
+				const newClonedChild = ctx.doc.importNode(newChild, true);
 				oldParent.insertBefore(newClonedChild, insertionPoint);
 				ctx.callbacks.afterNodeAdded(newClonedChild);
 				return newClonedChild;
@@ -602,6 +603,7 @@ var Idiomorph = (function() {
 			return findBestMatch;
 		})();
 		function removeNode(ctx, node) {
+			if (node === ctx.pantry) return;
 			if (ctx.idMap.has(node)) moveBefore(ctx.pantry, node, null);
 			else {
 				if (ctx.callbacks.beforeNodeRemoved(node) === false) return;
@@ -619,7 +621,8 @@ var Idiomorph = (function() {
 			return cursor;
 		}
 		function moveBeforeById(parentNode, id, after, ctx) {
-			const target = ctx.target.getAttribute?.("id") === id && ctx.target || ctx.target.querySelector(`[id="${id}"]`) || ctx.pantry.querySelector(`[id="${id}"]`);
+			const selector = `[id="${CSS.escape(id)}"]`;
+			const target = ctx.target.getAttribute?.("id") === id && ctx.target || ctx.target.querySelector(selector) || ctx.pantry.querySelector(selector);
 			removeElementFromAncestorsIdMaps(target, ctx);
 			moveBefore(parentNode, target, after);
 			return target;
@@ -646,9 +649,9 @@ var Idiomorph = (function() {
 	})();
 	const morphNode = (function() {
 		function morphNode(oldNode, newContent, ctx) {
-			if (ctx.ignoreActive && oldNode === document.activeElement) return null;
+			if (ctx.ignoreActive && oldNode === ctx.doc.activeElement) return null;
 			if (ctx.callbacks.beforeNodeMorphed(oldNode, newContent) === false) return oldNode;
-			if (oldNode instanceof HTMLHeadElement && ctx.head.ignore) {} else if (oldNode instanceof HTMLHeadElement && ctx.head.style !== "morph") handleHeadElement(oldNode, newContent, ctx);
+			if (is.headElement(oldNode) && ctx.head.style === "none") {} else if (is.headElement(oldNode) && ctx.head.style !== "morph") handleHeadElement(oldNode, newContent, ctx);
 			else {
 				morphAttributes(oldNode, newContent, ctx);
 				if (!ignoreValueOfActiveElement(oldNode, ctx)) morphChildren(ctx, oldNode, newContent);
@@ -664,8 +667,9 @@ var Idiomorph = (function() {
 				const oldAttributes = oldElt.attributes;
 				const newAttributes = newElt.attributes;
 				for (const newAttribute of newAttributes) {
+					if (oldElt.getAttribute(newAttribute.name) === newAttribute.value) continue;
 					if (ignoreAttribute(newAttribute.name, oldElt, "update", ctx)) continue;
-					if (oldElt.getAttribute(newAttribute.name) !== newAttribute.value) oldElt.setAttribute(newAttribute.name, newAttribute.value);
+					oldElt.setAttributeNode(newAttribute.cloneNode());
 				}
 				for (let i = oldAttributes.length - 1; 0 <= i; i--) {
 					const oldAttribute = oldAttributes[i];
@@ -682,7 +686,7 @@ var Idiomorph = (function() {
 			}
 		}
 		function syncInputValue(oldElement, newElement, ctx) {
-			if (oldElement instanceof HTMLInputElement && newElement instanceof HTMLInputElement && newElement.type !== "file") {
+			if (is.inputElement(oldElement) && is.inputElement(newElement) && newElement.type !== "file") {
 				let newValue = newElement.value;
 				let oldValue = oldElement.value;
 				syncBooleanAttribute(oldElement, newElement, "checked", ctx);
@@ -698,8 +702,8 @@ var Idiomorph = (function() {
 						oldElement.value = newValue;
 					}
 				}
-			} else if (oldElement instanceof HTMLOptionElement && newElement instanceof HTMLOptionElement) syncBooleanAttribute(oldElement, newElement, "selected", ctx);
-			else if (oldElement instanceof HTMLTextAreaElement && newElement instanceof HTMLTextAreaElement) {
+			} else if (is.optionElement(oldElement) && is.optionElement(newElement)) syncBooleanAttribute(oldElement, newElement, "selected", ctx);
+			else if (is.textAreaElement(oldElement) && is.textAreaElement(newElement)) {
 				let newValue = newElement.value;
 				let oldValue = oldElement.value;
 				if (ignoreAttribute("value", oldElement, "update", ctx)) return;
@@ -718,16 +722,16 @@ var Idiomorph = (function() {
 			}
 		}
 		function ignoreAttribute(attr, element, updateType, ctx) {
-			if (attr === "value" && ctx.ignoreActiveValue && element === document.activeElement) return true;
+			if (attr === "value" && ctx.ignoreActiveValue && element === ctx.doc.activeElement) return true;
 			return ctx.callbacks.beforeAttributeUpdated(attr, element, updateType) === false;
 		}
 		function ignoreValueOfActiveElement(possibleActiveElement, ctx) {
-			return !!ctx.ignoreActiveValue && possibleActiveElement === document.activeElement && possibleActiveElement !== document.body;
+			return !!ctx.ignoreActiveValue && possibleActiveElement === ctx.doc.activeElement && possibleActiveElement !== ctx.doc.body;
 		}
 		return morphNode;
 	})();
 	function withHeadBlocking(ctx, oldNode, newNode, callback) {
-		if (ctx.head.block) {
+		if (ctx.head.block && ctx.head.style !== "none") {
 			const oldHead = oldNode.querySelector("head");
 			const newHead = newNode.querySelector("head");
 			if (oldHead && newHead) {
@@ -735,7 +739,7 @@ var Idiomorph = (function() {
 				return Promise.all(promises).then(() => {
 					return callback(Object.assign(ctx, { head: {
 						block: false,
-						ignore: true
+						style: "none"
 					} }));
 				});
 			}
@@ -769,7 +773,7 @@ var Idiomorph = (function() {
 		nodesToAppend.push(...srcToNewHeadNodes.values());
 		let promises = [];
 		for (const newNode of nodesToAppend) {
-			let newElt = document.createRange().createContextualFragment(newNode.outerHTML).firstChild;
+			let newElt = ctx.doc.createRange().createContextualFragment(newNode.outerHTML).firstChild;
 			if (ctx.callbacks.beforeNodeAdded(newElt) !== false) {
 				if ("href" in newElt && newElt.href || "src" in newElt && newElt.src) {
 					/** @type {(result?: any) => void} */ let resolve;
@@ -803,9 +807,19 @@ var Idiomorph = (function() {
 			const mergedConfig = mergeDefaults(config);
 			const morphStyle = mergedConfig.morphStyle || "outerHTML";
 			if (!["innerHTML", "outerHTML"].includes(morphStyle)) throw `Do not understand how to morph style ${morphStyle}`;
+			if (morphStyle === "innerHTML" && !oldNode.append) throw `Cannot morph the innerHTML of a ${oldNode.nodeName} node, as it cannot have children`;
+			const headStyle = mergedConfig.head.style || "merge";
+			if (![
+				"merge",
+				"append",
+				"morph",
+				"none"
+			].includes(headStyle)) throw `Do not understand how to morph head style ${headStyle}`;
+			const doc = oldNode.ownerDocument;
 			return {
 				target: oldNode,
 				newContent,
+				doc,
 				config: mergedConfig,
 				morphStyle,
 				ignoreActive: mergedConfig.ignoreActive,
@@ -813,8 +827,8 @@ var Idiomorph = (function() {
 				restoreFocus: mergedConfig.restoreFocus,
 				idMap,
 				persistentIds,
-				pantry: createPantry(),
-				activeElementAndParents: createActiveElementAndParents(oldNode),
+				pantry: createPantry(doc),
+				activeElementAndParents: createActiveElementAndParents(oldNode, doc),
 				callbacks: mergedConfig.callbacks,
 				head: mergedConfig.head
 			};
@@ -826,15 +840,15 @@ var Idiomorph = (function() {
 			finalConfig.head = Object.assign({}, defaults.head, config.head);
 			return finalConfig;
 		}
-		function createPantry() {
-			const pantry = document.createElement("div");
+		function createPantry(doc) {
+			const pantry = doc.createElement("div");
 			pantry.hidden = true;
-			document.body.insertAdjacentElement("afterend", pantry);
+			doc.documentElement.append(pantry);
 			return pantry;
 		}
-		function createActiveElementAndParents(oldNode) {
+		function createActiveElementAndParents(oldNode, doc) {
 			let activeElementAndParents = [];
-			let elt = document.activeElement;
+			let elt = doc.activeElement;
 			if (elt?.tagName !== "BODY" && oldNode.contains(elt)) while (elt) {
 				activeElementAndParents.push(elt);
 				if (elt === oldNode) break;
@@ -843,25 +857,34 @@ var Idiomorph = (function() {
 			return activeElementAndParents;
 		}
 		function findIdElements(root) {
-			let elements = Array.from(root.querySelectorAll("[id]"));
-			if (root.getAttribute?.("id")) elements.push(root);
+			let elements = [];
+			const rootElt = root;
+			for (const elt of rootElt.querySelectorAll?.("[id]") ?? []) {
+				const id = elt.getAttribute("id");
+				if (id) elements.push({
+					elt,
+					id
+				});
+			}
+			const rootId = rootElt.getAttribute?.("id");
+			if (rootId) elements.push({
+				elt: root,
+				id: rootId
+			});
 			return elements;
 		}
 		function populateIdMapWithTree(idMap, persistentIds, root, elements) {
-			for (const elt of elements) {
-				const id = elt.getAttribute("id");
-				if (persistentIds.has(id)) {
-					let current = elt;
-					while (current) {
-						let idSet = idMap.get(current);
-						if (idSet == null) {
-							idSet = /* @__PURE__ */ new Set();
-							idMap.set(current, idSet);
-						}
-						idSet.add(id);
-						if (current === root) break;
-						current = current.parentElement;
+			for (const { elt, id } of elements) if (persistentIds.has(id)) {
+				let current = elt;
+				while (current) {
+					let idSet = idMap.get(current);
+					if (idSet == null) {
+						idSet = /* @__PURE__ */ new Set();
+						idMap.set(current, idSet);
 					}
+					idSet.add(id);
+					if (current === root) break;
+					current = current.parentElement;
 				}
 			}
 		}
@@ -880,12 +903,13 @@ var Idiomorph = (function() {
 		function createPersistentIds(oldIdElements, newIdElements) {
 			let duplicateIds = /* @__PURE__ */ new Set();
 			let oldIdTagNameMap = /* @__PURE__ */ new Map();
-			for (const { id, tagName } of oldIdElements) if (oldIdTagNameMap.has(id)) duplicateIds.add(id);
-			else oldIdTagNameMap.set(id, tagName);
+			for (const { elt, id } of oldIdElements) if (oldIdTagNameMap.has(id)) duplicateIds.add(id);
+			else oldIdTagNameMap.set(id, elt.tagName);
 			let persistentIds = /* @__PURE__ */ new Set();
-			for (const { id, tagName } of newIdElements) if (persistentIds.has(id)) duplicateIds.add(id);
-			else if (oldIdTagNameMap.get(id) === tagName) persistentIds.add(id);
+			for (const { elt, id } of newIdElements) if (persistentIds.has(id)) duplicateIds.add(id);
+			else if (oldIdTagNameMap.get(id) === elt.tagName) persistentIds.add(id);
 			for (const id of duplicateIds) persistentIds.delete(id);
+			if (duplicateIds.size) console.warn("[Warning] duplicate ids found during morph, state loss within these elements is possible:", Array.from(duplicateIds));
 			return persistentIds;
 		}
 		return createMorphContext;
@@ -893,14 +917,14 @@ var Idiomorph = (function() {
 	const { normalizeElement, normalizeParent } = (function() {
 		const generatedByIdiomorph = /* @__PURE__ */ new WeakSet();
 		function normalizeElement(content) {
-			if (content instanceof Document) return content.documentElement;
+			if (is.document(content)) return content.documentElement;
 			else return content;
 		}
 		function normalizeParent(newContent) {
 			if (newContent == null) return document.createElement("div");
 			else if (typeof newContent === "string") return normalizeParent(parseContent(newContent));
 			else if (generatedByIdiomorph.has(newContent)) return newContent;
-			else if (newContent instanceof Node) {
+			else if (is.node(newContent)) {
 				if (newContent.parentNode) return new SlicedParentNode(newContent);
 				else {
 					const dummyParent = document.createElement("div");
@@ -931,7 +955,7 @@ var Idiomorph = (function() {
 			}
 			querySelectorAll(selector) {
 				return this.childNodes.reduce((results, node) => {
-					if (node instanceof Element) {
+					if (is.element(node)) {
 						if (node.matches(selector)) results.push(node);
 						const nodeList = node.querySelectorAll(selector);
 						for (let i = 0; i < nodeList.length; i++) results.push(nodeList[i]);
@@ -954,6 +978,7 @@ var Idiomorph = (function() {
 			let contentWithSvgsRemoved = newContent.replace(/<svg(\s[^>]*>|>)([\s\S]*?)<\/svg>/gim, "");
 			if (contentWithSvgsRemoved.match(/<\/html>/) || contentWithSvgsRemoved.match(/<\/head>/) || contentWithSvgsRemoved.match(/<\/body>/)) {
 				let content = parser.parseFromString(newContent, "text/html");
+				content.doctype?.remove();
 				if (contentWithSvgsRemoved.match(/<\/html>/)) {
 					generatedByIdiomorph.add(content);
 					return content;
@@ -971,6 +996,20 @@ var Idiomorph = (function() {
 		return {
 			normalizeElement,
 			normalizeParent
+		};
+	})();
+	const is = (function() {
+		const element = (value) => value instanceof Element || value?.nodeType === Node.ELEMENT_NODE;
+		const htmlElement = (value, localName) => element(value) && value.localName === localName && value.namespaceURI === "http://www.w3.org/1999/xhtml";
+		return {
+			element,
+			node: (value) => value instanceof Node || typeof value?.nodeType === "number",
+			document: (value) => value instanceof Document || value?.nodeType === Node.DOCUMENT_NODE,
+			templateElement: (value) => htmlElement(value, "template"),
+			headElement: (value) => htmlElement(value, "head"),
+			inputElement: (value) => htmlElement(value, "input"),
+			optionElement: (value) => htmlElement(value, "option"),
+			textAreaElement: (value) => htmlElement(value, "textarea")
 		};
 	})();
 	return {
