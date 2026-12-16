@@ -6,6 +6,7 @@
   **BC note:** the submitted value is now compared with the value stored in this field, so a getter that changes this value doesn't find the choice anymore.
 - Serve an autocomplete field only on the route configured in its attribute (security fix).
   **BC note:** other routes now return a 404 for the field, like a route given with the `autocomplete_url` option. The attribute must use the name of the route, not one of its aliases.
+- Keep floats distinct from integers in the checksum of the extra options.
 - Bind the checksum of the extra options to the path of the autocomplete endpoint, so that the endpoint of a field refuses the extra options of another field (security fix).
 - Keep the extra options that a field sets by default when the autocomplete request has none.
 
