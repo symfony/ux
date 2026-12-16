@@ -13,6 +13,7 @@
 - Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
 - Compute the fingerprint of child components from entity fields and the identifiers of to-one associations, which don't depend on what Doctrine has loaded (security fix).
   **BC note:** a child component isn't re-rendered anymore when only a to-many association of its entities, or a field of an associated entity, changes.
+- Reject live requests with more than 1000 `validatedFields` or with an entry that is not a string (security fix).
 
 ## 3.8
 

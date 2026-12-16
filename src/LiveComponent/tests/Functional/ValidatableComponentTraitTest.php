@@ -24,6 +24,41 @@ class ValidatableComponentTraitTest extends KernelTestCase
     use LiveComponentTestHelper;
     use ResetDatabase;
 
+    public function testTooManyValidatedFieldsAreRejected(): void
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('validating_component'))->getProps();
+        $validatedFields = array_map(static fn (int $i): string => 'field'.$i, range(1, 1001));
+
+        $this->browser()
+            ->post('/_components/validating_component', [
+                'body' => [
+                    'data' => json_encode([
+                        'props' => $dehydratedProps,
+                        'updated' => ['validatedFields' => $validatedFields],
+                    ]),
+                ],
+            ])
+            ->assertStatus(400)
+        ;
+    }
+
+    public function testNonStringValidatedFieldIsRejected(): void
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('validating_component'))->getProps();
+
+        $this->browser()
+            ->post('/_components/validating_component', [
+                'body' => [
+                    'data' => json_encode([
+                        'props' => $dehydratedProps,
+                        'updated' => ['validatedFields' => [['name']]],
+                    ]),
+                ],
+            ])
+            ->assertStatus(400)
+        ;
+    }
+
     public function testFormValuesRebuildAfterFormChanges(): void
     {
         $dehydratedProps = $this->dehydrateComponent($this->mountComponent('validating_component'))->getProps();

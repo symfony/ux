@@ -506,6 +506,37 @@ class ComponentWithFormTest extends KernelTestCase
         ;
     }
 
+    public function testTooManyValidatedFieldsAreRejected(): void
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('form_with_collection_type'))->getProps();
+        $validatedFields = array_map(static fn (int $i): string => 'blog_post_form.field'.$i, range(1, 1001));
+
+        $this->browser()
+            ->post('/_components/form_with_collection_type', [
+                'body' => ['data' => json_encode([
+                    'props' => $dehydratedProps,
+                    'updated' => ['validatedFields' => $validatedFields],
+                ])],
+            ])
+            ->assertStatus(400)
+        ;
+    }
+
+    public function testNonStringValidatedFieldIsRejected(): void
+    {
+        $dehydratedProps = $this->dehydrateComponent($this->mountComponent('form_with_collection_type'))->getProps();
+
+        $this->browser()
+            ->post('/_components/form_with_collection_type', [
+                'body' => ['data' => json_encode([
+                    'props' => $dehydratedProps,
+                    'updated' => ['validatedFields' => [['blog_post_form.content']]],
+                ])],
+            ])
+            ->assertStatus(400)
+        ;
+    }
+
     public function testDataModelAttributeAutomaticallyAdded(): void
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('form_with_collection_type'))->getProps();
