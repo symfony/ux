@@ -11,6 +11,7 @@
 
 namespace Symfony\UX\LiveComponent;
 
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -134,10 +135,16 @@ trait ValidatableComponentTrait
             return;
         }
 
-        if (\count($this->validatedFields) > 0) {
-            foreach ($this->validatedFields as $validatedField) {
-                $this->validateField($validatedField, false);
+        if (\count($this->validatedFields) > 1000) {
+            throw new BadRequestHttpException('Too many validated fields.');
+        }
+
+        foreach ($this->validatedFields as $validatedField) {
+            if (!\is_string($validatedField)) {
+                throw new BadRequestHttpException('The validated fields must be strings.');
             }
+
+            $this->validateField($validatedField, false);
         }
     }
 
