@@ -287,7 +287,10 @@ final class LiveComponentExtension extends Extension implements PrependExtension
             ->addTag('kernel.reset', ['method' => 'reset'])
         ;
         $container->register('ux.live_component.fingerprint_calculator', FingerprintCalculator::class)
-            ->setArguments([$config['secret']]); // default to %kernel.secret%
+            ->setArguments([
+                $config['secret'], // default to %kernel.secret%
+                new TaggedIteratorArgument(LiveComponentBundle::HYDRATION_EXTENSION_TAG),
+            ]);
 
         $container->setAlias(ComponentValidatorInterface::class, ComponentValidator::class);
 
