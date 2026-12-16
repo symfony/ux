@@ -12,6 +12,7 @@
 namespace Symfony\UX\LiveComponent\Hydration;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
@@ -83,6 +84,38 @@ class DoctrineEntityHydrationExtension implements HydrationExtensionInterface
 
         // composite id
         return $id;
+    }
+
+    /**
+     * Returns the fields of an entity and the identifier of its to-one associations, which don't depend on what the entity manager has loaded.
+     *
+     * @return array{0: class-string, 1: mixed}
+     */
+    public function dehydrateForFingerprint(object $object): array
+    {
+        $om = $this->objectManagerFor($object::class);
+        $metadata = $om->getClassMetadata($object::class);
+
+        if (!$metadata instanceof ClassMetadata) {
+            return [$metadata->getName(), $this->dehydrate($object)];
+        }
+
+        // reading the fields of a lazy object doesn't initialize it
+        $om->initializeObject($object);
+
+        $data = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            $data[$field] = $metadata->getFieldValue($object, $field);
+        }
+
+        foreach ($metadata->getAssociationNames() as $association) {
+            if ($metadata->isSingleValuedAssociation($association) && !$metadata->isAssociationInverseSide($association)) {
+                $target = $metadata->getFieldValue($object, $association);
+                $data[$association] = null !== $target ? $this->dehydrate($target) : null;
+            }
+        }
+
+        return [$metadata->getName(), $data];
     }
 
     private function objectManagerFor(string $class): ?ObjectManager

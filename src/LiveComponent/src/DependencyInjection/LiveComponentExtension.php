@@ -258,7 +258,10 @@ final class LiveComponentExtension extends Extension implements PrependExtension
 
         $container->register('ux.live_component.deterministic_id_calculator', DeterministicTwigIdCalculator::class);
         $container->register('ux.live_component.fingerprint_calculator', FingerprintCalculator::class)
-            ->setArguments([$config['secret']]); // default to %kernel.secret%
+            ->setArguments([
+                $config['secret'], // default to %kernel.secret%
+                new TaggedIteratorArgument(LiveComponentBundle::HYDRATION_EXTENSION_TAG),
+            ]);
 
         $container->setAlias(ComponentValidatorInterface::class, ComponentValidator::class);
 
