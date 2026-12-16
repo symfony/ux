@@ -4,6 +4,7 @@
 
 - Reject an event URL that contains control characters, so it cannot add lines to the generated ICS file (security fix).
 - Replace malformed UTF-8 before folding the lines of ICS files, to fix an endless loop (security fix).
+- Keep the time zone transitions of an event within four-digit years, so that an event in a far year doesn't take seconds to build.
 
 ## 3.5
 
