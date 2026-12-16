@@ -525,9 +525,7 @@ final class UploadController
      */
     private function resolveUploader(?string $name): UploaderInterface
     {
-        if (null === $name || 'default' === $name) {
-            return $this->uploader;
-        }
+        $name ??= 'default';
 
         if (null !== $this->uploaders && $this->uploaders->has($name)) {
             $uploader = $this->uploaders->get($name);
@@ -536,6 +534,10 @@ final class UploadController
             }
 
             return $uploader;
+        }
+
+        if ('default' === $name) {
+            return $this->uploader;
         }
 
         throw new InvalidArgumentException(\sprintf('Unknown uploader "%s".', $name));

@@ -711,6 +711,25 @@ final class UploadControllerTest extends TestCase
         self::assertArrayHasKey('uploadId', $this->decode($response));
     }
 
+    public function testInitUsesTheUploaderNamedDefaultOfTheLocator(): void
+    {
+        $default = new Uploader(new InMemoryStorage(), $this->uploadUrlGenerator, new EventDispatcher(), maxSize: 100);
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('has')->willReturnCallback(static fn (string $id) => 'default' === $id);
+        $container->method('get')->willReturnCallback(static fn (string $id) => 'default' === $id ? $default : null);
+
+        foreach ([['uploader' => 'default'], []] as $uploader) {
+            $response = $this->controller(uploaders: $container)->init($this->jsonRequest([
+                'filename' => 'test.txt',
+                'fileSize' => 500,
+                'mimeType' => 'text/plain',
+            ] + $uploader));
+
+            self::assertSame(400, $response->getStatusCode());
+            self::assertStringContainsString('100 bytes', $this->decode($response)['error']);
+        }
+    }
+
     public function testInitWithUnknownUploaderReturns400(): void
     {
         $response = $this->controller()->init($this->jsonRequest([

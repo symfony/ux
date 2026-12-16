@@ -152,10 +152,10 @@ final class FileValidationListener
             return [$policyMaxSize, $policyAllowedTypes];
         }
 
-        /** @var string|null $uploaderName */
-        $uploaderName = $metadata['uploader'] ?? null;
+        /** @var string $uploaderName */
+        $uploaderName = $metadata['uploader'] ?? 'default';
 
-        if (null !== $uploaderName && 'default' !== $uploaderName && null !== $this->uploaders && $this->uploaders->has($uploaderName)) {
+        if (null !== $this->uploaders && $this->uploaders->has($uploaderName)) {
             $uploader = $this->uploaders->get($uploaderName);
             if (!$uploader instanceof UploaderInterface) {
                 throw new \LogicException(\sprintf('Uploader service "%s" must implement "%s".', $uploaderName, UploaderInterface::class));

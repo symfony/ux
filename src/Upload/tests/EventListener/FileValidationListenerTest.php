@@ -179,6 +179,26 @@ final class FileValidationListenerTest extends TestCase
         $listener($event);
     }
 
+    public function testUploaderNamedDefaultIsResolvedFromTheLocator(): void
+    {
+        $uploader = $this->createStub(UploaderInterface::class);
+        $uploader->method('getConfig')->willReturn([
+            'max_size' => 3,
+            'allowed_types' => ['text/plain'],
+            'chunk_size' => 64,
+            'integrity_algorithm' => 'sha256',
+        ]);
+        $listener = new FileValidationListener(
+            MimeTypes::getDefault(),
+            new ServiceLocator(['default' => static fn (): UploaderInterface => $uploader]),
+        );
+        $event = $this->event(new InMemoryStorage(), 'data', size: 4, metadata: ['uploader' => 'default']);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('3 bytes');
+        $listener($event);
+    }
+
     public function testRejectsInvalidNamedUploaderService(): void
     {
         $listener = new FileValidationListener(
