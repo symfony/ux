@@ -458,8 +458,7 @@ final class LiveComponentHydrator
      */
     private function calculateChecksum(array $dehydratedPropsData, string $componentName, string $slot, string $childId = ''): string
     {
-        // sort so it is always consistent (frontend could have re-ordered data)
-        $this->recursiveKeySort($dehydratedPropsData);
+        $dehydratedPropsData = $this->canonicalize($dehydratedPropsData);
 
         // bind the MAC to (component name, slot) so a blob minted for component A cannot be replayed as component B,
         // and a `props` blob cannot be replayed as `propsFromParent` (or vice-versa);
@@ -863,6 +862,10 @@ final class LiveComponentHydrator
 
     private function combineAndValidateProps(array $props, array $updatedPropsFromParent, string $componentName): DehydratedProps
     {
+        // hydrate the props in the form they are signed
+        $props = $this->canonicalize($props);
+        $updatedPropsFromParent = $this->canonicalize($updatedPropsFromParent);
+
         $dehydratedOriginalProps = DehydratedProps::createFromPropsArray($props);
         $this->verifyChecksum($dehydratedOriginalProps->getProps(), $componentName, self::CHECKSUM_SLOT_PROPS);
         $dehydratedOriginalProps->removePropValue(self::CHECKSUM_KEY);
@@ -882,14 +885,31 @@ final class LiveComponentHydrator
         return $dehydratedOriginalProps;
     }
 
-    private function recursiveKeySort(array &$data): void
+    /**
+     * Puts data in the form the browser sends it back in.
+     *
+     * JavaScript puts the keys that are array indexes first, in ascending order, and writes integral numbers without a fraction.
+     */
+    private function canonicalize(array $data): array
     {
-        foreach ($data as &$value) {
+        $indexes = $others = [];
+
+        foreach ($data as $key => $value) {
             if (\is_array($value)) {
-                $this->recursiveKeySort($value);
+                $value = $this->canonicalize($value);
+            } elseif (\is_float($value) && floor($value) === $value && \PHP_INT_MIN <= $value && $value < \PHP_INT_MAX) {
+                $value = (int) $value;
+            }
+
+            if (\is_int($key) && 0 <= $key && $key < 0xFFFFFFFF) {
+                $indexes[$key] = $value;
+            } else {
+                $others[$key] = $value;
             }
         }
-        ksort($data);
+        ksort($indexes);
+
+        return $indexes + $others;
     }
 
     private function ensureOnUpdatedMethodExists(object $component, string $methodName): void
