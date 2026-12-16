@@ -186,6 +186,11 @@ or ``[name]OutletDisconnected()``.
       }
     }
 
+.. tip::
+
+    With TypeScript, ``watchOutlet()`` checks the identifier of the outlet and
+    the type of its controller (see :doc:`typed-controllers`).
+
 Outlets are Assumed to be Present
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

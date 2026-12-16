@@ -2812,4 +2812,97 @@ var Controller = class {
 		return event;
 	}
 };
-export { Application, AttributeObserver, Context, Controller, ElementObserver, IndexedMultimap, Multimap, SelectorObserver, StringMapObserver, TokenListObserver, ValueListObserver, add, defaultSchema, del, fetch, prune };
+function typedValue(type, defaultValue) {
+	return defaultValue === void 0 ? { type } : {
+		type,
+		default: defaultValue
+	};
+}
+function TypedController(definition = {}) {
+	return class extends Controller {
+		static {
+			this.targets = Object.keys(definition.targets ?? {});
+		}
+		static {
+			this.values = definition.values ?? {};
+		}
+		static {
+			this.classes = definition.classes ?? [];
+		}
+		static {
+			this.outlets = Object.keys(definition.outlets ?? {});
+		}
+	};
+}
+function WatchedController(definition = {}) {
+	class Watched extends TypedController(definition) {
+		#hooks = null;
+		#fields = /* @__PURE__ */ new Map();
+		constructor(context) {
+			super(context);
+			const { connect, disconnect } = context;
+			context.connect = () => {
+				this.#hooks = /* @__PURE__ */ new Map();
+				connect.call(context);
+			};
+			context.disconnect = () => {
+				try {
+					disconnect.call(context);
+				} finally {
+					this.#hooks?.forEach((_, hook) => {
+						delete this[hook];
+						const field = this.#fields.get(hook);
+						if (field) this[hook] = field;
+					});
+					this.#fields.clear();
+					this.#hooks = null;
+				}
+			};
+		}
+		watchValue(name, callback, { immediate = false } = {}) {
+			const property = `${camelize(name)}Value`;
+			this.#watch(`${property}Changed`, callback);
+			if (immediate) this.#run(`${property}Changed`, callback, [this[property]]);
+		}
+		watchTarget(name, handlers, options) {
+			this.#watchPair(`${name}Target`, handlers, options, () => this.targets.findAll(name).map((element) => [element]));
+		}
+		watchOutlet(name, handlers, options) {
+			this.#watchPair(`${namespaceCamelize(name)}Outlet`, handlers, options, () => this.outlets.findAll(name).map((element) => [this.application.getControllerForElementAndIdentifier(element, name), element]).filter(([outlet]) => outlet));
+		}
+		#watchPair(hook, { connected, disconnected }, { immediate = true } = {}, existing) {
+			this.#watch(`${hook}Connected`, connected);
+			this.#watch(`${hook}Disconnected`, disconnected);
+			if (immediate && connected) existing().forEach((args) => this.#run(`${hook}Connected`, connected, args));
+		}
+		#watch(hook, callback) {
+			const hooks = this.#hooks;
+			if (!hooks) throw new Error("Add watchers in connect() or later");
+			let callbacks = hooks.get(hook);
+			if (callback && !callbacks) {
+				const own = this[hook];
+				const all = callbacks = /* @__PURE__ */ new Set();
+				hooks.set(hook, all);
+				if (own && Object.hasOwn(this, hook)) this.#fields.set(hook, own);
+				this[hook] = (...args) => {
+					try {
+						return own?.apply(this, args);
+					} finally {
+						all.forEach((watcher) => this.#run(hook, watcher, args));
+					}
+				};
+			}
+			if (callback) callbacks.add(callback);
+		}
+		#run(hook, watcher, args) {
+			const report = (error) => this.context.handleError(error, `in the ${hook} watcher`);
+			try {
+				promiseForResult(watcher(...args))?.catch(report);
+			} catch (error) {
+				report(error);
+			}
+		}
+	}
+	return Watched;
+}
+export { Application, AttributeObserver, Context, Controller, ElementObserver, IndexedMultimap, Multimap, SelectorObserver, StringMapObserver, TokenListObserver, TypedController, ValueListObserver, WatchedController, add, defaultSchema, del, fetch, prune, typedValue };

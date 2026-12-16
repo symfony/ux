@@ -6,6 +6,11 @@ Synapse itself is written in `TypeScript`_ and provides types directly over
 its package. The following documentation shows how to define types for Synapse
 properties.
 
+.. tip::
+
+    :doc:`typed-controllers` types these properties from one definition
+    object, with no ``declare`` line.
+
 Define Controller Element Type
 ------------------------------
 
