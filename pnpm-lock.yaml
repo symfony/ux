@@ -233,6 +233,8 @@ importers:
         specifier: ^3.0.0
         version: 3.2.2
 
+  src/Synapse/assets: {}
+
   src/Translator/assets:
     devDependencies:
       intl-messageformat:
