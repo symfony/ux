@@ -20,15 +20,17 @@ Methods
 
 You may define any of the following methods in your controller:
 
-=========================================  ===================================================
-Method                                     Invoked by Synapse…
-=========================================  ===================================================
-initialize()                               Once, when the controller is first instantiated
-[name]TargetConnected(target: Element)     Anytime a target is connected to the DOM
-connect()                                  Anytime the controller is connected to the DOM
-[name]TargetDisconnected(target: Element)  Anytime a target is disconnected from the DOM
-disconnect()                               Anytime the controller is disconnected from the DOM
-=========================================  ===================================================
+================================================  ==========================================================================
+Method                                            Invoked by Synapse…
+================================================  ==========================================================================
+initialize()                                      Once, when the controller is first instantiated
+[name]TargetConnected(target: Element)            Anytime a target is connected to the DOM
+[name]TargetChanged(mutations: MutationRecord[])  After a batch of changes to targets of that name or their descendants
+elementChanged(mutations: MutationRecord[])       After a batch of changes to the controller element or its descendants
+connect()                                         Anytime the controller is connected to the DOM
+[name]TargetDisconnected(target: Element)         Anytime a target is disconnected from the DOM
+disconnect()                                      Anytime the controller is disconnected from the DOM
+================================================  ==========================================================================
 
 Connection
 ----------
@@ -92,6 +94,42 @@ When a target becomes connected, Synapse calls its controller's
 ``[name]TargetConnected()`` method, passing the target element as a parameter.
 The ``[name]TargetConnected()`` lifecycle callbacks will fire *before* the
 controller's ``connect()`` callback.
+
+.. _synapse-changes:
+
+Changes
+~~~~~~~
+
+Synapse observes changes to a controller's element and its targets only when
+the controller defines the corresponding callback.
+
+When the controller element or any of its descendants change, Synapse calls
+the controller's ``elementChanged()`` method. When a target element or any of
+its descendants change, Synapse calls the controller's ``[name]TargetChanged()``
+method. Both methods receive an array of `MutationRecord`_ instances as their
+only argument.
+
+.. code-block:: javascript
+
+    import { Controller } from "@hotwired/stimulus"
+
+    export default class extends Controller {
+      static targets = [ "item" ]
+
+      elementChanged(mutations) {
+        // …
+      }
+
+      itemTargetChanged(mutations) {
+        // …
+      }
+    }
+
+Synapse observes changes to the controller element from the moment the
+controller connects until it disconnects. Synapse delivers changes in batches
+after the synchronous code that made them finishes. Changes made by the
+callbacks themselves can trigger another call, so avoid unconditionally
+modifying the element or target from within them.
 
 Disconnection
 -------------
@@ -164,3 +202,4 @@ call to ``[name]TargetDisconnected()`` for that same target.
 .. _`DOM MutationObserver API`: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
 .. _`microtask`: https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/
 .. _`Symfony UX Turbo`: https://symfony.com/bundles/ux-turbo/current/index.html
+.. _`MutationRecord`: https://developer.mozilla.org/en-US/docs/Web/API/MutationRecord

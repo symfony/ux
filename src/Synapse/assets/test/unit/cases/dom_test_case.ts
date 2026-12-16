@@ -11,7 +11,7 @@ const defaultTriggerEventOptions: TriggerEventOptions = {
 };
 
 export class DOMTestCase extends TestCase {
-    fixtureSelector = '#qunit-fixture';
+    fixtureSelector = '#fixture';
     fixtureHTML = '';
 
     async runTest(testName: string) {

@@ -220,3 +220,213 @@ test.describe('SelectorObserver', () => {
         ]);
     });
 });
+
+test.describe('Actions on a form with a control named nodeType', () => {
+    const html = `
+        <div data-controller="c" id="root">
+            <div id="outer" data-action="click->c#log">
+                <div id="inner" data-controller="c" data-action="click->c#log"></div>
+            </div>
+        </div>
+    `;
+
+    for (const fromAnotherWindow of [false, true]) {
+        const name = fromAnotherWindow
+            ? 'nested actions on a form from another window with a control named nodeType'
+            : 'nested actions on a form with a control named nodeType';
+
+        test(name, async ({ page }) => {
+            await openSynapsePage(page, html);
+
+            const result = await page.evaluate(
+                async ({ moduleUrl, fromAnotherWindow }) => {
+                    const { Application, Controller } = await import(moduleUrl);
+                    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+                    const logged: string[] = [];
+                    const application = Application.start();
+                    application.register(
+                        'c',
+                        class extends Controller {
+                            log() {
+                                logged.push(this.element.id);
+                            }
+                        }
+                    );
+                    await nextFrame();
+
+                    const iframe = document.createElement('iframe');
+                    document.body.appendChild(iframe);
+                    const ownerDocument = fromAnotherWindow ? iframe.contentDocument! : document;
+                    const form = ownerDocument.createElement('form');
+                    form.innerHTML = '<input name="nodeType">';
+                    document.querySelector('#inner')!.appendChild(form);
+                    await nextFrame();
+
+                    form.dispatchEvent(new Event('click', { bubbles: true }));
+
+                    return {
+                        foreign: !(form instanceof Element),
+                        shadowed: (form.nodeType as unknown) === form.firstElementChild,
+                        logged,
+                    };
+                },
+                { moduleUrl: synapseModuleUrl, fromAnotherWindow }
+            );
+
+            expect(result.foreign).toBe(fromAnotherWindow);
+            expect(result.shadowed).toBe(true);
+            expect(result.logged).toEqual(['inner']);
+        });
+    }
+});
+
+test.describe('AttributeObserver with a control named nodeType', () => {
+    test('observes a form with a named nodeType control being added and removed', async ({ page }) => {
+        await openSynapsePage(page, '<div id="fixture"></div>');
+
+        const result = await page.evaluate(async (moduleUrl) => {
+            const { AttributeObserver } = await import(moduleUrl);
+            const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+            const fixture = document.querySelector('#fixture') as Element;
+            const calls: string[] = [];
+            const observer = new AttributeObserver(fixture, 'data-test', {
+                elementMatchedAttribute: (element: Element) => calls.push(`matched ${element.tagName}`),
+                elementUnmatchedAttribute: (element: Element) => calls.push(`unmatched ${element.tagName}`),
+            });
+            observer.start();
+
+            const form = document.createElement('form');
+            form.innerHTML = '<input name="nodeType">';
+            form.setAttribute('data-test', '');
+            fixture.appendChild(form);
+            await nextFrame();
+            form.remove();
+            await nextFrame();
+            observer.stop();
+
+            return { shadowed: (form.nodeType as unknown) === form.firstElementChild, calls };
+        }, synapseModuleUrl);
+
+        expect(result.shadowed).toBe(true);
+        expect(result.calls).toEqual(['matched FORM', 'unmatched FORM']);
+    });
+});
+
+test.describe('Change callbacks', () => {
+    const html = `
+        <div data-controller="c" id="root">
+            <div data-c-target="item" id="item1"></div>
+            <div data-c-target="item" id="item2"></div>
+        </div>
+    `;
+
+    test('removed descendants keep mutations recorded before native delivery', async ({ page }) => {
+        await openSynapsePage(page, html);
+
+        const batches = await page.evaluate(async (moduleUrl) => {
+            const { Application, Controller } = await import(moduleUrl);
+            const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+            const elementMutations: MutationRecord[][] = [];
+            const itemMutations: MutationRecord[][] = [];
+            const application = Application.start();
+            application.register(
+                'c',
+                class extends Controller {
+                    static targets = ['item'];
+
+                    elementChanged(records: MutationRecord[]) {
+                        elementMutations.push(records);
+                    }
+
+                    itemTargetChanged(records: MutationRecord[]) {
+                        itemMutations.push(records);
+                    }
+                }
+            );
+            await nextFrame();
+
+            const descendant = document.createElement('span');
+            document.querySelector('#item1')!.appendChild(descendant);
+            await nextFrame();
+            elementMutations.length = 0;
+            itemMutations.length = 0;
+
+            descendant.remove();
+            descendant.setAttribute('title', 'changed before delivery');
+            const beforeDelivery = elementMutations.length + itemMutations.length;
+            await nextFrame();
+
+            const describe = (records: MutationRecord[]) =>
+                records.map((record) => ({
+                    type: record.type,
+                    attributeName: record.attributeName,
+                    removedDescendant: record.removedNodes[0] === descendant,
+                    onDescendant: record.target === descendant,
+                }));
+
+            return {
+                beforeDelivery,
+                elementMutations: elementMutations.map(describe),
+                itemMutations: itemMutations.map(describe),
+            };
+        }, synapseModuleUrl);
+
+        const expected = [
+            [
+                { type: 'childList', attributeName: null, removedDescendant: true, onDescendant: false },
+                { type: 'attributes', attributeName: 'title', removedDescendant: false, onDescendant: true },
+            ],
+        ];
+        expect(batches.beforeDelivery).toBe(0);
+        expect(batches.elementMutations).toEqual(expected);
+        expect(batches.itemMutations).toEqual(expected);
+    });
+
+    test('a form stops reporting target changes when a control shadows getAttribute', async ({ page }) => {
+        await openSynapsePage(page, html);
+
+        const result = await page.evaluate(async (moduleUrl) => {
+            const { Application, Controller } = await import(moduleUrl);
+            const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+            const errors: unknown[] = [];
+            const itemMutations: MutationRecord[][] = [];
+            const application = Application.start();
+            application.handleError = (error: unknown) => errors.push(error);
+            application.register(
+                'c',
+                class extends Controller {
+                    static targets = ['item'];
+
+                    itemTargetChanged(records: MutationRecord[]) {
+                        itemMutations.push(records);
+                    }
+                }
+            );
+            await nextFrame();
+
+            const form = document.createElement('form');
+            form.setAttribute('data-c-target', 'item');
+            document.querySelector('#root')!.appendChild(form);
+            await nextFrame();
+            const input = document.createElement('input');
+            input.name = 'getAttribute';
+            form.appendChild(input);
+            await nextFrame();
+            const shadowed = (form.getAttribute as unknown) === input;
+            const reportedInput = itemMutations.at(-1)?.[0].addedNodes[0] === input;
+
+            form.setAttribute('data-c-target', 'other');
+            await nextFrame();
+            itemMutations.length = 0;
+            form.setAttribute('title', 'changed after target removal');
+            await nextFrame();
+
+            return { shadowed, reportedInput, itemMutations: itemMutations.length, errors: errors.length };
+        }, synapseModuleUrl);
+
+        expect(result.shadowed).toBe(true);
+        expect(result.reportedInput).toBe(true);
+        expect(result.itemMutations).toBe(0);
+        expect(result.errors).toBe(0);
+    });
+});

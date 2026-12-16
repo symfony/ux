@@ -1,8 +1,9 @@
 import { Application } from './application';
 import { BindingObserver } from './binding_observer';
+import { ChangeObserver } from './change_observer';
 import { Controller } from './controller';
 import { Dispatcher } from './dispatcher';
-import { ErrorHandler } from './error_handler';
+import { ErrorHandler, promiseForResult } from './error_handler';
 import { Module } from './module';
 import { Schema } from './schema';
 import { Scope } from './scope';
@@ -10,6 +11,22 @@ import { ValueObserver } from './value_observer';
 import { TargetObserver, TargetObserverDelegate } from './target_observer';
 import { OutletObserver, OutletObserverDelegate } from './outlet_observer';
 import { namespaceCamelize } from './string_helpers';
+
+const observedConnections = new WeakSet<Context>();
+const connectingFromObservation = new WeakSet<Context>();
+
+export function connectContextFromObservation(context: Context) {
+    observedConnections.add(context);
+    try {
+        context.connect();
+    } finally {
+        observedConnections.delete(context);
+    }
+}
+
+export function isConnectingFromObservation(context: Context) {
+    return connectingFromObservation.has(context);
+}
 
 export class Context implements ErrorHandler, TargetObserverDelegate, OutletObserverDelegate {
     readonly module: Module;
@@ -19,6 +36,7 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
     private valueObserver: ValueObserver;
     private targetObserver: TargetObserver;
     private outletObserver: OutletObserver;
+    private changeObserver?: ChangeObserver;
 
     constructor(module: Module, scope: Scope) {
         this.module = module;
@@ -30,7 +48,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
         this.outletObserver = new OutletObserver(this, this);
 
         try {
-            this.controller.initialize();
+            const result = this.controller.initialize();
+            promiseForResult(result)?.catch((error) => this.handleError(error, 'initializing controller'));
             this.logDebugActivity('initialize');
         } catch (error: any) {
             this.handleError(error, 'initializing controller');
@@ -38,16 +57,35 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
     }
 
     connect() {
+        const observed = observedConnections.delete(this);
         this.bindingObserver.start();
+        if (!this.changeObserver) {
+            const changeObserver = new ChangeObserver(this);
+            this.changeObserver = changeObserver;
+            changeObserver.start();
+            if (this.changeObserver !== changeObserver) return;
+        }
         this.valueObserver.start();
         this.targetObserver.start();
         this.outletObserver.start();
 
         try {
-            this.controller.connect();
+            const result = this.invokeConnect(observed);
+            promiseForResult(result)?.catch((error) => this.handleError(error, 'connecting controller'));
             this.logDebugActivity('connect');
         } catch (error: any) {
             this.handleError(error, 'connecting controller');
+        }
+    }
+
+    private invokeConnect(observed: boolean) {
+        const previous = connectingFromObservation.delete(this);
+        if (observed) connectingFromObservation.add(this);
+        try {
+            return this.controller.connect();
+        } finally {
+            if (observed) connectingFromObservation.delete(this);
+            if (previous) connectingFromObservation.add(this);
         }
     }
 
@@ -56,8 +94,12 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
     }
 
     disconnect() {
+        this.changeObserver?.stop();
+        this.changeObserver = undefined;
+
         try {
-            this.controller.disconnect();
+            const result = this.controller.disconnect();
+            promiseForResult(result)?.catch((error) => this.handleError(error, 'disconnecting controller'));
             this.logDebugActivity('disconnect');
         } catch (error: any) {
             this.handleError(error, 'disconnecting controller');
@@ -112,10 +154,16 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
     // Target observer delegate
 
     targetConnected(element: Element, name: string) {
-        this.invokeControllerMethod(`${name}TargetConnected`, element);
+        const { changeObserver } = this;
+        changeObserver?.observeTarget(element, name);
+        if (this.changeObserver === changeObserver) {
+            this.invokeControllerMethod(`${name}TargetConnected`, element);
+            changeObserver?.pauseTargetIfMissing(element, name);
+        }
     }
 
     targetDisconnected(element: Element, name: string) {
+        this.changeObserver?.unobserveTargetIfMissing(element, name);
         this.invokeControllerMethod(`${name}TargetDisconnected`, element);
     }
 
@@ -133,8 +181,15 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
 
     invokeControllerMethod(methodName: string, ...args: any[]) {
         const controller: any = this.controller;
-        if (typeof controller[methodName] == 'function') {
-            controller[methodName](...args);
+
+        try {
+            const method = controller[methodName];
+            if (typeof method == 'function') {
+                const result = Reflect.apply(method, controller, args);
+                promiseForResult(result)?.catch((error) => this.handleError(error, `invoking "${methodName}"`));
+            }
+        } catch (error: any) {
+            this.handleError(error, `invoking "${methodName}"`);
         }
     }
 }

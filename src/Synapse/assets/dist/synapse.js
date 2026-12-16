@@ -1,50 +1,3 @@
-var EventListener = class {
-	constructor(eventTarget, eventName, eventOptions) {
-		this.eventTarget = eventTarget;
-		this.eventName = eventName;
-		this.eventOptions = eventOptions;
-		this.unorderedBindings = /* @__PURE__ */ new Set();
-	}
-	connect() {
-		this.eventTarget.addEventListener(this.eventName, this, this.eventOptions);
-	}
-	disconnect() {
-		this.eventTarget.removeEventListener(this.eventName, this, this.eventOptions);
-	}
-	bindingConnected(binding) {
-		this.unorderedBindings.add(binding);
-	}
-	bindingDisconnected(binding) {
-		this.unorderedBindings.delete(binding);
-	}
-	handleEvent(event) {
-		const extendedEvent = extendEvent(event);
-		for (const binding of this.bindings) if (extendedEvent.immediatePropagationStopped) break;
-		else binding.handleEvent(extendedEvent);
-	}
-	hasBindings() {
-		return this.unorderedBindings.size > 0;
-	}
-	get bindings() {
-		return Array.from(this.unorderedBindings).sort((left, right) => {
-			const leftIndex = left.index, rightIndex = right.index;
-			return leftIndex < rightIndex ? -1 : leftIndex > rightIndex ? 1 : 0;
-		});
-	}
-};
-function extendEvent(event) {
-	if ("immediatePropagationStopped" in event) return event;
-	else {
-		const { stopImmediatePropagation } = event;
-		return Object.assign(event, {
-			immediatePropagationStopped: false,
-			stopImmediatePropagation() {
-				this.immediatePropagationStopped = true;
-				stopImmediatePropagation.call(this);
-			}
-		});
-	}
-}
 const defaultActionDescriptorFilters = {
 	stop({ event, value }) {
 		if (value) event.stopPropagation();
@@ -98,6 +51,318 @@ function stringifyEventTarget(eventTarget) {
 	if (eventTarget == window) return "window";
 	else if (eventTarget == document) return "document";
 }
+function camelize(value) {
+	return value.replace(/(?:[_-])([a-z0-9])/g, (_, char) => char.toUpperCase());
+}
+function namespaceCamelize(value) {
+	return camelize(value.replace(/--/g, "-").replace(/__/g, "_"));
+}
+function capitalize(value) {
+	return value.charAt(0).toUpperCase() + value.slice(1);
+}
+function dasherize(value) {
+	return value.replace(/([A-Z])/g, (_, char) => `-${char.toLowerCase()}`);
+}
+function tokenize(value) {
+	return value.match(/[^\s]+/g) || [];
+}
+function isSomething(object) {
+	return object !== null && object !== void 0;
+}
+function hasProperty(object, property) {
+	return Object.prototype.hasOwnProperty.call(object, property);
+}
+function hasElementChildren(element) {
+	return !!Reflect.get(Element.prototype, "firstElementChild", element);
+}
+function isElementNode(node) {
+	try {
+		return Reflect.get(Node.prototype, "nodeType", node) == Node.ELEMENT_NODE;
+	} catch {
+		return false;
+	}
+}
+const allModifiers = [
+	"meta",
+	"ctrl",
+	"alt",
+	"shift"
+];
+var Action = class {
+	static forToken(token, schema) {
+		return new this(token.element, token.index, parseActionDescriptorString(token.content), schema);
+	}
+	constructor(element, index, descriptor, schema) {
+		this.element = element;
+		this.index = index;
+		this.eventTarget = descriptor.eventTarget || element;
+		this.eventName = descriptor.eventName || getDefaultEventNameForElement(element) || error("missing event name");
+		this.eventOptions = descriptor.eventOptions || {};
+		this.identifier = descriptor.identifier || error("missing identifier");
+		this.methodName = descriptor.methodName || error("missing method name");
+		this.keyFilter = descriptor.keyFilter || "";
+		this.schema = schema;
+	}
+	toString() {
+		const eventFilter = this.keyFilter ? `.${this.keyFilter}` : "";
+		const eventTarget = this.eventTargetName ? `@${this.eventTargetName}` : "";
+		return `${this.eventName}${eventFilter}${eventTarget}->${this.identifier}#${this.methodName}`;
+	}
+	shouldIgnoreKeyboardEvent(event) {
+		if (!this.keyFilter) return false;
+		if (!(event instanceof KeyboardEvent)) return true;
+		const filters = this.keyFilter.split("+");
+		if (this.keyFilterDissatisfied(event, filters)) return true;
+		const standardFilter = filters.filter((key) => !allModifiers.includes(key))[0];
+		if (!standardFilter) return false;
+		if (!hasProperty(this.keyMappings, standardFilter)) error(`contains unknown key filter: ${this.keyFilter}`);
+		const mappedKey = this.keyMappings[standardFilter].toLowerCase();
+		const eventKey = event.key.toLowerCase();
+		if (mappedKey === eventKey) return false;
+		if (!matchesPhysicalLetter(event, mappedKey)) return true;
+		return Object.getOwnPropertyNames(this.keyMappings).some((filter) => {
+			const value = this.keyMappings[filter];
+			return typeof value === "string" && value.toLowerCase() === eventKey;
+		});
+	}
+	shouldIgnoreMouseEvent(event) {
+		if (!this.keyFilter) return false;
+		const filters = [this.keyFilter];
+		if (this.keyFilterDissatisfied(event, filters)) return true;
+		return false;
+	}
+	get params() {
+		const params = {};
+		const pattern = new RegExp(`^data-${this.identifier}-(.+)-param$`, "i");
+		for (const { name, value } of Array.from(this.element.attributes)) {
+			const match = name.match(pattern);
+			const key = match && match[1];
+			if (key) params[camelize(key)] = typecast(value);
+		}
+		return params;
+	}
+	get eventTargetName() {
+		return stringifyEventTarget(this.eventTarget);
+	}
+	get keyMappings() {
+		return this.schema.keyMappings;
+	}
+	keyFilterDissatisfied(event, filters) {
+		const [meta, ctrl, alt, shift] = allModifiers.map((modifier) => filters.includes(modifier));
+		return event.metaKey !== meta || event.ctrlKey !== ctrl || event.altKey !== alt || event.shiftKey !== shift;
+	}
+};
+const defaultEventNames = {
+	a: () => "click",
+	button: () => "click",
+	form: () => "submit",
+	details: () => "toggle",
+	input: (e) => e.getAttribute("type") == "submit" ? "click" : "input",
+	select: () => "change",
+	textarea: () => "input"
+};
+function getDefaultEventNameForElement(element) {
+	const tagName = element.tagName.toLowerCase();
+	if (tagName in defaultEventNames) return defaultEventNames[tagName](element);
+}
+function error(message) {
+	throw new Error(message);
+}
+function typecast(value) {
+	try {
+		return JSON.parse(value);
+	} catch (o_O) {
+		return value;
+	}
+}
+let nonLatinLetter;
+function matchesPhysicalLetter(event, mappedKey) {
+	if (!/^[a-z]$/.test(mappedKey) || event.code !== `Key${mappedKey.toUpperCase()}` || event.isComposing || event.keyCode === 229 || event.altKey || event.getModifierState("AltGraph")) return false;
+	if (nonLatinLetter === void 0) try {
+		nonLatinLetter = /* @__PURE__ */ new RegExp("^(?![\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}])\\p{Letter}$", "u");
+	} catch {
+		nonLatinLetter = null;
+	}
+	return nonLatinLetter?.test(event.key) ?? false;
+}
+function promiseForResult(result) {
+	if (result != null && (typeof result == "object" || typeof result == "function")) return Promise.resolve(result);
+}
+var Binding = class {
+	constructor(context, action) {
+		this.context = context;
+		this.action = action;
+	}
+	get index() {
+		return this.action.index;
+	}
+	get eventTarget() {
+		return this.action.eventTarget;
+	}
+	get eventOptions() {
+		return this.action.eventOptions;
+	}
+	get identifier() {
+		return this.context.identifier;
+	}
+	handleEvent(event) {
+		const actionEvent = this.prepareActionEvent(event);
+		if (this.willBeInvokedByEvent(event) && this.applyEventModifiers(actionEvent)) this.invokeWithEvent(actionEvent);
+	}
+	get eventName() {
+		return this.action.eventName;
+	}
+	get method() {
+		const { controller, methodName } = this;
+		const method = controller[methodName];
+		if (typeof method == "function") return method;
+		if (!(methodName in controller)) {
+			const handler = controller.actionHandlerMissing;
+			if (typeof handler == "function") return function(event) {
+				return handler.call(this, methodName, event);
+			};
+		}
+		throw new Error(`Action "${this.action}" references undefined method "${methodName}"`);
+	}
+	applyEventModifiers(event) {
+		const { element } = this.action;
+		const { actionDescriptorFilters } = this.context.application;
+		const { controller } = this.context;
+		let passes = true;
+		for (const [name, value] of Object.entries(this.eventOptions)) if (name in actionDescriptorFilters) {
+			const filter = actionDescriptorFilters[name];
+			passes = passes && filter({
+				name,
+				value,
+				event,
+				element,
+				controller
+			});
+		} else continue;
+		return passes;
+	}
+	prepareActionEvent(event) {
+		return Object.assign(event, { params: this.action.params });
+	}
+	invokeWithEvent(event) {
+		const { target, currentTarget } = event;
+		try {
+			promiseForResult(this.method.call(this.controller, event))?.catch((error) => this.handleActionError(error, event));
+			this.context.logDebugActivity(this.methodName, {
+				event,
+				target,
+				currentTarget,
+				action: this.methodName
+			});
+		} catch (error) {
+			this.handleActionError(error, event);
+		}
+	}
+	handleActionError(error, event) {
+		const { identifier, controller, element, index } = this;
+		const detail = {
+			identifier,
+			controller,
+			element,
+			index,
+			event
+		};
+		this.context.handleError(error, `invoking action "${this.action}"`, detail);
+	}
+	willBeInvokedByEvent(event) {
+		const eventTarget = event.target;
+		if ((event instanceof KeyboardEvent || keyboardEventNames.includes(event.type)) && this.action.shouldIgnoreKeyboardEvent(event)) return false;
+		if (event instanceof MouseEvent && this.action.shouldIgnoreMouseEvent(event)) return false;
+		if (this.element === eventTarget) return true;
+		else if (isElement(eventTarget) && Node.prototype.contains.call(this.element, eventTarget)) return this.scope.containsElement(eventTarget);
+		else return this.scope.containsElement(this.action.element);
+	}
+	get controller() {
+		return this.context.controller;
+	}
+	get methodName() {
+		return this.action.methodName;
+	}
+	get element() {
+		return this.scope.element;
+	}
+	get scope() {
+		return this.context.scope;
+	}
+};
+function isElement(target) {
+	if (target instanceof Element) return true;
+	try {
+		return target !== null && "nodeType" in target && Object.getOwnPropertyDescriptor(Node.prototype, "nodeType")?.get?.call(target) === Node.ELEMENT_NODE;
+	} catch {
+		return false;
+	}
+}
+let pendingDispatch;
+function dispatchWithBindings(element, event, bindings) {
+	const previous = pendingDispatch;
+	pendingDispatch = {
+		event,
+		bindings
+	};
+	try {
+		element.dispatchEvent(event);
+	} finally {
+		pendingDispatch = previous;
+	}
+}
+var EventListener = class {
+	constructor(eventTarget, eventName, eventOptions) {
+		this.eventTarget = eventTarget;
+		this.eventName = eventName;
+		this.eventOptions = eventOptions;
+		this.unorderedBindings = /* @__PURE__ */ new Set();
+	}
+	connect() {
+		this.eventTarget.addEventListener(this.eventName, this, this.eventOptions);
+	}
+	disconnect() {
+		this.eventTarget.removeEventListener(this.eventName, this, this.eventOptions);
+	}
+	bindingConnected(binding) {
+		this.unorderedBindings.add(binding);
+	}
+	bindingDisconnected(binding) {
+		this.unorderedBindings.delete(binding);
+	}
+	handleEvent(event) {
+		const pendingBindings = pendingDispatch?.event === event ? pendingDispatch.bindings.get(this) : void 0;
+		const extendedEvent = extendEvent(event);
+		const bindings = pendingBindings ? sortBindings([...this.unorderedBindings, ...pendingBindings]) : this.bindings;
+		for (const binding of bindings) if (extendedEvent.immediatePropagationStopped) break;
+		else binding.handleEvent(extendedEvent);
+	}
+	hasBindings() {
+		return this.unorderedBindings.size > 0;
+	}
+	get bindings() {
+		return sortBindings(Array.from(this.unorderedBindings));
+	}
+};
+function sortBindings(bindings) {
+	return bindings.sort((left, right) => left.index - right.index);
+}
+function extendEvent(event) {
+	if ("immediatePropagationStopped" in event) return event;
+	else {
+		const { stopImmediatePropagation } = event;
+		return Object.assign(event, {
+			immediatePropagationStopped: false,
+			stopImmediatePropagation() {
+				this.immediatePropagationStopped = true;
+				stopImmediatePropagation.call(this);
+			}
+		});
+	}
+}
+function attributeValueContainsToken(attributeName, token) {
+	return `[${attributeName}~="${token}"]`;
+}
 var Dispatcher = class {
 	constructor(application) {
 		this.application = application;
@@ -125,6 +390,73 @@ var Dispatcher = class {
 	bindingDisconnected(binding, clearEventListeners = false) {
 		this.fetchEventListenerForBinding(binding).bindingDisconnected(binding);
 		if (clearEventListeners) this.clearEventListenersForBinding(binding);
+	}
+	static dispatchWithPendingActions(dispatcher, element, event) {
+		const actionAttribute = dispatcher.application.schema.actionAttribute;
+		const descriptors = Element.prototype.getAttribute.call(element, actionAttribute);
+		if (!dispatcher.started || !descriptors) {
+			element.dispatchEvent(event);
+			return;
+		}
+		const listeners = dispatcher.eventListenerMaps.get(element);
+		const observedContexts = /* @__PURE__ */ new Set();
+		for (const listener of listeners?.values() || []) for (const binding of listener.bindings) observedContexts.add(binding.context);
+		const groups = /* @__PURE__ */ new Map();
+		for (const [index, content] of tokenize(descriptors).entries()) {
+			const action = dispatcher.parseAction(element, actionAttribute, index, content);
+			if (!action || action.eventTarget !== element || action.eventName !== event.type || action.eventOptions.once) continue;
+			const context = dispatcher.ancestorContextForAction(element, action.identifier);
+			if (!context || observedContexts.has(context)) continue;
+			const key = dispatcher.cacheKey(action.eventName, action.eventOptions);
+			const binding = new PendingActionBinding(context, action);
+			const group = groups.get(key);
+			if (group) group.push(binding);
+			else groups.set(key, [binding]);
+		}
+		if (!groups.size) {
+			element.dispatchEvent(event);
+			return;
+		}
+		const pendingBindings = /* @__PURE__ */ new Map();
+		const releases = [];
+		try {
+			for (const [key, bindings] of groups) {
+				const existing = listeners?.get(key);
+				const { eventOptions } = bindings[0];
+				const listener = existing ?? new EventListener(element, event.type, eventOptions);
+				pendingBindings.set(listener, bindings);
+				if (!existing) {
+					const handleEvent = (received) => {
+						if (received !== event || !dispatcher.started) return;
+						const registered = dispatcher.eventListenerMaps.get(element)?.get(key);
+						if (registered) {
+							pendingBindings.delete(listener);
+							pendingBindings.set(registered, bindings);
+						} else listener.handleEvent(received);
+					};
+					releases.push(() => EventTarget.prototype.removeEventListener.call(element, event.type, handleEvent, eventOptions));
+					EventTarget.prototype.addEventListener.call(element, event.type, handleEvent, eventOptions);
+				}
+			}
+			dispatchWithBindings(element, event, pendingBindings);
+		} finally {
+			releases.forEach((release) => release());
+		}
+	}
+	ancestorContextForAction(element, identifier) {
+		const selector = attributeValueContainsToken(this.application.schema.controllerAttribute, CSS.escape(identifier));
+		const receiver = Element.prototype.closest.call(element, selector);
+		if (receiver && receiver !== element && Node.prototype.contains.call(this.application.element, receiver)) return this.application.router.getContextForElementAndIdentifier(receiver, identifier);
+	}
+	parseAction(element, attributeName, index, content) {
+		try {
+			return Action.forToken({
+				element,
+				attributeName,
+				index,
+				content
+			}, this.application.schema);
+		} catch {}
 	}
 	handleError(error, message, detail = {}) {
 		this.application.handleError(error, `Error ${message}`, detail);
@@ -178,205 +510,344 @@ var Dispatcher = class {
 		return parts.join(":");
 	}
 };
-function camelize(value) {
-	return value.replace(/(?:[_-])([a-z0-9])/g, (_, char) => char.toUpperCase());
-}
-function namespaceCamelize(value) {
-	return camelize(value.replace(/--/g, "-").replace(/__/g, "_"));
-}
-function capitalize(value) {
-	return value.charAt(0).toUpperCase() + value.slice(1);
-}
-function dasherize(value) {
-	return value.replace(/([A-Z])/g, (_, char) => `-${char.toLowerCase()}`);
-}
-function tokenize(value) {
-	return value.match(/[^\s]+/g) || [];
-}
-function isSomething(object) {
-	return object !== null && object !== void 0;
-}
-function hasProperty(object, property) {
-	return Object.prototype.hasOwnProperty.call(object, property);
-}
-const allModifiers = [
-	"meta",
-	"ctrl",
-	"alt",
-	"shift"
-];
-var Action = class {
-	static forToken(token, schema) {
-		return new this(token.element, token.index, parseActionDescriptorString(token.content), schema);
+var PendingActionBinding = class extends Binding {
+	handleEvent(event) {
+		const { application, element, identifier } = this.context;
+		if (application.router.getContextForElementAndIdentifier(element, identifier) === this.context) super.handleEvent(event);
 	}
-	constructor(element, index, descriptor, schema) {
-		this.element = element;
-		this.index = index;
-		this.eventTarget = descriptor.eventTarget || element;
-		this.eventName = descriptor.eventName || getDefaultEventNameForElement(element) || error("missing event name");
-		this.eventOptions = descriptor.eventOptions || {};
-		this.identifier = descriptor.identifier || error("missing identifier");
-		this.methodName = descriptor.methodName || error("missing method name");
-		this.keyFilter = descriptor.keyFilter || "";
-		this.schema = schema;
+};
+const htmlDocuments = /* @__PURE__ */ new WeakMap();
+function attributeNameMatches(element, name, observedName) {
+	if (observedName == name) return true;
+	return observedName.length == name.length && observedName == lowercaseASCII(name) && foldsAttributeNames(element);
+}
+function foldsAttributeNames(element) {
+	return Reflect.get(Element.prototype, "namespaceURI", element) == "http://www.w3.org/1999/xhtml" && isHTMLDocument(Reflect.get(Node.prototype, "ownerDocument", element));
+}
+function lowercaseASCII(name) {
+	return name.replace(/[A-Z]+/g, (letters) => letters.toLowerCase());
+}
+function isHTMLDocument(document) {
+	let result = htmlDocuments.get(document);
+	if (result === void 0) {
+		result = document.createElement("A").localName == "a";
+		htmlDocuments.set(document, result);
 	}
-	toString() {
-		const eventFilter = this.keyFilter ? `.${this.keyFilter}` : "";
-		const eventTarget = this.eventTargetName ? `@${this.eventTargetName}` : "";
-		return `${this.eventName}${eventFilter}${eventTarget}->${this.identifier}#${this.methodName}`;
+	return result;
+}
+const targetIndexLimit = 8;
+var TargetScopeRegistry = class {
+	constructor() {
+		this.observersByScopeElement = /* @__PURE__ */ new Map();
+		this.ownersByTarget = /* @__PURE__ */ new WeakMap();
+		this.targetIndex = typeof WeakRef == "function" ? new TargetReferenceIndex((target) => this.forgetUntrackedTarget(target)) : void 0;
 	}
-	shouldIgnoreKeyboardEvent(event) {
-		if (!this.keyFilter) return false;
-		if (!(event instanceof KeyboardEvent)) return true;
-		const filters = this.keyFilter.split("+");
-		if (this.keyFilterDissatisfied(event, filters)) return true;
-		const standardFilter = filters.filter((key) => !allModifiers.includes(key))[0];
-		if (!standardFilter) return false;
-		if (!hasProperty(this.keyMappings, standardFilter)) error(`contains unknown key filter: ${this.keyFilter}`);
-		return this.keyMappings[standardFilter].toLowerCase() !== event.key.toLowerCase();
+	get isEmpty() {
+		return this.observersByScopeElement.size === 0;
 	}
-	shouldIgnoreMouseEvent(event) {
-		if (!this.keyFilter) return false;
-		const filters = [this.keyFilter];
-		if (this.keyFilterDissatisfied(event, filters)) return true;
+	registerObserver(element, observer) {
+		this.observersByScopeElement.set(element, observer);
+		return { observer };
+	}
+	unregisterObserver(element, observer) {
+		if (this.observersByScopeElement.get(element) === observer) this.observersByScopeElement.delete(element);
+	}
+	refreshTargetsInTree(element, scopeSelector) {
+		this.forEachKnownTargetInTree(element, (target, owner) => {
+			const scopeElement = Element.prototype.closest.call(target, scopeSelector);
+			const nextObserver = scopeElement ? this.observersByScopeElement.get(scopeElement) : void 0;
+			const previousObserver = owner.observer;
+			if (previousObserver !== nextObserver) previousObserver?.pauseTarget(target);
+			nextObserver?.refreshTarget(target);
+		});
+	}
+	refreshPreviousOwner(element, observer) {
+		const previousObserver = this.ownersByTarget.get(element)?.observer;
+		if (previousObserver && previousObserver !== observer) previousObserver.refreshTarget(element);
+	}
+	hasKnownTarget(element) {
+		return this.ownersByTarget.has(element);
+	}
+	claimTarget(element, owner) {
+		const previousOwner = this.ownersByTarget.get(element);
+		if (previousOwner === owner) return;
+		if (!previousOwner) this.indexTarget(element);
+		this.ownersByTarget.set(element, owner);
+		previousOwner?.observer?.pauseTarget(element);
+	}
+	forEachKnownTargetInTree(element, visit) {
+		this.visitKnownTarget(element, visit);
+		if (!hasElementChildren(element)) return;
+		if (this.targetIndex) this.targetIndex.forEachDescendantCandidate(element, (target) => this.visitKnownTarget(target, visit));
+		else this.forEachKnownDescendant(element, visit);
+	}
+	indexTarget(element) {
+		if (this.targetIndex && !this.targetIndex.tryAdd(element)) this.targetIndex = void 0;
+	}
+	visitKnownTarget(element, visit) {
+		const owner = this.ownersByTarget.get(element);
+		if (owner) visit(element, owner);
+	}
+	forEachKnownDescendant(element, visit) {
+		const descendants = Element.prototype.querySelectorAll.call(element, "*");
+		for (let index = 0, length = descendants.length; index < length; index++) this.visitKnownTarget(descendants[index], visit);
+	}
+	forgetUntrackedTarget(target) {
+		if (this.observersByScopeElement.size > targetIndexLimit) return false;
+		for (const observer of this.observersByScopeElement.values()) if (observer.mayStillTrackTarget(target, targetIndexLimit)) return false;
+		this.ownersByTarget.delete(target);
+		return true;
+	}
+};
+var TargetReferenceIndex = class {
+	constructor(forgetUntrackedTarget) {
+		this.forgetUntrackedTarget = forgetUntrackedTarget;
+		this.references = [];
+		this.reuseOnNextAddition = false;
+	}
+	tryAdd(element) {
+		const index = this.isFull ? this.findReusableSlot() : this.references.length;
+		if (index < 0) return false;
+		this.references[index] = new WeakRef(element);
+		return true;
+	}
+	forEachDescendantCandidate(element, visit) {
+		const smallTree = this.isFull ? this.snapshotSmallTree(element) : void 0;
+		if (smallTree) smallTree.forEach(visit);
+		else for (const reference of this.references) {
+			const target = reference.deref();
+			if (target && isDescendantOf(target, element)) visit(target);
+		}
+	}
+	findReusableSlot() {
+		const index = this.reuseOnNextAddition ? this.references.findIndex((reference) => {
+			const target = reference.deref();
+			return !target || this.forgetUntrackedTarget(target);
+		}) : -1;
+		this.reuseOnNextAddition = false;
+		return index;
+	}
+	snapshotSmallTree(element) {
+		const descendants = Element.prototype.getElementsByTagName.call(element, "*");
+		if (HTMLCollection.prototype.item.call(descendants, targetIndexLimit)) {
+			this.reuseOnNextAddition = true;
+			return;
+		}
+		return Array.from(descendants);
+	}
+	get isFull() {
+		return this.references.length === targetIndexLimit;
+	}
+};
+function isDescendantOf(element, root) {
+	return element !== root && Node.prototype.contains.call(root, element);
+}
+const targetScopeRegistries = /* @__PURE__ */ new WeakMap();
+const observerOptions = {
+	attributes: true,
+	characterData: true,
+	childList: true,
+	subtree: true
+};
+const pausedObserverOptions = { attributeFilter: [] };
+var ChangeObserver = class {
+	static refreshTargetsForScope(module, { element, identifier, schema }) {
+		const registry = targetScopeRegistries.get(module);
+		if (!registry) return;
+		const selector = attributeValueContainsToken(schema.controllerAttribute, identifier);
+		registry.refreshTargetsInTree(element, selector);
+	}
+	constructor(context) {
+		this.context = context;
+		this.stopped = false;
+	}
+	start() {
+		if (hasChangeCallback(this.context.controller, "elementChanged") && !this.stopped) {
+			this.elementObserver = new MutationObserver((records) => this.context.invokeControllerMethod("elementChanged", records));
+			this.elementObserver.observe(this.context.element, observerOptions);
+		}
+	}
+	stop() {
+		this.stopped = true;
+		this.elementObserver?.disconnect();
+		if (this.targetTracking) {
+			const { membershipObserver, owner, observersByName, registry } = this.targetTracking;
+			membershipObserver.disconnect();
+			owner.observer = void 0;
+			this.targetTracking = void 0;
+			observersByName.forEach((observer) => observer.stop());
+			const { module, element } = this.context;
+			registry.unregisterObserver(element, this);
+			if (registry.isEmpty && targetScopeRegistries.get(module) === registry) targetScopeRegistries.delete(module);
+		}
+	}
+	observeTarget(element, name) {
+		targetScopeRegistries.get(this.context.module)?.refreshPreviousOwner(element, this);
+		let observer = this.targetTracking?.observersByName.get(name);
+		const methodName = `${name}TargetChanged`;
+		if (!observer && !hasChangeCallback(this.context.controller, methodName)) return;
+		const inScope = this.context.scope.containsElement(element);
+		if (this.stopped || !inScope) return;
+		if (!observer) {
+			const targetTracking = this.targetTracking ??= this.startTrackingTargets();
+			if (!targetTracking) return;
+			observer = new TargetChangeObserver((records) => this.context.invokeControllerMethod(methodName, records));
+			targetTracking.observersByName.set(name, observer);
+		}
+		this.claimTarget(element);
+		observer.observe(element);
+	}
+	pauseTargetIfMissing(element, name) {
+		this.observerForMissingTarget(element, name)?.pause(element);
+	}
+	unobserveTargetIfMissing(element, name) {
+		this.observerForMissingTarget(element, name)?.unobserve(element);
+	}
+	refreshTarget(element) {
+		const observersByName = this.targetTracking?.observersByName;
+		if (!observersByName) return;
+		let targetNames;
+		let claimedTarget = false;
+		for (const [name, observer] of observersByName) {
+			if (!observer.tracks(element)) continue;
+			targetNames ??= this.targetNamesInScope(element);
+			if (!targetNames) return;
+			if (targetNames.includes(name)) {
+				if (!claimedTarget) {
+					this.claimTarget(element);
+					claimedTarget = true;
+				}
+				observer.resume(element);
+			} else observer.pause(element);
+		}
+	}
+	pauseTarget(element) {
+		this.targetTracking?.observersByName.forEach((observer) => observer.pause(element));
+	}
+	mayStillTrackTarget(element, observerLimit) {
+		const observersByName = this.targetTracking?.observersByName;
+		if (!observersByName) return false;
+		if (observersByName.size > observerLimit) return true;
+		for (const observer of observersByName.values()) if (observer.tracks(element)) return true;
 		return false;
 	}
-	get params() {
-		const params = {};
-		const pattern = new RegExp(`^data-${this.identifier}-(.+)-param$`, "i");
-		for (const { name, value } of Array.from(this.element.attributes)) {
-			const match = name.match(pattern);
-			const key = match && match[1];
-			if (key) params[camelize(key)] = typecast(value);
+	startTrackingTargets() {
+		const { module, element, identifier, schema } = this.context;
+		const attributeName = schema.targetAttributeForScope(identifier);
+		if (this.stopped) return;
+		const lowercaseName = lowercaseASCII(attributeName);
+		const attributeFilter = attributeName == lowercaseName ? [attributeName] : [attributeName, lowercaseName];
+		const membershipObserver = new MutationObserver((records) => this.refreshTargetsForMutations(records));
+		membershipObserver.observe(element, {
+			attributeFilter,
+			childList: true,
+			subtree: true
+		});
+		let registry = targetScopeRegistries.get(module);
+		if (!registry) {
+			registry = new TargetScopeRegistry();
+			targetScopeRegistries.set(module, registry);
 		}
-		return params;
+		const owner = registry.registerObserver(element, this);
+		return {
+			attributeName,
+			selector: `[${attributeName}]`,
+			membershipObserver,
+			registry,
+			owner,
+			observersByName: /* @__PURE__ */ new Map()
+		};
 	}
-	get eventTargetName() {
-		return stringifyEventTarget(this.eventTarget);
+	refreshTargetsForMutations(records) {
+		let lastAttributeTarget;
+		let lastTreeRoot;
+		const refreshTree = (node) => {
+			if (node === lastTreeRoot) return;
+			lastTreeRoot = node;
+			this.refreshTargetsInTree(node);
+		};
+		for (const record of records) if (record.type == "attributes") {
+			const element = record.target;
+			if (element === lastAttributeTarget) continue;
+			lastAttributeTarget = element;
+			this.refreshTarget(element);
+		} else {
+			lastAttributeTarget = void 0;
+			record.removedNodes.forEach(refreshTree);
+			record.addedNodes.forEach(refreshTree);
+		}
 	}
-	get keyMappings() {
-		return this.schema.keyMappings;
+	refreshTargetsInTree(node) {
+		if (!isElementNode(node) || !this.targetTracking) return;
+		const { selector, registry } = this.targetTracking;
+		if (registry.hasKnownTarget(node)) this.refreshTarget(node);
+		if (hasElementChildren(node)) Element.prototype.querySelectorAll.call(node, selector).forEach((target) => {
+			if (registry.hasKnownTarget(target)) this.refreshTarget(target);
+		});
 	}
-	keyFilterDissatisfied(event, filters) {
-		const [meta, ctrl, alt, shift] = allModifiers.map((modifier) => filters.includes(modifier));
-		return event.metaKey !== meta || event.ctrlKey !== ctrl || event.altKey !== alt || event.shiftKey !== shift;
+	observerForMissingTarget(element, name) {
+		const observer = this.targetTracking?.observersByName.get(name);
+		if (observer?.tracks(element)) {
+			const targetNames = this.targetNamesInScope(element);
+			if (targetNames && !targetNames.includes(name)) return observer;
+		}
+	}
+	targetNamesInScope(element) {
+		const { targetTracking } = this;
+		if (!targetTracking) return;
+		const inScope = this.context.scope.containsElement(element);
+		if (this.targetTracking !== targetTracking) return;
+		const value = inScope ? Element.prototype.getAttribute.call(element, targetTracking.attributeName) : null;
+		return value ? tokenize(value) : [];
+	}
+	claimTarget(element) {
+		const { targetTracking } = this;
+		targetTracking?.registry.claimTarget(element, targetTracking.owner);
 	}
 };
-const defaultEventNames = {
-	a: () => "click",
-	button: () => "click",
-	form: () => "submit",
-	details: () => "toggle",
-	input: (e) => e.getAttribute("type") == "submit" ? "click" : "input",
-	select: () => "change",
-	textarea: () => "input"
+var TargetChangeObserver = class {
+	constructor(callback) {
+		this.targets = /* @__PURE__ */ new WeakMap();
+		this.observer = new MutationObserver(callback);
+	}
+	tracks(element) {
+		return this.targets.has(element);
+	}
+	observe(element) {
+		if (this.targets.get(element) == "observing") return;
+		this.observer.observe(element, observerOptions);
+		this.targets.set(element, "observing");
+	}
+	pause(element) {
+		if (this.targets.get(element) == "observing") {
+			this.observer.observe(element, pausedObserverOptions);
+			this.targets.set(element, "paused");
+		}
+	}
+	resume(element) {
+		if (this.targets.get(element) == "paused") this.observe(element);
+	}
+	unobserve(element) {
+		this.pause(element);
+		this.targets.delete(element);
+	}
+	stop() {
+		this.observer.disconnect();
+	}
 };
-function getDefaultEventNameForElement(element) {
-	const tagName = element.tagName.toLowerCase();
-	if (tagName in defaultEventNames) return defaultEventNames[tagName](element);
-}
-function error(message) {
-	throw new Error(message);
-}
-function typecast(value) {
+function hasChangeCallback(controller, name) {
 	try {
-		return JSON.parse(value);
-	} catch (o_O) {
-		return value;
-	}
-}
-var Binding = class {
-	constructor(context, action) {
-		this.context = context;
-		this.action = action;
-	}
-	get index() {
-		return this.action.index;
-	}
-	get eventTarget() {
-		return this.action.eventTarget;
-	}
-	get eventOptions() {
-		return this.action.eventOptions;
-	}
-	get identifier() {
-		return this.context.identifier;
-	}
-	handleEvent(event) {
-		const actionEvent = this.prepareActionEvent(event);
-		if (this.willBeInvokedByEvent(event) && this.applyEventModifiers(actionEvent)) this.invokeWithEvent(actionEvent);
-	}
-	get eventName() {
-		return this.action.eventName;
-	}
-	get method() {
-		const method = this.controller[this.methodName];
-		if (typeof method == "function") return method;
-		throw new Error(`Action "${this.action}" references undefined method "${this.methodName}"`);
-	}
-	applyEventModifiers(event) {
-		const { element } = this.action;
-		const { actionDescriptorFilters } = this.context.application;
-		const { controller } = this.context;
-		let passes = true;
-		for (const [name, value] of Object.entries(this.eventOptions)) if (name in actionDescriptorFilters) {
-			const filter = actionDescriptorFilters[name];
-			passes = passes && filter({
-				name,
-				value,
-				event,
-				element,
-				controller
-			});
-		} else continue;
-		return passes;
-	}
-	prepareActionEvent(event) {
-		return Object.assign(event, { params: this.action.params });
-	}
-	invokeWithEvent(event) {
-		const { target, currentTarget } = event;
-		try {
-			this.method.call(this.controller, event);
-			this.context.logDebugActivity(this.methodName, {
-				event,
-				target,
-				currentTarget,
-				action: this.methodName
-			});
-		} catch (error) {
-			const { identifier, controller, element, index } = this;
-			const detail = {
-				identifier,
-				controller,
-				element,
-				index,
-				event
-			};
-			this.context.handleError(error, `invoking action "${this.action}"`, detail);
+		if (!(name in controller)) return false;
+		const visited = /* @__PURE__ */ new Set();
+		for (let object = controller; object; object = Object.getPrototypeOf(object)) {
+			if (visited.has(object)) return false;
+			visited.add(object);
+			const descriptor = Object.getOwnPropertyDescriptor(object, name);
+			if (descriptor) return typeof descriptor.value == "function";
 		}
-	}
-	willBeInvokedByEvent(event) {
-		const eventTarget = event.target;
-		if ((event instanceof KeyboardEvent || keyboardEventNames.includes(event.type)) && this.action.shouldIgnoreKeyboardEvent(event)) return false;
-		if (event instanceof MouseEvent && this.action.shouldIgnoreMouseEvent(event)) return false;
-		if (this.element === eventTarget) return true;
-		else if (eventTarget instanceof Element && Node.prototype.contains.call(this.element, eventTarget)) return this.scope.containsElement(eventTarget);
-		else return this.scope.containsElement(this.action.element);
-	}
-	get controller() {
-		return this.context.controller;
-	}
-	get methodName() {
-		return this.action.methodName;
-	}
-	get element() {
-		return this.scope.element;
-	}
-	get scope() {
-		return this.context.scope;
-	}
-};
+	} catch {}
+	return false;
+}
 var ElementObserver = class {
 	constructor(element, delegate) {
 		this.mutationObserverInit = {
@@ -439,16 +910,10 @@ var ElementObserver = class {
 		} else if (this.matchElement(element)) this.addElement(element);
 	}
 	processRemovedNodes(nodes) {
-		for (const node of Array.from(nodes)) {
-			const element = this.elementFromNode(node);
-			if (element) this.processTree(element, this.removeElement);
-		}
+		for (const node of Array.from(nodes)) if (isElementNode(node)) this.processTree(node, this.removeElement);
 	}
 	processAddedNodes(nodes) {
-		for (const node of Array.from(nodes)) {
-			const element = this.elementFromNode(node);
-			if (element && this.elementIsActive(element)) this.processTree(element, this.addElement);
-		}
+		for (const node of Array.from(nodes)) if (isElementNode(node) && this.elementIsActive(node)) this.processTree(node, this.addElement);
 	}
 	matchElement(element) {
 		return this.delegate.matchElement(element);
@@ -458,9 +923,6 @@ var ElementObserver = class {
 	}
 	processTree(tree, processor) {
 		for (const element of this.matchElementsInTree(tree)) processor.call(this, element);
-	}
-	elementFromNode(node) {
-		if (node.nodeType == Node.ELEMENT_NODE) return node;
 	}
 	elementIsActive(element) {
 		if (element.isConnected != this.element.isConnected) return false;
@@ -523,7 +985,7 @@ var AttributeObserver = class {
 		if (this.delegate.elementUnmatchedAttribute) this.delegate.elementUnmatchedAttribute(element, this.attributeName);
 	}
 	elementAttributeChanged(element, attributeName) {
-		if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) this.delegate.elementAttributeValueChanged(element, attributeName);
+		if (this.delegate.elementAttributeValueChanged && attributeNameMatches(element, this.attributeName, attributeName)) this.delegate.elementAttributeValueChanged(element, this.attributeName);
 	}
 };
 function add(map, key, value) {
@@ -809,17 +1271,14 @@ var TokenListObserver = class {
 	}
 	readTokensForElement(element) {
 		const attributeName = this.attributeName;
-		return parseTokenString(element.getAttribute(attributeName) || "", element, attributeName);
+		return tokenize(Element.prototype.getAttribute.call(element, attributeName) || "").map((content, index) => ({
+			element,
+			attributeName,
+			content,
+			index
+		}));
 	}
 };
-function parseTokenString(tokenString, element, attributeName) {
-	return tokenString.trim().split(/\s+/).filter((content) => content.length).map((content, index) => ({
-		element,
-		attributeName,
-		content,
-		index
-	}));
-}
 function zip(left, right) {
 	const length = Math.max(left.length, right.length);
 	return Array.from({ length }, (_, index) => [left[index], right[index]]);
@@ -959,6 +1418,13 @@ var ValueObserver = class {
 		this.receiver = receiver;
 		this.stringMapObserver = new StringMapObserver(this.element, this);
 		this.valueDescriptorMap = this.controller.valueDescriptorMap;
+		for (const attributeName of Object.keys(this.valueDescriptorMap)) {
+			const lowercaseName = lowercaseASCII(attributeName);
+			if (lowercaseName !== attributeName) {
+				const lowercaseMap = this.lowercaseValueDescriptorMap ??= Object.create(null);
+				lowercaseMap[lowercaseName] = this.valueDescriptorMap[attributeName];
+			}
+		}
 	}
 	start() {
 		this.stringMapObserver.start();
@@ -974,10 +1440,10 @@ var ValueObserver = class {
 		return this.context.controller;
 	}
 	getStringMapKeyForAttribute(attributeName) {
-		if (attributeName in this.valueDescriptorMap) return this.valueDescriptorMap[attributeName].name;
+		return this.valueDescriptorForAttribute(attributeName)?.name;
 	}
 	stringMapKeyAdded(key, attributeName) {
-		const descriptor = this.valueDescriptorMap[attributeName];
+		const descriptor = this.valueDescriptorForAttribute(attributeName);
 		if (!this.hasValue(key)) this.invokeChangedCallback(key, descriptor.writer(this.receiver[key]), descriptor.writer(descriptor.defaultValue));
 	}
 	stringMapValueChanged(value, name, oldValue) {
@@ -996,19 +1462,29 @@ var ValueObserver = class {
 	}
 	invokeChangedCallback(name, rawValue, rawOldValue) {
 		const changedMethodName = `${name}Changed`;
-		const changedMethod = this.receiver[changedMethodName];
-		if (typeof changedMethod == "function") {
-			const descriptor = this.valueDescriptorNameMap[name];
-			try {
+		try {
+			const changedMethod = this.receiver[changedMethodName];
+			if (typeof changedMethod == "function") {
+				const descriptor = this.valueDescriptorNameMap[name];
 				const value = descriptor.reader(rawValue);
 				let oldValue = rawOldValue;
 				if (rawOldValue) oldValue = descriptor.reader(rawOldValue);
-				changedMethod.call(this.receiver, value, oldValue);
-			} catch (error) {
-				if (error instanceof TypeError) error.message = `Synapse Value "${this.context.identifier}.${descriptor.name}" - ${error.message}`;
-				throw error;
+				promiseForResult(changedMethod.call(this.receiver, value, oldValue))?.catch((error) => this.handleChangedCallbackError(error, name));
 			}
+		} catch (error) {
+			this.handleChangedCallbackError(error, name);
 		}
+	}
+	handleChangedCallbackError(error, name) {
+		try {
+			if (error instanceof TypeError) error.message = `Synapse Value "${this.context.identifier}.${name}" - ${error.message}`;
+		} catch {}
+		this.context.handleError(error, `invoking "${name}Changed"`);
+	}
+	valueDescriptorForAttribute(attributeName) {
+		if (attributeName in this.valueDescriptorMap) return this.valueDescriptorMap[attributeName];
+		const descriptor = this.lowercaseValueDescriptorMap?.[attributeName];
+		if (descriptor && foldsAttributeNames(this.element)) return descriptor;
 	}
 	get valueDescriptors() {
 		const { valueDescriptorMap } = this;
@@ -1161,10 +1637,8 @@ var OutletObserver = class {
 	}
 	selectorMatchElement(element, { outletName }) {
 		const selector = this.selector(outletName);
-		const hasOutlet = this.hasOutlet(element, outletName);
-		const hasOutletController = element.matches(`[${this.schema.controllerAttribute}~=${outletName}]`);
-		if (selector) return hasOutlet && hasOutletController && element.matches(selector);
-		else return false;
+		if (!selector || !this.hasOutlet(element, outletName) || !element.matches(selector)) return false;
+		return tokenize(Element.prototype.getAttribute.call(element, this.schema.controllerAttribute) || "").includes(outletName);
 	}
 	elementMatchedAttribute(_element, attributeName) {
 		const outletName = this.getOutletNameFromOutletAttributeName(attributeName);
@@ -1263,6 +1737,19 @@ var OutletObserver = class {
 		return this.application.router;
 	}
 };
+const observedConnections = /* @__PURE__ */ new WeakSet();
+const connectingFromObservation = /* @__PURE__ */ new WeakSet();
+function connectContextFromObservation(context) {
+	observedConnections.add(context);
+	try {
+		context.connect();
+	} finally {
+		observedConnections.delete(context);
+	}
+}
+function isConnectingFromObservation(context) {
+	return connectingFromObservation.has(context);
+}
 var Context = class {
 	constructor(module, scope) {
 		this.logDebugActivity = (functionName, detail = {}) => {
@@ -1282,30 +1769,49 @@ var Context = class {
 		this.targetObserver = new TargetObserver(this, this);
 		this.outletObserver = new OutletObserver(this, this);
 		try {
-			this.controller.initialize();
+			promiseForResult(this.controller.initialize())?.catch((error) => this.handleError(error, "initializing controller"));
 			this.logDebugActivity("initialize");
 		} catch (error) {
 			this.handleError(error, "initializing controller");
 		}
 	}
 	connect() {
+		const observed = observedConnections.delete(this);
 		this.bindingObserver.start();
+		if (!this.changeObserver) {
+			const changeObserver = new ChangeObserver(this);
+			this.changeObserver = changeObserver;
+			changeObserver.start();
+			if (this.changeObserver !== changeObserver) return;
+		}
 		this.valueObserver.start();
 		this.targetObserver.start();
 		this.outletObserver.start();
 		try {
-			this.controller.connect();
+			promiseForResult(this.invokeConnect(observed))?.catch((error) => this.handleError(error, "connecting controller"));
 			this.logDebugActivity("connect");
 		} catch (error) {
 			this.handleError(error, "connecting controller");
+		}
+	}
+	invokeConnect(observed) {
+		const previous = connectingFromObservation.delete(this);
+		if (observed) connectingFromObservation.add(this);
+		try {
+			return this.controller.connect();
+		} finally {
+			if (observed) connectingFromObservation.delete(this);
+			if (previous) connectingFromObservation.add(this);
 		}
 	}
 	refresh() {
 		this.outletObserver.refresh();
 	}
 	disconnect() {
+		this.changeObserver?.stop();
+		this.changeObserver = void 0;
 		try {
-			this.controller.disconnect();
+			promiseForResult(this.controller.disconnect())?.catch((error) => this.handleError(error, "disconnecting controller"));
 			this.logDebugActivity("disconnect");
 		} catch (error) {
 			this.handleError(error, "disconnecting controller");
@@ -1343,9 +1849,15 @@ var Context = class {
 		this.application.handleError(error, `Error ${message}`, detail);
 	}
 	targetConnected(element, name) {
-		this.invokeControllerMethod(`${name}TargetConnected`, element);
+		const { changeObserver } = this;
+		changeObserver?.observeTarget(element, name);
+		if (this.changeObserver === changeObserver) {
+			this.invokeControllerMethod(`${name}TargetConnected`, element);
+			changeObserver?.pauseTargetIfMissing(element, name);
+		}
 	}
 	targetDisconnected(element, name) {
+		this.changeObserver?.unobserveTargetIfMissing(element, name);
 		this.invokeControllerMethod(`${name}TargetDisconnected`, element);
 	}
 	outletConnected(outlet, element, name) {
@@ -1356,7 +1868,12 @@ var Context = class {
 	}
 	invokeControllerMethod(methodName, ...args) {
 		const controller = this.controller;
-		if (typeof controller[methodName] == "function") controller[methodName](...args);
+		try {
+			const method = controller[methodName];
+			if (typeof method == "function") promiseForResult(Reflect.apply(method, controller, args))?.catch((error) => this.handleError(error, `invoking "${methodName}"`));
+		} catch (error) {
+			this.handleError(error, `invoking "${methodName}"`);
+		}
 	}
 };
 function bless(constructor) {
@@ -1446,14 +1963,19 @@ var Module = class {
 	get contexts() {
 		return Array.from(this.connectedContextsByElement.values());
 	}
-	connectContextForScope(scope) {
+	connectContextForScope(scope, observed = false) {
+		ChangeObserver.refreshTargetsForScope(this, scope);
 		const context = this.fetchContextForScope(scope);
-		this.connectedContextsByElement.set(scope.element, context);
-		context.connect();
+		if (this.connectedContextsByElement.get(scope.element) !== context) {
+			this.connectedContextsByElement.set(scope.element, context);
+			if (observed) connectContextFromObservation(context);
+			else context.connect();
+		}
 	}
 	disconnectContextForScope(scope) {
 		const context = this.contextsByScope.get(scope);
 		if (context) {
+			ChangeObserver.refreshTargetsForScope(this, scope);
 			this.connectedContextsByElement.delete(scope.element);
 			context.disconnect();
 		}
@@ -1544,9 +2066,6 @@ var Guide = class {
 		}
 	}
 };
-function attributeValueContainsToken(attributeName, token) {
-	return `[${attributeName}~="${token}"]`;
-}
 var TargetSet = class {
 	constructor(scope) {
 		this.scope = scope;
@@ -1661,7 +2180,7 @@ var Scope = class Scope {
 		this.classes = new ClassMap(this);
 		this.data = new DataMap(this);
 		this.containsElement = (element) => {
-			return element.closest(this.controllerSelector) === this.element;
+			return Element.prototype.closest.call(element, this.controllerSelector) === this.element;
 		};
 		this.schema = schema;
 		this.element = element;
@@ -1690,6 +2209,8 @@ var Scope = class Scope {
 };
 var ScopeObserver = class {
 	constructor(element, schema, delegate) {
+		this.scopesPendingObservation = /* @__PURE__ */ new Set();
+		this.starting = false;
 		this.element = element;
 		this.schema = schema;
 		this.delegate = delegate;
@@ -1698,7 +2219,12 @@ var ScopeObserver = class {
 		this.scopeReferenceCounts = /* @__PURE__ */ new WeakMap();
 	}
 	start() {
-		this.valueListObserver.start();
+		this.starting = true;
+		try {
+			this.valueListObserver.start();
+		} finally {
+			this.starting = false;
+		}
 	}
 	stop() {
 		this.valueListObserver.stop();
@@ -1719,16 +2245,32 @@ var ScopeObserver = class {
 		}
 		return scope;
 	}
+	connectScopeBeforeObservation(scope) {
+		if (Node.prototype.contains.call(this.element, scope.element)) {
+			if (!this.scopesPendingObservation.size) queueMicrotask(() => this.reconcileScopesPendingObservation());
+			this.scopesPendingObservation.add(scope);
+		}
+		this.delegate.scopeConnected(scope);
+	}
 	elementMatchedValue(element, value) {
+		this.scopesPendingObservation.delete(value);
 		const referenceCount = (this.scopeReferenceCounts.get(value) || 0) + 1;
 		this.scopeReferenceCounts.set(value, referenceCount);
-		if (referenceCount == 1) this.delegate.scopeConnected(value);
+		if (referenceCount == 1) this.delegate.scopeConnected(value, !this.starting);
 	}
 	elementUnmatchedValue(element, value) {
 		const referenceCount = this.scopeReferenceCounts.get(value);
 		if (referenceCount) {
 			this.scopeReferenceCounts.set(value, referenceCount - 1);
 			if (referenceCount == 1) this.delegate.scopeDisconnected(value);
+		}
+	}
+	reconcileScopesPendingObservation() {
+		const scopes = Array.from(this.scopesPendingObservation);
+		this.scopesPendingObservation.clear();
+		for (const scope of scopes) {
+			const identifiers = tokenize(scope.element.getAttribute(this.controllerAttribute) || "");
+			if (!Node.prototype.contains.call(this.element, scope.element) || !identifiers.includes(scope.identifier)) this.delegate.scopeDisconnected(scope);
 		}
 	}
 	fetchScopesByIdentifierForElement(element) {
@@ -1742,6 +2284,7 @@ var ScopeObserver = class {
 };
 var Router = class {
 	constructor(application) {
+		this.loggedUnregisteredIdentifiers = /* @__PURE__ */ new Set();
 		this.application = application;
 		this.scopeObserver = new ScopeObserver(this.element, this.schema, this);
 		this.scopesByIdentifier = new Multimap();
@@ -1788,8 +2331,9 @@ var Router = class {
 	}
 	proposeToConnectScopeForElementAndIdentifier(element, identifier) {
 		const scope = this.scopeObserver.parseValueForElementAndIdentifier(element, identifier);
-		if (scope) this.scopeObserver.elementMatchedValue(scope.element, scope);
-		else console.error(`Couldn't find or create scope for identifier: "${identifier}" and element:`, element);
+		if (scope) {
+			if (!this.scopesByIdentifier.has(identifier, scope)) this.scopeObserver.connectScopeBeforeObservation(scope);
+		} else console.error(`Couldn't find or create scope for identifier: "${identifier}" and element:`, element);
 	}
 	handleError(error, message, detail) {
 		this.application.handleError(error, message, detail);
@@ -1797,10 +2341,15 @@ var Router = class {
 	createScopeForElementAndIdentifier(element, identifier) {
 		return new Scope(this.schema, element, identifier, this.logger);
 	}
-	scopeConnected(scope) {
-		this.scopesByIdentifier.add(scope.identifier, scope);
-		const module = this.modulesByIdentifier.get(scope.identifier);
-		if (module) module.connectContextForScope(scope);
+	scopeConnected(scope, observed = false) {
+		const { identifier, element } = scope;
+		this.scopesByIdentifier.add(identifier, scope);
+		const module = this.modulesByIdentifier.get(identifier);
+		if (module) module.connectContextForScope(scope, observed);
+		else if (this.application.debug && !this.loggedUnregisteredIdentifiers.has(identifier)) {
+			this.loggedUnregisteredIdentifiers.add(identifier);
+			this.application.logDebugActivity(identifier, "controller not registered yet", { element });
+		}
 	}
 	scopeDisconnected(scope) {
 		this.scopesByIdentifier.delete(scope.identifier, scope);
@@ -2105,7 +2654,7 @@ function parseValueTypeObject(payload) {
 	if (onlyDefault) return typeFromDefaultValue;
 	if (typeFromObject !== typeFromDefaultValue) {
 		const propertyPath = controller ? `${controller}.${token}` : token;
-		throw new Error(`The specified default value for the Synapse Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of "${typeObject.default}" is of type "${typeFromDefaultValue}".`);
+		throw new Error(`The specified default value for the Synapse Value "${propertyPath}" must match the defined type "${typeFromObject}". The provided default value of ${JSON.stringify(typeObject.default)} is of type "${typeFromDefaultValue}".`);
 	}
 	if (fullObject) return typeFromObject;
 }
@@ -2120,7 +2669,7 @@ function parseValueTypeDefinition(payload) {
 	const typeFromConstant = parseValueTypeConstant(typeDefinition);
 	const type = typeFromObject || typeFromDefaultValue || typeFromConstant;
 	if (type) return type;
-	const propertyPath = controller ? `${controller}.${typeDefinition}` : token;
+	const propertyPath = controller ? `${controller}.${token}` : token;
 	throw new Error(`Unknown value type "${propertyPath}" for "${token}" value`);
 }
 function defaultValueForDefinition(typeDefinition) {
@@ -2258,7 +2807,8 @@ var Controller = class {
 			bubbles,
 			cancelable
 		});
-		target.dispatchEvent(event);
+		if (isConnectingFromObservation(this.context) && target === this.context.element) Dispatcher.dispatchWithPendingActions(this.context.dispatcher, target, event);
+		else target.dispatchEvent(event);
 		return event;
 	}
 };

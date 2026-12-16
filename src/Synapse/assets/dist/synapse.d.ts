@@ -148,7 +148,6 @@ export declare class ElementObserver {
   private matchElement;
   private matchElementsInTree;
   private processTree;
-  private elementFromNode;
   private elementIsActive;
   private addElement;
   private removeElement;
@@ -332,6 +331,7 @@ declare class Binding {
   private applyEventModifiers;
   private prepareActionEvent;
   private invokeWithEvent;
+  private handleActionError;
   private willBeInvokedByEvent;
   private get controller();
   private get methodName();
@@ -369,6 +369,9 @@ declare class Dispatcher implements BindingObserverDelegate {
   get eventListeners(): EventListener[];
   bindingConnected(binding: Binding): void;
   bindingDisconnected(binding: Binding, clearEventListeners?: boolean): void;
+  static dispatchWithPendingActions(dispatcher: Dispatcher, element: Element, event: Event): void;
+  private ancestorContextForAction;
+  private parseAction;
   handleError(error: Error, message: string, detail?: object): void;
   private clearEventListenersForBinding;
   private removeMappedEventListenerFor;
@@ -392,7 +395,7 @@ declare class Module {
   get identifier(): string;
   get controllerConstructor(): ControllerConstructor;
   get contexts(): Context[];
-  connectContextForScope(scope: Scope): void;
+  connectContextForScope(scope: Scope, observed?: boolean): void;
   disconnectContextForScope(scope: Scope): void;
   getConnectedContextForElement(element: Element): Context | undefined;
   private fetchContextForScope;
@@ -446,8 +449,10 @@ export declare class Context implements ErrorHandler, TargetObserverDelegate, Ou
   private valueObserver;
   private targetObserver;
   private outletObserver;
+  private changeObserver?;
   constructor(module: Module, scope: Scope);
   connect(): void;
+  private invokeConnect;
   refresh(): void;
   disconnect(): void;
   get application(): Application;
@@ -504,10 +509,11 @@ export declare class Controller<ElementType extends Element = Element> {
   connect(): void;
   disconnect(): void;
   dispatch(eventName: string, { target, detail, prefix, bubbles, cancelable }?: DispatchOptions): CustomEvent<Object>;
+  actionHandlerMissing?(methodName: string, event: ActionEvent): unknown;
 }
 interface ScopeObserverDelegate extends ErrorHandler {
   createScopeForElementAndIdentifier(element: Element, identifier: string): Scope;
-  scopeConnected(scope: Scope): void;
+  scopeConnected(scope: Scope, observed?: boolean): void;
   scopeDisconnected(scope: Scope): void;
 }
 declare class Router implements ScopeObserverDelegate {
@@ -515,6 +521,7 @@ declare class Router implements ScopeObserverDelegate {
   private scopeObserver;
   private scopesByIdentifier;
   private modulesByIdentifier;
+  private readonly loggedUnregisteredIdentifiers;
   constructor(application: Application);
   get element(): Element;
   get schema(): Schema;
@@ -530,7 +537,7 @@ declare class Router implements ScopeObserverDelegate {
   proposeToConnectScopeForElementAndIdentifier(element: Element, identifier: string): void;
   handleError(error: Error, message: string, detail: any): void;
   createScopeForElementAndIdentifier(element: Element, identifier: string): Scope;
-  scopeConnected(scope: Scope): void;
+  scopeConnected(scope: Scope, observed?: boolean): void;
   scopeDisconnected(scope: Scope): void;
   private connectModule;
   private disconnectModule;

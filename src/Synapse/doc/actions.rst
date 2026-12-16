@@ -101,6 +101,13 @@ page_down  PageDown
 [0-9]      [0-9]
 =========  ==========
 
+When a key produces a single non-Latin letter, a letter filter can also match
+its physical key position. For example, ``keydown.k`` can match ``л`` on the K
+key of a Russian layout.
+
+This fallback applies outside text composition and without Alt or AltGraph. A
+mapping for the typed character takes precedence.
+
 To filter by another key, add a mapping to the ``keyMappings`` of the
 application schema:
 
@@ -318,6 +325,40 @@ for the event will be ignored.
       // ...
     }
 
+Missing Action Handlers
+-----------------------
+
+Define ``actionHandlerMissing(methodName, event)`` to handle actions that name
+an absent property on your controller. The callback receives the name from the
+action descriptor and the action event, including its parameters.
+
+By default, Synapse reports missing action handlers through
+``Application#handleError``. It also reports errors for non-function properties
+and for exceptions or promise rejections from the callback.
+
+A `Symfony UX Turbo`_ page refresh with morphing can update the HTML while
+keeping the current JavaScript and its state. After a deployment, the new HTML
+may reference an action method that is missing from the loaded JavaScript. A
+shared base controller can defer a full reload until a user invokes that
+action:
+
+.. code-block:: javascript
+
+    // assets/lib/reloading_controller.js
+    import { Controller } from "@hotwired/stimulus"
+
+    export default class ReloadingController extends Controller {
+      actionHandlerMissing(_methodName, event) {
+        event.preventDefault()
+        window.location.reload()
+      }
+    }
+
+For controllers that extend ``ReloadingController``, invoking any missing
+action reloads the page. The user can then retry the action. The base class
+lives outside ``assets/controllers/``, so that it is not registered as a
+controller itself.
+
 Naming Conventions
 ------------------
 
@@ -360,6 +401,11 @@ Data attribute                                     Param                   Type
 ``data-item-payload-param='{"value":"1234567"}'``  ``{ value: 1234567 }``  Object
 ``data-item-active-param="true"``                  ``true``                Boolean
 =================================================  ======================  =======
+
+To preserve every digit of a large numeric ID, enclose it in double quotes
+inside the attribute value. For example,
+``data-item-id-param='"676280779033907854"'`` passes the string
+``"676280779033907854"`` in ``event.params.id``.
 
 Consider this setup:
 
@@ -409,8 +455,14 @@ controller share the same submitter element:
       console.log(url) // "/votes"
     }
 
+If an action needs its parameters after an ``await`` or in a callback that
+runs later, capture them when the action starts, as in the examples above.
+Synapse can replace ``event.params`` as it processes other actions for the same
+event.
+
 .. _`KeyboardEvent`: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
 .. _`DOM event listener options`: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Parameters
 .. _`toggle`: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDetailsElement/toggle_event
 .. _`Event`: https://developer.mozilla.org/en-US/docs/Web/API/Event
 .. _`Element`: https://developer.mozilla.org/en-US/docs/Web/API/Element
+.. _`Symfony UX Turbo`: https://symfony.com/bundles/ux-turbo/current/index.html

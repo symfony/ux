@@ -1,6 +1,6 @@
 import { Application } from '../../../../src/core/application';
 import { DOMTestCase } from '../../cases/dom_test_case';
-import { ActionDescriptorFilter } from 'src/core/action_descriptor';
+import { ActionDescriptorFilter } from '../../../../src/core/action_descriptor';
 
 const mockCallback: { (label: string): void; lastCall: string | null } = (label: string) => {
     mockCallback.lastCall = label;

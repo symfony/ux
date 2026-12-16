@@ -11,6 +11,7 @@ export class Router implements ScopeObserverDelegate {
     private scopeObserver: ScopeObserver;
     private scopesByIdentifier: Multimap<string, Scope>;
     private modulesByIdentifier: Map<string, Module>;
+    private readonly loggedUnregisteredIdentifiers = new Set<string>();
 
     constructor(application: Application) {
         this.application = application;
@@ -79,7 +80,8 @@ export class Router implements ScopeObserverDelegate {
         const scope = this.scopeObserver.parseValueForElementAndIdentifier(element, identifier);
 
         if (scope) {
-            this.scopeObserver.elementMatchedValue(scope.element, scope);
+            if (!this.scopesByIdentifier.has(identifier, scope))
+                this.scopeObserver.connectScopeBeforeObservation(scope);
         } else {
             console.error(`Couldn't find or create scope for identifier: "${identifier}" and element:`, element);
         }
@@ -97,11 +99,15 @@ export class Router implements ScopeObserverDelegate {
         return new Scope(this.schema, element, identifier, this.logger);
     }
 
-    scopeConnected(scope: Scope) {
-        this.scopesByIdentifier.add(scope.identifier, scope);
-        const module = this.modulesByIdentifier.get(scope.identifier);
+    scopeConnected(scope: Scope, observed = false) {
+        const { identifier, element } = scope;
+        this.scopesByIdentifier.add(identifier, scope);
+        const module = this.modulesByIdentifier.get(identifier);
         if (module) {
-            module.connectContextForScope(scope);
+            module.connectContextForScope(scope, observed);
+        } else if (this.application.debug && !this.loggedUnregisteredIdentifiers.has(identifier)) {
+            this.loggedUnregisteredIdentifiers.add(identifier);
+            this.application.logDebugActivity(identifier, 'controller not registered yet', { element });
         }
     }
 

@@ -1,8 +1,8 @@
 # CHANGELOG
 
-## 3.9.0
+## 3.10.0
 
-- Add component, a fork of Stimulus at hotwired/stimulus@b8882b698f0a0ec967903907156d1159048fe53a
+- Add component, a fork of Stimulus at hotwired/stimulus@cec6eec18dd63f178f9e2e76242d290cbb118093
 
 ### Changes since Stimulus 3.2.2
 
@@ -19,4 +19,15 @@ The fork starts from the `main` branch of Stimulus, which has had no release sin
 - A controller element with a form control named `contains` no longer throws `TypeError: this.element.contains is not a function`
 - Registering a controller that overrides `context`, `application`, `scope`, `element`, `identifier`, `targets`, `outlets`, `classes` or `data` logs a warning
 - Find a controller from its element faster, and update outlets faster, on pages with many controllers
+- Add the `actionHandlerMissing(methodName, event)` controller callback, called when an action names a method the controller does not define
+- Add the `elementChanged(mutations)` and `[name]TargetChanged(mutations)` controller callbacks, called with the `MutationRecord`s of the controller element or of its targets
+- An action, a lifecycle callback or a value, target or outlet callback that returns a rejected promise reports the error through `Application#handleError`
+- An exception thrown by a value, target or outlet callback is reported through `Application#handleError` and no longer stops the rest of the controller lifecycle
+- Value, target and outlet attributes are found when the controller identifier contains uppercase letters
+- An outlet read in `initialize()` or `connect()` connects once, and disconnects when its element is removed before the outlet is observed
+- An outlet whose identifier is not a valid CSS identifier, like `3d-viewer`, no longer throws
+- The nesting rule of actions applies to elements from another window and to forms with a control named `nodeType`
+- An event that a controller dispatches while it connects reaches the actions of its ancestors
+- A letter key filter, like `keydown.k`, also matches its physical key on a non-Latin keyboard layout
+- In debug mode, log the identifiers of controllers that are not registered and the controllers that `getControllerForElementAndIdentifier()` does not find
 - Error and warning messages name Synapse instead of Stimulus

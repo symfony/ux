@@ -1,4 +1,5 @@
 import { LogControllerTestCase } from '../../cases/log_controller_test_case';
+import { LogController } from '../../controllers/log_controller';
 
 export default class ActionTests extends LogControllerTestCase {
     identifier = 'c';
@@ -56,6 +57,49 @@ export default class ActionTests extends LogControllerTestCase {
         this.assertActions({ controller: innerController, eventType: 'click' });
     }
 
+    async 'test nested actions on a form with a control named nodeType'() {
+        const form = document.createElement('form');
+        form.innerHTML = '<input name="nodeType">';
+        this.findElement('#inner').appendChild(form);
+        this.assert.strictEqual<unknown>(form.nodeType, form.firstElementChild);
+
+        await this.triggerEvent(form, 'click');
+        this.assertActions({ controller: this.controllers[1], eventType: 'click' });
+    }
+
+    async 'test nested actions on an element from another window'() {
+        const innerController = this.controllers[1];
+        const iframe = document.createElement('iframe');
+        document.body.appendChild(iframe);
+        try {
+            const foreignElement = iframe.contentDocument!.createElement('span');
+            this.findElement('#inner').appendChild(foreignElement);
+            this.assert.notOk(foreignElement instanceof Element);
+
+            await this.triggerEvent(foreignElement, 'click');
+            this.assertActions({ controller: innerController, eventType: 'click' });
+        } finally {
+            iframe.remove();
+        }
+    }
+
+    async 'test nested actions on a form from another window with a control named nodeType'() {
+        const iframe = document.createElement('iframe');
+        document.body.appendChild(iframe);
+        try {
+            const form = iframe.contentDocument!.createElement('form');
+            form.innerHTML = '<input name="nodeType">';
+            this.findElement('#inner').appendChild(form);
+            this.assert.notOk(form instanceof Element);
+            this.assert.strictEqual<unknown>(form.nodeType, form.firstElementChild);
+
+            await this.triggerEvent(form, 'click');
+            this.assertActions({ controller: this.controllers[1], eventType: 'click' });
+        } finally {
+            iframe.remove();
+        }
+    }
+
     async 'test global actions'() {
         await this.triggerEvent('#outside', 'keydown');
         this.assertActions({ name: 'log', eventType: 'keydown' });
@@ -75,6 +119,58 @@ export default class ActionTests extends LogControllerTestCase {
             { name: 'log', eventType: 'click' },
             { name: 'log2', eventType: 'click' }
         );
+    }
+
+    async 'test synchronous and asynchronous action errors are reported without delaying subsequent actions'() {
+        const order: string[] = [];
+        const synchronousError = new Error('synchronous action error');
+        const asynchronousError = new Error('asynchronous action error');
+        const reports: { error: Error; message: string; detail: object }[] = [];
+
+        this.application.handleError = (error, message, detail) => {
+            reports.push({ error, message, detail });
+        };
+
+        this.application.register(
+            'errors',
+            class extends LogController {
+                async reject() {
+                    order.push('async action entered');
+                    await Promise.resolve();
+                    order.push('async action rejected');
+                    throw asynchronousError;
+                }
+
+                fail() {
+                    order.push('sync action failed');
+                    throw synchronousError;
+                }
+
+                next() {
+                    order.push('next action ran');
+                }
+            }
+        );
+
+        await this.renderFixture(
+            `<button data-controller="errors" data-action="errors#reject errors#fail errors#next">`
+        );
+
+        const element = this.findElement('button');
+        const controller = this.application.getControllerForElementAndIdentifier(element, 'errors');
+        const event = await this.triggerEvent(element, 'click');
+
+        this.assert.deepEqual(order, [
+            'async action entered',
+            'sync action failed',
+            'next action ran',
+            'async action rejected',
+        ]);
+        this.assert.equal(reports.length, 2);
+        this.assert.strictEqual(reports[0]?.error, synchronousError);
+        this.assert.strictEqual(reports[1]?.error, asynchronousError);
+        this.assert.equal(reports[1]?.message, 'Error invoking action "click->errors#reject"');
+        this.assert.deepEqual(reports[1]?.detail, { identifier: 'errors', controller, element, index: 0, event });
     }
 
     async 'test actions on svg elements'() {
