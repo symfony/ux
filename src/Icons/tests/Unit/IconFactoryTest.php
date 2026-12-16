@@ -83,6 +83,18 @@ final class IconFactoryTest extends TestCase
         }
     }
 
+    public function testFromFileKeepsOnlySvgAttributesOfTheRootElement(): void
+    {
+        $filename = tempnam(sys_get_temp_dir(), 'ux_icon_');
+        try {
+            file_put_contents($filename, '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" inkscape:version="1.0" x-init="alert(1)" hx-get="/account/delete" hx-trigger="load"><path d="M0 0"/></svg>');
+
+            $this->assertSame(['xmlns' => 'http://www.w3.org/2000/svg', 'xmlns:inkscape' => 'http://www.inkscape.org/namespaces/inkscape', 'viewBox' => '0 0 24 24', 'fill' => 'currentColor', 'aria-hidden' => 'true'], new IconFactory()->fromFile($filename)->getAttributes());
+        } finally {
+            unlink($filename);
+        }
+    }
+
     public function testFromFileSanitizesMaliciousIcon(): void
     {
         $icon = new IconFactory()->fromFile(__DIR__.'/../Fixtures/svg/malicious.svg');
@@ -220,6 +232,16 @@ final class IconFactoryTest extends TestCase
         yield 'xlink href under another prefix' => ['<a xmlns:q="http://www.w3.org/1999/xlink" q:href="javascript:alert(1)"><path d="z"/></a>', '<a xmlns:q="http://www.w3.org/1999/xlink"><path d="z"></path></a>'];
         yield 'prefixed event handler' => ['<path xmlns:x="urn:x" x:onclick="alert(1)" d="M0 0"/>', '<path xmlns:x="urn:x" d="M0 0"></path>'];
         yield 'style breakout via cdata' => ['<style><![CDATA[x{}</style><img src=x onerror=alert(1)>]]></style><path d="ok"/>', '<path d="ok"></path>'];
+
+        // attributes that are not SVG or ARIA attributes, like the ones JavaScript libraries read
+        yield 'alpine directives' => ['<g x-data="{}" x-init="alert(1)"><path d="M0 0"/></g>', '<g><path d="M0 0"></path></g>'];
+        yield 'alpine directive with a prefix' => ['<path x-on:click="alert(1)" d="M0 0"/>', '<path d="M0 0"></path>'];
+        yield 'alpine directive with a declared prefix' => ['<path xmlns:x-bind="urn:x" x-bind:fill="alert(1)" d="M0 0"/>', '<path xmlns:x-bind="urn:x" d="M0 0"></path>'];
+        yield 'htmx attributes' => ['<path hx-get="/account/delete" hx-trigger="load" d="M0 0"/>', '<path d="M0 0"></path>'];
+        yield 'vue directive' => ['<text v-html="html">A</text>', '<text>A</text>'];
+        yield 'hyperscript' => ['<path _="on load call alert(1)" d="M0 0"/>', '<path d="M0 0"></path>'];
+        yield 'unknown attribute' => ['<path foo="bar" d="M0 0"/>', '<path d="M0 0"></path>'];
+        yield 'unknown xlink attribute' => ['<a xlink:foo="bar"><path d="M0 0"/></a>', '<a><path d="M0 0"></path></a>'];
     }
 
     public static function provideSafeBodies(): iterable
@@ -245,6 +267,10 @@ final class IconFactoryTest extends TestCase
         yield 'text' => ['<text x="0" y="10">A<tspan>B</tspan></text>'];
         yield 'symbol' => ['<defs><symbol id="s"><path d="M0 0"/></symbol></defs><use href="#s"/>'];
         yield 'animateTransform' => ['<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s"/>'];
+        yield 'aria attributes' => ['<g role="img" aria-label="Home"><path d="M0 0"/></g>'];
+        yield 'presentation attributes' => ['<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke-dasharray="16" stroke-dashoffset="16" d="M5 12l5 5l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.2s" dur="0.4s" values="16;0"/></path>'];
+        yield 'filter primitives' => ['<filter id="f" x="0" y="0" width="1" height="1" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="a"/><feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="b"/><feBlend in="SourceGraphic" in2="a" mode="normal"/></filter>'];
+        yield 'xml and xlink attributes' => ['<text xml:space="preserve">A</text><use xlink:href="#a" xlink:title="A"/>'];
     }
 
     public static function provideInvalidBodies(): iterable
