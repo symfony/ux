@@ -1,0 +1,31 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-03T06:21:06Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/Kocal/symfony-ux/tree/stimulus-fork/src/Synapse/assets/dist"><b>Synapse</b></a></td></tr><tr>
+                <td><a href="https://github.com/Kocal/symfony-ux/blob/stimulus-fork/src/Synapse/assets/dist/synapse.d.ts"><code>synapse.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>19.53 kB</code>
+                    / <code>3.75 kB</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/Kocal/symfony-ux/blob/stimulus-fork/src/Synapse/assets/dist/synapse.js"><code>synapse.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>95.35 kB</code>
+                    / <code>19.27 kB</code>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
+
+---------------------------------------------------------------------------
+
+by Kocal at 2026-12-03T21:12:11Z
+
+Moving to draft, the time we find a good name for the fork :)
