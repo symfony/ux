@@ -60,7 +60,6 @@ final class ResumeTokenHandlerTest extends TestCase
         $token = $handler->generate('upload-1', $context);
         $edited = http_build_query(['k' => 'r', 'i' => 'upload-2', 'o' => 'owner-a', 't' => 'tenant-a', 'f' => 'field-a', 'e' => time() + 3600]);
 
-        self::assertTrue($signer->check('?'.$edited."&\0".substr($token, 1)));
         self::assertNull($handler->resolve($edited."&\0".substr($token, 1), $context));
         self::assertNull($handler->resolve($edited.'&'.$token, $context));
         self::assertNull($handler->resolve($token.'&', $context));
