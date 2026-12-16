@@ -391,6 +391,8 @@ extra option in the default ``query_builder`` of the ``FoodAutocompleteField``::
         }
     }
 
+The ``extra_options`` that your field class sets by default are kept when an Ajax request sends none.
+
 Using with a TextType Field
 ---------------------------
 
