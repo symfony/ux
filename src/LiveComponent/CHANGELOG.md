@@ -8,6 +8,8 @@
 - Reject updates to the properties of entities held by a fully writable array `LiveProp` (security fix).
 - Bind the checksum of the props that a parent sends to a child component to the id of that child (security fix).
 - Write a prop directly instead of calling the `LiveAction` named like its mutator, which skipped the controller attributes of the action, like `#[IsGranted]` (security fix).
+- Compute the fingerprint of child components from entity fields and the identifiers of to-one associations, which don't depend on what Doctrine has loaded (security fix).
+  **BC note:** a child component isn't re-rendered anymore when only a to-many association of its entities, or a field of an associated entity, changes.
 
 ## 2.36
 
