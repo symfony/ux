@@ -18,6 +18,7 @@ use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\CategoryTagFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\IngredientFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductFactory;
 use Symfony\UX\Autocomplete\Tests\Fixtures\Factory\ProductTagFactory;
+use Symfony\UX\Autocomplete\Tests\Fixtures\Form\CategoryWithDefaultExtraOptionsAutocompleteType;
 use Zenstruck\Browser\Test\HasBrowser;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -28,7 +29,7 @@ class FieldAutocompleterTest extends KernelTestCase
     use HasBrowser;
     use ResetDatabase;
 
-    public function testItReturnsBasicResults()
+    public function testItReturnsBasicResults(): void
     {
         $category = CategoryFactory::createOne(['name' => 'foo and baz']);
         CategoryFactory::createOne(['name' => 'foo and bar']);
@@ -45,7 +46,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItUsesTheCustomQuery()
+    public function testItUsesTheCustomQuery(): void
     {
         CategoryFactory::createOne(['name' => 'foo and bar']);
         CategoryFactory::createOne(['name' => 'baz and bar']);
@@ -60,7 +61,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItEnforcesSecurity()
+    public function testItEnforcesSecurity(): void
     {
         CategoryFactory::createMany(3, [
             'name' => 'foo so that it matches custom query',
@@ -82,7 +83,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItIsOnlyServedByTheRouteOfItsAttribute()
+    public function testItIsOnlyServedByTheRouteOfItsAttribute(): void
     {
         IngredientFactory::createOne(['name' => 'Flour']);
         CategoryFactory::createOne(['name' => 'foo']);
@@ -98,7 +99,27 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItCheckMaxResultsOption()
+    public function testItKeepsTheExtraOptionsOfTheFieldWhenTheRequestHasNone(): void
+    {
+        CategoryFactory::createOne(['name' => 'public category', 'code' => 'public']);
+        CategoryFactory::createOne(['name' => 'private category', 'code' => 'private']);
+
+        $form = self::getContainer()->get('form.factory')->createBuilder(options: ['csrf_protection' => false])
+            ->add('category', CategoryWithDefaultExtraOptionsAutocompleteType::class, ['extra_options' => ['code' => 'private']])
+            ->getForm();
+
+        $this->browser()
+            ->throwExceptions()
+            ->get('/test/autocomplete/category_with_default_extra_options_autocomplete_type')
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['public category'])
+            ->get($form->createView()['category']->vars['attr']['data-symfony--ux-autocomplete--autocomplete-url-value'])
+            ->assertSuccessful()
+            ->assertJsonMatches('results[*].text', ['private category'])
+        ;
+    }
+
+    public function testItCheckMaxResultsOption(): void
     {
         CategoryFactory::createMany(30, ['name' => 'foo']);
 
@@ -110,7 +131,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItWorksWithoutAChoiceLabel()
+    public function testItWorksWithoutAChoiceLabel(): void
     {
         CategoryFactory::createMany(5, ['name' => 'foo']);
 
@@ -122,7 +143,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItUsesTheCustomStringValue()
+    public function testItUsesTheCustomStringValue(): void
     {
         $category = CategoryFactory::createOne(['code' => 'foo']);
 
@@ -135,7 +156,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItUsesTheCustomCallbackValue()
+    public function testItUsesTheCustomCallbackValue(): void
     {
         $category = CategoryFactory::createOne(['code' => 'foo']);
 
@@ -148,7 +169,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItSearchesByTags()
+    public function testItSearchesByTags(): void
     {
         $productTag = ProductTagFactory::createOne(['name' => 'technology']);
         $categoryTag = CategoryTagFactory::createOne(['name' => 'home appliances']);
@@ -175,7 +196,7 @@ class FieldAutocompleterTest extends KernelTestCase
         ;
     }
 
-    public function testItReturnsErrorWhenPageIsTooBig()
+    public function testItReturnsErrorWhenPageIsTooBig(): void
     {
         CategoryFactory::createOne(['name' => 'foo and baz']);
 

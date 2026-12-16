@@ -187,6 +187,11 @@ final class WrappedEntityTypeAutocompleter implements OptionsAwareEntityAutocomp
             throw new \LogicException('The options can only be set before the form is created.');
         }
 
+        // the extra options of a request always contain their checksum: an empty array means that the request has none
+        if ([] === ($options['extra_options'] ?? null)) {
+            unset($options['extra_options']);
+        }
+
         $this->options = $options;
     }
 
