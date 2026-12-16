@@ -34,6 +34,7 @@ final class AsLiveComponent extends AsTwigComponent
     public string $method;
     public int $urlReferenceType;
     public ?string $fetchCredentials;
+    public int|false|null $propsLifetime;
 
     private ?string $defaultAction;
 
@@ -47,6 +48,7 @@ final class AsLiveComponent extends AsTwigComponent
      * @param string                   $method            The HTTP method to use
      * @param UrlGeneratorInterface::* $urlReferenceType  Which type of URL should be generated for the given route
      * @param string|null              $fetchCredentials  The fetch credentials mode to use ('same-origin', 'include', 'omit'), null to use the global default
+     * @param int|false|null           $propsLifetime     The number of seconds during which the props can be sent back once rendered, false to never expire them, null to use the global default
      */
     public function __construct(
         ?string $name = null,
@@ -58,6 +60,7 @@ final class AsLiveComponent extends AsTwigComponent
         string $method = 'post',
         int $urlReferenceType = UrlGeneratorInterface::ABSOLUTE_PATH,
         ?string $fetchCredentials = null,
+        int|false|null $propsLifetime = null,
     ) {
         parent::__construct($name, $template, $exposePublicProps, $attributesVar);
 
@@ -66,6 +69,7 @@ final class AsLiveComponent extends AsTwigComponent
         $this->method = strtolower($method);
         $this->urlReferenceType = $urlReferenceType;
         $this->fetchCredentials = $fetchCredentials;
+        $this->propsLifetime = $propsLifetime;
 
         if (!\in_array($this->method, ['get', 'post'], true)) {
             throw new \UnexpectedValueException('$method must be either \'get\' or \'post\'.');
@@ -73,6 +77,10 @@ final class AsLiveComponent extends AsTwigComponent
 
         if (null !== $fetchCredentials && !\in_array($fetchCredentials, ['same-origin', 'include', 'omit'], true)) {
             throw new \UnexpectedValueException('$fetchCredentials must be either \'same-origin\', \'include\' or \'omit\'.');
+        }
+
+        if (\is_int($propsLifetime) && $propsLifetime <= 0) {
+            throw new \UnexpectedValueException('$propsLifetime must be a positive number of seconds or false.');
         }
     }
 
@@ -88,6 +96,7 @@ final class AsLiveComponent extends AsTwigComponent
             'method' => $this->method,
             'url_reference_type' => $this->urlReferenceType,
             'fetch_credentials' => $this->fetchCredentials,
+            'props_lifetime' => $this->propsLifetime,
         ]);
     }
 

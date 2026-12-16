@@ -48,6 +48,8 @@ final class LiveComponentHydrator
 {
     private const ATTRIBUTES_KEY = '@attributes';
     private const CHECKSUM_KEY = '@checksum';
+    private const EXPIRES_KEY = '@expires';
+    private const PROPS_EXPIRED_HEADER = 'X-Live-Props-Expired';
 
     public const CHECKSUM_SLOT_PROPS = 'props';
     public const CHECKSUM_SLOT_PROPS_FROM_PARENT = 'propsFromParent';
@@ -80,6 +82,7 @@ final class LiveComponentHydrator
         private NormalizerInterface|DenormalizerInterface|null $serializer,
         #[\SensitiveParameter] private string $secret,
         private readonly Environment $twig,
+        private int|false $propsLifetime = false,
     ) {
         if (!$secret) {
             throw new \InvalidArgumentException('A non-empty secret is required.');
@@ -155,6 +158,10 @@ final class LiveComponentHydrator
             ));
         }
 
+        if (false !== $lifetime = $this->getPropsLifetime($componentMetadata)) {
+            $dehydratedProps->addPropValue(self::EXPIRES_KEY, time() + $lifetime);
+        }
+
         $checksum = $this->calculateChecksum(
             $dehydratedProps->getProps(),
             $componentMetadata->getComponentMetadata()->getName(),
@@ -181,7 +188,7 @@ final class LiveComponentHydrator
         $dehydratedOriginalProps = $this->combineAndValidateProps(
             $props,
             $updatedPropsFromParent,
-            $componentMetadata->getComponentMetadata()->getName(),
+            $componentMetadata,
         );
         $dehydratedUpdatedProps = DehydratedProps::createFromUpdatedArray($updatedProps);
 
@@ -413,9 +420,13 @@ final class LiveComponentHydrator
      * @param self::CHECKSUM_SLOT_* $slot
      * @param string                $childId the id of the child component that the props from a parent are for
      */
-    public function addChecksumToData(array $data, string $componentName, string $slot, string $childId = ''): array
+    public function addChecksumToData(array $data, LiveComponentMetadata $componentMetadata, string $slot, string $childId = ''): array
     {
-        $data[self::CHECKSUM_KEY] = $this->calculateChecksum($data, $componentName, $slot, $childId);
+        if (false !== $lifetime = $this->getPropsLifetime($componentMetadata)) {
+            $data[self::EXPIRES_KEY] = time() + $lifetime;
+        }
+
+        $data[self::CHECKSUM_KEY] = $this->calculateChecksum($data, $componentMetadata->getComponentMetadata()->getName(), $slot, $childId);
 
         return $data;
     }
@@ -499,6 +510,25 @@ final class LiveComponentHydrator
         }
 
         throw new HydrationException($error);
+    }
+
+    private function verifyExpiry(array $data, int|false $lifetime, string $error): void
+    {
+        if (false === $lifetime) {
+            return;
+        }
+
+        // data signed before the lifetime was enabled has no expiry
+        $expires = $data[self::EXPIRES_KEY] ?? null;
+
+        if (!\is_int($expires) || $expires < time()) {
+            throw new HydrationException($error, headers: [self::PROPS_EXPIRED_HEADER => '1']);
+        }
+    }
+
+    private function getPropsLifetime(LiveComponentMetadata $componentMetadata): int|false
+    {
+        return $componentMetadata->getComponentMetadata()->get('props_lifetime') ?? $this->propsLifetime;
     }
 
     private function adjustPropertyPathForData(mixed $rawPropertyValue, string $propertyPath): string
@@ -865,15 +895,20 @@ final class LiveComponentHydrator
         return false;
     }
 
-    private function combineAndValidateProps(array $props, array $updatedPropsFromParent, string $componentName): DehydratedProps
+    private function combineAndValidateProps(array $props, array $updatedPropsFromParent, LiveComponentMetadata $componentMetadata): DehydratedProps
     {
+        $componentName = $componentMetadata->getComponentMetadata()->getName();
+        $lifetime = $this->getPropsLifetime($componentMetadata);
+
         // hydrate the props in the form they are signed
         $props = $this->canonicalize($props);
         $updatedPropsFromParent = $this->canonicalize($updatedPropsFromParent);
 
         $dehydratedOriginalProps = DehydratedProps::createFromPropsArray($props);
         $this->verifyChecksum($dehydratedOriginalProps->getProps(), $componentName, self::CHECKSUM_SLOT_PROPS);
+        $this->verifyExpiry($dehydratedOriginalProps->getProps(), $lifetime, 'The props sent when updating the live component expired.');
         $dehydratedOriginalProps->removePropValue(self::CHECKSUM_KEY);
+        $dehydratedOriginalProps->removePropValue(self::EXPIRES_KEY);
 
         // if a parent component is requesting some updates to the props, verify
         // their checksum and apply them as "original props"
@@ -881,7 +916,8 @@ final class LiveComponentHydrator
             $attributes = $dehydratedOriginalProps->getPropValue(self::ATTRIBUTES_KEY, []);
             $childId = \is_array($attributes) ? (string) ($attributes['id'] ?? '') : '';
             $this->verifyChecksum($updatedPropsFromParent, $componentName, self::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'Invalid checksum for the data sent from the parent component.', $childId);
-            unset($updatedPropsFromParent[self::CHECKSUM_KEY]);
+            $this->verifyExpiry($updatedPropsFromParent, $lifetime, 'The data sent from the parent component expired.');
+            unset($updatedPropsFromParent[self::CHECKSUM_KEY], $updatedPropsFromParent[self::EXPIRES_KEY]);
             foreach ($updatedPropsFromParent as $key => $value) {
                 $dehydratedOriginalProps->addPropValue($key, $value);
             }

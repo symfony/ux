@@ -44,9 +44,10 @@ final class AddLiveAttributesSubscriberTest extends KernelTestCase
 
         $this->assertSame('live', $div->attr('data-controller'));
         $this->assertSame('/_components/component_with_writable_props', $div->attr('data-live-url-value'));
-        $this->assertCount(4, $props);
+        $this->assertCount(5, $props);
         $this->assertSame(5, $props['max']);
         $this->assertSame(1, $props['count']);
+        $this->assertArrayHasKey('@expires', $props);
         $this->assertArrayHasKey('@checksum', $props);
         $this->assertArrayHasKey('@attributes', $props);
         $this->assertArrayHasKey('id', $props['@attributes']);
@@ -165,7 +166,8 @@ final class AddLiveAttributesSubscriberTest extends KernelTestCase
 
         $this->assertSame('live', $div->attr('data-controller'));
         $this->assertSame('http://localhost/_components/with_absolute_url', $div->attr('data-live-url-value'));
-        $this->assertCount(3, $props);
+        $this->assertCount(4, $props);
+        $this->assertArrayHasKey('@expires', $props);
         $this->assertArrayHasKey('@checksum', $props);
         $this->assertArrayHasKey('@attributes', $props);
         $this->assertArrayHasKey('id', $props['@attributes']);
@@ -196,7 +198,8 @@ final class AddLiveAttributesSubscriberTest extends KernelTestCase
 
         $this->assertSame('live', $div->attr('data-controller'));
         $this->assertSame('http://localhost/_components/with_absolute_url', $div->attr('data-live-url-value'));
-        $this->assertCount(3, $props);
+        $this->assertCount(4, $props);
+        $this->assertArrayHasKey('@expires', $props);
         $this->assertArrayHasKey('@checksum', $props);
         $this->assertArrayHasKey('@attributes', $props);
         $this->assertArrayHasKey('id', $props['@attributes']);
@@ -219,7 +222,8 @@ final class AddLiveAttributesSubscriberTest extends KernelTestCase
         $this->assertSame('live', $div->attr('data-controller'));
         $this->assertSame('/_components/with_fetch_credentials', $div->attr('data-live-url-value'));
         $this->assertSame('include', $div->attr('data-live-fetch-credentials-value'));
-        $this->assertCount(3, $props);
+        $this->assertCount(4, $props);
+        $this->assertArrayHasKey('@expires', $props);
         $this->assertArrayHasKey('@checksum', $props);
         $this->assertArrayHasKey('@attributes', $props);
         $this->assertArrayHasKey('id', $props['@attributes']);

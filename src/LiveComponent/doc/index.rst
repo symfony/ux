@@ -4103,6 +4103,53 @@ The ``fetchCredentials`` option accepts three values:
 
 This corresponds directly to the `credentials option of the fetch() API`_.
 
+Limiting the Lifetime of Props
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 3.10
+
+    The lifetime of props was added in LiveComponent 3.10.
+
+The props that a component sends to the browser are signed, so that they can't
+be changed. Their signature also contains an expiration date. By default, props
+can be sent back for 24 hours after the component was rendered. Each re-render
+signs the props again, so only a component left idle for longer than that is
+affected. For example, a polling component never expires as long as it polls
+more often than that.
+
+You can change this lifetime, in seconds, or set it to ``false`` to disable it:
+
+.. code-block:: yaml
+
+    # config/packages/live_component.yaml
+    live_component:
+        props_lifetime: 604800 # 7 days
+
+A component can also define its own lifetime::
+
+    #[AsLiveComponent(propsLifetime: false)]
+    class DashboardWidget
+    {
+        // ...
+    }
+
+A request sent with expired props gets a 400 response with an
+``X-Live-Props-Expired`` header. The browser then dispatches a
+``live:props-expired`` event on the element of the component. By default, the
+error is displayed like any other failed request. Cancel the event to handle it
+yourself, for example by reloading the page:
+
+.. code-block:: javascript
+
+    document.addEventListener('live:props-expired', (event) => {
+        event.preventDefault();
+        window.location.reload();
+    });
+
+The lifetime should be longer than the time a page can stay in an HTTP cache.
+Pages rendered before upgrading to LiveComponent 3.10 have no expiration date,
+so their components get the same error after the upgrade.
+
 Add a Hook on LiveProp Update
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

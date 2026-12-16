@@ -3,6 +3,9 @@
 ## 3.10
 
 - Upgrade Idiomorph to 0.8.0, so that a re-render creates new SVG elements in the SVG namespace instead of the HTML one.
+- Make the props of components expire 24 hours after their render. Change this lifetime with the `live_component.props_lifetime` option or with `#[AsLiveComponent(propsLifetime: ...)]`, or set it to `false` to disable it.
+  A request sent with expired props gets a 400 response with an `X-Live-Props-Expired` header, and the browser dispatches a cancelable `live:props-expired` event.
+  **BC note:** pages rendered before the upgrade, or left idle for longer than the lifetime, get this error on their next request.
 
 ## 3.9.1
 

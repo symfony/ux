@@ -120,7 +120,8 @@ final class LiveComponentHydratorTest extends KernelTestCase
 
         if (null !== $testCase->expectedDehydratedProps) {
             $expectedDehydratedProps = $testCase->expectedDehydratedProps;
-            // add checksum to make comparison happy
+            // add checksum and expiry to make comparison happy
+            $expectedDehydratedProps['@expires'] = $dehydratedProps->getProps()['@expires'];
             $expectedDehydratedProps['@checksum'] = $dehydratedProps->getProps()['@checksum'];
             $this->assertEquals($expectedDehydratedProps, $dehydratedProps->getProps(), 'Dehydrated props do not match expected.');
         }
@@ -2130,7 +2131,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         for ($i = 0; $i < 100; ++$i) {
             $options = ['a' => $options];
         }
-        $props = $hydrator->addChecksumToData(['options' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $props = $hydrator->addChecksumToData(['options' => []], $this->createLiveMetadata($component), LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
 
         $hydrator->hydrate($component, $props, ['options' => $options, 'options'.str_repeat('.a', 100) => 'foo'], $this->createLiveMetadata($component));
 
@@ -2150,7 +2151,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         };
         $hydrator = $this->hydrator();
         $metadata = $this->createLiveMetadata($component);
-        $props = $hydrator->addChecksumToData(['level' => 1, 'uuid' => null], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $props = $hydrator->addChecksumToData(['level' => 1, 'uuid' => null], $metadata, LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
         $updatedProps = [];
         $propsFromParent = [];
 
@@ -2192,7 +2193,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
             public array $holders = [];
         };
         $hydrator = $this->hydrator();
-        $props = $hydrator->addChecksumToData(['products' => [], 'holders' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $props = $hydrator->addChecksumToData(['products' => [], 'holders' => []], $this->createLiveMetadata($component), LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
 
         $this->expectException(BadRequestHttpException::class);
         $this->expectExceptionMessage('was sent too many objects to load');
@@ -2217,7 +2218,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
             public array $products = [];
         };
         $hydrator = $this->hydrator();
-        $props = $hydrator->addChecksumToData(['products' => []], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $props = $hydrator->addChecksumToData(['products' => []], $this->createLiveMetadata($component), LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
 
         $hydrator->hydrate($component, $props, ['products' => range(1, 1000)], $this->createLiveMetadata($component));
 
@@ -2234,7 +2235,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
             public array $products = [];
         };
         $hydrator = $this->hydrator();
-        $props = $hydrator->addChecksumToData(['products' => range(1, 1001)], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $props = $hydrator->addChecksumToData(['products' => range(1, 1001)], $this->createLiveMetadata($component), LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
 
         $hydrator->hydrate($component, $props, [], $this->createLiveMetadata($component));
 
@@ -2254,7 +2255,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
 
         $this->hydrator()->hydrate(
             component: new $componentClass(),
-            props: $this->hydrator()->addChecksumToData(['prop' => 'foo'], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS),
+            props: $this->hydrator()->addChecksumToData(['prop' => 'foo'], $this->createLiveMetadata($componentClass), LiveComponentHydrator::CHECKSUM_SLOT_PROPS),
             updatedProps: ['prop' => 'bar'],
             componentMetadata: $this->createLiveMetadata($componentClass),
         );
@@ -2451,7 +2452,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
             $liveMetadata
         );
         $updatedFromParentData = ['shouldUppercase' => true];
-        $updatedFromParentData = $this->hydrator()->addChecksumToData($updatedFromParentData, '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT);
+        $updatedFromParentData = $this->hydrator()->addChecksumToData($updatedFromParentData, $liveMetadata, LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT);
 
         $this->hydrator()->hydrate(
             $freshComponent,
@@ -2482,7 +2483,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
             $liveMetadata
         );
         $updatedFromParentData = ['name' => 'Kevin'];
-        $updatedFromParentData = $this->hydrator()->addChecksumToData($updatedFromParentData, '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT);
+        $updatedFromParentData = $this->hydrator()->addChecksumToData($updatedFromParentData, $liveMetadata, LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT);
         // change the data again: now the checksum is wrong!
         $updatedFromParentData['name'] = 'Fabien';
 
@@ -2567,7 +2568,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
     {
         $this->expectException(\JsonException::class);
 
-        $this->hydrator()->addChecksumToData(['value' => \INF], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        $this->hydrator()->addChecksumToData(['value' => \INF], $this->createLiveMetadata(new \stdClass()), LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
     }
 
     public function testHydrationFailsWhenPropsCannotBeEncoded(): void
@@ -2605,16 +2606,67 @@ final class LiveComponentHydratorTest extends KernelTestCase
             $liveMetadata,
         )->getProps();
 
-        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-2');
+        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], $liveMetadata, LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-2');
         $component = new $componentClass();
         $this->hydrator()->hydrate($component, $props, [], $liveMetadata, $propsFromParent);
         $this->assertTrue($component->editable);
 
-        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], '__testing', LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-1');
+        $propsFromParent = $this->hydrator()->addChecksumToData(['editable' => true], $liveMetadata, LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT, 'live-1-1');
 
         $this->expectException(HydrationException::class);
         $this->expectExceptionMessage('Invalid checksum for the data sent from the parent component.');
         $this->hydrator()->hydrate(new $componentClass(), $props, [], $liveMetadata, $propsFromParent);
+    }
+
+    public function testPropsExpireAfterTheirLifetime(): void
+    {
+        $component = new class {
+            #[LiveProp]
+            public int $count = 1;
+        };
+
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $this->createLiveMetadata($component))->getProps();
+        $this->assertEqualsWithDelta(time() + 86400, $props['@expires'], 5);
+
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $this->createLiveMetadata($component, ['props_lifetime' => 60]))->getProps();
+        $this->assertEqualsWithDelta(time() + 60, $props['@expires'], 5);
+
+        $props = $this->hydrator()->dehydrate($component, $this->createComponentAttributes(), $this->createLiveMetadata($component, ['props_lifetime' => false]))->getProps();
+        $this->assertArrayNotHasKey('@expires', $props);
+    }
+
+    #[DataProvider('provideExpiredProps')]
+    public function testExpiredPropsAreRejected(array $props, array $propsFromParent, string $message): void
+    {
+        $component = new class {
+            #[LiveProp(updateFromParent: true)]
+            public int $count = 1;
+        };
+        // signs the data as given, also when it expired
+        $metadataWithoutLifetime = $this->createLiveMetadata($component, ['props_lifetime' => false]);
+        $props = $this->hydrator()->addChecksumToData($props, $metadataWithoutLifetime, LiveComponentHydrator::CHECKSUM_SLOT_PROPS);
+        if ($propsFromParent) {
+            $propsFromParent = $this->hydrator()->addChecksumToData($propsFromParent, $metadataWithoutLifetime, LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT);
+        }
+
+        $this->hydrator()->hydrate($component, $props, [], $metadataWithoutLifetime, $propsFromParent);
+        $this->assertSame(2, $component->count);
+
+        try {
+            $this->hydrator()->hydrate(clone $component, $props, [], $this->createLiveMetadata($component), $propsFromParent);
+            $this->fail('Expired props must be rejected.');
+        } catch (HydrationException $e) {
+            $this->assertSame($message, $e->getMessage());
+            $this->assertSame(['X-Live-Props-Expired' => '1'], $e->getHeaders());
+        }
+    }
+
+    public static function provideExpiredProps(): iterable
+    {
+        yield 'props that expired' => [['count' => 2, '@expires' => time() - 1], [], 'The props sent when updating the live component expired.'];
+        yield 'props signed without a lifetime' => [['count' => 2], [], 'The props sent when updating the live component expired.'];
+        yield 'props from the parent that expired' => [['count' => 1, '@expires' => time() + 60], ['count' => 2, '@expires' => time() - 1], 'The data sent from the parent component expired.'];
+        yield 'props from the parent signed without a lifetime' => [['count' => 1, '@expires' => time() + 60], ['count' => 2], 'The data sent from the parent component expired.'];
     }
 
     public function testPreDehydrateAndPostHydrateHooksCalled(): void
@@ -2865,7 +2917,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         return new ComponentAttributes($attributes, $twig->getRuntime(EscaperRuntime::class));
     }
 
-    private function createLiveMetadata(object $component): LiveComponentMetadata
+    private function createLiveMetadata(object $component, array $config = []): LiveComponentMetadata
     {
         $reflectionClass = new \ReflectionClass($component);
         $metadataFactory = self::getContainer()->get('ux.live_component.metadata_factory');
@@ -2873,7 +2925,7 @@ final class LiveComponentHydratorTest extends KernelTestCase
         $livePropsMetadata = $metadataFactory->createPropMetadatas($reflectionClass);
 
         return new LiveComponentMetadata(
-            new ComponentMetadata(['key' => '__testing']),
+            new ComponentMetadata(['key' => '__testing', ...$config]),
             $livePropsMetadata,
         );
     }

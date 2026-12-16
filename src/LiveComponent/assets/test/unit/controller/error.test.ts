@@ -243,6 +243,60 @@ describe('LiveController Error Handling', () => {
         expect(errorContainer).toBeNull();
     });
 
+    it('dispatches live:props-expired when the props expired', async () => {
+        const test = await createTest(
+            {},
+            (data: any) => `
+            <div ${initComponent(data)}>
+                component text
+            </div>
+        `
+        );
+
+        const dispatchedEvents: CustomEvent[] = [];
+        test.element.addEventListener('live:props-expired', (event) => dispatchedEvents.push(event as CustomEvent));
+
+        test.expectsAjaxCall().serverWillReturnCustomResponse(500, 'Error!').expectActionCalled('save');
+        await test.component.action('save');
+        await waitFor(() => expect(getErrorElement()).not.toBeNull());
+        expect(dispatchedEvents).toHaveLength(0);
+        getErrorElement()?.remove();
+
+        test.expectsAjaxCall()
+            .serverWillReturnCustomResponse(400, 'Expired!', { 'X-Live-Props-Expired': '1' })
+            .expectActionCalled('save');
+        await test.component.action('save');
+        await waitFor(() => expect(getErrorElement()).not.toBeNull());
+        expect(dispatchedEvents).toHaveLength(1);
+        expect(dispatchedEvents[0].target).toBe(test.element);
+        expect(dispatchedEvents[0].detail.response.response.status).toBe(400);
+    });
+
+    it('does not display the error modal when live:props-expired is canceled', async () => {
+        const test = await createTest(
+            {},
+            (data: any) => `
+            <div ${initComponent(data)}>
+                component text
+            </div>
+        `
+        );
+
+        const listener = (event: Event) => event.preventDefault();
+        document.addEventListener('live:props-expired', listener);
+
+        try {
+            test.expectsAjaxCall()
+                .serverWillReturnCustomResponse(400, 'Expired!', { 'X-Live-Props-Expired': '1' })
+                .expectActionCalled('save');
+            await test.component.action('save');
+
+            expect(getErrorElement()).toBeNull();
+        } finally {
+            document.removeEventListener('live:props-expired', listener);
+        }
+    });
+
     it('finishes the loading state when an error modal is displayed', async () => {
         const test = await createTest(
             {},

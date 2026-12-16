@@ -324,6 +324,18 @@ export default class LiveControllerDefault extends Controller<HTMLElement> imple
             this.component.addPlugin(plugin);
         });
 
+        // apps can cancel this event to handle expired props on their own, for example by reloading the page
+        this.component.on('response:error', (backendResponse, controls) => {
+            if (!backendResponse.response.headers.has('X-Live-Props-Expired')) {
+                return;
+            }
+
+            const event = this.dispatchEvent('props-expired', { response: backendResponse }, true, true);
+            if (event.defaultPrevented) {
+                controls.displayError = false;
+            }
+        });
+
         this.isComponentFresh = true;
     }
 
@@ -489,11 +501,11 @@ export default class LiveControllerDefault extends Controller<HTMLElement> imple
         this.component.set(modelBinding.modelName, finalValue, modelBinding.shouldRender, modelBinding.debounce);
     }
 
-    private dispatchEvent(name: string, detail: any = {}, canBubble = true, cancelable = false) {
+    private dispatchEvent(name: string, detail: any = {}, canBubble = true, cancelable = false): CustomEvent {
         detail.controller = this;
         detail.component = this.proxiedComponent;
 
-        this.dispatch(name, { detail, prefix: 'live', cancelable, bubbles: canBubble });
+        return this.dispatch(name, { detail, prefix: 'live', cancelable, bubbles: canBubble });
     }
 
     private onMutations(mutations: MutationRecord[]): void {

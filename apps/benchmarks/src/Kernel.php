@@ -69,6 +69,9 @@ final class Kernel extends BaseKernel implements CompilerPassInterface
             'defaults' => ['App\\Twig\\Components\\' => 'components/'],
         ]);
 
+        // the expiration date of the props would make two renders of the same page differ
+        $container->extension('live_component', ['props_lifetime' => false]);
+
         $container->extension('ux_map', ['renderer' => 'leaflet://default']);
 
         $container->services()
