@@ -1,0 +1,23 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-16T06:02:57Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/nicolas-grekas/ux/tree/router-encoded-slash/src/Router/assets/dist"><b>Router</b></a></td></tr><tr>
+                <td><a href="https://github.com/nicolas-grekas/ux/blob/router-encoded-slash/src/Router/assets/dist/router_controller.js"><code>router_controller.js</code></a></td>
+            <td>
+                    <code>13.68 kB</code>
+                    / <code>4.11 kB</code>
+                </td><td>
+                    <code>13.77 kB</code><sup>+1% 📈</sup>
+                    / <code>4.14 kB</code><sup>+1% 📈</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
