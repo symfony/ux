@@ -109,7 +109,7 @@ final class LiveComponentHydrator
 
             // 1) Dehydrate main value
             try {
-                $rawPropertyValue = $this->propertyAccessor->getValue($component, $propertyName);
+                $rawPropertyValue = $this->propWriter->read($component, $propertyName);
             } catch (UninitializedPropertyException $exception) {
                 throw new \LogicException(\sprintf('The "%s" property on the "%s" component is uninitialized. Did you forget to pass this into the component?', $propertyName, $component::class), 0, $exception);
             }

@@ -21,7 +21,7 @@ final class LiveActionNamedLikeMutatorTest extends KernelTestCase
     use HasBrowser;
     use LiveComponentTestHelper;
 
-    public function testMountDoesNotCallLiveActions()
+    public function testMountDoesNotCallLiveActions(): void
     {
         $component = $this->mountComponent('with_actions_named_like_mutators', [
             'categories' => ['Spam'],
@@ -42,7 +42,16 @@ final class LiveActionNamedLikeMutatorTest extends KernelTestCase
         $this->assertSame('30', $component->cost);
     }
 
-    public function testHydrationDoesNotCallLiveActions()
+    public function testDehydrationDoesNotCallLiveActions(): void
+    {
+        $mounted = $this->mountComponent('with_actions_named_like_mutators');
+        $dehydrated = $this->dehydrateComponent($mounted);
+
+        $this->assertSame([], $mounted->getComponent()->calledActions);
+        $this->assertSame(0, $dehydrated->getProps()['score']);
+    }
+
+    public function testHydrationDoesNotCallLiveActions(): void
     {
         $dehydrated = $this->dehydrateComponent($this->mountComponent('with_actions_named_like_mutators'));
 
@@ -67,7 +76,7 @@ final class LiveActionNamedLikeMutatorTest extends KernelTestCase
         ;
     }
 
-    public function testUrlBoundPropsDoNotCallLiveActions()
+    public function testUrlBoundPropsDoNotCallLiveActions(): void
     {
         $this->browser()
             ->throwExceptions()

@@ -13,8 +13,10 @@ namespace Symfony\UX\LiveComponent\Util;
 
 use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
+use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
+use Symfony\Component\PropertyInfo\PropertyReadInfo;
 use Symfony\Component\PropertyInfo\PropertyWriteInfo;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 
@@ -29,6 +31,8 @@ final class LivePropWriter
 {
     private array $liveActionMutators = [];
     private ?ReflectionExtractor $writeInfoExtractor = null;
+    private array $liveActionAccessors = [];
+    private ?ReflectionExtractor $readInfoExtractor = null;
 
     public function __construct(
         private readonly PropertyAccessorInterface $propertyAccessor,
@@ -50,6 +54,39 @@ final class LivePropWriter
         } catch (\TypeError $e) {
             throw new InvalidArgumentException($e->getMessage(), 0, $e);
         }
+    }
+
+    public function read(object $component, string $property): mixed
+    {
+        if (!$this->isReadByLiveAction($component, $property)) {
+            return $this->propertyAccessor->getValue($component, $property);
+        }
+
+        try {
+            $reflectionProperty = new \ReflectionProperty($component, $property);
+        } catch (\ReflectionException $e) {
+            throw new NoSuchPropertyException(\sprintf('Cannot read property "%s" of "%s": its accessor is a LiveAction.', $property, $component::class), 0, $e);
+        }
+
+        if (!$reflectionProperty->isInitialized($component)) {
+            throw new UninitializedPropertyException(\sprintf('The property "%s::$%s" is not initialized.', $component::class, $property));
+        }
+
+        return $reflectionProperty->getValue($component);
+    }
+
+    private function isReadByLiveAction(object $component, string $property): bool
+    {
+        if (null !== $isRead = $this->liveActionAccessors[$component::class][$property] ?? null) {
+            return $isRead;
+        }
+
+        $readInfo = ($this->readInfoExtractor ??= new ReflectionExtractor([], null, null, false))->getReadInfo($component::class, $property, [
+            'enable_getter_setter_extraction' => true,
+        ]);
+
+        return $this->liveActionAccessors[$component::class][$property] = PropertyReadInfo::TYPE_METHOD === $readInfo?->getType()
+            && (new \ReflectionMethod($component, $readInfo->getName()))->getAttributes(LiveAction::class, \ReflectionAttribute::IS_INSTANCEOF);
     }
 
     private function isWrittenByLiveAction(object $component, string $property, mixed $value): bool
