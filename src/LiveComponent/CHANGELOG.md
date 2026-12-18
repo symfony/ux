@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10
+
+- Upgrade Idiomorph to 0.8.0, so that a re-render creates new SVG elements in the SVG namespace instead of the HTML one.
+
 ## 3.9.1
 
 - Follow the redirect of a live action only when its target is an HTTP or HTTPS URL (security fix).
