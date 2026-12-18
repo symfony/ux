@@ -101,6 +101,17 @@ class DehydratedProps
         return $this->propValues[$fullPath];
     }
 
+    public function hasNestedPaths(): bool
+    {
+        foreach ($this->propValues as $key => $value) {
+            if (str_contains($key, '.')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getNestedPathsForProperty(string $prop): array
     {
         $nestedPaths = [];

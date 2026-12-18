@@ -102,6 +102,24 @@ class DehydratedPropsTest extends TestCase
         $this->assertEquals($expected, $actual);
     }
 
+    public function testHasNestedPaths(): void
+    {
+        $props = DehydratedProps::createFromPropsArray(['product' => ['category.name' => 'Food']]);
+        $this->assertFalse($props->hasNestedPaths());
+
+        $props->addNestedProp('product', 'category.name', null);
+        $this->assertTrue($props->hasNestedPaths());
+
+        $props->removePropValue('product.category.name');
+        $this->assertFalse($props->hasNestedPaths());
+    }
+
+    public function testHasNestedPathsInUpdates(): void
+    {
+        $this->assertFalse(DehydratedProps::createFromUpdatedArray([])->hasNestedPaths());
+        $this->assertTrue(DehydratedProps::createFromUpdatedArray(['items.0.name' => 'Food'])->hasNestedPaths());
+    }
+
     public function testGetNestedPathsForProperty(): void
     {
         $props = DehydratedProps::createFromUpdatedArray([
