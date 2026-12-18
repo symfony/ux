@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import Backend from '../../src/Backend/Backend';
 import Component from '../../src/Component';
 import ValueStore from '../../src/Component/ValueStore';
@@ -163,6 +163,18 @@ describe('setValueOnElement', () => {
 
         setValueOnElement(input, ['dinosaur', 'the_checkbox_value']);
         expect(input.checked).toBeTruthy();
+    });
+
+    it('Reads the checkbox value once when matching numeric IDs', () => {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = '3';
+        const readValue = vi.spyOn(input, 'value', 'get');
+
+        setValueOnElement(input, [1, 2, 3]);
+
+        expect(input.checked).toBe(true);
+        expect(readValue).toHaveBeenCalledTimes(1);
     });
 
     it('Unchecks checkbox with scalar value', () => {
