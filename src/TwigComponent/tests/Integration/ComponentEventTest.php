@@ -13,6 +13,8 @@ namespace Symfony\UX\TwigComponent\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\EventDispatcher\CompiledEventDispatcher;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
 use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreCreateForRenderEvent;
@@ -28,6 +30,14 @@ use Twig\Loader\ArrayLoader;
  */
 final class ComponentEventTest extends KernelTestCase
 {
+    private const EVENTS = [
+        PreCreateForRenderEvent::class,
+        PreMountEvent::class,
+        PostMountEvent::class,
+        PreRenderEvent::class,
+        PostRenderEvent::class,
+    ];
+
     #[DataProvider('provideFooBarSyntaxes')]
     public function testTemplateIsUpdatedByEventListener(string $syntax): void
     {
@@ -107,11 +117,65 @@ final class ComponentEventTest extends KernelTestCase
         ], self::getContainer()->get('props_scoped_listener')->events);
     }
 
+    public function testAListenerAddedToACompiledDispatcherAfterTheFirstRenderIsNotCalled(): void
+    {
+        $dispatcher = $this->getCompiledDispatcher();
+        $template = self::getContainer()->get(Environment::class)->createTemplate('{{ component("BasicComponent") }}');
+        $template->render();
+        $dispatched = $this->recordEvents($dispatcher);
+
+        $template->render();
+
+        // A fixture listens to PreRender at compile time, so this event is never silent
+        self::assertSame([PreRenderEvent::class], $dispatched->getArrayCopy());
+    }
+
+    public function testAListenerAddedToACompiledDispatcherIsCalledAfterAReset(): void
+    {
+        $dispatcher = $this->getCompiledDispatcher();
+        $template = self::getContainer()->get(Environment::class)->createTemplate('{{ component("BasicComponent") }}');
+        $template->render();
+        $dispatched = $this->recordEvents($dispatcher);
+        self::getContainer()->get('ux.twig_component.component_factory')->reset();
+        self::getContainer()->get('ux.twig_component.component_renderer')->reset();
+
+        $template->render();
+
+        self::assertSame(self::EVENTS, $dispatched->getArrayCopy());
+    }
+
     public static function provideFooBarSyntaxes(): iterable
     {
         yield 'TWIG component tag' => ['{% component "FooBar:Baz" %}{% endcomponent %}'];
         yield 'TWIG component function' => ['{{ component("FooBar:Baz") }}'];
         yield 'HTML self-closing tag' => ['<twig:FooBar:Baz />'];
         yield 'HTML open-close tag' => ['<twig:FooBar:Baz></twig:FooBar:Baz>'];
+    }
+
+    private function getCompiledDispatcher(): EventDispatcherInterface
+    {
+        // Without debug, the profiler does not listen to the render events
+        self::bootKernel(['debug' => false]);
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        if (!$dispatcher instanceof CompiledEventDispatcher) {
+            self::markTestSkipped('CompiledEventDispatcher requires symfony/event-dispatcher 8.2 or higher.');
+        }
+
+        return $dispatcher;
+    }
+
+    /**
+     * @return \ArrayObject<int, class-string>
+     */
+    private function recordEvents(EventDispatcherInterface $dispatcher): \ArrayObject
+    {
+        $dispatched = new \ArrayObject();
+        foreach (self::EVENTS as $eventClass) {
+            $dispatcher->addListener($eventClass, static function (object $event) use ($dispatched): void {
+                $dispatched[] = $event::class;
+            });
+        }
+
+        return $dispatched;
     }
 }

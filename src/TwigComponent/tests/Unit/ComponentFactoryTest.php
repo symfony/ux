@@ -28,7 +28,11 @@ use Symfony\UX\TwigComponent\ComponentFactory;
 use Symfony\UX\TwigComponent\ComponentMetadata;
 use Symfony\UX\TwigComponent\ComponentTemplateFinderInterface;
 use Symfony\UX\TwigComponent\DependencyInjection\Compiler\TwigComponentPass;
+use Symfony\UX\TwigComponent\Event\PostMountEvent;
+use Symfony\UX\TwigComponent\Event\PostRenderEvent;
+use Symfony\UX\TwigComponent\Event\PreCreateForRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -158,6 +162,88 @@ class ComponentFactoryTest extends TestCase
         $this->assertFalse($hasListeners);
         // a thawed dispatcher dispatches like a compiled one, only its state tells them apart
         $this->assertNull((fn () => $this->dispatcher)->call($dispatcher));
+    }
+
+    public function testTheEventsNoListenerCanActOnAreSilentOnACompiledDispatcher(): void
+    {
+        if (!class_exists(CompiledEventDispatcher::class)) {
+            $this->markTestSkipped('CompiledEventDispatcher requires symfony/event-dispatcher 8.2 or higher.');
+        }
+
+        $dispatcher = new CompiledEventDispatcher(
+            [
+                PreMountEvent::class => [0 => [['props_listener', '__invoke']]],
+                PostMountEvent::class => [0 => [['live_listener', '__invoke']]],
+                PreRenderEvent::class => [0 => [['any_listener', '__invoke']]],
+            ],
+            $this->createStub(ContainerInterface::class),
+        );
+        $factory = $this->createFactoryWithDispatcher($dispatcher, [
+            PreMountEvent::class => [null, ['data-model' => true], 1],
+            PostMountEvent::class => ['live', [], 1],
+        ]);
+        $metadata = new ComponentMetadata(['key' => 'foo', 'template' => 'foo.html.twig']);
+
+        $silentEvents = $factory->silentEventsFor($metadata);
+
+        $expectedSilentEvents = [
+            PreCreateForRenderEvent::class => true,
+            PostMountEvent::class => true,
+            PostRenderEvent::class => true,
+        ];
+        $this->assertSame($expectedSilentEvents, $silentEvents);
+        $this->assertNull((fn () => $this->dispatcher)->call($dispatcher));
+    }
+
+    public function testAnEventIsNotSilentForAComponentInTheScopeOfItsListeners(): void
+    {
+        if (!class_exists(CompiledEventDispatcher::class)) {
+            $this->markTestSkipped('CompiledEventDispatcher requires symfony/event-dispatcher 8.2 or higher.');
+        }
+
+        $dispatcher = new CompiledEventDispatcher(
+            [PostMountEvent::class => [0 => [['live_listener', '__invoke']]]],
+            $this->createStub(ContainerInterface::class),
+        );
+        $factory = $this->createFactoryWithDispatcher($dispatcher, [PostMountEvent::class => ['live', [], 1]]);
+        $metadata = new ComponentMetadata(['key' => 'foo', 'template' => 'foo.html.twig', 'live' => true]);
+
+        $silentEvents = $factory->silentEventsFor($metadata);
+
+        $this->assertArrayNotHasKey(PostMountEvent::class, $silentEvents);
+    }
+
+    public function testNoEventIsSilentWhenListenersCanBeAddedAtRuntime(): void
+    {
+        $factory = $this->createFactoryWithDispatcher(new EventDispatcher(), [PostMountEvent::class => ['live', [], 0]]);
+        $metadata = new ComponentMetadata(['key' => 'foo', 'template' => 'foo.html.twig']);
+
+        $silentEvents = $factory->silentEventsFor($metadata);
+
+        $this->assertSame([], $silentEvents);
+    }
+
+    public function testTheSilentEventsAreFoundAgainAfterAReset(): void
+    {
+        if (!class_exists(CompiledEventDispatcher::class)) {
+            $this->markTestSkipped('CompiledEventDispatcher requires symfony/event-dispatcher 8.2 or higher.');
+        }
+
+        $dispatcher = new CompiledEventDispatcher([], $this->createStub(ContainerInterface::class));
+        $factory = $this->createFactoryWithDispatcher($dispatcher);
+        $metadata = new ComponentMetadata(['key' => 'foo', 'template' => 'foo.html.twig']);
+        $factory->silentEventsFor($metadata);
+        $thawedDispatcher = new EventDispatcher();
+        $thawedDispatcher->addListener(PostRenderEvent::class, static function (): void {});
+        $thaw = function () use ($thawedDispatcher): void {
+            $this->dispatcher = $thawedDispatcher;
+        };
+        $thaw->call($dispatcher);
+
+        $factory->reset();
+        $silentEvents = $factory->silentEventsFor($metadata);
+
+        $this->assertArrayNotHasKey(PostRenderEvent::class, $silentEvents);
     }
 
     public function testMountWritesAPublicPropertyWithoutThePropertyAccessor(): void
@@ -484,6 +570,23 @@ class ComponentFactoryTest extends TestCase
 
         $this->assertSame([3, 'none'], $component->mounted);
         $this->assertSame('kept', $mounted->getAttributes()->all()['title']);
+    }
+
+    /**
+     * @param array<class-string, array{0: string|null, 1: array<string, true>, 2: int}> $listenerScopes
+     */
+    private function createFactoryWithDispatcher(EventDispatcherInterface $dispatcher, array $listenerScopes = []): ComponentFactory
+    {
+        return new ComponentFactory(
+            $this->createStub(ComponentTemplateFinderInterface::class),
+            $this->createStub(ContainerInterface::class),
+            $this->createStub(PropertyAccessorInterface::class),
+            $dispatcher,
+            [],
+            [],
+            $this->createStub(Environment::class),
+            $listenerScopes,
+        );
     }
 
     private function mountWithAccessor(object $component, array $data, ?PropertyAccessorInterface $accessor = null): void
