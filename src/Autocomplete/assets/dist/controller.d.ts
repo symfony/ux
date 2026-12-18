@@ -43,14 +43,17 @@ export default class export_default extends Controller {
   private originalOptions;
   initialize(): void;
   connect(): void;
+  private initializeFromElement;
   initializeTomSelect(): void;
   disconnect(): void;
+  private destroyTomSelect;
   urlValueChanged(): void;
   private getMaxOptions;
   get selectElement(): HTMLSelectElement | null;
   get formElement(): HTMLInputElement | HTMLSelectElement;
   private dispatchEvent;
   get preload(): string | boolean;
+  private onBeforeMorph;
   private resetTomSelect;
   private changeTomSelectDisabledState;
   private startMutationObserver;
