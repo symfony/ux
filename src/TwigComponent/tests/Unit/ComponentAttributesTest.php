@@ -29,6 +29,17 @@ use Twig\Runtime\EscaperRuntime;
  */
 final class ComponentAttributesTest extends TestCase
 {
+    public function testClassOnlyDefaultsEscapeAndRespectRenderedAttributes(): void
+    {
+        $attributes = new ComponentAttributes([], new EscaperRuntime());
+        $defaults = $attributes->defaults(['class' => 'a&b']);
+
+        $this->assertSame(' class="a&amp;b"', (string) $defaults);
+        $this->assertSame('a&b', $defaults->render('class'));
+        $this->assertSame('', (string) $defaults);
+        $this->assertSame('', (string) $attributes);
+    }
+
     public function testCanConvertToString(): void
     {
         $attributes = new ComponentAttributes([
@@ -470,12 +481,12 @@ final class ComponentAttributesTest extends TestCase
 
     public function testEscapeClassesWithTheCharsetOfTheirEscaper(): void
     {
-        $utf8 = new ComponentAttributes(['class' => "caf\xE9"], new EscaperRuntime());
-        $latin1 = new ComponentAttributes(['class' => "caf\xE9"], new EscaperRuntime('ISO-8859-1'));
+        $utf8 = new ComponentAttributes(['class' => "test-\xE9"], new EscaperRuntime());
+        $latin1 = new ComponentAttributes(['class' => "test-\xE9"], new EscaperRuntime('ISO-8859-1'));
 
         $rendered = [(string) $utf8, (string) $latin1];
 
-        $this->assertSame([" class=\"caf\u{FFFD}\"", " class=\"caf\xE9\""], $rendered);
+        $this->assertSame([" class=\"test-\u{FFFD}\"", " class=\"test-\xE9\""], $rendered);
     }
 
     public function testEscapeMoreClassesThanRemembered(): void
