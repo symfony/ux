@@ -39,6 +39,36 @@ final class IconFactory
         'tspan', 'use', 'view',
     ];
     private const ANIMATION_ELEMENTS = ['animate', 'set', 'animatetransform', 'animatemotion'];
+    // The SVG attributes that icons can need, besides aria-*. Other attributes are removed, like the
+    // ones that JavaScript libraries read, for example x-init for Alpine.js, hx-get for htmx or v-html for Vue.
+    private const ALLOWED_ATTRIBUTES = [
+        'accumulate', 'additive', 'alignment-baseline', 'amplitude', 'attributename', 'attributetype', 'azimuth',
+        'basefrequency', 'baseline-shift', 'baseprofile', 'begin', 'bias', 'by', 'calcmode', 'class', 'clip',
+        'clip-path', 'clip-rule', 'clippathunits', 'color', 'color-interpolation', 'color-interpolation-filters',
+        'color-profile', 'color-rendering', 'cursor', 'cx', 'cy', 'd', 'diffuseconstant', 'direction', 'display',
+        'divisor', 'dominant-baseline', 'dur', 'dx', 'dy', 'edgemode', 'elevation', 'enable-background', 'end',
+        'exponent', 'fill', 'fill-opacity', 'fill-rule', 'filter', 'filterunits', 'flood-color', 'flood-opacity',
+        'focusable', 'font', 'font-family', 'font-size', 'font-size-adjust', 'font-stretch', 'font-style',
+        'font-variant', 'font-weight', 'fr', 'from', 'fx', 'fy', 'glyph-orientation-horizontal',
+        'glyph-orientation-vertical', 'gradienttransform', 'gradientunits', 'height', 'href', 'id', 'image-rendering',
+        'in', 'in2', 'intercept', 'k1', 'k2', 'k3', 'k4', 'kernelmatrix', 'kernelunitlength', 'kerning', 'keypoints',
+        'keysplines', 'keytimes', 'lang', 'lengthadjust', 'letter-spacing', 'lighting-color', 'limitingconeangle',
+        'marker', 'marker-end', 'marker-mid', 'marker-start', 'markerheight', 'markerunits', 'markerwidth', 'mask',
+        'mask-type', 'maskcontentunits', 'maskunits', 'max', 'media', 'method', 'min', 'mode', 'numoctaves', 'offset',
+        'opacity', 'operator', 'order', 'orient', 'origin', 'overflow', 'paint-order', 'path', 'pathlength',
+        'patterncontentunits', 'patterntransform', 'patternunits', 'pointer-events', 'points', 'pointsatx', 'pointsaty',
+        'pointsatz', 'preservealpha', 'preserveaspectratio', 'primitiveunits', 'r', 'radius', 'refx', 'refy',
+        'repeatcount', 'repeatdur', 'requiredextensions', 'requiredfeatures', 'restart', 'result', 'role', 'rotate',
+        'rx', 'ry', 'scale', 'seed', 'shape-rendering', 'side', 'slope', 'spacing', 'specularconstant',
+        'specularexponent', 'spreadmethod', 'startoffset', 'stddeviation', 'stitchtiles', 'stop-color', 'stop-opacity',
+        'stroke', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit',
+        'stroke-opacity', 'stroke-width', 'style', 'surfacescale', 'systemlanguage', 'tabindex', 'tablevalues',
+        'target', 'targetx', 'targety', 'text-anchor', 'text-decoration', 'text-overflow', 'text-rendering',
+        'textlength', 'to', 'transform', 'transform-origin', 'type', 'unicode-bidi', 'values', 'vector-effect',
+        'version', 'viewbox', 'visibility', 'white-space', 'width', 'word-spacing', 'writing-mode', 'x', 'x1', 'x2',
+        'xchannelselector', 'y', 'y1', 'y2', 'ychannelselector', 'z', 'zoomandpan',
+    ];
+    private const ALLOWED_XLINK_ATTRIBUTES = ['actuate', 'arcrole', 'href', 'role', 'show', 'title', 'type'];
 
     public function fromFile(string $filename): Icon
     {
@@ -234,7 +264,8 @@ final class IconFactory
             // The local name is what matters, since XML parsers resolve prefixes and saveHtml() writes
             // XLink attributes as "xlink:...", so "q:href" or "x:onload" have to be checked too.
             // Other prefixes are written as is, so "data-x:y" is a data-* attribute for browsers.
-            if ($this->isDangerousAttribute($attribute->localName, $attribute->value)
+            if (!$this->isAllowedAttribute($attribute)
+                || $this->isDangerousAttribute($attribute->localName, $attribute->value)
                 || str_starts_with(strtolower($attribute->nodeName), 'data-')
             ) {
                 $dangerous[] = $attribute;
@@ -246,6 +277,20 @@ final class IconFactory
         }
 
         return $modified;
+    }
+
+    private function isAllowedAttribute(\Dom\Attr $attribute): bool
+    {
+        $name = strtolower($attribute->localName);
+
+        return match ($attribute->namespaceURI) {
+            // "xlink:href" has no namespace in files that don't declare the "xlink" prefix
+            null => \in_array($name, self::ALLOWED_ATTRIBUTES, true) || str_starts_with($name, 'aria-') || 'xlink:href' === $name,
+            'http://www.w3.org/1999/xlink' => \in_array($name, self::ALLOWED_XLINK_ATTRIBUTES, true),
+            'http://www.w3.org/XML/1998/namespace' => 'space' === $name || 'lang' === $name,
+            'http://www.w3.org/2000/xmlns/' => true,
+            default => false,
+        };
     }
 
     private function singleSvgElement(\Dom\XMLDocument $document, string $filename): \Dom\Element

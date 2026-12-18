@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Keep only the SVG and `aria-*` attributes in the SVG of icons, and remove other attributes like `x-init` or `hx-get`, but keep the ones passed to `ux_icon()` or set with `icon_attributes`.
+
 ## 3.9.1
 
 - Reject icon attribute names that contain characters other than letters, digits, `_`, `:`, `.`, `@` and `-` (security fix).
