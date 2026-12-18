@@ -2636,8 +2636,10 @@ final class LiveComponentHydratorTest extends KernelTestCase
     }
 
     #[DataProvider('provideExpiredProps')]
-    public function testExpiredPropsAreRejected(array $props, array $propsFromParent, string $message): void
+    public function testExpiredPropsAreRejected(\Closure $createProps, \Closure $createPropsFromParent, string $message): void
     {
+        $props = $createProps();
+        $propsFromParent = $createPropsFromParent();
         $component = new class {
             #[LiveProp(updateFromParent: true)]
             public int $count = 1;
@@ -2663,10 +2665,10 @@ final class LiveComponentHydratorTest extends KernelTestCase
 
     public static function provideExpiredProps(): iterable
     {
-        yield 'props that expired' => [['count' => 2, '@expires' => time() - 1], [], 'The props sent when updating the live component expired.'];
-        yield 'props signed without a lifetime' => [['count' => 2], [], 'The props sent when updating the live component expired.'];
-        yield 'props from the parent that expired' => [['count' => 1, '@expires' => time() + 60], ['count' => 2, '@expires' => time() - 1], 'The data sent from the parent component expired.'];
-        yield 'props from the parent signed without a lifetime' => [['count' => 1, '@expires' => time() + 60], ['count' => 2], 'The data sent from the parent component expired.'];
+        yield 'props that expired' => [static fn () => ['count' => 2, '@expires' => time() - 1], static fn () => [], 'The props sent when updating the live component expired.'];
+        yield 'props signed without a lifetime' => [static fn () => ['count' => 2], static fn () => [], 'The props sent when updating the live component expired.'];
+        yield 'props from the parent that expired' => [static fn () => ['count' => 1, '@expires' => time() + 60], static fn () => ['count' => 2, '@expires' => time() - 1], 'The data sent from the parent component expired.'];
+        yield 'props from the parent signed without a lifetime' => [static fn () => ['count' => 1, '@expires' => time() + 60], static fn () => ['count' => 2], 'The data sent from the parent component expired.'];
     }
 
     public function testPreDehydrateAndPostHydrateHooksCalled(): void

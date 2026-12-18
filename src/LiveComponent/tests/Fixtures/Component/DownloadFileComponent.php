@@ -20,7 +20,8 @@ use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveResponse;
 
-#[AsLiveComponent('download_file', template: 'components/download_file.html.twig')]
+// no lifetime, so that two renders are the same whatever the second they run in
+#[AsLiveComponent('download_file', template: 'components/download_file.html.twig', propsLifetime: false)]
 class DownloadFileComponent
 {
     use ComponentToolsTrait;
