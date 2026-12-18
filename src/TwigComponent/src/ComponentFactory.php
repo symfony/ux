@@ -131,6 +131,7 @@ final class ComponentFactory implements ResetInterface
     public function mountFromObject(object $component, array $data, ComponentMetadata $componentMetadata): MountedComponent
     {
         $originalData = $data;
+        $name = $componentMetadata->getName();
         $dispatchPreMount = $this->hasListenersFor(PreMountEvent::class, $componentMetadata, $data);
         $dispatchPostMount = $this->hasListenersFor(PostMountEvent::class, $componentMetadata, $data);
 
@@ -139,11 +140,17 @@ final class ComponentFactory implements ResetInterface
             $component->mount($data);
             $extraMetadata = [];
         } else {
-            $this->preMount($component, $data, $componentMetadata, $dispatchPreMount);
+            if ($dispatchPreMount || $componentMetadata->getPreMounts()) {
+                $this->preMount($component, $data, $componentMetadata, $dispatchPreMount);
+            }
 
-            $this->mount($component, $data, $componentMetadata);
+            if ($component instanceof AnonymousComponent) {
+                $component->mount($data);
+            } elseif ($componentMetadata->getMounts()) {
+                $this->mount($component, $data, $componentMetadata);
+            }
 
-            if (!$componentMetadata->isAnonymous()) {
+            if ($data && !$componentMetadata->isAnonymous()) {
                 // A decorated or replaced accessor must keep receiving every write
                 $isDefaultAccessor = PropertyAccessor::class === $this->propertyAccessor::class;
                 $isMetadataClass = $component::class === $componentMetadata->get('class');
@@ -151,31 +158,39 @@ final class ComponentFactory implements ResetInterface
 
                 // set data that wasn't set in mount on the component directly
                 foreach ($data as $property => $value) {
-                    if ($this->writableProperties[$componentMetadata->getName()][$property] ??= $this->propertyAccessor->isWritable($component, $property)) {
+                    if ($this->writableProperties[$name][$property] ??= $this->propertyAccessor->isWritable($component, $property)) {
                         $this->writeProperty($component, $property, $value, isset($directWrites[$property]), $componentMetadata);
                         unset($data[$property]);
                     }
                 }
             }
 
-            $extraMetadata = $this->postMount($component, $data, $componentMetadata, $dispatchPostMount);
+            $extraMetadata = $dispatchPostMount || $componentMetadata->getPostMounts()
+                ? $this->postMount($component, $data, $componentMetadata, $dispatchPostMount)
+                : [];
         }
 
-        // create attributes from "attributes" key if exists
-        $attributesVar = $componentMetadata->getAttributesVar();
-        $attributes = $data[$attributesVar] ?? [];
-        unset($data[$attributesVar]);
-
-        foreach ($data as $key => $value) {
-            if ($value instanceof \Stringable && !$value instanceof MergeableInterface) {
-                $data[$key] = (string) $value;
+        $attributes = [];
+        if ($data) {
+            $attributesVar = $componentMetadata->getAttributesVar();
+            if (\array_key_exists($attributesVar, $data)) {
+                $attributes = $data[$attributesVar] ?? [];
+                unset($data[$attributesVar]);
             }
+
+            foreach ($data as $key => $value) {
+                if ($value instanceof \Stringable && !$value instanceof MergeableInterface) {
+                    $data[$key] = (string) $value;
+                }
+            }
+
+            $attributes = [...$attributes, ...$data];
         }
 
         return new MountedComponent(
-            $componentMetadata->getName(),
+            $name,
             $component,
-            new ComponentAttributes([...$attributes, ...$data], $this->escaper ??= $this->twig->getRuntime(EscaperRuntime::class)),
+            new ComponentAttributes($attributes, $this->escaper ??= $this->twig->getRuntime(EscaperRuntime::class)),
             $originalData,
             $extraMetadata,
         );
@@ -213,8 +228,7 @@ final class ComponentFactory implements ResetInterface
 
         if ($scope = $this->listenerScopes[$eventClass] ?? null) {
             [$scopedMetadataKey, $scopedProps, $listenerCount] = $scope;
-            $inScope = $scopedProps && array_intersect_key($props, $scopedProps);
-
+            $inScope = $scopedProps && $props && array_intersect_key($props, $scopedProps);
             if (!$inScope && null !== $scopedMetadataKey) {
                 $metadata = $component instanceof ComponentMetadata ? $component : $this->metadataFor($component);
                 $inScope = $metadata->get($scopedMetadataKey, false);
@@ -231,16 +245,6 @@ final class ComponentFactory implements ResetInterface
 
     private function mount(object $component, array &$data, ComponentMetadata $componentMetadata): void
     {
-        if ($component instanceof AnonymousComponent) {
-            $component->mount($data);
-
-            return;
-        }
-
-        if (!$componentMetadata->getMounts()) {
-            return;
-        }
-
         $class = $component::class;
         if (null === $mountParameters = $this->mountParameters[$class] ?? null) {
             $described = $class === $componentMetadata->get('class') ? $componentMetadata->getMountParameters() : null;
