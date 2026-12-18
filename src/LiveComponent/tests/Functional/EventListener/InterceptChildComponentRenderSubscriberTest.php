@@ -85,7 +85,8 @@ final class InterceptChildComponentRenderSubscriberTest extends KernelTestCase
             ->assertElementCount('ul li', 3)
             ->assertNotContains('todo item')
             ->use(function (AbstractBrowser $browser) {
-                $content = $browser->getResponse()->getContent();
+                // the expiry of the props, and so their checksum, depend on the time of the render
+                $content = preg_replace('/&quot;@expires&quot;:\d++,&quot;@checksum&quot;:&quot;[^&]++&quot;/', '&quot;@expires&quot;:EXPIRES,&quot;@checksum&quot;:&quot;CHECKSUM&quot;', $browser->getResponse()->getContent());
 
                 // 1st renders empty
                 // fingerprint changed in 2nd & 3rd, so it renders new fingerprint + props
@@ -93,13 +94,13 @@ final class InterceptChildComponentRenderSubscriberTest extends KernelTestCase
                     '<li id="%s0" data-live-preserve="true"></li>',
                     AddLiveAttributesSubscriberTest::TODO_ITEM_DETERMINISTIC_PREFIX
                 ), $content);
-                // new props are JUST the "textLength" + a checksum for it specifically
+                // new props are JUST the "textLength" + an expiry and a checksum for it specifically
                 $this->assertStringContainsString(\sprintf(
-                    '<li data-live-name-value="todo_item" id="%s0" data-live-fingerprint-value="sMvvf7q68tz/Cuk+vDeisDiq+7YPWzT+WZFzI37dGHY=" data-live-props-updated-from-parent-value="{&quot;textLength&quot;:18,&quot;@checksum&quot;:&quot;fs2eYX\/7hDlEYz4xS1LRSY0feINIpkl8VfKD2gfiBEo=&quot;}" data-live-preserve="true"></li>',
+                    '<li data-live-name-value="todo_item" id="%s0" data-live-fingerprint-value="sMvvf7q68tz/Cuk+vDeisDiq+7YPWzT+WZFzI37dGHY=" data-live-props-updated-from-parent-value="{&quot;textLength&quot;:18,&quot;@expires&quot;:EXPIRES,&quot;@checksum&quot;:&quot;CHECKSUM&quot;}" data-live-preserve="true"></li>',
                     AddLiveAttributesSubscriberTest::TODO_ITEM_DETERMINISTIC_PREFIX_EMBEDDED,
                 ), $content);
                 $this->assertStringContainsString(\sprintf(
-                    '<li data-live-name-value="todo_item" id="%s1" data-live-fingerprint-value="8AooEz36WYQyxj54BCaDm/jKbcdDdPDLaNO4/49bcQk=" data-live-props-updated-from-parent-value="{&quot;textLength&quot;:10,&quot;@checksum&quot;:&quot;BImBcmZcmAC51wRYM5oJ+qnLJgwYrsNHdWdryd56reg=&quot;}" data-live-preserve="true"></li>',
+                    '<li data-live-name-value="todo_item" id="%s1" data-live-fingerprint-value="8AooEz36WYQyxj54BCaDm/jKbcdDdPDLaNO4/49bcQk=" data-live-props-updated-from-parent-value="{&quot;textLength&quot;:10,&quot;@expires&quot;:EXPIRES,&quot;@checksum&quot;:&quot;CHECKSUM&quot;}" data-live-preserve="true"></li>',
                     AddLiveAttributesSubscriberTest::TODO_ITEM_DETERMINISTIC_PREFIX,
                 ), $content);
             });

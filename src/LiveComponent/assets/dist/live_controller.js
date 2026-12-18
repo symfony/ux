@@ -2649,6 +2649,10 @@ var LiveControllerDefault = class LiveControllerDefault extends Controller {
 		].forEach((plugin) => {
 			this.component.addPlugin(plugin);
 		});
+		this.component.on("response:error", (backendResponse, controls) => {
+			if (!backendResponse.response.headers.has("X-Live-Props-Expired")) return;
+			if (this.dispatchEvent("props-expired", { response: backendResponse }, true, true).defaultPrevented) controls.displayError = false;
+		});
 		this.isComponentFresh = true;
 	}
 	connectComponent() {
@@ -2714,7 +2718,7 @@ var LiveControllerDefault = class LiveControllerDefault extends Controller {
 	dispatchEvent(name, detail = {}, canBubble = true, cancelable = false) {
 		detail.controller = this;
 		detail.component = this.proxiedComponent;
-		this.dispatch(name, {
+		return this.dispatch(name, {
 			detail,
 			prefix: "live",
 			cancelable,

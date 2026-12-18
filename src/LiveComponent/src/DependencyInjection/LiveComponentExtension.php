@@ -116,6 +116,7 @@ final class LiveComponentExtension extends Extension implements PrependExtension
                 new Reference('serializer', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 $config['secret'], // defaults to '%kernel.secret%'
                 new Reference('twig'),
+                $config['props_lifetime'],
             ])
         ;
 
@@ -341,6 +342,14 @@ final class LiveComponentExtension extends Extension implements PrependExtension
                     ->info('The default fetch credentials mode for all Live Components (\'same-origin\', \'include\', \'omit\')')
                     ->values(['same-origin', 'include', 'omit'])
                     ->defaultValue('same-origin')
+                ->end()
+                ->scalarNode('props_lifetime')
+                    ->info('The number of seconds during which the props of a component can be sent back once rendered, or false to never expire them')
+                    ->defaultValue(86400)
+                    ->validate()
+                        ->ifTrue(static fn (mixed $v): bool => false !== $v && (!\is_int($v) || $v <= 0))
+                        ->thenInvalid('The "props_lifetime" option must be a positive number of seconds or false, %s given.')
+                    ->end()
                 ->end()
             ->end()
         ;

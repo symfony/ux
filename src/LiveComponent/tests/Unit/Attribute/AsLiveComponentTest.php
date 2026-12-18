@@ -178,6 +178,21 @@ final class AsLiveComponentTest extends TestCase
         $this->assertFalse(AsLiveComponent::isActionAllowed($component, 'method2'));
         $this->assertTrue(AsLiveComponent::isActionAllowed($component, 'aListenerActionMethod'));
     }
+
+    public function testPropsLifetime(): void
+    {
+        $this->assertNull(new AsLiveComponent()->serviceConfig()['props_lifetime']);
+        $this->assertSame(3600, new AsLiveComponent(propsLifetime: 3600)->serviceConfig()['props_lifetime']);
+        $this->assertFalse(new AsLiveComponent(propsLifetime: false)->serviceConfig()['props_lifetime']);
+    }
+
+    public function testPropsLifetimeMustBePositive(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('$propsLifetime must be a positive number of seconds or false.');
+
+        new AsLiveComponent(propsLifetime: 0);
+    }
 }
 
 #[AsLiveComponent]

@@ -16,9 +16,12 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\UX\LiveComponent\LiveComponentHydrator;
+use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadata;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component2;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\Entity1;
 use Symfony\UX\LiveComponent\Tests\LiveComponentTestHelper;
+use Symfony\UX\TwigComponent\ComponentMetadata;
 use Zenstruck\Browser\Test\HasBrowser;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -310,6 +313,26 @@ final class LiveComponentSubscriberTest extends KernelTestCase
             ->assertSuccessful()
             ->assertSee('PreReRenderCalled: Yes')
         ;
+    }
+
+    public function testExpiredPropsAreRejectedWithTheirOwnHeader(): void
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+        $this->assertArrayHasKey('@expires', $props);
+
+        $props['@expires'] = time() - 1;
+        unset($props['@checksum']);
+        $props = self::getContainer()->get('ux.live_component.component_hydrator')->addChecksumToData(
+            $props,
+            new LiveComponentMetadata(new ComponentMetadata(['key' => 'component2', 'props_lifetime' => false]), []),
+            LiveComponentHydrator::CHECKSUM_SLOT_PROPS,
+        );
+
+        $browser = $this->browser()
+            ->post('/_components/component2', ['body' => ['data' => json_encode(['props' => $props])]])
+            ->assertStatus(400)
+        ;
+        $this->assertSame('1', $browser->client()->getResponse()->headers->get('X-Live-Props-Expired'));
     }
 
     #[Group('transient-on-windows')]
