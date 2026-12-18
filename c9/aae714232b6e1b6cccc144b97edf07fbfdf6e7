@@ -1,0 +1,15 @@
+---------------------------------------------------------------------------
+
+by Kocal at 2026-12-18T20:48:28Z
+
+Thanks for this work @andreybolonin. I split the pull request in three, so each change can be reviewed and measured on its own:
+
+- this pull request keeps what its title says: the compiled template, the renderer and the runtime
+- #4535 has the `ComponentFactory` changes (mount steps skipped when a component has no hook)
+- #4534 has the `class` branch of `ComponentAttributes`
+
+You are still the author of the three commits.
+
+I left out three small changes that had no measurement of their own: the unrolled loop in `ComponentRenderer::preRender()`, the `array_keys()` replacement in `ComponentAttributes`, and the renamed strings in `testEscapeClassesWithTheCharsetOfTheirEscaper`.
+
+Each description now has its own numbers, measured per pull request. The first measurements covered the three changes together.
