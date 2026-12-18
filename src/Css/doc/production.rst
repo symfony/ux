@@ -23,6 +23,37 @@ With a multi-stage Docker build, the Node.js stage needs the file produced by
 the PHP stage. As with the translations of UX Translator, copy
 ``var/ux_css/styles.css`` from the PHP stage before running the build.
 
+Unused tokens
+-------------
+
+In debug mode, the stylesheet declares every token as a CSS variable. Outside
+of debug mode, ``cache:warmup`` only writes the tokens in use. With
+``default_tokens: panda``, this leaves out most of the palette.
+
+A token is in use when its CSS variable is named by:
+
+* a style of the stylesheet, or the preflight;
+* another token in use;
+* a template, as in ``style="color: var(--colors-primary)"``;
+* a CSS, JavaScript or TypeScript file of the ``assets/`` directory.
+
+The ``token_usage_paths`` option changes which files are read:
+
+.. code-block:: yaml
+
+    # config/packages/ux_css.yaml
+    ux_css:
+        token_usage_paths:
+            - '%kernel.project_dir%/assets'
+            - '%kernel.project_dir%/vendor/acme/theme/styles'
+
+.. caution::
+
+    The files are read as text. A token whose CSS variable is only named
+    elsewhere, in PHP code for instance, or built at runtime, as in
+    ``'--colors-' + name``, is written in dev and missing in production. Name
+    it in a file that the option lists.
+
 Failing the build on mistakes
 -----------------------------
 

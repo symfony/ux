@@ -61,8 +61,9 @@ Who writes the file?                In dev, the bundle, before the response of
                                     any request that follows a template change.
                                     For production, ``cache:warmup``.
 What does the file contain?         Every style written in a template, the
-                                    styles listed in ``static_css``, and every
-                                    token as a CSS variable.
+                                    styles listed in ``static_css``, and the
+                                    tokens as CSS variables: all of them in
+                                    dev, the ones in use in production.
 When are mistakes reported?         When Twig compiles the template: on the page
                                     in dev, in ``lint:twig`` and in
                                     ``cache:warmup``.

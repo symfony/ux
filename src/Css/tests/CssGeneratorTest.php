@@ -14,6 +14,7 @@ namespace Symfony\UX\Css\Tests;
 use PHPUnit\Framework\TestCase;
 use Symfony\UX\Css\CssGenerator;
 use Symfony\UX\Css\Engine\Engine;
+use Symfony\UX\Css\Engine\TokenPruner;
 
 final class CssGeneratorTest extends TestCase
 {
@@ -103,6 +104,75 @@ final class CssGeneratorTest extends TestCase
 
         $this->assertStringStartsWith("@layer tokens, utilities;\n\n@layer tokens {\n", $css);
         $this->assertStringNotContainsString('@layer utilities {', $css);
+    }
+
+    public function testOnlyTheTokensInUseAreWrittenWhenTheUsedVariablesAreGiven(): void
+    {
+        $css = self::generator()->generate([['color' => 'primary']], compact: true, usedVariables: []);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--colors-red:#f00;--colors-primary:var(--colors-red)}}', $css);
+    }
+
+    public function testATokenUsedOutsideOfTheStylesheetIsWritten(): void
+    {
+        $css = self::generator()->generate([], compact: true, usedVariables: ['--spacing-md']);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--spacing-md:1rem}}', $css);
+    }
+
+    public function testATokenWithAnEscapedNameIsWrittenWhenItsVariableIsNamedWithoutEscaping(): void
+    {
+        $project = self::PROJECT;
+        $project['theme']['tokens']['spacing']['1.5'] = ['value' => '0.375rem'];
+        $generator = new CssGenerator(Engine::fromProjectConfig($project));
+        $usedVariables = TokenPruner::findVariables('style.getPropertyValue("--spacing-1.5")');
+
+        $css = $generator->generate([], compact: true, usedVariables: $usedVariables);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--spacing-1\.5:0.375rem}}', $css);
+    }
+
+    public function testATokenWithAnEscapedNameIsWrittenWhenItsVariableIsNamedWithTheEscapingOfCss(): void
+    {
+        $project = self::PROJECT;
+        $project['theme']['tokens']['spacing']['1.5'] = ['value' => '0.375rem'];
+        $generator = new CssGenerator(Engine::fromProjectConfig($project));
+        $usedVariables = TokenPruner::findVariables('.title { margin: var(--spacing-1\.5); }');
+
+        $css = $generator->generate([], compact: true, usedVariables: $usedVariables);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--spacing-1\.5:0.375rem}}', $css);
+    }
+
+    public function testATokenNamedAtTheEndOfASentenceIsWritten(): void
+    {
+        $usedVariables = TokenPruner::findVariables('This page reads --spacing-md. It reads no other token.');
+
+        $css = self::generator()->generate([], compact: true, usedVariables: $usedVariables);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--spacing-md:1rem}}', $css);
+    }
+
+    public function testTheRulesOfAConditionAreNotWrittenWhenTheirTokensAreNotInUse(): void
+    {
+        $project = self::PROJECT;
+        $project['theme']['semanticTokens']['colors']['fg'] = ['value' => ['base' => '#000', '_dark' => '#fff']];
+        $generator = new CssGenerator(Engine::fromProjectConfig($project));
+
+        $unused = $generator->generate([['p' => 'md']], compact: true, usedVariables: []);
+        $used = $generator->generate([['p' => 'md']], compact: true, usedVariables: ['--colors-fg']);
+
+        $this->assertStringContainsString('@layer tokens{:where(:root, :host){--spacing-md:1rem}}', $unused);
+        $this->assertStringContainsString('--colors-fg:#000', $used);
+        $this->assertStringContainsString('--colors-fg:#fff', $used);
+    }
+
+    public function testTheTokensLayerIsNotWrittenWhenNoTokenIsInUse(): void
+    {
+        $css = self::generator()->generate([['display' => 'flex']], compact: true, usedVariables: []);
+
+        $this->assertStringNotContainsString('@layer tokens{', $css);
+        $this->assertStringContainsString('.d_flex{display:flex}', $css);
     }
 
     public function testThePreflightIsWrittenFirstInTheResetLayer(): void

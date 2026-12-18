@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 3.10.0
+
+- [BC BREAK] Outside of debug, only write the tokens in use: the ones that the stylesheet, a template or a CSS, JavaScript or TypeScript file of `assets/` names by their CSS variable
+- Add the `token_usage_paths` option, to change the files that are read for the CSS variables of tokens
+
 ## 3.9.0
 
 - Add the `utilities` option, to declare a CSS property that `css()` does not know, like `scrollTargetGroup`

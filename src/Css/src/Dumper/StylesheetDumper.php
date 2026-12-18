@@ -14,6 +14,7 @@ namespace Symfony\UX\Css\Dumper;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Css\CssGenerator;
 use Symfony\UX\Css\Engine\StaticCss;
+use Symfony\UX\Css\Engine\TokenPruner;
 use Symfony\UX\Css\Twig\CssSyntaxError;
 use Twig\Environment;
 use Twig\Error\LoaderError;
@@ -54,6 +55,7 @@ final class StylesheetDumper
         private readonly array $staticRules = [],
         private readonly ?string $classesFile = null,
         private readonly string $configHash = '',
+        private readonly ?TokenUsageScanner $tokenUsageScanner = null,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
     }
@@ -112,7 +114,7 @@ final class StylesheetDumper
     }
 
     /**
-     * Reads every template and writes the stylesheet, compact outside of debug.
+     * Reads every template and writes the stylesheet, compact and without the tokens that nothing uses outside of debug.
      *
      * @throws CssSyntaxError outside of debug, when a css() call cannot be compiled
      */
@@ -124,10 +126,16 @@ final class StylesheetDumper
         }
 
         $index = [];
+        $usedVariables = $this->debug ? null : $this->tokenUsageScanner?->scan() ?? [];
+        $loader = $this->twig->getLoader();
         foreach ($this->templateNames() as $name) {
             $time = time();
             try {
-                $scanned = $this->scanner->scan($name);
+                $source = $loader->getSourceContext($name);
+                if (null !== $usedVariables) {
+                    array_push($usedVariables, ...TokenPruner::findVariables($source->getCode()));
+                }
+                $scanned = $this->scanner->scanSource($source);
             } catch (\Throwable $e) {
                 if (!$this->debug && $e instanceof CssSyntaxError) {
                     throw $e;
@@ -138,7 +146,7 @@ final class StylesheetDumper
             $index[$name] = ['time' => $time, ...$scanned];
         }
 
-        $this->write($index);
+        $this->write($index, $usedVariables);
     }
 
     /**
@@ -156,8 +164,9 @@ final class StylesheetDumper
 
     /**
      * @param array<string, array{time: int, path: string, styles: list<array<array-key, mixed>>}> $index
+     * @param list<string>|null                                                                    $usedVariables the CSS variables the application names, to leave out the tokens that nothing uses
      */
-    private function write(array $index): void
+    private function write(array $index, ?array $usedVariables = null): void
     {
         $content = ['config' => $this->configHash, 'templates' => $index];
         $this->filesystem->dumpFile($this->indexFile, json_encode($content, \JSON_THROW_ON_ERROR));
@@ -171,7 +180,7 @@ final class StylesheetDumper
             [$stylesheet, $classNames] = $this->generator->generateWithClassNames($styles);
             $this->filesystem->dumpFile($this->classesFile, json_encode($classNames, \JSON_THROW_ON_ERROR));
         } else {
-            $stylesheet = $this->generator->generate($styles, !$this->debug);
+            $stylesheet = $this->generator->generate($styles, !$this->debug, $usedVariables);
         }
 
         $css = self::HEADER.$stylesheet;
