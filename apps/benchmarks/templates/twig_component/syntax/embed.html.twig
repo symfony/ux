@@ -1,0 +1,3 @@
+{% for i in 1..count %}
+{% embed 'twig_component/syntax/_badge.html.twig' with {variant: variants[i % 3], class: 'ms-' ~ (i % 4), i: i} only %}{% block content %}Item {{ i }}{% endblock %}{% endembed %}
+{% endfor %}

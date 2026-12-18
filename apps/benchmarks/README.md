@@ -13,6 +13,7 @@ The sizes are constants, so that `RESULTS.md` stays comparable from one run to t
 | `/css/tailwind`             | Css (baseline) | The shadcn dashboard with 25 rows and 389 components, styled with `html_cva()` and the `tailwind_classes` filter.                   |
 | `/css/ux-css`               | Css            | The same dashboard with 25 rows and 389 components, styled with `css()` and `cva()`.                                                |
 | `/twig-component/dashboard` | TwigComponent  | The dashboard with 500 rows and 3,560 class-backed components (typed props, `#[ExposeInTemplate]`, `#[PreMount]`, blocks, nesting). |
+| `/twig-component/syntax/*`  | TwigComponent  | The same badge 2,000 times, once per way of rendering it. See [The syntax pages](#the-syntax-pages).                                |
 | `/live/dashboard`           | LiveComponent  | A stats card, a table of 100 rows with 100 live children (one `FeaturedToggle` per row), and a form with validation.                |
 | `/live/props`               | LiveComponent  | One component with 52 LiveProps of every type, to measure dehydration and the checksum.                                             |
 | `/icons/grid`               | Icons          | 2,000 icons over 50 local Lucide icons, half with `ux_icon()` and half with `<twig:ux:icon>`, with varied attributes.               |
@@ -20,6 +21,21 @@ The sizes are constants, so that `RESULTS.md` stays comparable from one run to t
 | `/map/google`               | Map (Google)   | The same map as `/map/leaflet`, rendered by the Google bridge.                                                                      |
 
 The 8 live scenarios are `live/table-search`, `live/table-select`, `live/table-bulk-delete`, `live/table-next-page`, `live/form-validate` (which answers 422 on purpose), `live/featured-toggle`, `live/stats-refresh` and `live/props-update`. Each one POSTs the real LiveComponent re-render request (`/_components/...`, with the same headers and body as the browser), built from the HTML of the rendered page.
+
+### The syntax pages
+
+Each page renders the same badge 2,000 times in a loop, so that the pages only differ by the way the badge is rendered:
+
+| Page                 | How the badge is rendered                                           |
+| -------------------- | ------------------------------------------------------------------- |
+| `include`            | The `include()` function of Twig, as a point of comparison.         |
+| `embed`              | The `{% embed %}` tag of Twig, as a point of comparison for blocks. |
+| `function_class`     | `{{ component() }}` with a class-backed component.                  |
+| `function_anonymous` | `{{ component() }}` with an anonymous component.                    |
+| `block_class`        | `<twig:Syntax:Badge>` with a content block, class-backed component. |
+| `block_anonymous`    | `<twig:Syntax:AnonymousBadge>` with a content block, anonymous one. |
+
+A self-closing `<twig:Syntax:Badge />` compiles to `{{ component() }}`, and `{% component %}` compiles to the same code as `<twig:Syntax:Badge>` with a block, so they have no page of their own.
 
 ## Run it
 
@@ -32,7 +48,7 @@ bin/bench
 
 `bin/install-frankenphp` downloads the static FrankenPHP binary (v1.13.5 by default, or the version given as argument) from the GitHub releases to `var/frankenphp/`, and checks its SHA-256. It supports macOS arm64 and Linux x86_64/aarch64.
 
-`bin/bench` needs `ab`, which ships with macOS. On Linux, install `apache2-utils`. It writes the results to `RESULTS.md` and prints them. The default run takes about 25 minutes, plus the warmups. The options:
+`bin/bench` needs `ab`, which ships with macOS. On Linux, install `apache2-utils`. It writes the results to `RESULTS.md` and prints them. The default run takes about 35 minutes, plus the warmups. The options:
 
 - `--rounds 3`: the number of rounds per mode.
 - `--seconds 15`: the seconds of load per target and round.

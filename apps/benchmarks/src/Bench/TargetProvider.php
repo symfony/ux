@@ -22,6 +22,12 @@ final class TargetProvider
             new Target('css/tailwind', 'Css', '/css/tailwind', minimumCounts: ['rows' => 25]),
             new Target('css/ux-css', 'Css', '/css/ux-css', minimumCounts: ['rows' => 25]),
             new Target('twig-component/dashboard', 'TwigComponent', '/twig-component/dashboard', minimumCounts: ['components' => 3000, 'rows' => 500]),
+            $this->syntax('include'),
+            $this->syntax('embed'),
+            $this->syntax('function-class'),
+            $this->syntax('function-anonymous'),
+            $this->syntax('block-class'),
+            $this->syntax('block-anonymous'),
             new Target('live/dashboard', 'LiveComponent', '/live/dashboard', minimumCounts: ['rows' => 100, 'live_children' => 100]),
             new Target('live/props', 'LiveComponent', '/live/props'),
             $this->live('live/table-search', 'Live:PostsTable', updated: ['query' => 'symfony']),
@@ -72,6 +78,13 @@ final class TargetProvider
             static fn (Target $target): string => $target->package,
             $this->targets(),
         )));
+    }
+
+    private function syntax(string $name): Target
+    {
+        $path = \sprintf('/twig-component/syntax/%s', str_replace('-', '_', $name));
+
+        return new Target(\sprintf('twig-component/syntax-%s', $name), 'TwigComponent', $path, minimumCounts: ['components' => 2000]);
     }
 
     /**
