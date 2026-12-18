@@ -23,6 +23,15 @@ use Twig\Node\Expression\Variable\ContextVariable;
 
 final class ComponentNodeTest extends TestCase
 {
+    public function testReusesTheEmbeddedTemplateButBuildsANewContextOnEachIteration(): void
+    {
+        $source = self::compile();
+
+        $this->assertMatchesRegularExpression('/\?\?= \$this->load(?:Template)?\(/', $source);
+        $this->assertStringContainsString('->startEmbeddedContext(', $source);
+        $this->assertStringNotContainsString('$preRenderEvent', $source);
+    }
+
     /**
      * On Twig 4, useYield() is gone and echo is rejected -- the node must compile to yield.
      */
