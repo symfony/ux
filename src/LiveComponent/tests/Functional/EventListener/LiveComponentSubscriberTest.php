@@ -14,11 +14,13 @@ namespace Symfony\UX\LiveComponent\Tests\Functional\EventListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\LiveComponentHydrator;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadata;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component2;
+use Symfony\UX\LiveComponent\Tests\Fixtures\Component\WithSecuredHooks;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\Entity1;
 use Symfony\UX\LiveComponent\Tests\LiveComponentTestHelper;
 use Symfony\UX\TwigComponent\ComponentMetadata;
@@ -582,6 +584,88 @@ final class LiveComponentSubscriberTest extends KernelTestCase
             ->assertStatus(422)
         ;
         $this->assertStringNotContainsString('Successful.', $browser->client()->getResponse()->getContent());
+    }
+
+    public function testHooksAreNotCalledWhenTheControllerAttributesDenyAccess(): void
+    {
+        $data = [
+            'props' => $this->dehydrateComponent($this->mountComponent('with_secured_hooks'))->getProps(),
+            'updated' => ['name' => 'kevin'],
+        ];
+        WithSecuredHooks::$calls = [];
+
+        $this->browser()
+            ->post('/_components/with_secured_hooks', ['body' => ['data' => json_encode($data)]])
+            ->assertStatus(401)
+            ->post('/_components/with_secured_hooks/save', ['body' => ['data' => json_encode($data)]])
+            ->assertStatus(401)
+            ->post('/_components/with_secured_hooks/_batch', ['body' => ['data' => json_encode([...$data, 'actions' => [['name' => 'save']]])]])
+            ->assertStatus(401)
+            ->actingAs(new InMemoryUser('kevin', 'pass', ['ROLE_USER']))
+            ->post('/_components/with_secured_hooks/delete', ['body' => ['data' => json_encode($data)]])
+            ->assertStatus(403)
+            ->post('/_components/with_secured_hooks/_batch', ['body' => ['data' => json_encode([...$data, 'actions' => [['name' => 'delete'], ['name' => 'save']]])]])
+            ->assertStatus(403)
+        ;
+
+        $this->assertSame([], WithSecuredHooks::$calls);
+    }
+
+    public function testHooksAreCalledOnceTheControllerAttributesAreChecked(): void
+    {
+        $data = [
+            'props' => $this->dehydrateComponent($this->mountComponent('with_secured_hooks'))->getProps(),
+            'updated' => ['name' => 'kevin'],
+        ];
+        $browser = $this->browser()->actingAs(new InMemoryUser('kevin', 'pass', ['ROLE_USER']));
+
+        WithSecuredHooks::$calls = [];
+        $browser
+            ->post('/_components/with_secured_hooks', ['body' => ['data' => json_encode($data)]])
+            ->assertSuccessful()
+            ->assertSee('Name: kevin')
+        ;
+        $this->assertSame(['onUpdated', 'postHydrate'], WithSecuredHooks::$calls);
+
+        WithSecuredHooks::$calls = [];
+        $browser
+            ->post('/_components/with_secured_hooks/save', ['body' => ['data' => json_encode($data)]])
+            ->assertSuccessful()
+        ;
+        $this->assertSame(['onUpdated', 'postHydrate', 'save'], WithSecuredHooks::$calls);
+
+        WithSecuredHooks::$calls = [];
+        $browser
+            ->post('/_components/with_secured_hooks/_batch', ['body' => ['data' => json_encode([...$data, 'actions' => [['name' => 'save'], ['name' => 'save']]])]])
+            ->assertSuccessful()
+        ;
+        $this->assertSame(['onUpdated', 'postHydrate', 'save', 'save'], WithSecuredHooks::$calls);
+
+        WithSecuredHooks::$calls = [];
+        $browser
+            ->post('/_components/with_secured_hooks/_batch', ['body' => ['data' => json_encode([...$data, 'actions' => [['name' => 'save'], ['name' => 'delete']]])]])
+            ->assertStatus(403)
+        ;
+        $this->assertSame(['onUpdated', 'postHydrate', 'save'], WithSecuredHooks::$calls);
+    }
+
+    public function testControllerAttributesCanReadTheProps(): void
+    {
+        if (!method_exists(ControllerEvent::class, 'evaluate')) {
+            $this->markTestSkipped('Controller attributes can read the controller since Symfony 8.1.');
+        }
+
+        $this->browser()
+            ->post('/_components/with_is_granted_on_prop', ['body' => ['data' => json_encode([
+                'props' => $this->dehydrateComponent($this->mountComponent('with_is_granted_on_prop', ['name' => 'allowed']))->getProps(),
+            ])]])
+            ->assertSuccessful()
+            ->assertSee('Name: allowed')
+            ->post('/_components/with_is_granted_on_prop', ['body' => ['data' => json_encode([
+                'props' => $this->dehydrateComponent($this->mountComponent('with_is_granted_on_prop', ['name' => 'denied']))->getProps(),
+            ])]])
+            ->assertStatus(401)
+        ;
     }
 
     public function testCanInjectSecurityUserIntoAction(): void
