@@ -74,10 +74,16 @@ final class ComponentAttributes implements \Stringable, \IteratorAggregate, \Cou
                 continue;
             }
 
+            if ('class' === $key) {
+                $attributes .= ' class="'.$this->escapeClasses($value).'"';
+
+                continue;
+            }
+
             // Most names only hold safe characters: checking them is much cheaper than running the escaper on them
             $name = \strlen($key) === strspn($key, self::SAFE_NAME_CHARS) ? $key : $this->escaper->escape($key, 'html_attr_relaxed');
 
-            $attributes .= ' '.$name.'="'.('class' === $key ? $this->escapeClasses($value) : $this->escaper->escape($value)).'"';
+            $attributes .= ' '.$name.'="'.$this->escaper->escape($value).'"';
         }
 
         return $attributes;
