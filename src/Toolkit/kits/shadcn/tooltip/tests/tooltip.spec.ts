@@ -70,6 +70,25 @@ describeRecipe('shadcn/tooltip', () => {
         },
     });
 
+    test('wraps long text when the surrounding content does not wrap', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/tooltip/long-content');
+        await page.locator('#tooltip-long-content').evaluate((element) => {
+            element.style.whiteSpace = 'nowrap';
+        });
+
+        await page.getByRole('button', { name: 'Hover' }).hover();
+
+        const tooltip = page.getByRole('tooltip');
+        await expect(tooltip).toBeVisible();
+        const lines = await tooltip.locator('p').evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+
+            return range.getClientRects().length;
+        });
+        expect(lines).toBeGreaterThan(1);
+    });
+
     test('stays inside the viewport', async ({ page, gotoExample }) => {
         await page.setViewportSize({ width: 360, height: 640 });
         await gotoExample('shadcn/tooltip/long-content');
