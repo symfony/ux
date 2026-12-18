@@ -6,6 +6,12 @@ export default class extends Controller {
             return;
         }
 
+        // Popups render in place, so clicks inside them bubble up to the addon.
+        const popup = event.target.closest('[popover]');
+        if (popup && event.currentTarget.contains(popup)) {
+            return;
+        }
+
         event.currentTarget.parentElement?.querySelector('input')?.focus();
     }
 }

@@ -3,18 +3,22 @@ import { describeRecipe, expect, test, testState } from '../../../../assets/test
 
 const BLUE_600 = 'oklch(0.546 0.245 262.881)';
 
+const FOCUS_RING = /0px 0px 0px 3px/;
+
 const grantClipboard = (page: Page) => page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
 const readClipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 
+const firstGroup = (page: Page) => page.locator('[data-slot="input-group"]').first();
+
 describeRecipe('shadcn/input-group', () => {
     test('draws the focus ring around the group when its input is focused', async ({ page, gotoExample }) => {
         await gotoExample('shadcn/input-group/default');
-        const group = page.locator('[data-slot="input-group"]').first();
+        const group = firstGroup(page);
 
         await page.getByPlaceholder('Search...').focus();
 
-        await expect(group).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
+        await expect(group).toHaveCSS('box-shadow', FOCUS_RING);
     });
 
     testState('shows a check once the URL is copied', {
@@ -101,5 +105,38 @@ describeRecipe('shadcn/input-group', () => {
         await favorite.click();
 
         await expect(favorite).toBeFocused();
+    });
+
+    test('leaves the focus in a menu opened from an addon', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/input-group/dropdown');
+        await page.getByRole('button', { name: 'More' }).click();
+        const menu = page.getByRole('menu');
+        await expect(menu).toBeVisible();
+
+        await menu.click({ position: { x: 2, y: 2 } });
+
+        await expect(page.getByPlaceholder('Enter file name')).not.toBeFocused();
+    });
+
+    test('stays enabled when a menu opened from an addon holds a disabled item', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/input-group/dropdown');
+        const group = firstGroup(page);
+        const item = group.locator('[data-slot="dropdown-menu-item"]').first();
+
+        await item.evaluate((element: HTMLButtonElement) => {
+            element.disabled = true;
+        });
+
+        await expect(group).toHaveCSS('opacity', '1');
+    });
+
+    test('stays valid when a menu opened from an addon holds an invalid field', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/input-group/dropdown');
+        const group = firstGroup(page);
+        const item = group.locator('[data-slot="dropdown-menu-item"]').first();
+
+        await item.evaluate((element) => element.setAttribute('aria-invalid', 'true'));
+
+        await expect(group).not.toHaveCSS('box-shadow', FOCUS_RING);
     });
 });

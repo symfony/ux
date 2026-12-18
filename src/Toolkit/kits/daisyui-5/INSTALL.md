@@ -41,7 +41,7 @@ daisyUI ships its plugin as a single JavaScript file for this case, see [Use dai
 1. Download the daisyUI plugin next to your `assets/styles/app.css` file:
 
 ```shell
-curl -sLo assets/styles/daisyui.mjs https://github.com/saadeghi/daisyui/releases/download/v5.8.1/daisyui.mjs
+curl -sLo assets/styles/daisyui.mjs https://github.com/saadeghi/daisyui/releases/download/v5.8.3/daisyui.mjs
 ```
 
 2. Modify the file `assets/styles/app.css` with the following content:
@@ -66,4 +66,4 @@ To choose a theme yourself, set the `data-theme` attribute on the `<html>` eleme
 ```
 
 See [daisyUI themes](https://daisyui.com/docs/themes/) to enable other themes or to create your own.
-With AssetMapper, a custom theme needs the `daisyui-theme.mjs` file of the same release, for example https://github.com/saadeghi/daisyui/releases/download/v5.8.1/daisyui-theme.mjs.
+With AssetMapper, a custom theme needs the `daisyui-theme.mjs` file of the same release, for example https://github.com/saadeghi/daisyui/releases/download/v5.8.3/daisyui-theme.mjs.
