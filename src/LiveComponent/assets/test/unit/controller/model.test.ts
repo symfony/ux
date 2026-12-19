@@ -9,7 +9,7 @@
 
 import { getByLabelText, getByTestId, getByText, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTest, initComponent, shutdownTests } from '../../tools';
 
 const user = userEvent.setup({ delay: null });
@@ -174,6 +174,57 @@ describe('LiveController data-model Tests', () => {
 
         await waitFor(() => expect(test.element).toHaveTextContent('Favorite color: orange'));
         expect(test.component.valueStore.getOriginalProps()).toEqual({ color: 'orange' });
+    });
+
+    it('ignores change events targeting a form with a wildcard model', async () => {
+        const test = await createTest(
+            { form: { name: '' } },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="norender|*">
+                    <input name="form[name]" value="${data.form.name}">
+                </form>
+            </div>
+        `
+        );
+
+        const setModel = vi.spyOn(test.component, 'set');
+        const formElement = test.element.querySelector('form');
+        expect(formElement).not.toBeNull();
+        formElement?.dispatchEvent(new Event('change', { bubbles: true }));
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(setModel).not.toHaveBeenCalled();
+        expect(test.component.valueStore.getOriginalProps()).toEqual({ form: { name: '' } });
+        setModel.mockRestore();
+    });
+
+    it('ignores change events from CSRF token fields inside a wildcard form', async () => {
+        const test = await createTest(
+            { form: { name: '' } },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="norender|*">
+                    <input name="form[name]" value="${data.form.name}">
+                    <input type="hidden" name="form[_token]" value="csrf-token">
+                    <input type="hidden" name="_token" value="csrf-token">
+                    <input type="hidden" name="_csrf_token" value="csrf-token">
+                    <input type="hidden" name="_csrf_token" data-model="norender|*" value="csrf-token">
+                    <input type="hidden" name="form[csrf]" data-controller="csrf-protection" value="csrf-token">
+                </form>
+            </div>
+        `
+        );
+
+        const setModel = vi.spyOn(test.component, 'set');
+        test.element.querySelectorAll('input[type="hidden"]').forEach((tokenElement) => {
+            tokenElement.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(setModel).not.toHaveBeenCalled();
+        expect(test.component.valueStore.getOriginalProps()).toEqual({ form: { name: '' } });
+        setModel.mockRestore();
     });
 
     it('uses data-model when both name and data-model is present', async () => {
