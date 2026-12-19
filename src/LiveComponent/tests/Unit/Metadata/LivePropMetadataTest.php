@@ -61,4 +61,49 @@ class LivePropMetadataTest extends TestCase
         $this->expectExceptionMessageMatches(\sprintf('/Method ".*::modifyProp\(\)" should return an instance of "%s" \(given: "bool"\)\./', preg_quote(LiveProp::class)));
         $livePropMetadata->withModifier($component);
     }
+
+    public function testLiveActionAccessIsKnownForTheClassItWasComputedOn(): void
+    {
+        $component = new \stdClass();
+        $metadata = new LivePropMetadata('rate', new LiveProp(), null);
+
+        $warmedMetadata = $metadata->withLiveActionAccess(\stdClass::class, true, false, true);
+
+        $this->assertSame(
+            [true, false, true],
+            [
+                $warmedMetadata->isReadByLiveAction($component),
+                $warmedMetadata->isWrittenByLiveAction($component, false),
+                $warmedMetadata->isWrittenByLiveAction($component, true),
+            ]
+        );
+    }
+
+    public function testLiveActionAccessIsUnknownForAnotherClass(): void
+    {
+        $component = new \ArrayObject();
+        $metadata = new LivePropMetadata('rate', new LiveProp(), null)->withLiveActionAccess(\stdClass::class, true, true, true);
+
+        $access = [
+            $metadata->isReadByLiveAction($component),
+            $metadata->isWrittenByLiveAction($component, false),
+            $metadata->isWrittenByLiveAction($component, true),
+        ];
+
+        $this->assertSame([null, null, null], $access);
+    }
+
+    public function testLiveActionAccessIsUnknownUntilItIsComputed(): void
+    {
+        $component = new \stdClass();
+        $metadata = new LivePropMetadata('rate', new LiveProp(), null);
+
+        $access = [
+            $metadata->isReadByLiveAction($component),
+            $metadata->isWrittenByLiveAction($component, false),
+            $metadata->isWrittenByLiveAction($component, true),
+        ];
+
+        $this->assertSame([null, null, null], $access);
+    }
 }
