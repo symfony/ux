@@ -118,7 +118,7 @@ final class LiveComponentHydrator
 
             // 1) Dehydrate main value
             try {
-                $rawPropertyValue = $this->propWriter->read($component, $propertyName);
+                $rawPropertyValue = $this->propWriter->read($component, $propertyName, $propMetadata);
             } catch (UninitializedPropertyException $exception) {
                 throw new \LogicException(\sprintf('The "%s" property on the "%s" component is uninitialized. Did you forget to pass this into the component?', $propertyName, $component::class), 0, $exception);
             }
@@ -236,7 +236,7 @@ final class LiveComponentHydrator
 
             if ($unmodifiedPropMetadata->hasModifier()) {
                 // the modifier may read the value of the prop itself, which is only known now
-                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
+                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue, $propMetadata);
                 $propMetadata = $unmodifiedPropMetadata->withModifier($component);
             }
 
@@ -267,7 +267,7 @@ final class LiveComponentHydrator
             }
 
             // set this value now, in case the user sends bad data later
-            $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
+            $this->propWriter->write($component, $propMetadata->getName(), $propertyValue, $propMetadata);
 
             /*
              | 3) Set UPDATED data for this LiveProp if one was sent.
@@ -295,7 +295,7 @@ final class LiveComponentHydrator
             }
 
             try {
-                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue);
+                $this->propWriter->write($component, $propMetadata->getName(), $propertyValue, $propMetadata);
             } catch (PropertyAccessExceptionInterface $exception) {
                 // This is a writable field. The user likely sent a value that was
                 // unexpected and can't be set - e.g. a string field for an `int` property.
