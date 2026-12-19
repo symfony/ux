@@ -164,6 +164,26 @@ describe('UxUploadController: lifecycle', () => {
                 'Upload could not be removed'
             );
         });
+
+        it('removes a hydrated file that the server no longer has', async () => {
+            const sidecar = JSON.stringify({
+                token: 'tok-expired',
+                meta: { filename: 'expired.pdf', mimeType: 'application/pdf', size: 9999 },
+            });
+            const element = await mount({ resultValue: sidecar });
+            vi.mocked(fetch).mockResolvedValueOnce({
+                ok: false,
+                status: 404,
+                json: () => Promise.resolve({ error: 'Invalid or expired upload token' }),
+            } as Response);
+
+            (element.querySelector('.ux-upload__remove') as HTMLButtonElement).click();
+            await tick();
+
+            expect(element.querySelectorAll('.ux-upload__item')).toHaveLength(0);
+            expect((element.querySelector('[data-ux-upload-target="result"]') as HTMLInputElement).value).toBe('');
+            expect((element.querySelector('[data-ux-upload-target="error"]') as HTMLElement).hidden).toBe(true);
+        });
     });
 
     describe('form submission while uploading', () => {

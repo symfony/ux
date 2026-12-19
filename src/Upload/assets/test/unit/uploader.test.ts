@@ -906,6 +906,51 @@ describe('Uploader', () => {
 
             await expect(instance.remove('completed-token')).rejects.toThrow('Failed to remove upload');
         });
+
+        it('treats an upload that the server no longer has as removed', async () => {
+            const fetcher = vi.fn().mockResolvedValue({
+                ok: false,
+                status: 404,
+                json: () => Promise.resolve({ error: 'Invalid or expired upload token' }),
+            } as Response);
+            const instance = new Uploader({
+                initUrl: '/upload/init',
+                fetch: fetcher,
+            });
+
+            await expect(instance.remove('expired-token')).resolves.toBeUndefined();
+        });
+
+        it('reports a not found answer that does not come from the removal endpoint', async () => {
+            const fetcher = vi.fn().mockResolvedValue({
+                ok: false,
+                status: 404,
+                json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON')),
+            } as Response);
+            const instance = new Uploader({
+                initUrl: '/upload/init',
+                fetch: fetcher,
+            });
+
+            await expect(instance.remove('completed-token')).rejects.toThrow('Failed to remove upload');
+        });
+
+        it.each([
+            [403, 'Invalid or expired upload policy'],
+            [500, 'Internal server error'],
+        ])('reports a removal refused with status %i', async (status, error) => {
+            const fetcher = vi.fn().mockResolvedValue({
+                ok: false,
+                status,
+                json: () => Promise.resolve({ error }),
+            } as Response);
+            const instance = new Uploader({
+                initUrl: '/upload/init',
+                fetch: fetcher,
+            });
+
+            await expect(instance.remove('completed-token')).rejects.toThrow(error);
+        });
     });
 
     describe('completeUpload', () => {
