@@ -142,6 +142,10 @@ export default class extends Controller<HTMLElement> {
         labelMaxFiles: { type: String, default: 'Maximum number of files reached' },
         labelFileTooLarge: { type: String, default: 'File too large (max %max_size%)' },
         labelFileTypeNotAllowed: { type: String, default: 'File type not allowed' },
+        labelFolderNotAllowed: {
+            type: String,
+            default: 'Folders cannot be uploaded. Open the folder and select its files.',
+        },
         labelSummaryAllComplete: { type: String, default: '%count% files uploaded' },
         labelSummaryUploading: { type: String, default: 'Uploading\u2026 %completed% of %total% complete' },
         labelSummaryPartial: { type: String, default: '%completed% of %total% uploaded, %failed% failed' },
@@ -210,6 +214,7 @@ export default class extends Controller<HTMLElement> {
     declare labelMaxFilesValue: string;
     declare labelFileTooLargeValue: string;
     declare labelFileTypeNotAllowedValue: string;
+    declare labelFolderNotAllowedValue: string;
     declare labelSummaryAllCompleteValue: string;
     declare labelSummaryUploadingValue: string;
     declare labelSummaryPartialValue: string;
@@ -412,12 +417,30 @@ export default class extends Controller<HTMLElement> {
         this.dragCounter = 0;
         this.removeDropzoneActive();
 
-        if (this.isDisabled()) {
+        if (this.isDisabled() || !event.dataTransfer) {
             return;
         }
 
-        if (event.dataTransfer?.files) {
-            this.addFiles(Array.from(event.dataTransfer.files));
+        const files: File[] = [];
+        let folderDropped = false;
+        for (const item of Array.from(event.dataTransfer.items)) {
+            if ('file' !== item.kind) {
+                continue;
+            }
+            // A folder comes as a file that cannot be read
+            if (item.webkitGetAsEntry?.()?.isDirectory) {
+                folderDropped = true;
+                continue;
+            }
+            const file = item.getAsFile();
+            if (file) {
+                files.push(file);
+            }
+        }
+
+        this.addFiles(files);
+        if (folderDropped) {
+            this.addError(this.labelFolderNotAllowedValue);
         }
     }
 
