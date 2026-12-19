@@ -96,7 +96,12 @@ final class AgainstInstaller
             $this->copyAppCode($app);
             $this->filesystem->copy($this->sourceComposerJson(), \sprintf('%s/composer.json', $app));
             $this->rewriteComposerJson($app, $worktree, $ref);
-            $this->run(['composer', 'update', '--no-dev', '--classmap-authoritative', '--no-progress'], $app, ['COMPOSER_NO_INTERACTION' => '1']);
+            $this->run(['composer', 'update', '--no-dev', '--classmap-authoritative', '--no-progress'], $app, [
+                'COMPOSER_NO_INTERACTION' => '1',
+                'COMPOSER_NO_BLOCKING' => '1',
+                // Composer 2.9 only reads this name
+                'COMPOSER_NO_SECURITY_BLOCKING' => '1',
+            ]);
             $this->server->phpCli(['bin/console', 'cache:clear', '--quiet'], $app);
             $this->filesystem->copy($this->sourceComposerJson(), \sprintf('%s/composer.json', $base));
             file_put_contents(\sprintf('%s/sha', $base), $sha);
