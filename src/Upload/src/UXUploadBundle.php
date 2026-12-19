@@ -25,6 +25,7 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Translation\Translator;
 use Symfony\UX\Upload\Command\CleanupCommand;
+use Symfony\UX\Upload\Policy\UploadPolicySigner;
 use Symfony\UX\Upload\Routing\UploadRouteLoader;
 use Symfony\UX\Upload\Security\SymfonySecurityUploadContextResolver;
 use Symfony\UX\Upload\Security\UploadContextResolverInterface;
@@ -220,6 +221,8 @@ final class UXUploadBundle extends AbstractBundle
         $builder->getDefinition('ux_upload.token_handler')
             ->setArgument('$ttl', $config['form_token_ttl'])
             ->setArgument('$completedPrefix', $config['completed_prefix']);
+        $builder->getDefinition(UploadPolicySigner::class)
+            ->setArgument('$ttl', $config['policy_ttl']);
 
         $routeLoaderDefinition = new Definition(UploadRouteLoader::class);
         $routeLoaderDefinition->addTag('routing.route_loader');
@@ -281,6 +284,7 @@ final class UXUploadBundle extends AbstractBundle
                 ->scalarNode('chunk_size')->defaultValue('5M')->info('Size of each chunk (e.g. 5M, 10M)')->end()
                 ->integerNode('parallel_chunks')->defaultValue(3)->min(1)->max(10)->end()
                 ->integerNode('signature_expiry')->defaultValue(3600)->min(1)->info('Time in seconds before signed URLs expire')->end()
+                ->integerNode('policy_ttl')->defaultValue(3600)->min(1)->info('Time in seconds before the upload policy signed for a rendered field expires; the field then refuses new uploads, resumes and removals until the page is reloaded')->end()
                 ->integerNode('form_token_ttl')->defaultValue(86400)->min(1)->info('Maximum lifetime in seconds of the signed token stored in a submitted form; also capped by completed_ttl')->end()
                 ->integerNode('completed_ttl')->defaultValue(Uploader::DEFAULT_COMPLETED_TTL)->min(60)->info('Time in seconds before an assembled temporary upload expires')->end()
                 ->integerNode('max_pending_per_owner')->defaultValue(1000)->min(1)->end()

@@ -20,6 +20,7 @@ Completion storage or scanner fails transiently   Preserve chunks and session   
 Completion fails validation                       Delete the assembled object and session                                     Correct the file and upload again
 Another form field is invalid                     Keep the signed completed value                                             Correct and resubmit
 Completed token expires                           Reject form transformation                                                  Upload again
+Form policy expires                               Refuse new uploads, resumes and removals                                    Reload the page
 ================================================  ==========================================================================  =================================
 
 Chunk retry delays are 1, 2 and 4 seconds. A chunk rejected with a 4xx other

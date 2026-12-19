@@ -21,6 +21,7 @@ with :doc:`Installation <installation>`.
         chunk_size: 5M
         parallel_chunks: 3
         signature_expiry: 3600
+        policy_ttl: 3600
         form_token_ttl: 86400
         max_pending_per_owner: 1000
         compression: false
@@ -60,6 +61,7 @@ Option                     Default                                   Description
 ``chunk_size``             ``5M``                                    Direct-upload threshold and chunk size, from 64 KiB to 64 MiB
 ``parallel_chunks``        ``3``                                     Concurrent chunk requests sent by the browser, from 1 to 10
 ``signature_expiry``       ``3600``                                  Signed upload URL lifetime
+``policy_ttl``             ``3600``                                  Lifetime of the upload policy signed for each rendered field
 ``form_token_ttl``         ``86400``                                 Form token lifetime, capped by completed expiration
 ``max_pending_per_owner``  ``1000``                                  Pending-session quota per user
 ``compression``            ``false``                                 Allow gzip compression for direct bodies and chunks
@@ -71,6 +73,8 @@ Option                     Default                                   Description
 =========================  ========================================  =============================================================
 
 ``local_storage.directory`` is the root containing completed temporary objects.
+
+``policy_ttl`` limits how long a rendered field can be used. Once its policy has expired, the field refuses new uploads, resumes and removals until the page is reloaded, while the files uploaded before still go through when the form is submitted. Raise it when forms stay open for a long time. A leaked policy token stays usable for as long, which matters most with ``allow_anonymous``.
 
 Named Uploaders
 ---------------
