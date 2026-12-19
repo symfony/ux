@@ -1289,18 +1289,20 @@ var upload_controller_default = class extends Controller {
 	addFiles(files) {
 		if (this.isDisabled()) return;
 		this.clearErrors();
-		if (this.maxFilesValue > 0) {
-			const available = this.maxFilesValue - this.uploads.size;
-			if (available <= 0) {
-				this.addError(this.labelMaxFilesValue);
-				return;
-			}
-			files = files.slice(0, available);
+		const isFull = () => this.maxFilesValue > 0 && this.uploads.size >= this.maxFilesValue;
+		if (isFull()) {
+			this.addError(this.labelMaxFilesValue);
+			return;
 		}
+		let leftOut = false;
 		for (const file of files) {
 			const error = this.validateFile(file);
 			if (error) {
 				this.addError(error);
+				continue;
+			}
+			if (isFull()) {
+				leftOut = true;
 				continue;
 			}
 			const fileId = `file-${++this.fileCounter}`;
@@ -1326,6 +1328,7 @@ var upload_controller_default = class extends Controller {
 			} });
 			if (this.autoUploadValue) this.startUpload(fileId, file);
 		}
+		if (leftOut) this.addError(this.labelMaxFilesValue);
 		this.updateSummary();
 	}
 	createUploadItem(fileId, file) {
