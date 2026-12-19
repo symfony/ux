@@ -48,7 +48,7 @@ final class Kernel extends BaseKernel
     {
         $frameworkConfig = [
             'secret' => 'S3CRET',
-            'test' => true,
+            'test' => 'without_test_container' !== $this->environment,
             'router' => ['utf8' => true],
             'secrets' => false,
             'http_method_override' => false,
@@ -118,6 +118,10 @@ final class Kernel extends BaseKernel
                     $recorder->tag('kernel.event_listener', ['event' => $eventClass]);
                 }
             }
+        }
+
+        if ('without_test_container' === $this->environment) {
+            $services->alias('public_component_factory', 'ux.twig_component.component_factory')->public();
         }
 
         if ('missing_key' === $this->environment) {

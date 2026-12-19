@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\UX\TwigComponent\ComponentFactory;
+use Symfony\UX\TwigComponent\Tests\Fixtures\Component\BasicComponent;
 use Symfony\UX\TwigComponent\Tests\Fixtures\Component\ComponentA;
 use Symfony\UX\TwigComponent\Tests\Fixtures\Component\ComponentB;
 use Symfony\UX\TwigComponent\Tests\Fixtures\Component\ComponentC;
@@ -53,6 +54,20 @@ final class ComponentFactoryTest extends KernelTestCase
         $componentB = $this->createComponent('component_b');
 
         $this->assertNotSame(spl_object_id($componentA), spl_object_id($componentB));
+    }
+
+    public function testOnlyTheComponentsWithoutDependenciesAreInstantiableWithoutTheContainer(): void
+    {
+        self::bootKernel(['environment' => 'without_test_container']);
+        $factory = self::$kernel->getContainer()->get('public_component_factory');
+
+        $instantiableClass = $factory->metadataFor('BasicComponent')->getInstantiableClass();
+        $classWithDependencies = $factory->metadataFor('component_a')->getInstantiableClass();
+        $component = $factory->create('BasicComponent')->getComponent();
+
+        $this->assertSame(BasicComponent::class, $instantiableClass);
+        $this->assertNull($classWithDependencies);
+        $this->assertInstanceOf(BasicComponent::class, $component);
     }
 
     public function testCanGetUnmountedComponent(): void
