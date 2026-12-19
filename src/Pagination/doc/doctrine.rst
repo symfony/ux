@@ -94,9 +94,10 @@ one that is only optional in the mapping, makes the field nullable (see
 below). Supported Doctrine types include
 small, regular and big integers, string, GUID, float, decimal, boolean,
 ``date``, ``datetime`` and ``datetimetz`` fields, and the ``uuid`` and ``ulid``
-types of ``symfony/doctrine-bridge``. A UID is compared in its database
-storage format, which follows creation time for ULIDs and UUIDv7 (a UUIDv4
-order is deterministic but arbitrary).
+types of ``symfony/doctrine-bridge``. A custom type that extends one of them
+(a ``StringType`` subclass, say) is supported as the type it extends. A UID is
+compared in its database storage format, which follows creation time for ULIDs
+and UUIDv7 (a UUIDv4 order is deterministic but arbitrary).
 
 A nullable field keeps the database platform's default ``NULL`` order:
 
