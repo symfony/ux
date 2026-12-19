@@ -457,7 +457,7 @@ export class Panel {
             'button',
             {
                 type: 'button',
-                class: 'footer-button',
+                class: 'theme-button',
                 title: 'Theme: Auto',
                 'aria-label': 'Theme: Auto',
                 dataset: { action: 'theme' },

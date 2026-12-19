@@ -629,13 +629,12 @@
     background: var(--stimulus);
 }
 
-.footer-button {
+.theme-button {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
-}
-
-.footer-button &:hover {
-    background: var(--control-hover);
-    color: var(--text);
+    &:hover {
+        background: var(--control-hover);
+        color: var(--text);
+    }
 }

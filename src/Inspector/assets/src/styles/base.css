@@ -36,7 +36,7 @@
     --radius-sm: 0.25rem;
     --radius-md: 0.375rem;
 
-    color-scheme: light dark;
+    color-scheme: dark light;
     position: fixed;
     inset: 0;
     z-index: 2147483644;
