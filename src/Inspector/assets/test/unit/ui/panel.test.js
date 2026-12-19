@@ -83,7 +83,7 @@ describe('Panel', () => {
         expect(panel.element.querySelector('header [data-action="activity"] b').textContent).toBe('0');
         expect(panel.element.querySelector('header [data-action="activity"] b').hidden).toBe(true);
         expect([...panel.element.querySelector('footer').children].map((child) => child.className)).toEqual([
-            'monitor-status',
+            'monitor-status', 'theme-button',
         ]);
         expect(panel.element.querySelector('[aria-label="Hide inspector"]')).not.toBeNull();
         expect(panel.element.querySelector('footer').textContent).not.toMatch(/components|events/);
