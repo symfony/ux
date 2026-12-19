@@ -479,6 +479,41 @@ This renders a minimal HTML document:
     With AssetMapper, UX Turbo adds ``data-turbo-track="reload"`` to the importmap scripts, so your app is not affected.
     With other setups (Webpack Encore for example), add ``data-turbo-track="reload"`` to your script tags, or render the full layout for the frames you promote to a visit.
 
+Error Responses to Turbo Frame Requests
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. versionadded:: 3.9
+
+    The ``turbo.frame.break_out_on_error`` option was introduced in Symfony UX 3.9.
+
+When a link or a form inside a frame gets an error response (access denied, page not found, server error), the error page does not contain the frame.
+Turbo then writes "Content missing" into the frame and the user never sees the error page.
+
+To avoid this, Symfony UX Turbo adds the ``<meta name="turbo-visit-control" content="reload">`` tag to the ``<head>`` of such a response.
+Turbo then `breaks out of the frame`_ and renders the error page as a full page visit, without requesting it a second time.
+This requires Turbo 7.3 or higher.
+
+This applies to the HTML responses to Turbo Frame requests that have a ``4xx`` or ``5xx`` status code, except:
+
+* ``422`` responses, which re-render a form with its validation errors inside the frame;
+* responses that contain the requested frame: render the ``<turbo-frame>`` in an error template to keep that error inside its frame;
+* responses that already contain a ``turbo-visit-control`` meta tag, or that have no ``<head>``.
+
+.. caution::
+
+    The server cannot tell a click inside a frame from a frame that loads its contents from its ``src`` attribute.
+    When such a lazy-loaded frame gets an error response, the error page replaces the whole page as well.
+    Turbo also stops dispatching the ``turbo:frame-missing`` event for these responses.
+
+Disable the ``break_out_on_error`` option to keep error responses inside the frames, for example when a ``turbo:frame-missing`` listener already handles them:
+
+.. code-block:: yaml
+
+    # config/packages/turbo.yaml
+    turbo:
+        frame:
+            break_out_on_error: false
+
 Turbo Streams
 ~~~~~~~~~~~~~
 
@@ -1484,6 +1519,7 @@ Symfony UX Turbo has been created by `Kévin Dunglas`_. It has been inspired by
 .. _`Read the Turbo Drive documentation`: https://turbo.hotwired.dev/handbook/drive
 .. _`Read the Turbo meta tags reference`: https://turbo.hotwired.dev/reference/attributes#meta-tags
 .. _`Read the Turbo Frames documentation`: https://turbo.hotwired.dev/handbook/introduction#turbo-frames%3A-decompose-complex-pages
+.. _`breaks out of the frame`: https://turbo.hotwired.dev/handbook/frames#%E2%80%9Cbreaking-out%E2%80%9D-from-a-frame
 .. _`Mercure`: https://mercure.rocks
 .. _`Read the Turbo Streams reference for more details`: https://turbo.hotwired.dev/reference/streams
 .. _`the Mercure support`: https://symfony.com/doc/current/mercure.html
