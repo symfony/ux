@@ -22,6 +22,7 @@ use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\Css\UXCssBundle;
 use Symfony\UX\Icons\UXIconsBundle;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\LiveComponentBundle;
 use Symfony\UX\Map\UXMapBundle;
 use Symfony\UX\StimulusBundle\StimulusBundle;
@@ -70,7 +71,9 @@ final class Kernel extends BaseKernel implements CompilerPassInterface
         ]);
 
         // the expiration date of the props would make two renders of the same page differ
-        $container->extension('live_component', ['props_lifetime' => false]);
+        if (property_exists(AsLiveComponent::class, 'propsLifetime')) {
+            $container->extension('live_component', ['props_lifetime' => false]);
+        }
 
         $container->extension('ux_map', ['renderer' => 'leaflet://default']);
 

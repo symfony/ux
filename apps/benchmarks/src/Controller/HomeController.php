@@ -27,6 +27,10 @@ final class HomeController extends AbstractController
                 continue;
             }
 
+            if ([] !== $route->compile()->getPathVariables()) {
+                continue;
+            }
+
             $paths[$name] = $route->getPath();
         }
         ksort($paths);
