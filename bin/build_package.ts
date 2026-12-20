@@ -37,7 +37,7 @@ async function main() {
 
     const packageData = await readPackageJSON(path.join(packageRoot, 'package.json'));
     const isStimulusBundle = '@symfony/stimulus-bundle' === packageData.name;
-    const isReactOrVue = ['@symfony/ux-react', '@symfony/ux-vue'].some((name) => packageData.name?.startsWith(name));
+    const isReactOrVue = '@symfony/ux-react' === packageData.name || '@symfony/ux-vue' === packageData.name;
     const isTurbo = '@symfony/ux-turbo' === packageData.name;
     const isInspector = '@symfony/ux-inspector' === packageData.name;
     const isSynapse = '@symfony/ux-synapse' === packageData.name;
