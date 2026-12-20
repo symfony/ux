@@ -4056,6 +4056,11 @@ The system doesn't handle every edge case, so here are some things to keep in mi
   that change is **lost**: the element will be re-added in its original location
   during the next re-render.
 
+When a Turbo page refresh uses the ``morph`` method and changes the HTML
+inside an existing live component, the same rules apply. For example, a
+validation error that Turbo inserts after a failed form submission can remain
+visible when the next component response omits it.
+
 The Mystical id Attribute
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 

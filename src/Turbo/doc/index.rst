@@ -280,6 +280,16 @@ Generates a ``<meta>`` tag to configure the refresh method for page refreshes.
     {# output: #}
     <meta name="turbo-refresh-method" content="morph">
 
+.. note::
+
+    When a page refresh uses the ``morph`` method, Turbo updates the contents of
+    an existing `Symfony UX LiveComponent`_ in place. The component treats these
+    updates as changes made by external JavaScript. As a result, elements and
+    attributes added by Turbo can stay after the next re-render of the component,
+    even if its new HTML does not contain them. See `The Smart Re-Render Algorithm`_
+    for the details. With the default ``replace`` method, the whole component is
+    replaced, so none of these changes are kept.
+
 turbo_refresh_scroll
 """"""""""""""""""""
 
@@ -1480,6 +1490,7 @@ Symfony UX Turbo has been created by `Kévin Dunglas`_. It has been inspired by
 .. _`Symfony UX Turbo screencast series`: https://symfonycasts.com/screencast/turbo
 .. _`Stimulus`: https://stimulus.hotwired.dev
 .. _`Symfony UX LiveComponent`: https://symfony.com/bundles/ux-live-component/current/index.html
+.. _`The Smart Re-Render Algorithm`: https://symfony.com/bundles/ux-live-component/current/index.html#the-smart-re-render-algorithm
 .. _`Turbo Reloading When Assets Change`: https://turbo.hotwired.dev/handbook/drive#reloading-when-assets-change
 .. _`Read the Turbo Drive documentation`: https://turbo.hotwired.dev/handbook/drive
 .. _`Read the Turbo meta tags reference`: https://turbo.hotwired.dev/reference/attributes#meta-tags
