@@ -1,5 +1,5 @@
-import { createApp } from "vue";
 import { Controller } from "@hotwired/stimulus";
+import { createApp } from "vue";
 var render_controller_default = class extends Controller {
 	props;
 	app;
