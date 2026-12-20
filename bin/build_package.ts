@@ -42,9 +42,11 @@ async function main() {
     const isInspector = '@symfony/ux-inspector' === packageData.name;
     const isSynapse = '@symfony/ux-synapse' === packageData.name;
 
+    const inputJsFile = packageData?.config?.js_source;
     const inputCssFile = packageData?.config?.css_source;
     const inputFiles = [
         ...globSync('src/*controller.ts'),
+        ...(inputJsFile ? [inputJsFile] : []),
         ...(isTurbo ? ['src/mercure_stream_source_element.ts'] : []),
         ...(isInspector ? ['src/inspector.ts'] : []),
         ...(isSynapse ? ['src/synapse.ts'] : []),
