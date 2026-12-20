@@ -1499,8 +1499,7 @@ var ValueObserver = class {
 		return descriptors;
 	}
 	hasValue(attributeName) {
-		const descriptor = this.valueDescriptorNameMap[attributeName];
-		const hasMethodName = `has${capitalize(descriptor.name)}`;
+		const hasMethodName = `has${capitalize(this.valueDescriptorNameMap[attributeName].name)}`;
 		return this.receiver[hasMethodName];
 	}
 };
@@ -1697,8 +1696,7 @@ var OutletObserver = class {
 	get outletDependencies() {
 		const dependencies = new Multimap();
 		this.router.modules.forEach((module) => {
-			const constructor = module.definition.controllerConstructor;
-			readInheritableStaticArrayValues(constructor, "outlets").forEach((outlet) => dependencies.add(outlet, module.identifier));
+			readInheritableStaticArrayValues(module.definition.controllerConstructor, "outlets").forEach((outlet) => dependencies.add(outlet, module.identifier));
 		});
 		return dependencies;
 	}

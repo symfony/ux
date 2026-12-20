@@ -1,5 +1,5 @@
-import { App } from "vue";
 import { Controller } from "@hotwired/stimulus";
+import { App } from "vue";
 export default class export_default extends Controller<Element & {
   __vue_app__?: App<Element>;
 }> {

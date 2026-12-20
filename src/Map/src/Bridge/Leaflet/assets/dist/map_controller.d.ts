@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 import "leaflet/dist/leaflet.min.css";
 import * as L from "leaflet";
-import { CircleOptions, ControlPosition, MapOptions, MarkerOptions, PolylineOptions, PopupOptions } from "leaflet";
+import { CircleOptions, ControlPosition, MapOptions as MapOptions$1, MarkerOptions, PolylineOptions, PopupOptions } from "leaflet";
 type Point = {
   lat: number;
   lng: number;
@@ -191,7 +191,7 @@ declare abstract class export_default$1<MapOptions, BridgeMapOptions, BridgeMap,
   private createDrawingFactory;
   private onDrawChanged;
 }
-type MapOptions$1 = Pick<MapOptions, 'attributionControl' | 'zoomControl'> & {
+type MapOptions = Pick<MapOptions$1, 'attributionControl' | 'zoomControl'> & {
   attributionControlOptions?: {
     position: ControlPosition;
     prefix: string | false;
@@ -209,7 +209,7 @@ type MapOptions$1 = Pick<MapOptions, 'attributionControl' | 'zoomControl'> & {
     options: Record<string, unknown>;
   } | false;
 };
-export default class export_default extends export_default$1<MapOptions$1, MapOptions, L.Map, MarkerOptions, L.Marker, PopupOptions, L.Popup, PolylineOptions, L.Polygon, PolylineOptions, L.Polyline, CircleOptions, L.Circle, PolylineOptions, L.Rectangle> {
+export default class export_default extends export_default$1<MapOptions, MapOptions$1, L.Map, MarkerOptions, L.Marker, PopupOptions, L.Popup, PolylineOptions, L.Polygon, PolylineOptions, L.Polyline, CircleOptions, L.Circle, PolylineOptions, L.Rectangle> {
   map: L.Map;
   connect(): void;
   centerValueChanged(): void;
@@ -218,7 +218,7 @@ export default class export_default extends export_default$1<MapOptions$1, MapOp
   maxZoomValueChanged(): void;
   protected dispatchEvent(name: string, payload?: Record<string, unknown>): void;
   protected doCreateMap({ definition }: {
-    definition: MapDefinition<MapOptions$1, MapOptions>;
+    definition: MapDefinition<MapOptions, MapOptions$1>;
   }): L.Map;
   protected doCreateMarker({ definition }: {
     definition: MarkerDefinition<MarkerOptions, PopupOptions>;
