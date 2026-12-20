@@ -13,9 +13,6 @@ namespace Symfony\UX\Pagination\Tests\Fixtures\Type;
 
 use Doctrine\DBAL\Types\DateTimeImmutableType;
 
-/**
- * A custom type extending a built-in date type.
- */
 final class ScheduledAtType extends DateTimeImmutableType
 {
     public const NAME = 'scheduled_at';

@@ -22,6 +22,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\UX\Pagination\Tests\Fixtures\Entity\Author;
 use Symfony\UX\Pagination\Tests\Fixtures\Type\ScheduledAtType;
 use Symfony\UX\Pagination\Tests\Fixtures\Type\SlugType;
+use Symfony\UX\Pagination\Tests\Fixtures\Type\StartedAtType;
 
 /**
  * Creates in-memory sqlite EntityManagers (ORM 3 / ORM 4 compatible setup).
@@ -34,7 +35,7 @@ final class EntityManagerFactory
      */
     public static function create(array $entities = [Author::class], ?callable $configure = null): EntityManager
     {
-        foreach ([UuidType::NAME => UuidType::class, UlidType::NAME => UlidType::class, SlugType::NAME => SlugType::class, ScheduledAtType::NAME => ScheduledAtType::class] as $name => $class) {
+        foreach ([UuidType::NAME => UuidType::class, UlidType::NAME => UlidType::class, SlugType::NAME => SlugType::class, ScheduledAtType::NAME => ScheduledAtType::class, StartedAtType::NAME => StartedAtType::class] as $name => $class) {
             if (!Type::hasType($name)) {
                 Type::addType($name, $class);
             }

@@ -27,6 +27,8 @@ class Event
         private string $slug,
         #[ORM\Column(type: 'scheduled_at')]
         private \DateTimeImmutable $scheduledAt,
+        #[ORM\Column(type: 'started_at')]
+        private \DateTime $startedAt,
     ) {
     }
 
@@ -43,5 +45,10 @@ class Event
     public function getScheduledAt(): \DateTimeImmutable
     {
         return $this->scheduledAt;
+    }
+
+    public function getStartedAt(): \DateTime
+    {
+        return $this->startedAt;
     }
 }

@@ -60,8 +60,9 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
     use CursorValuesTrait;
 
     /**
-     * The types a cursor field may have, each with its DBAL class. A type extending another comes
-     * first, so a subclass of DateTimeImmutableType is not taken for DateTimeType.
+     * The types a cursor field may have, each with its DBAL class.
+     *
+     * GuidType extends StringType, so it comes first: a subclass of GuidType is read as a GUID.
      */
     private const SUPPORTED_CURSOR_TYPES = [
         Types::INTEGER => IntegerType::class,
@@ -572,7 +573,7 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
 
         // A custom type extending a supported one (a StringType subclass) is read as the type it extends
         $builtInType = null === $type ? null : $this->findBuiltInType($connection, $type);
-        if (null === $type || null === $builtInType) {
+        if (null === $builtInType) {
             throw new InvalidArgumentException(\sprintf('Doctrine type "%s" of cursor field "%s" is not supported.', $type, $field));
         }
         // Handle mutable date types (expect DateTime objects)

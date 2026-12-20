@@ -13,9 +13,6 @@ namespace Symfony\UX\Pagination\Tests\Fixtures\Type;
 
 use Doctrine\DBAL\Types\StringType;
 
-/**
- * A custom type extending a built-in one.
- */
 final class SlugType extends StringType
 {
     public const NAME = 'slug';
