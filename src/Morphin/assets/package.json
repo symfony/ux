@@ -1,0 +1,42 @@
+{
+    "name": "@symfony/ux-morphin",
+    "description": "Update server-rendered HTML while preserving DOM identity and selected client state.",
+    "license": "MIT",
+    "version": "3.9.1",
+    "author": {
+        "name": "Simon André",
+        "url": "https://github.com/smnandre"
+    },
+    "keywords": [
+        "symfony-ux",
+        "morphin",
+        "dom"
+    ],
+    "repository": "https://github.com/symfony/ux",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "main": "dist/morphin.js",
+    "jsdelivr": "dist/morphin.min.js",
+    "unpkg": "dist/morphin.min.js",
+    "types": "dist/morphin.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/morphin.d.ts",
+            "import": "./dist/morphin.js"
+        }
+    },
+    "config": {
+        "js_source": "src/morphin.ts",
+        "build_minified": true
+    },
+    "scripts": {
+        "build": "node ../../../bin/build_package.ts .",
+        "watch": "node ../../../bin/build_package.ts . --watch",
+        "test": "pnpm run test:unit && pnpm run test:browser",
+        "test:unit": "../../../bin/unit_test_package.sh .",
+        "test:browser": "playwright test"
+    }
+}

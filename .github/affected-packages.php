@@ -80,17 +80,24 @@ $browserTestGlobalPackages = array_unique($matches[1]);
 
 // 1. Find the packages, keyed by their directory relative to src/
 $packages = [];
-foreach ([...glob($rootDir.'/src/*/composer.json'), ...glob($rootDir.'/src/*/src/Bridge/*/composer.json')] as $composerFile) {
-    $composer = json_decode(file_get_contents($composerFile), true, flags: \JSON_THROW_ON_ERROR);
-    $packageJsonFile = dirname($composerFile).'/assets/package.json';
-    $packageJson = is_file($packageJsonFile) ? json_decode(file_get_contents($packageJsonFile), true, flags: \JSON_THROW_ON_ERROR) : null;
+foreach (['/src/*', '/src/*/src/Bridge/*'] as $pattern) {
+    foreach (glob($rootDir.$pattern, \GLOB_ONLYDIR) as $directory) {
+        $composerFile = $directory.'/composer.json';
+        $packageJsonFile = $directory.'/assets/package.json';
+        if (!is_file($composerFile) && !is_file($packageJsonFile)) {
+            continue;
+        }
 
-    $packages[substr(dirname($composerFile), strlen($rootDir.'/src/'))] = [
-        'name' => $composer['name'],
-        'requires' => array_keys(($composer['require'] ?? []) + ($composer['require-dev'] ?? [])),
-        'jsName' => $packageJson['name'] ?? null,
-        'jsScripts' => array_keys($packageJson['scripts'] ?? []),
-    ];
+        $composer = is_file($composerFile) ? json_decode(file_get_contents($composerFile), true, flags: \JSON_THROW_ON_ERROR) : null;
+        $packageJson = is_file($packageJsonFile) ? json_decode(file_get_contents($packageJsonFile), true, flags: \JSON_THROW_ON_ERROR) : null;
+
+        $packages[substr($directory, strlen($rootDir.'/src/'))] = [
+            'name' => $composer['name'] ?? null,
+            'requires' => array_keys(($composer['require'] ?? []) + ($composer['require-dev'] ?? [])),
+            'jsName' => $packageJson['name'] ?? null,
+            'jsScripts' => array_keys($packageJson['scripts'] ?? []),
+        ];
+    }
 }
 ksort($packages);
 
@@ -130,7 +137,8 @@ foreach ($selectsAll ? [] : array_filter(array_map('trim', file('php://stdin')))
 }
 
 // 3. Add the packages depending on a selected package
-$dirsByName = array_combine(array_column($packages, 'name'), array_keys($packages));
+$phpPackages = array_filter($packages, static fn (array $package): bool => null !== $package['name']);
+$dirsByName = array_combine(array_column($phpPackages, 'name'), array_keys($phpPackages));
 $dependents = [];
 foreach ($packages as $dir => $package) {
     foreach ($package['requires'] as $requiredName) {
@@ -157,7 +165,7 @@ $jsSelected = withDependents($jsSelected, $dependents);
 
 // 4. Print the selection, for the packages that have tests of this suite
 if ('unit' === $suite) {
-    echo 'php='.implode(' ', array_keys($phpSelected))."\n";
+    echo 'php='.implode(' ', array_keys(array_intersect_key($phpSelected, $phpPackages)))."\n";
     echo 'js='.pnpmFilters($packages, $jsSelected, 'test:unit')."\n";
 } else {
     // The browser tests render the PHP side of a package as well as its JS side
