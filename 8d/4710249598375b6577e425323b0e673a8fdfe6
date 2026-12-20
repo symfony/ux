@@ -1,0 +1,43 @@
+---------------------------------------------------------------------------
+
+by smnandre at 2026-12-20T14:20:05Z
+
+I pushed the updated Toolkit screenshots. Playwright 1.66 runs the browser in a new Docker image, and 131 screenshots changed:
+
+- Right-to-left examples: the new image draws Arabic text with a different, wider font.
+- shadcn `code-block` and `message-scroller`: the edge fade of `scroll-fade` is now drawn, as the README describes. The old screenshots did not show it.
+- A few others: some anti-aliasing pixels differ, on the border of a focused input or on text cut by a scrolling table.
+
+I checked a sample of the diffs in each group. None shows a change in layout or behavior.
+
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-20T14:36:14Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/symfony/ux/tree/dependabot/npm_and_yarn/npm-dev-dependencies-cd22323156/src/Map/src/Bridge/Leaflet/assets/dist"><b>Map (Bridge Leaflet)</b></a></td></tr><tr>
+                <td><a href="https://github.com/symfony/ux/blob/dependabot/npm_and_yarn/npm-dev-dependencies-cd22323156/src/Map/src/Bridge/Leaflet/assets/dist/map_controller.d.ts"><code>map_controller.d.ts</code></a></td>
+            <td>
+                    <code>9.84 kB</code>
+                    / <code>1.89 kB</code>
+                </td><td>
+                    <code>9.85 kB</code><sup>0%</sup>
+                    / <code>1.9 kB</code><sup>0%</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/symfony/ux/tree/dependabot/npm_and_yarn/npm-dev-dependencies-cd22323156/src/Synapse/assets/dist"><b>Synapse</b></a></td></tr><tr>
+                <td><a href="https://github.com/symfony/ux/blob/dependabot/npm_and_yarn/npm-dev-dependencies-cd22323156/src/Synapse/assets/dist/synapse.js"><code>synapse.js</code></a></td>
+            <td>
+                    <code>98.3 kB</code>
+                    / <code>20.02 kB</code>
+                </td><td>
+                    <code>98.23 kB</code><sup>0%</sup>
+                    / <code>20.02 kB</code><sup>0%</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
