@@ -57,6 +57,7 @@
     }
 
     .ux-upload__list {
+        container: ux-upload-list / inline-size;
         display: grid;
         gap: 0.625rem;
     }
@@ -238,6 +239,23 @@
 
     .ux-upload[data-ux-upload-disabled='true'] .ux-upload__dropzone {
         cursor: not-allowed;
+    }
+
+    /* One row, so that a card keeps its height when its upload finishes. An error keeps two, for its message.
+       The threshold is in em because the size of the text decides what fits in the row. */
+    @container ux-upload-list (width > 36em) {
+        .ux-upload__item:not([data-status='error']) {
+            position: relative;
+            overflow: clip;
+            grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+            grid-template-areas: 'visual metadata status actions';
+        }
+
+        .ux-upload__item:not([data-status='error']) .ux-upload__progress {
+            position: absolute;
+            inset: auto 0 0;
+            border-radius: 0;
+        }
     }
 
     @media (max-width: 36rem) {
