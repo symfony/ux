@@ -6,11 +6,11 @@
 <div style="min-height: 290px">
     <form class="max-w-[18rem] mx-auto flex shadow-xs rounded-base -space-x-px">
         <twig:Label for="currency-input" class="mb-2.5 sr-only">Amount</twig:Label>
-        <div class="relative w-full">
+        <div class="relative w-full focus-within:z-20">
             <div class="absolute inset-y-0 start-0 top-0 flex items-center ps-3.5 pointer-events-none">
                 <twig:ux:icon name="flowbite:cash-outline" class="w-4 h-4 text-body" aria-hidden="true" />
             </div>
-            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand placeholder:text-body" placeholder="Enter amount" required />
+            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium placeholder:text-body" placeholder="Enter amount" required />
         </div>
         <twig:Dropdown id="currency" class="contents">
             <twig:Dropdown:Trigger>
@@ -35,11 +35,11 @@
 <div style="min-height: 290px">
     <form class="max-w-[18rem] mx-auto flex shadow-xs rounded-base -space-x-px">
         <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="currency-input">Amount</label>
-        <div class="relative w-full">
+        <div class="relative w-full focus-within:z-20">
             <div class="absolute inset-y-0 start-0 top-0 flex items-center ps-3.5 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M8 7V6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1M3 18v-7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0Z"></path></svg>
             </div>
-            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand placeholder:text-body" placeholder="Enter amount" required="">
+            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium placeholder:text-body" placeholder="Enter amount" required="">
         </div>
         <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-currency-trigger" aria-expanded="false" aria-controls="dropdown-currency" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
                     USD

@@ -5,7 +5,7 @@
 {%- if 'attached' == variant -%}
     <twig:Input
         type="time"
-        {{ ...attributes.defaults({class: 'rounded-none rounded-s-lg flex-1 p-2.5'|tailwind_classes}) }}
+        {{ ...attributes.defaults({class: 'focus:z-10 rounded-none rounded-s-lg flex-1 p-2.5'|tailwind_classes}) }}
     />
 {%- else -%}
     <div class="relative">

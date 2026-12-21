@@ -9,12 +9,17 @@
     state = 'default'
 -%}
 {%- set input_style = html_cva(
-    base: 'block w-full text-sm text-heading appearance-none focus:outline-none focus:ring-0 peer',
+    base: 'block w-full text-sm text-heading appearance-none focus:outline-none peer',
     variants: {
         variant: {
-            filled: 'rounded-t-base border-0 border-b-2',
-            outlined: 'bg-transparent rounded-base border-1',
-            standard: 'bg-transparent border-0 border-b-2',
+            filled: 'rounded-t-base border-0 border-b-2 focus:ring-0',
+            outlined: 'bg-transparent rounded-base border-1 focus:ring-4',
+            standard: 'bg-transparent border-0 border-b-2 focus:ring-0',
+        },
+        state: {
+            default: 'border-default-medium',
+            success: 'border-success',
+            error: 'border-danger',
         },
     },
     compound_variants: [
@@ -24,12 +29,15 @@
         {variant: ['outlined'], size: ['sm'], class: 'px-2.5 pb-1.5 pt-3'},
         {variant: ['standard'], size: ['default'], class: 'py-2.5 px-0'},
         {variant: ['standard'], size: ['sm'], class: 'px-0 py-2'},
-        {variant: ['filled'], state: ['default'], class: 'bg-neutral-secondary-medium border-default-medium focus:border-brand'},
-        {variant: ['filled'], state: ['success'], class: 'bg-success-soft border-success focus:border-success'},
-        {variant: ['filled'], state: ['error'], class: 'bg-danger-soft border-danger focus:border-danger'},
-        {variant: ['outlined', 'standard'], state: ['default'], class: 'border-default-medium focus:border-brand'},
-        {variant: ['outlined', 'standard'], state: ['success'], class: 'border-success focus:border-success'},
-        {variant: ['outlined', 'standard'], state: ['error'], class: 'border-danger focus:border-danger'},
+        {variant: ['filled'], state: ['default'], class: 'bg-neutral-secondary-medium'},
+        {variant: ['filled'], state: ['success'], class: 'bg-success-soft'},
+        {variant: ['filled'], state: ['error'], class: 'bg-danger-soft'},
+        {variant: ['filled', 'standard'], state: ['default'], class: 'focus:shadow-[0_4px_0_var(--color-brand-medium)]'},
+        {variant: ['filled', 'standard'], state: ['success'], class: 'focus:shadow-[0_4px_0_var(--color-success-medium)]'},
+        {variant: ['filled', 'standard'], state: ['error'], class: 'focus:shadow-[0_4px_0_var(--color-danger-medium)]'},
+        {variant: ['outlined'], state: ['default'], class: 'focus:ring-brand-medium'},
+        {variant: ['outlined'], state: ['success'], class: 'focus:ring-success-medium'},
+        {variant: ['outlined'], state: ['error'], class: 'focus:ring-danger-medium'},
     ],
 ) -%}
 {%- set label_style = html_cva(

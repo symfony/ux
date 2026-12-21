@@ -24,8 +24,8 @@
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
         </div>
         <div class="mt-4">
@@ -74,17 +74,17 @@
                     </ul>
                 </div>
             </div>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required="">
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required="">
             </div>
         </div>
         <div class="mt-4">
             <label class="block text-sm font-medium text-heading mb-2.5" for="password">Your password</label>
-            <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger aria-invalid:focus:border-danger aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="password" name="password" id="password" placeholder="••••••••" required="">
+            <input class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-4 focus:ring-brand-medium block w-full shadow-xs placeholder:text-body [&amp;:disabled:not([readonly])]:text-fg-disabled aria-invalid:bg-danger-soft aria-invalid:border-danger-subtle aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger-medium aria-invalid:placeholder:text-fg-danger-strong px-3 py-2.5" type="password" name="password" id="password" placeholder="••••••••" required="">
 
         </div>
         <div class="flex items-center mt-4 mb-4">
-            <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-2 focus:ring-brand-soft disabled:border-light accent-brand" id="terms" required="">
+            <input type="checkbox" class="w-4 h-4 border border-default-medium rounded-xs bg-neutral-secondary-medium focus:ring-4 focus:ring-brand-medium disabled:border-light accent-brand" id="terms" required="">
 
             <label for="terms" class="text-body ms-2 text-sm">I accept the <a class="font-medium text-fg-brand hover:underline" href="#">Terms and Conditions</a></label>
         </div>

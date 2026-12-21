@@ -3,6 +3,7 @@
 ## 3.10.0
 
 - [Shadcn] Fix a field inside a menu or a popover opened from an `InputGroup:Addon` showing the `input-group` as focused, invalid or disabled, and a click inside that popup moving the focus to the input of the group
+- [Flowbite v5] Align the focus ring of the form controls with Flowbite: `Input`, `Select`, `Textarea`, `FileInput`, `Checkbox`, `Radio`, `Toggle`, `FloatingLabel` and `NumberInput` now show a 4px `brand-medium` ring (an underline shadow for the filled and standard `FloatingLabel`)
 
 ## 3.9.1
 

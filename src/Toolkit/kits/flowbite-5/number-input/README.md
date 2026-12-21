@@ -69,8 +69,8 @@ Use this example to set a phone number inside a form field based on the `type="t
                 </twig:Dropdown:Content>
             </twig:Dropdown>
             <twig:Label for="phone-input" class="mb-2.5 sr-only">Phone number:</twig:Label>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
         </div>
     </form>
@@ -136,11 +136,11 @@ This component can be used to set a currency value inside a form field when you 
 <div style="min-height: 290px">
     <form class="max-w-[18rem] mx-auto flex shadow-xs rounded-base -space-x-px">
         <twig:Label for="currency-input" class="mb-2.5 sr-only">Amount</twig:Label>
-        <div class="relative w-full">
+        <div class="relative w-full focus-within:z-20">
             <div class="absolute inset-y-0 start-0 top-0 flex items-center ps-3.5 pointer-events-none">
                 <twig:ux:icon name="flowbite:cash-outline" class="w-4 h-4 text-body" aria-hidden="true" />
             </div>
-            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand placeholder:text-body" placeholder="Enter amount" required />
+            <input type="number" id="currency-input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium placeholder:text-body" placeholder="Enter amount" required />
         </div>
         <twig:Dropdown id="currency" class="contents">
             <twig:Dropdown:Trigger>
@@ -235,11 +235,11 @@ This example can be used to set the value of a number input field by sliding the
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <div class="relative w-full">
+            <div class="relative w-full focus-within:z-20">
                 <div class="absolute inset-y-0 start-0 top-0 flex items-center ps-3.5 pointer-events-none">
                     <twig:ux:icon name="flowbite:dollar-outline" class="w-4 h-4 text-heading" aria-hidden="true" />
                 </div>
-                <input type="number" id="slider-currency-input" data-number-input-range-target="input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:ring-brand focus:border-brand placeholder:text-body" placeholder="Enter amount" value="1000" required />
+                <input type="number" id="slider-currency-input" data-number-input-range-target="input" class="block w-full ps-9 pe-3 py-2.5 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:ring-4 focus:ring-brand-medium placeholder:text-body" placeholder="Enter amount" value="1000" required />
             </div>
         </div>
         <div class="relative">
@@ -264,8 +264,8 @@ Use this example of two number input fields and dropdowns to convert currency an
         <div class="space-x-0 space-y-4 sm:space-y-0 sm:space-x-4 flex items-center flex-col sm:flex-row mb-4">
             <div class="flex -space-x-px">
                 <twig:Label for="fiat-currency-input" class="mb-2.5 sr-only">Fiat amount</twig:Label>
-                <div class="relative w-full">
-                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required />
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required />
                 </div>
                 <twig:Dropdown id="fiat-currency" class="contents">
                     <twig:Dropdown:Trigger>
@@ -287,8 +287,8 @@ Use this example of two number input fields and dropdowns to convert currency an
             <twig:ux:icon name="flowbite:arrows-repeat-outline" class="w-4 h-4 text-body" aria-hidden="true" />
             <div class="flex -space-x-px">
                 <twig:Label for="crypto-input" class="mb-2.5 sr-only">Crypto amount</twig:Label>
-                <div class="relative w-full">
-                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required />
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required />
                 </div>
                 <twig:Dropdown id="crypto" class="contents">
                     <twig:Dropdown:Trigger>
