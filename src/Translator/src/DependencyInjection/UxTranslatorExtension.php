@@ -11,13 +11,13 @@
 
 namespace Symfony\UX\Translator\DependencyInjection;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
@@ -58,7 +58,7 @@ class UxTranslatorExtension extends Extension implements PrependExtensionInterfa
 
     public function prepend(ContainerBuilder $container): void
     {
-        if (!$this->isAssetMapperAvailable($container)) {
+        if (!AssetMapperHelper::isAvailable($container)) {
             return;
         }
 
@@ -72,21 +72,5 @@ class UxTranslatorExtension extends Extension implements PrependExtensionInterfa
                 ],
             ],
         ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Symfony\UX\StimulusBundle\Ux;
+namespace Symfony\UX\Core\Package;
 
 /**
  * @internal

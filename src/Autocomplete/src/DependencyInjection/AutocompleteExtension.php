@@ -12,7 +12,6 @@
 namespace Symfony\UX\Autocomplete\DependencyInjection;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -36,6 +35,7 @@ use Symfony\UX\Autocomplete\Form\BaseEntityAutocompleteType;
 use Symfony\UX\Autocomplete\Form\WrappedChoiceTypeAutocompleter;
 use Symfony\UX\Autocomplete\Form\WrappedEntityTypeAutocompleter;
 use Symfony\UX\Autocomplete\Maker\MakeAutocompleteField;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
 
@@ -54,7 +54,7 @@ final class AutocompleteExtension extends Extension implements PrependExtensionI
             ]);
         }
 
-        if ($this->isAssetMapperAvailable($container)) {
+        if (AssetMapperHelper::isAvailable($container)) {
             $container->prependExtensionConfig('framework', [
                 'asset_mapper' => [
                     'paths' => [
@@ -207,21 +207,5 @@ final class AutocompleteExtension extends Extension implements PrependExtensionI
                 abstract_arg('form type string'),
                 new Reference('form.factory'),
             ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

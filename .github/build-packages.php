@@ -28,6 +28,7 @@ foreach ($finder as $composerFile) {
 
         $uxPackages[$packageName] = [
             'path' => realpath($composerFile->getPath()),
+            'requires' => array_keys($packageData['require'] ?? []),
         ];
     }
 }
@@ -41,6 +42,17 @@ foreach ($finder as $composerFile) {
     }
 
     $repositories = $packageData['repositories'] ?? [];
+
+    // Composer only reads the "repositories" and the stability flags of the root package
+    $queue = array_keys(($packageData['require'] ?? []) + ($packageData['require-dev'] ?? []));
+    while (null !== $requiredName = array_shift($queue)) {
+        foreach ($uxPackages[$requiredName]['requires'] ?? [] as $transitiveName) {
+            if (isset($uxPackages[$transitiveName]) && !isset($packageData['require'][$transitiveName]) && !isset($packageData['require-dev'][$transitiveName])) {
+                $packageData['require-dev'][$transitiveName] = '@dev';
+                $queue[] = $transitiveName;
+            }
+        }
+    }
 
     foreach ($uxPackages as $packageName => $packageInfo) {
         if (isset($packageData['require'][$packageName])

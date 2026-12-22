@@ -11,7 +11,6 @@
 
 namespace Symfony\UX\React\DependencyInjection;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -20,6 +19,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 use Symfony\UX\React\AssetMapper\ReactControllerLoaderAssetCompiler;
 use Symfony\UX\React\AssetMapper\ReactReplaceProcessEnvAssetCompiler;
 use Symfony\UX\React\Twig\ReactComponentExtension;
@@ -60,7 +60,7 @@ class ReactExtension extends Extension implements PrependExtensionInterface, Con
 
     public function prepend(ContainerBuilder $container): void
     {
-        if (!$this->isAssetMapperAvailable($container)) {
+        if (!AssetMapperHelper::isAvailable($container)) {
             return;
         }
 
@@ -99,21 +99,5 @@ class ReactExtension extends Extension implements PrependExtensionInterface, Con
             ->end();
 
         return $treeBuilder;
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

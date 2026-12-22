@@ -265,6 +265,9 @@
     "symfony/ux-chartjs": {
         "version": "v2.29.1"
     },
+    "symfony/ux-core": {
+        "version": "3.x-dev"
+    },
     "symfony/ux-cropperjs": {
         "version": "v2.29.1"
     },

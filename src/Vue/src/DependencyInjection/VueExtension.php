@@ -11,7 +11,6 @@
 
 namespace Symfony\UX\Vue\DependencyInjection;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -20,6 +19,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 use Symfony\UX\Vue\AssetMapper\VueControllerLoaderAssetCompiler;
 use Symfony\UX\Vue\Twig\VueComponentExtension;
 
@@ -55,7 +55,7 @@ class VueExtension extends Extension implements PrependExtensionInterface, Confi
 
     public function prepend(ContainerBuilder $container): void
     {
-        if (!$this->isAssetMapperAvailable($container)) {
+        if (!AssetMapperHelper::isAvailable($container)) {
             return;
         }
 
@@ -94,21 +94,5 @@ class VueExtension extends Extension implements PrependExtensionInterface, Confi
             ->end();
 
         return $treeBuilder;
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

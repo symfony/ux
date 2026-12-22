@@ -11,11 +11,11 @@
 
 namespace Symfony\UX\Notify\DependencyInjection;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\DependencyInjection\ConfigurableExtension;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 use Symfony\UX\Notify\Twig\NotifyExtension as TwigNotifyExtension;
 use Symfony\UX\Notify\Twig\NotifyRuntime;
 
@@ -43,7 +43,7 @@ final class NotifyExtension extends ConfigurableExtension implements PrependExte
 
     public function prepend(ContainerBuilder $container): void
     {
-        if (!$this->isAssetMapperAvailable($container)) {
+        if (!AssetMapperHelper::isAvailable($container)) {
             return;
         }
 
@@ -54,21 +54,5 @@ final class NotifyExtension extends ConfigurableExtension implements PrependExte
                 ],
             ],
         ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

@@ -36,6 +36,7 @@
         "symfony/form": "^7.4|^8.0",
         "symfony/http-kernel": "^7.4|^8.0",
         "symfony/options-resolver": "^7.4|^8.0",
+        "symfony/ux-core": "^3.10",
         "symfony/validator": "^7.4|^8.0"
     },
     "require-dev": {

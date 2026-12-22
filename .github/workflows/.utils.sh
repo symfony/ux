@@ -40,6 +40,11 @@ _run_package_tests() {
     logs="$(mktemp -d)"
     local pkg safe rc=0 bridges_started=''
 
+    # "composer config" rewrites composer.json, which the packages running in parallel read from each other
+    for pkg in $PACKAGES; do
+        (cd "src/$pkg" && $COMPOSER_MIN_STAB) || return 1
+    done
+
     # A bridge's vendor/ links back to its package, and PHPUnit loops forever on that link when it scans the package's src/
     for pkg in $(printf '%s\n' $PACKAGES | grep -v /src/Bridge/) $(printf '%s\n' $PACKAGES | grep /src/Bridge/); do
         if [[ $pkg == */src/Bridge/* && -z $bridges_started ]]; then
@@ -60,7 +65,7 @@ _run_package_tests() {
         {
             code=0
             _run_task_sequential "$pkg" \
-                "(cd src/$pkg && $COMPOSER_MIN_STAB && $COMPOSER_UP && $PHPUNIT)" || code=$?
+                "(cd src/$pkg && $COMPOSER_UP && $PHPUNIT)" || code=$?
             echo "$code" > "$logs/$safe.rc"
         } > "$logs/$safe.log" 2>&1 &
     done

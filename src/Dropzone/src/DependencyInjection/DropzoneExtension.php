@@ -11,11 +11,11 @@
 
 namespace Symfony\UX\Dropzone\DependencyInjection;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
 use Symfony\UX\Dropzone\Form\DropzoneType;
 
 /**
@@ -34,7 +34,7 @@ class DropzoneExtension extends Extension implements PrependExtensionInterface
             $container->prependExtensionConfig('twig', ['form_themes' => ['@Dropzone/form_theme.html.twig']]);
         }
 
-        if ($this->isAssetMapperAvailable($container)) {
+        if (AssetMapperHelper::isAvailable($container)) {
             $container->prependExtensionConfig('framework', [
                 'asset_mapper' => [
                     'paths' => [
@@ -52,21 +52,5 @@ class DropzoneExtension extends Extension implements PrependExtensionInterface
             ->addTag('form.type')
             ->setPublic(false)
         ;
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $container): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $container->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }
