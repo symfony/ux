@@ -13,5 +13,6 @@ jobs:
         uses: symfony-tools/fabbot/.github/workflows/fabbot.yml@64be516e2ee4a3451cac2b250450345b87525667 # main
         with:
             package: Symfony UX
-            check_license: true
+            # Dependabot cannot write the contribution header that this option checks for in the PR description.
+            check_license: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
             check_test_return_type: false
