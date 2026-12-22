@@ -36,17 +36,17 @@ Use this search component with a dropdown to let your users select a category in
 ```twig {"preview":true}
 <div style="min-height: 290px">
     <form class="max-w-2xl mx-auto">
-        <div class="flex shadow-xs rounded-base -space-x-0.5">
+        <div class="flex shadow-xs rounded-base -space-x-px">
             <twig:Label for="search-dropdown" class="sr-only">Search</twig:Label>
             <twig:Dropdown id="search-categories" class="contents">
                 <twig:Dropdown:Trigger>
-                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-s-base rounded-e-none shadow-none">
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 focus:z-10 rounded-s-base rounded-e-none shadow-none">
                         <twig:ux:icon name="flowbite:grid-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
                         All categories
                         <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
                     </twig:Button>
                 </twig:Dropdown:Trigger>
-                <twig:Dropdown:Content class="w-44">
+                <twig:Dropdown:Content class="z-20 w-44">
                     <twig:Dropdown:Group>
                         <twig:Dropdown:Item href="#">Shopping</twig:Dropdown:Item>
                         <twig:Dropdown:Item href="#">Images</twig:Dropdown:Item>
@@ -55,7 +55,7 @@ Use this search component with a dropdown to let your users select a category in
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <twig:Input type="search" id="search-dropdown" placeholder="Search for products" class="px-3 py-2.5 rounded-none shadow-none" required />
+            <twig:Input type="search" id="search-dropdown" placeholder="Search for products" class="min-w-0 focus:z-10 px-3 py-2.5 rounded-none shadow-none" required />
             <twig:Button type="button" class="rounded-s-none rounded-e-base">
                 <twig:ux:icon name="flowbite:search-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
                 Search
@@ -87,17 +87,17 @@ Use this example where you can select a country in which you want to search for 
 ```twig {"preview":true}
 <div style="min-height: 290px">
     <form class="max-w-lg mx-auto">
-        <div class="flex shadow-xs rounded-base -space-x-0.5">
+        <div class="flex shadow-xs rounded-base -space-x-px">
             <twig:Label for="search-dropdown-location" class="sr-only">Choose city</twig:Label>
             <twig:Dropdown id="search-countries" class="contents">
                 <twig:Dropdown:Trigger>
-                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-s-base rounded-e-none shadow-none">
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 focus:z-10 rounded-s-base rounded-e-none shadow-none">
                         <twig:ux:icon name="flowbite:map-pin-alt-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
                         USA
                         <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
                     </twig:Button>
                 </twig:Dropdown:Trigger>
-                <twig:Dropdown:Content class="w-44">
+                <twig:Dropdown:Content class="z-20 w-44">
                     <twig:Dropdown:Group>
                         <twig:Dropdown:Item href="#">
                             <twig:ux:icon name="flowbite:map-pin-alt-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
@@ -118,7 +118,7 @@ Use this example where you can select a country in which you want to search for 
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <twig:Input type="search" id="search-dropdown-location" placeholder="Search for city or address" class="px-3 py-2.5 rounded-none shadow-none" required />
+            <twig:Input type="search" id="search-dropdown-location" placeholder="Search for city or address" class="min-w-0 focus:z-10 px-3 py-2.5 rounded-none shadow-none" required />
             <twig:Button type="submit" class="rounded-s-none rounded-e-base">
                 <twig:ux:icon name="flowbite:search-outline" class="w-4 h-4 me-1.5" aria-hidden="true" />
                 Search
@@ -157,16 +157,16 @@ Use this example to show multiple dropdown selection elements next to the search
 ```twig {"preview":true}
 <div style="min-height: 290px">
     <form class="max-w-2xl mx-auto">
-        <div class="flex shadow-xs rounded-base -space-x-0.5">
+        <div class="flex shadow-xs rounded-base -space-x-px">
             <twig:Label for="search-dropdown-advanced" class="sr-only">Search</twig:Label>
             <twig:Dropdown id="search-protocols" class="contents">
                 <twig:Dropdown:Trigger>
-                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-s-base rounded-e-none shadow-none">
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 focus:z-10 rounded-s-base rounded-e-none shadow-none">
                         http + https
                         <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
                     </twig:Button>
                 </twig:Dropdown:Trigger>
-                <twig:Dropdown:Content class="w-36">
+                <twig:Dropdown:Content class="z-20 w-36">
                     <twig:Dropdown:Group>
                         <twig:Dropdown:Item href="#">http</twig:Dropdown:Item>
                         <twig:Dropdown:Item href="#">https</twig:Dropdown:Item>
@@ -174,15 +174,15 @@ Use this example to show multiple dropdown selection elements next to the search
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <twig:Input type="search" id="search-dropdown-advanced" placeholder="Search for domain or URL" class="px-3 py-2.5 rounded-none shadow-none" required />
+            <twig:Input type="search" id="search-dropdown-advanced" placeholder="Search for domain or URL" class="min-w-0 focus:z-10 px-3 py-2.5 rounded-none shadow-none" required />
             <twig:Dropdown id="search-domains" class="contents">
                 <twig:Dropdown:Trigger>
-                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 z-10 rounded-none shadow-none">
+                    <twig:Button {{ ...dropdown_trigger_attrs }} variant="secondary" class="shrink-0 focus:z-10 rounded-none shadow-none">
                         Subdomain
                         <twig:ux:icon name="flowbite:angle-down-outline" class="w-4 h-4 ms-1.5" aria-hidden="true" />
                     </twig:Button>
                 </twig:Dropdown:Trigger>
-                <twig:Dropdown:Content class="w-44">
+                <twig:Dropdown:Content class="z-20 w-44">
                     <twig:Dropdown:Group>
                         <twig:Dropdown:Item href="#">Subdomain</twig:Dropdown:Item>
                         <twig:Dropdown:Item href="#">Domain</twig:Dropdown:Item>

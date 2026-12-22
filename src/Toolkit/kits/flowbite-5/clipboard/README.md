@@ -128,7 +128,7 @@ Use this example to show a copy button inside an input group which has a label p
             <span class="shrink-0 z-10 inline-flex items-center px-3 py-2.5 text-sm text-body bg-neutral-tertiary border border-default-medium border-e-0 rounded-s-base">URL</span>
             <div class="relative w-full">
                 <twig:Clipboard:Target>
-                    <input {{ html_attr(clipboard_target_attrs) }} type="text" aria-describedby="helper-text-explanation" class="bg-neutral-secondary-medium border border-default-medium border-e-0 text-body text-sm focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" value="https://flowbite.com" readonly disabled>
+                    <input {{ html_attr(clipboard_target_attrs) }} type="text" aria-describedby="helper-text-explanation" class="bg-neutral-secondary-medium border border-default-medium border-e-0 text-body text-sm focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" value="https://flowbite.com" readonly disabled>
                 </twig:Clipboard:Target>
             </div>
             <twig:Tooltip id="website-url">
@@ -169,7 +169,7 @@ Use this example to copy a shortened URL to the clipboard by clicking on a butto
             <button type="button" class="shrink-0 z-10 inline-flex items-center justify-center text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium font-medium rounded-s-base text-sm px-4 py-2.5 focus:outline-none border border-brand">Generate</button>
             <div class="relative w-full">
                 <twig:Clipboard:Target>
-                    <input {{ html_attr(clipboard_target_attrs) }} type="text" aria-describedby="helper-text-url-shortener" class="bg-neutral-secondary-medium border border-default-medium border-s-0 border-e-0 text-body text-sm focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" value="https://bit.ly/3U2SXcF" readonly disabled>
+                    <input {{ html_attr(clipboard_target_attrs) }} type="text" aria-describedby="helper-text-url-shortener" class="bg-neutral-secondary-medium border border-default-medium border-s-0 border-e-0 text-body text-sm focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" value="https://bit.ly/3U2SXcF" readonly disabled>
                 </twig:Clipboard:Target>
             </div>
             <twig:Tooltip id="url-shortener">

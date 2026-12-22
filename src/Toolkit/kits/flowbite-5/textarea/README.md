@@ -27,7 +27,7 @@ Most often the textarea component is used as the main text field input element i
 
 ```twig {"preview":true}
 <form class="w-full">
-    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs">
+    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs has-[textarea:focus]:border-brand has-[textarea:focus]:ring-4 has-[textarea:focus]:ring-brand-medium">
         <div class="px-4 py-2 bg-neutral-secondary-medium rounded-t-base">
             <label for="comment" class="sr-only">Your comment</label>
             <twig:Textarea id="comment" rows="4" class="px-0 border-0 shadow-none focus:ring-0" placeholder="Write a comment..." required />
@@ -63,7 +63,7 @@ Use this example to add action buttons alongside a textarea for rich text editin
 
 ```twig {"preview":true}
 <form class="w-full">
-    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs">
+    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs has-[textarea:focus]:border-brand has-[textarea:focus]:ring-4 has-[textarea:focus]:ring-brand-medium">
         <div class="flex items-center justify-between px-3 py-2 border-b border-default-medium">
             <div class="flex flex-wrap items-center divide-default-medium sm:divide-x">
                 <div class="flex items-center space-x-1 sm:pe-4">

@@ -22,6 +22,8 @@ type StateOptions = {
     act: (page: Page) => Promise<void>;
     // A full-page capture briefly resizes the viewport, so a `sidebar` moves its content and resets its open menus.
     fullPage?: boolean;
+    // The color difference a pixel may have, from 0 to 1. Lower it when the state only changes a pale color.
+    threshold?: number;
 };
 
 /**
@@ -122,7 +124,7 @@ export function describeRecipe(recipe: string, callback: () => void): void {
  * It opens `example` of the recipe, runs `act` (the interaction and its assertions),
  * then compares the page with `kits/<kit>/<recipe>/tests/screenshots/<example>-<state>-<theme>.png`.
  */
-export function testState(title: string, { example, state, act, fullPage = true }: StateOptions): void {
+export function testState(title: string, { example, state, act, fullPage = true, threshold }: StateOptions): void {
     const recipe = currentRecipe;
     if (null === recipe) {
         throw new Error('testState() must be called inside describeRecipe().');
@@ -135,7 +137,7 @@ export function testState(title: string, { example, state, act, fullPage = true 
             await gotoExample(`${recipe}/${example}`, { theme });
             await act(page);
 
-            await expect(page).toHaveScreenshot(name, { fullPage });
+            await expect(page).toHaveScreenshot(name, { fullPage, threshold });
         });
     }
 }

@@ -4,7 +4,7 @@
 - Code:
 ```twig
 <form class="w-full">
-    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs">
+    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs has-[textarea:focus]:border-brand has-[textarea:focus]:ring-4 has-[textarea:focus]:ring-brand-medium">
         <div class="flex items-center justify-between px-3 py-2 border-b border-default-medium">
             <div class="flex flex-wrap items-center divide-default-medium sm:divide-x">
                 <div class="flex items-center space-x-1 sm:pe-4">
@@ -65,7 +65,7 @@
 ```
 - Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
 <form class="w-full">
-    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs">
+    <div class="w-full mb-4 border border-default-medium rounded-base bg-neutral-secondary-medium shadow-xs has-[textarea:focus]:border-brand has-[textarea:focus]:ring-4 has-[textarea:focus]:ring-brand-medium">
         <div class="flex items-center justify-between px-3 py-2 border-b border-default-medium">
             <div class="flex flex-wrap items-center divide-default-medium sm:divide-x">
                 <div class="flex items-center space-x-1 sm:pe-4">
@@ -106,7 +106,7 @@
         </div>
         <div class="px-4 py-2 bg-neutral-secondary-medium rounded-b-base">
             <label for="editor" class="sr-only">Publish post</label>
-            <textarea class="bg-neutral-secondary-medium border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full p-3.5 placeholder:text-body px-0 border-0 shadow-none focus:ring-0" id="editor" rows="8" placeholder="Write an article..." required=""></textarea>
+            <textarea class="bg-neutral-secondary-medium border-default-medium text-heading text-sm rounded-base focus:ring-brand-medium block w-full p-3.5 placeholder:text-body px-0 border-0 shadow-none focus:ring-0" id="editor" rows="8" placeholder="Write an article..." required=""></textarea>
 
         </div>
     </div>

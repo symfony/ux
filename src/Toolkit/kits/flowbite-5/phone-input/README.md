@@ -49,8 +49,8 @@ Select the country code from a dropdown menu, set the phone number inside an inp
                 </twig:Dropdown:Content>
             </twig:Dropdown>
             <twig:Label for="phone-input-country-code" class="mb-2.5 sr-only">Phone number:</twig:Label>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-country-code" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-country-code" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
         </div>
     </form>
@@ -67,7 +67,7 @@ Set a phone number inside an input field with a floating label inspired by Mater
         <span class="absolute start-0 bottom-3 text-body">
             <twig:ux:icon name="flowbite:phone-outline" class="w-4 h-4 rtl:rotate-[270deg]" aria-hidden="true" />
         </span>
-        <input type="tel" id="floating-phone-number" class="block py-2.5 ps-6 pe-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder=" " />
+        <input type="tel" id="floating-phone-number" class="block py-2.5 ps-6 pe-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:shadow-[0_4px_0_var(--color-brand-medium)] peer" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder=" " />
         <label for="floating-phone-number" class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-placeholder-shown:start-6 peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Phone number</label>
     </div>
 </form>
@@ -99,8 +99,8 @@ Use this example to send a verification code to the user's phone number for auth
                 </twig:Dropdown:Content>
             </twig:Dropdown>
             <twig:Label for="phone-input-verification" class="mb-2.5 sr-only">Phone number:</twig:Label>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-verification" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-verification" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
         </div>
         <p id="helper-text-verification" class="mt-2.5 mb-4 text-sm text-body">We will send you an SMS with a verification code.</p>
@@ -121,9 +121,9 @@ Use this example to select one of your saved phone numbers from an application w
             <a href="#" class="text-fg-brand text-xs font-medium hover:underline">Manage numbers</a>
         </div>
         <twig:Clipboard id="phone-numbers" class="flex items-center shadow-xs rounded-base">
-            <div class="relative w-full">
+            <div class="relative w-full focus-within:z-20">
                 <twig:Clipboard:Target>
-                    <select {{ html_attr(clipboard_target_attrs) }} aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body">
+                    <select {{ html_attr(clipboard_target_attrs) }} aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body">
                         <option selected value="+1 234 456 7890">+1 234 456 7890</option>
                         <option value="+1 456 234 7890">+1 456 234 7890</option>
                         <option value="+1 432 621 3163">+1 432 621 3163</option>
@@ -182,8 +182,8 @@ Use this example to authenticate users with a login form using a phone number in
                     </twig:Dropdown:Group>
                 </twig:Dropdown:Content>
             </twig:Dropdown>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-auth" class="w-full z-20 bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-e-base focus:outline-none focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
         </div>
         <div class="mt-4">
@@ -225,8 +225,8 @@ Use this example to verify a phone number via SMS or phone call using a dropdown
                 </twig:Dropdown:Content>
             </twig:Dropdown>
             <twig:Label for="phone-input-advanced" class="sr-only">Phone number:</twig:Label>
-            <div class="relative w-full">
-                <input type="tel" id="phone-input-advanced" aria-describedby="helper-text-advanced" class="bg-neutral-secondary-medium border border-s-0 border-e-0 border-default-medium text-heading text-sm focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
+            <div class="relative w-full focus-within:z-20">
+                <input type="tel" id="phone-input-advanced" aria-describedby="helper-text-advanced" class="bg-neutral-secondary-medium border border-s-0 border-e-0 border-default-medium text-heading text-sm focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="123-456-7890" required />
             </div>
             <twig:Dropdown id="phone-advanced-option" class="contents">
                 <twig:Dropdown:Trigger>

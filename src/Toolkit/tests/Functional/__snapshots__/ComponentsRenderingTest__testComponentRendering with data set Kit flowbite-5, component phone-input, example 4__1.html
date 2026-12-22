@@ -10,9 +10,9 @@
             <a href="#" class="text-fg-brand text-xs font-medium hover:underline">Manage numbers</a>
         </div>
         <twig:Clipboard id="phone-numbers" class="flex items-center shadow-xs rounded-base">
-            <div class="relative w-full">
+            <div class="relative w-full focus-within:z-20">
                 <twig:Clipboard:Target>
-                    <select {{ html_attr(clipboard_target_attrs) }} aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body">
+                    <select {{ html_attr(clipboard_target_attrs) }} aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body">
                         <option selected value="+1 234 456 7890">+1 234 456 7890</option>
                         <option value="+1 456 234 7890">+1 456 234 7890</option>
                         <option value="+1 432 621 3163">+1 432 621 3163</option>
@@ -51,8 +51,8 @@
             <label class="block text-sm font-medium text-heading" for="phone-numbers">Primary phone number:</label>
             <a href="#" class="text-fg-brand text-xs font-medium hover:underline">Manage numbers</a>
         </div>
-        <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="flex items-center shadow-xs rounded-base"><div class="relative w-full">
-                <select id="phone-numbers" data-clipboard-target="source" aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-brand focus:border-brand block w-full px-3 py-2.5 placeholder:text-body">
+        <div data-clipboard-content-type-value="input" data-clipboard-html-entities-value="false" data-controller="clipboard" class="flex items-center shadow-xs rounded-base"><div class="relative w-full focus-within:z-20">
+                <select id="phone-numbers" data-clipboard-target="source" aria-describedby="helper-text-phone-numbers" class="bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base border-e-0 focus:ring-4 focus:ring-brand-medium block w-full px-3 py-2.5 placeholder:text-body">
                         <option selected="" value="+1 234 456 7890">+1 234 456 7890</option>
                         <option value="+1 456 234 7890">+1 456 234 7890</option>
                         <option value="+1 432 621 3163">+1 432 621 3163</option>

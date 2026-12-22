@@ -27,6 +27,18 @@ describeRecipe('flowbite-5/number-input', () => {
         },
     });
 
+    testState('shows the focus ring on the quantity input above the control buttons', {
+        example: 'control-buttons',
+        state: 'focused',
+        act: async (page) => {
+            const input = page.getByRole('textbox', { name: 'Choose quantity:' });
+
+            await input.focus();
+
+            await expect(input).toBeFocused();
+        },
+    });
+
     test('decrements from the current value', async ({ page, gotoExample }) => {
         await gotoExample('flowbite-5/number-input/counter-input');
         const input = page.getByRole('textbox', { name: 'Choose quantity:' });
@@ -136,5 +148,18 @@ describeRecipe('flowbite-5/number-input', () => {
         await expect(page.getByRole('menu')).toBeVisible();
         await expect(page.getByRole('menuitem', { name: 'France (+33)' })).toBeVisible();
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    testState('keeps the focus ring of the amount input above the currency button', {
+        example: 'currency-input',
+        state: 'focused',
+        threshold: 0.05,
+        act: async (page) => {
+            const control = page.getByLabel('Amount');
+
+            await control.focus();
+
+            await expect(control).toBeFocused();
+        },
     });
 });

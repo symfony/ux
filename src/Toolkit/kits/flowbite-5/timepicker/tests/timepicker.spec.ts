@@ -48,4 +48,17 @@ describeRecipe('flowbite-5/timepicker', () => {
         await expect(slot).toBeChecked();
         await expect(page.locator('#inline-12-am')).not.toBeChecked();
     });
+
+    testState('keeps the focus ring of the attached time input above the select', {
+        example: 'timepicker-with-select',
+        state: 'focused',
+        threshold: 0.05,
+        act: async (page) => {
+            const control = page.getByLabel('Select time:');
+
+            await control.focus();
+
+            await expect(control).toBeFocused();
+        },
+    });
 });

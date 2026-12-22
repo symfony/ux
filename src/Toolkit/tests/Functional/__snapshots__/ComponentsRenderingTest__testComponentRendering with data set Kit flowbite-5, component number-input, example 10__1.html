@@ -8,8 +8,8 @@
         <div class="space-x-0 space-y-4 sm:space-y-0 sm:space-x-4 flex items-center flex-col sm:flex-row mb-4">
             <div class="flex -space-x-px">
                 <twig:Label for="fiat-currency-input" class="mb-2.5 sr-only">Fiat amount</twig:Label>
-                <div class="relative w-full">
-                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required />
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required />
                 </div>
                 <twig:Dropdown id="fiat-currency" class="contents">
                     <twig:Dropdown:Trigger>
@@ -31,8 +31,8 @@
             <twig:ux:icon name="flowbite:arrows-repeat-outline" class="w-4 h-4 text-body" aria-hidden="true" />
             <div class="flex -space-x-px">
                 <twig:Label for="crypto-input" class="mb-2.5 sr-only">Crypto amount</twig:Label>
-                <div class="relative w-full">
-                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required />
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required />
                 </div>
                 <twig:Dropdown id="crypto" class="contents">
                     <twig:Dropdown:Trigger>
@@ -68,8 +68,8 @@
         <div class="space-x-0 space-y-4 sm:space-y-0 sm:space-x-4 flex items-center flex-col sm:flex-row mb-4">
             <div class="flex -space-x-px">
                 <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="fiat-currency-input">Fiat amount</label>
-                <div class="relative w-full">
-                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required="">
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="fiat-currency-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="421 USD" required="">
                 </div>
                 <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-fiat-currency-trigger" aria-expanded="false" aria-controls="dropdown-fiat-currency" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
                             USD
@@ -100,8 +100,8 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-body" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16 10l3-3m0 0l-3-3m3 3H5v3m3 4l-3 3m0 0l3 3m-3-3h14v-3"></path></svg>
             <div class="flex -space-x-px">
                 <label class="block text-sm font-medium text-heading mb-2.5 sr-only" for="crypto-input">Crypto amount</label>
-                <div class="relative w-full">
-                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-brand focus:border-brand px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required="">
+                <div class="relative w-full focus-within:z-20">
+                    <input type="number" id="crypto-input" class="block w-full bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-s-base focus:ring-4 focus:ring-brand-medium px-3 py-2.5 placeholder:text-body" placeholder="0.323 BTC" required="">
                 </div>
                 <div data-dropdown-placement-value="bottom" data-dropdown-trigger-type-value="click" data-dropdown-open-value="false" data-dropdown-delay-value="300" data-dropdown-offset-distance-value="10" data-controller="dropdown" class="contents"><button type="button" data-dropdown-target="trigger" id="dropdown-crypto-trigger" aria-expanded="false" aria-controls="dropdown-crypto" class="inline-flex items-center shrink-0 z-10 text-body bg-neutral-secondary-medium box-border border border-default-medium hover:bg-neutral-tertiary-medium hover:text-fg-brand focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded-e-base text-sm px-4 py-2.5 focus:outline-none">
                             BTC
