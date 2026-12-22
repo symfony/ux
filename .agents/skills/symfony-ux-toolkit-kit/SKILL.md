@@ -1,7 +1,7 @@
 ---
 name: symfony-ux-toolkit-kit
 description: >
-    Generate, modify, or review Symfony UX Toolkit kit recipes (shadcn, flowbite-4, bootstrap, common).
+    Generate, modify, or review Symfony UX Toolkit kit recipes (shadcn, flowbite-4, flowbite-5, daisyui-5, bootstrap, common).
     Enforces conventions for manifest, README examples, Twig prop/block doc comments, sub-components,
     asChild `<recipe>_<role>_attrs` pattern, provide()/inject() context, Stimulus controllers,
     snapshots, and PR hygiene. Use when adding/editing files under `src/Toolkit/kits/` or
@@ -16,8 +16,8 @@ Author + review recipes for UX Toolkit. Recipes = unit shipped to end-users (Twi
 
 1. **One PR per recipe.** Never batch multiple recipes single PR. PR title:
    `[Toolkit][<Kit>] Add <recipe> recipe` or `[Toolkit][<Kit>] Align <recipe> with <upstream> reference`.
-2. **Target `3.x`.** CHANGELOG entry under active `3.x` section in `src/Toolkit/CHANGELOG.md`.
-3. **Visual + behavioral parity** with upstream reference (Shadcn UI / Flowbite). Verify manually; attach screenshot/video to PR body for animated/interactive components.
+2. **Target `3.x`.** Every recipe change gets a CHANGELOG entry, bugfixes included, under the topmost, unreleased version heading of `src/Toolkit/CHANGELOG.md` (e.g. `## 3.10.0`).
+3. **Visual + behavioral parity** with upstream reference (Shadcn UI / Flowbite / daisyUI). Verify manually; attach screenshot/video to PR body for animated/interactive components.
 4. **Reuse all upstream examples.** No subset. Read both component source **and** every upstream example, then inline each as a live-preview block in the recipe `README.md` (see [Examples](#examples-conventions)).
 5. **No companion PR on `symfony/ux.symfony.com`.** It renders the docs page from the recipe `README.md`, registers kit Stimulus controllers from a build-time loader, and compiles kit Tailwind classes through `@source`. Only a new external asset dependency not already vendored there needs one.
 6. **Regenerate snapshots and screenshots** after every recipe change + commit them: `bin/update_toolkit_tests.sh <kit>/<recipe>` from the repository root (Docker required). CI + reviewers reject stale ones.
@@ -159,9 +159,47 @@ Flowbite docs page = primary source: ships copy-pasteable HTML with Tailwind cla
 
 ---
 
+## Flowbite v5
+
+Kit identifier: `flowbite-5`. Read the sources on `main` of `themesberg/flowbite`: it carries the v5 line, with the fixes made since the `v5.0.0` tag. If `main` moves to a next major, read the latest `v5.*` tag instead.
+
+### Upstream sources
+
+| File | Purpose |
+| --- | --- |
+| `content/components/<recipe>.md`, `content/forms/<recipe>.md`, `content/plugins/datepicker.md` | **Reference page** — markup, classes, every variant, accessibility notes. Source of the page on flowbite.com |
+| `src/components/<recipe>/index.ts` | **JS source** — behavior, state, options (when Stimulus controller needed) |
+
+The upstream name can differ from the recipe name: `input` is `input-field.md`.
+
+---
+
+## daisyUI v5
+
+Kit identifier: `daisyui-5`. daisyUI ships component classes, not JS. Read the sources of `saadeghi/daisyui` at the tag that `src/Toolkit/kits/daisyui-5/INSTALL.md` downloads `daisyui.mjs` from, so that the templates only use classes the bundled plugin has.
+
+### Upstream sources
+
+| File | Purpose |
+| --- | --- |
+| `packages/docs/src/routes/(routes)/components/<recipe>/+page.md` | **Reference page** — class list, markup, every example. Source of the page on daisyui.com |
+| `packages/daisyui/src/components/<recipe>.css` | **Component CSS** — what each class and modifier does |
+
+The upstream name can differ from the recipe name: `tabs` is `tab`, and `file-input` is `fileinput.css`.
+
+---
+
 ## Local Visual Testing
 
-`ux` and `ux.symfony.com` **must be on matching branches**; mismatch causes assetmap failures:
+Preview the examples with `apps/toolkit`, which renders every `{"preview":true}` block in light and dark mode. The one-time setup is in `apps/toolkit/README.md`; then:
+
+```bash
+cd apps/toolkit
+symfony serve    # rebuilds the kit stylesheets while you edit
+# http://127.0.0.1:9889/<kit>/<recipe>/<example>?theme=light|dark
+```
+
+To check the docs page itself, use a clone of `symfony/ux.symfony.com`. `ux` and `ux.symfony.com` **must be on matching branches**; mismatch causes assetmap failures:
 
 > The asset "./vendor/symfony/ux-toolkit/kits/<kit>/<recipe>/assets/controllers/<recipe>_controller.js" cannot be found in any asset map paths.
 
@@ -169,7 +207,7 @@ Flowbite docs page = primary source: ships copy-pasteable HTML with Tailwind cla
 cd /path/to/ux             && git checkout feat/toolkit-<kit>-<recipe>
 cd /path/to/ux.symfony.com && git checkout main
 # In ux.symfony.com:
-php ../link
+php /path/to/ux/link
 symfony php bin/console tailwind:build
 symfony serve -d
 ```
@@ -262,7 +300,7 @@ There is one home for each kind of attribute. `attributes.defaults({...})` carri
 
 - **`class`** → merged **inside `defaults()`**: `class: '<base>'|tailwind_classes` (or `class: style.apply({...})|tailwind_classes` with `html_cva`). `tailwind_classes` returns a mergeable value that `defaults()` merges with the consumer's `class` (consumer wins). No separate `class="..."` / `render('class')`.
   - **Exception — keep `('<base> ' ~ attributes.render('class'))|tailwind_merge`** when `class` and the attributes sink are on **different elements** (base on an outer element, sink on an inner one), or when `class` is spread onto an **external non-mergeable component** — e.g. `<twig:ux:icon>`, which validates `class` as a scalar string and rejects the `tailwind_classes` object. Spreading onto a **mergeable Toolkit child** (`<twig:Button>`, `<twig:Label>`, `<twig:Separator>`, …) is fine: `defaults()` chains the mergeables as `base < wrapper < caller`, matching React/Vue's `cn(base, className)`.
-- **`data-slot`** → literal attribute (`data-slot="<recipe-name>"`). Structural Shadcn marker, never overridable.
+- **`data-slot`** → literal attribute (`data-slot="<recipe-name>"`). Structural Shadcn marker, never overridable. Shadcn kit only: the Flowbite and daisyUI templates carry no `data-slot`, so do not add one there.
   - **Exception: a component other components pass their own slot to** (`Button`, `Input`, `Textarea`, `Label`, `Separator`, `Field:Group`, …, e.g. `AlertDialog:Action` renders `<twig:Button data-slot="alert-dialog-action">`, or an asChild bag carries `'data-slot': 'dialog-trigger'`) reads it first: `data-slot="{{ attributes.render('data-slot')|default('button') }}"`. A second `data-slot` would be lost, since the browser keeps the first one; `render()` marks it as rendered, so `defaults()` does not print it again. A parent style hook on such a component cannot rely on its default slot: give it a dedicated marker, as upstream does with `data-sidebar="menu-action"`. `ComponentsRenderingTest` fails on any element rendered with two `data-slot`.
 - **State `data-*` and state `aria-*`** → literal attributes, **always emitted with an explicit value** (never `{% if %}`-guarded, never `x ? 'attr="y"'`): `data-state`, `data-open`, `data-closed`, `data-active`, `data-disabled`, `data-orientation`, `data-size`, `data-variant`, `data-side`, `data-selected`, `data-checked`; `aria-expanded`, `aria-selected`, `aria-hidden`, `aria-disabled`, `aria-checked`, `aria-pressed`, `aria-current`. Boolean values render as strings: `data-open="{{ open ? 'true' : 'false' }}"` (a bare `: false` renders empty/ambiguous — always use `: 'false'`).
 - **Stimulus value attrs** (`data-<recipe>-<key>-value`), `id`, `role`, ARIA id-refs (`aria-controls`/`aria-labelledby`/`aria-describedby`) → literal attributes.
@@ -349,7 +387,11 @@ Sub-templates like `Trigger.html.twig`, `Close.html.twig`, `Cancel.html.twig` MU
 
 ```twig
 {# templates/components/Dialog/Trigger.html.twig #}
+{%- set _dialog_id = inject('dialog.id') -%}
 {%- set dialog_trigger_attrs = {
+    'data-slot': 'dialog-trigger',
+    command: 'show-modal',
+    commandfor: _dialog_id,
     'data-action': 'click->dialog#open'|html_attr_type('sst'),
     'data-dialog-target': 'trigger',
     'aria-haspopup': 'dialog',
@@ -563,7 +605,7 @@ describeRecipe('shadcn/popover', () => {
 
 ## Authoring Workflow
 
-1. Locate upstream reference (see [Shadcn UI](#shadcn-ui) / [Flowbite v4](#flowbite-v4)) — list every example variant before writing any code
+1. Locate upstream reference (see [Shadcn UI](#shadcn-ui) / [Flowbite v4](#flowbite-v4) / [Flowbite v5](#flowbite-v5) / [daisyUI v5](#daisyui-v5)) — list every example variant before writing any code
 2. Scaffold recipe directory + `manifest.json`
 3. Root component, sub-components (with `<recipe>_<role>_attrs`), Stimulus controller if needed
 4. Write `README.md`: description + hero preview, `## Installation` (`::: installation`), `## Usage` static block, `## Examples` with one `### <Variant>` live-preview per upstream example (+ `### RTL` last), `## API Reference` (`::: api-reference`)
@@ -577,7 +619,7 @@ describeRecipe('shadcn/popover', () => {
 - [ ] Single recipe per PR
 - [ ] Targets `3.x`
 - [ ] PR template filled (Bug/Feature, License: MIT, Issues: `Part of #3233` for shadcn)
-- [ ] CHANGELOG entry under `3.x`
+- [ ] CHANGELOG entry under the topmost, unreleased version heading
 - [ ] All upstream examples present as inline `{"preview":true}` blocks in `README.md`, `### <Variant>` headings Title Case
 - [ ] `README.md` has the hero preview + `## Usage` static block + `::: installation` / `::: api-reference` directives
 - [ ] Visual + behavioral parity verified manually (screenshot/video attached)
