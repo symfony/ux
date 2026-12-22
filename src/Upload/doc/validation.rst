@@ -12,6 +12,8 @@ The form controller rejects files that exceed ``max_size`` or ``max_files``, or
 do not match ``allowed_types``, before starting a transfer. Pasted and dropped
 files follow the same path as files selected through the input.
 
+The browser cannot read a dropped folder, so the controller leaves it out, adds the files dropped with it, and shows the ``ux_upload.folder_not_allowed`` message.
+
 These checks improve feedback but are not a security boundary. Every limit is
 also represented by signed server policy and enforced by the backend.
 

@@ -46,6 +46,10 @@
                 <source>ux_upload.file_type_not_allowed</source>
                 <target>Dateityp nicht erlaubt</target>
             </trans-unit>
+            <trans-unit id="folder_not_allowed">
+                <source>ux_upload.folder_not_allowed</source>
+                <target>Ordner können nicht hochgeladen werden. Öffnen Sie den Ordner und wählen Sie die Dateien darin aus.</target>
+            </trans-unit>
             <trans-unit id="summary_all_complete">
                 <source>ux_upload.summary_all_complete</source>
                 <target>%count% Dateien hochgeladen</target>

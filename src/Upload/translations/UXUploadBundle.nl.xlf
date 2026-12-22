@@ -46,6 +46,10 @@
                 <source>ux_upload.file_type_not_allowed</source>
                 <target>Bestandstype niet toegestaan</target>
             </trans-unit>
+            <trans-unit id="folder_not_allowed">
+                <source>ux_upload.folder_not_allowed</source>
+                <target>Mappen kunnen niet worden geüpload. Open de map en selecteer de bestanden erin.</target>
+            </trans-unit>
             <trans-unit id="summary_all_complete">
                 <source>ux_upload.summary_all_complete</source>
                 <target>%count% bestanden geüpload</target>
