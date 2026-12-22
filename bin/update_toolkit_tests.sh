@@ -59,6 +59,10 @@ if [[ -n "$kit" ]]; then
 fi
 (cd src/Toolkit && UPDATE_SNAPSHOTS=true php vendor/bin/phpunit "${phpunit_args[@]}")
 
+echo "Building the preview stylesheets..."
+# Playwright starts the app without the worker that rebuilds them.
+(cd apps/toolkit && symfony composer run preview:build)
+
 echo "Updating the screenshots of ${scope:-every kit}..."
 playwright_args=(-c src/Toolkit/assets)
 if [[ -n "$kit" ]]; then
