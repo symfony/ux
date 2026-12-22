@@ -74,25 +74,25 @@ Symfony UX follows Symfony [PHP coding standards](https://symfony.com/doc/curren
 and [the Backward Compatibility Promise](https://symfony.com/doc/current/contributing/code/bc.html).
 
 When contributing, please make sure to follow these standards and to write tests for your code,
-runnable with `php vendor/bin/simple-phpunit`.
+runnable with `php vendor/bin/phpunit` from the directory of the package.
 
 #### Generate snapshots for UX Toolkit
 
-If you make changes to a component template or add a new one, create or update the EXAMPLES.md of the component.
-Then, you can (re)generate new snapshots by running:
+If you make changes to a component template or add a new one, create or update the examples in the `README.md` of its recipe.
+Then, update the snapshots and screenshots by running this command from the repository root. Docker must be running:
 
 ```shell
-php vendor/bin/simple-phpunit -d --update-snapshots
+bin/update_toolkit_tests.sh <kit>/<recipe>
 ```
 
 > [!IMPORTANT]
-> Snapshots will not reflect changes if you forget to update the EXAMPLES.md.
+> Snapshots and screenshots only cover the `{"preview": true}` examples of the `README.md`.
 
 ### Working with assets
 
 Assets are specific to each Symfony UX package:
 
-- They are located in the `assets/` directory of each package and can be either TypeScript or CSS files, all compiled through [tsup](https://github.com/egoist/tsup)
+- They are located in the `assets/` directory of each package and can be either TypeScript or CSS files, all compiled through [tsdown](https://github.com/rolldown/tsdown)
 - Assets are mentioned in the `package.json` file of each package
 - Assets **must be** compiled before committing changes
 - Assets **must be** compatible with the [Symfony AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and [Symfony Webpack Encore](https://symfony.com/doc/current/frontend/encore/index.html)
@@ -177,7 +177,7 @@ for example: `src/Vue/assets/test/browser/vue.test.ts`.
 
 ### Working on documentation
 
-Symfony UX documentation is written in ReStructuredText (`.rst`) and is located in the `docs/` directory
+Symfony UX documentation is written in ReStructuredText (`.rst`) and is located in the `doc/` directory
 of each package.
 
 When contributing to the documentation, please make sure to follow the Symfony

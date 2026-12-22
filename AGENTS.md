@@ -138,9 +138,11 @@ src/
     composer.json
     phpunit.dist.xml
 apps/
+  benchmarks/            # Symfony app measuring the server-side rendering cost of the UX packages
   demo-native/           # Symfony app for manual testing and demos of Symfony UX Native
   e2e/                   # Symfony app for Playwright browser tests
   bundler/               # Symfony app for testing Webpack Encore, Reprise and `npm install` integration
+  toolkit/               # Symfony app previewing every Toolkit recipe example, used by the Toolkit Playwright tests
 ```
 
 ## Important Notes
@@ -149,8 +151,8 @@ apps/
 - **pnpm workspaces**: `src/*/assets` and `src/*/src/Bridge/*/assets`.
 - **devDependencies**: a package only repeats its `peerDependencies` there; tools and types go in the root `package.json`, because npm installs them in every app requiring the package through `file:vendor/...` (checked by the `validate-packages` CI job).
 - **Peer dependency matrix**: JS unit tests may run against multiple peer dep versions (via `bin/unit_test_package.sh`).
-- **PHPStan**: only configured for `src/Turbo` (`phpstan.dist.neon`).
-- **Snapshot tests**: Toolkit uses PHPUnit snapshots — update with `php vendor/bin/phpunit -d --update-snapshots`.
+- **PHPStan**: configured for `src/Turbo` and `src/Pagination` (`phpstan.dist.neon` in each package); CI only runs it on `src/Turbo`.
+- **Snapshot tests**: Toolkit uses PHPUnit snapshots and Playwright screenshots — update both with `bin/update_toolkit_tests.sh <kit>/<recipe>` from the repository root (Docker required).
 
 ## Before committing
 

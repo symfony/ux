@@ -15,23 +15,26 @@ composer install
 
 ## Previewing kits
 
-Currently, kits can only be previewed through the Symfony UX Website. Installation instructions can be found in the [Symfony UX Website's `README.md`](https://github.com/symfony/ux/tree/3.x/ux.symfony.com).
+The [`apps/toolkit`](../../apps/toolkit/) app renders every `{"preview": true}` example of the kits, in light and dark mode. Follow its [`README.md`](../../apps/toolkit/README.md) to install it, then start it:
 
-Then, run the following commands from the `ux.symfony.com/` directory:
+```shell
+# apps/toolkit
+symfony serve
+```
+
+The app listens on http://127.0.0.1:9889. The homepage lists the examples. Each example has its own URL, for example http://127.0.0.1:9889/shadcn/badge/with-icon?theme=dark.
+
+### Previewing the documentation pages
+
+The Symfony UX Website renders the documentation pages of the kits. It lives in [its own repository](https://github.com/symfony/ux.symfony.com). To see your changes there, install the website. Then run these commands from its directory:
 
 ```shell
 # Link local UX packages
-php ../link
+php /path/to/ux/link
 
 # Run the local web server
 symfony serve -d
 ```
-
-When the server is running, you can access:
-
-- The UX Toolkit homepage at https://127.0.0.1:9044/toolkit
-- The list of available kits at https://127.0.0.1:9044/toolkit#kits
-- A dedicated section for each kit, e.g., https://127.0.0.1:9044/toolkit/kits/shadcn for the Shadcn UI Kit
 
 ## Kit structure
 
@@ -44,8 +47,9 @@ A kit is composed of several recipes, each providing Twig components, styles, an
     - A `manifest.json` file containing metadata about the kit: its name, description, license, homepage, etc.
     - A folder for each recipe provided by the kit, e.g., `button/` for the Button recipe
 4. Each recipe directory contains:
-    - A `manifest.json` file containing metadata about the recipe: its type, name, description, files to copy, dependencies, etc.
-    - A folder `examples/` containing Twig files, it is used for Toolkit tests and previews on UX website
+    - A `manifest.json` file containing metadata about the recipe: its type, name, files to copy, dependencies, etc.
+    - A `README.md` file with the recipe documentation: description, examples, and API reference. The Toolkit tests and previews use the `{"preview": true}` examples
+    - A `tests/` folder with the screenshots of the examples. For an interactive recipe, it also contains a `<recipe>.spec.ts` file
     - Based on the "files to copy" setting, the kit may contain subdirectories such as:
         - `templates/components/` for Twig components
         - `assets/controllers/` for Stimulus controllers
@@ -53,10 +57,7 @@ A kit is composed of several recipes, each providing Twig components, styles, an
 
 ## Working with kits
 
-After setting up your development environment and the UX Website locally, you can start modifying the kits and testing them.
-
-Adding new recipes or modifying existing ones will be automatically reflected in the UX Website, thanks to the local linking done with the `php link` command.
-You can then preview your changes by navigating to the relevant sections in the UX Website.
+Once `apps/toolkit` is running, you can start modifying the kits. `symfony serve` rebuilds the stylesheets of the kits while you edit them. Reload an example to see your changes.
 
 ### Running tests & snapshots
 
