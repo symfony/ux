@@ -48,6 +48,13 @@ final class IconFactory
 
         $svg = file_get_contents($filename) ?: throw new \RuntimeException(\sprintf('The icon file "%s" could not be read.', $filename));
 
+        // Iconify icons imported before UX Icons 2.28.2 declare this wrong namespace, and the sanitizer would remove all their elements
+        $svg = str_replace(
+            ['xmlns="https://www.w3.org/2000/svg"', "xmlns='https://www.w3.org/2000/svg'"],
+            'xmlns="'.self::SVG_NAMESPACE.'"',
+            $svg,
+        );
+
         $document = new \DOMDocument();
         $document->preserveWhiteSpace = false;
 
