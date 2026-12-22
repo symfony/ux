@@ -51,6 +51,44 @@ final class FileValidationListenerTest extends TestCase
         yield 'Markdown detected as text/plain' => ['README.md', 'text/markdown', "# Title\n\nText\n"];
     }
 
+    #[DataProvider('jsonSizes')]
+    public function testJsonLongerThanTheFirstSampleIsDetectedFromItsWholeContent(int $size): void
+    {
+        $event = $this->event(new InMemoryStorage(), self::json($size), 'report.json', 'application/json');
+
+        $this->listener(allowedTypes: ['application/json'])($event);
+
+        self::assertSame('application/json', $event->getUpload()->getMimeType());
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function jsonSizes(): iterable
+    {
+        yield '3 KiB' => [3 * 1024];
+        yield 'just under 7 MiB' => [6 * 1024 * 1024];
+    }
+
+    public function testJsonLongerThanTheInspectedSizeIsTakenForPlainText(): void
+    {
+        $event = $this->event(new InMemoryStorage(), self::json(7 * 1024 * 1024 + 1024), 'report.json', 'application/json');
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('MIME type "text/plain" is not allowed');
+
+        $this->listener(allowedTypes: ['application/json'])($event);
+    }
+
+    public function testLongPlainTextStaysPlainText(): void
+    {
+        $event = $this->event(new InMemoryStorage(), str_repeat("A line of plain text.\n", 500), 'notes.txt');
+
+        $this->listener()($event);
+
+        self::assertSame('text/plain', $event->getUpload()->getMimeType());
+    }
+
     public function testPlainTextCannotBecomePdfFromFilenameAndClientDeclaration(): void
     {
         $event = $this->event(new InMemoryStorage(), 'This is not a PDF.', 'invoice.pdf', 'application/pdf');
@@ -256,5 +294,12 @@ final class FileValidationListenerTest extends TestCase
             expiresAt: $now->modify('+1 hour'),
             access: new UploadedFileAccess($storage),
         ), $metadata);
+    }
+
+    private static function json(int $size): string
+    {
+        $item = '{"id":1,"name":"'.str_repeat('x', 80).'"}';
+
+        return '['.implode(',', array_fill(0, intdiv($size, \strlen($item) + 1) + 1, $item)).']';
     }
 }

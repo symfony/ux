@@ -35,6 +35,9 @@ final class FileValidationListener
 {
     public const int PRIORITY = 255;
 
+    // How much of a file libmagic reads by default in finfo::file()
+    private const int TEXT_INSPECTION_SIZE = 7 * 1024 * 1024;
+
     /**
      * @param list<string> $allowedTypes MIME types to accept (e.g. ["image/jpeg", "image/*", "application/pdf"])
      * @param int          $maxSize      Maximum file size in bytes (0 = no limit)
@@ -61,12 +64,19 @@ final class FileValidationListener
         // Detect actual MIME type from file content (not client-declared)
         $detectedMimeType = null;
         try {
+            $finfo = new \finfo(\FILEINFO_MIME_TYPE);
             $content = $upload->openStream();
             $chunk = fread($content, 2048);
+            // A text format such as JSON is only recognized once complete: read on as far as finfo::file() would
+            if (false !== $chunk && '' !== $chunk && $upload->getSize() > \strlen($chunk) && 'text/plain' === $finfo->buffer($chunk)) {
+                $rest = stream_get_contents($content, self::TEXT_INSPECTION_SIZE - \strlen($chunk));
+                if (false !== $rest) {
+                    $chunk .= $rest;
+                }
+            }
             fclose($content);
 
             if (false !== $chunk && '' !== $chunk) {
-                $finfo = new \finfo(\FILEINFO_MIME_TYPE);
                 $detected = $finfo->buffer($chunk);
                 if (false !== $detected) {
                     $detectedMimeType = $detected;

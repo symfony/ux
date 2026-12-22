@@ -52,6 +52,8 @@ Some text formats, including CSV and Markdown, are commonly detected as
 promotes ``text/plain`` or ``application/octet-stream`` to a binary, image,
 archive or document MIME type from the filename.
 
+When the start of a file is plain text, the listener reads up to 7 MiB of it, as ``finfo`` does for a local file, so that a format recognized only once complete, such as JSON, gets its own MIME type. A JSON file longer than that is detected as ``text/plain``.
+
 Client filenames and MIME declarations remain untrusted. A client declaration
 alone never overrides detected content.
 
