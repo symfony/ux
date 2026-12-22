@@ -28,7 +28,11 @@ function setup() {
         ]),
     };
     const timeline = new Timeline(monitor);
-    const host = { open() {}, close() {}, setPanelWidth: (width) => width };
+    const host = Object.assign(document.createElement('div'), {
+        open() {},
+        close() {},
+        setPanelWidth: (width) => width,
+    });
     const panel = new Panel(state, registry, monitor, timeline, host, null);
     document.body.append(panel.element);
     cleanups.push(() => {

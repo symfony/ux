@@ -64,7 +64,7 @@ describe('UXInspector', () => {
         expect(inspector.isOpen).toBe(true);
     });
 
-    it('opens with ux, docks on the right, and never uses persistent storage', () => {
+    it('opens with ux, docks on the right, and only reads the saved theme from storage', () => {
         expect(inspector.isOpen).toBe(false);
         for (const key of ['u', 'x']) document.dispatchEvent(new KeyboardEvent('keydown', { key }));
         expect(inspector.isOpen).toBe(true);
@@ -75,9 +75,10 @@ describe('UXInspector', () => {
         inspector.close();
         expect(document.documentElement.hasAttribute('data-ux-inspector-open')).toBe(false);
         expect(document.querySelector('[data-ux-inspector-layout]')).toBeNull();
-        for (const storage of [local, session]) {
-            for (const method of Object.values(storage)) expect(method).not.toHaveBeenCalled();
-        }
+        const { getItem, ...localWrites } = local;
+        expect(getItem.mock.calls).toEqual([['ux-inspector-theme']]);
+        for (const method of [...Object.values(localWrites), ...Object.values(session)])
+            expect(method).not.toHaveBeenCalled();
     });
 
     it('repositions overlays when opening or closing the panel moves the page', async () => {

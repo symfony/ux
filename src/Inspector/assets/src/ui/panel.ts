@@ -6,6 +6,7 @@ import { DetailNavigation } from './detail-navigation';
 import { ActivityDrawer } from './activity-drawer';
 import { ResizeHandle } from './resize-handle';
 import { el } from './ui-helpers';
+import { nextTheme, readTheme, saveTheme, type Theme } from './theme';
 import type { PluginRegistry } from '../core/plugin-registry';
 import { activityElements, type ActivityListener, type EventMonitor } from '../core/event-monitor';
 import type { RelationshipEngine } from '../core/relationship-engine';
@@ -17,6 +18,8 @@ const FRAMEWORKS: Array<[string, string]> = [
     ['livecomponent', 'Live'],
     ['turbo', 'Turbo'],
 ];
+
+const THEME_LABELS: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
 
 export interface ActionCallbacks {
     target?: () => void;
@@ -45,6 +48,9 @@ export class Panel {
     #filters: Set<string> = new Set(FRAMEWORKS.map(([name]) => name));
     #query = '';
     #monitorLabel!: HTMLElement;
+    #themeButton!: HTMLButtonElement;
+    #themeLabel!: HTMLSpanElement;
+    #theme: Theme = 'auto';
     #actions: ActionCallbacks = {};
     #actionButtons: Record<string, HTMLButtonElement> = {};
     #logTools!: HTMLElement;
@@ -446,6 +452,19 @@ export class Panel {
 
     #footer(): HTMLElement {
         this.#monitorLabel = el('span', { text: 'Watching' });
+        this.#themeLabel = el('span');
+        this.#themeButton = el(
+            'button',
+            {
+                type: 'button',
+                class: 'theme-button',
+                dataset: { action: 'theme' },
+                on: { click: () => this.#cycleTheme() },
+            },
+            this.#themeLabel
+        );
+        this.#applyTheme(readTheme());
+
         return el(
             'footer',
             {},
@@ -454,8 +473,25 @@ export class Panel {
                 { class: 'monitor-status', role: 'status' },
                 el('span', { class: 'live-dot', 'aria-hidden': 'true' }),
                 this.#monitorLabel
-            )
+            ),
+            this.#themeButton
         );
+    }
+
+    #applyTheme(theme: Theme): void {
+        this.#theme = theme;
+        if (theme === 'auto') this.#host.removeAttribute('theme');
+        else this.#host.setAttribute('theme', theme);
+
+        const label = `Theme: ${THEME_LABELS[theme]}`;
+        this.#themeLabel.textContent = THEME_LABELS[theme];
+        this.#themeButton.title = label;
+        this.#themeButton.setAttribute('aria-label', label);
+    }
+
+    #cycleTheme(): void {
+        this.#applyTheme(nextTheme(this.#theme));
+        saveTheme(this.#theme);
     }
 
     #updateCounts(): void {
