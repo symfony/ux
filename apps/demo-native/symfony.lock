@@ -112,6 +112,9 @@
             "templates/base.html.twig"
         ]
     },
+    "symfony/ux-core": {
+        "version": "3.x-dev"
+    },
     "symfony/ux-native": {
         "version": "v2.34.0"
     },

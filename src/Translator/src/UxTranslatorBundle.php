@@ -11,13 +11,16 @@
 
 namespace Symfony\UX\Translator;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class UxTranslatorBundle extends Bundle
 {
     public function getPath(): string

@@ -11,13 +11,16 @@
 
 namespace Symfony\UX\Dropzone;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Titouan Galopin <galopintitouan@gmail.com>
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class DropzoneBundle extends Bundle
 {
     public function getPath(): string

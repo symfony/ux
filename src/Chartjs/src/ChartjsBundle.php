@@ -11,13 +11,16 @@
 
 namespace Symfony\UX\Chartjs;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Titouan Galopin <galopintitouan@gmail.com>
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class ChartjsBundle extends Bundle
 {
     public function getPath(): string

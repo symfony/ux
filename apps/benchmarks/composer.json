@@ -16,6 +16,7 @@
         "symfony/serializer": "8.2.*",
         "symfony/stimulus-bundle": "3.x-dev",
         "symfony/twig-bundle": "8.2.*",
+        "symfony/ux-core": "3.x-dev",
         "symfony/ux-css": "3.x-dev",
         "symfony/ux-google-map": "3.x-dev",
         "symfony/ux-icons": "3.x-dev",
