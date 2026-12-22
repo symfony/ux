@@ -1,0 +1,29 @@
+---------------------------------------------------------------------------
+
+by MrYamous at 2026-12-19T12:19:21Z
+
+Thanks for review ! Suggestions applied, and I've renamed `footer-button` to `theme-button`
+
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-22T14:30:27Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/MrYamous/ux/tree/feat/change-theme-color/src/Inspector/assets/dist"><b>Inspector</b></a></td></tr><tr>
+                <td><a href="https://github.com/MrYamous/ux/blob/feat/change-theme-color/src/Inspector/assets/dist/inspector.js"><code>inspector.js</code></a></td>
+            <td>
+                    <code>209.94 kB</code>
+                    / <code>48.63 kB</code>
+                </td><td>
+                    <code>211.54 kB</code><sup>+1% 📈</sup>
+                    / <code>49.06 kB</code><sup>+1% 📈</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
