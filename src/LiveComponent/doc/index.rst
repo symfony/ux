@@ -1345,10 +1345,10 @@ the ``#[LiveArg]`` attribute::
 Actions and CSRF Protection
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When an action is triggered, a POST request is sent with a custom ``Accept``
-header. This header is automatically set and validated for you. In other
-words, you benefit from CSRF protection effortlessly, thanks to the
-``same-origin`` and ``CORS`` policies enforced by browsers.
+When an action is triggered, a POST request is sent with a custom
+``X-Requested-With`` header. This header is automatically set and validated for
+you. In other words, you benefit from CSRF protection effortlessly, thanks to
+the ``same-origin`` and ``CORS`` policies enforced by browsers.
 
 .. warning::
 
