@@ -1357,6 +1357,14 @@ the ``same-origin`` and ``CORS`` policies enforced by browsers.
 
 In test-mode, the CSRF protection is disabled to make testing easier.
 
+.. note::
+
+    With stateless CSRF protection, the model of a form keeps the placeholder
+    token rendered by the server. Live requests accept this placeholder, so you
+    don't need to check the token in your actions. If your JavaScript needs the
+    generated token, read it from the form field. A token field with its own
+    ``data-model`` still updates its model with the generated token.
+
 Actions, Redirecting and AbstractController
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

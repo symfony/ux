@@ -77,6 +77,56 @@ describe('LiveController data-model Tests', () => {
         expect(test.component.valueStore.get('name')).toEqual('Ryan Weaver');
     });
 
+    it('ignores the change of the CSRF field, and keeps the generated token in the field on the next render', async () => {
+        const test = await createTest(
+            { form: { _token: 'csrf-token', name: 'Ryan' } },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="on(change)|*">
+                    <input name="form[name]" value="${data.form.name}">
+                    <input type="hidden" name="form[_token]" value="csrf-token" data-controller="csrf-protection">
+                </form>
+
+                Name is: ${data.form.name}
+            </div>
+        `
+        );
+        const csrfField = test.queryByNameAttribute('form[_token]') as HTMLInputElement;
+
+        csrfField.defaultValue = 'generated-token';
+        csrfField.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 20));
+
+        expect(test.component.valueStore.get('form._token')).toEqual('csrf-token');
+
+        test.expectsAjaxCall().serverWillChangeProps((data: any) => {
+            data.form.name = 'Kevin';
+        });
+        await test.component.render();
+
+        await waitFor(() => expect(test.element).toHaveTextContent('Name is: Kevin'));
+        expect(csrfField.value).toEqual('generated-token');
+    });
+
+    it('updates the model of a CSRF field that has its own data-model', async () => {
+        const test = await createTest(
+            { token: 'csrf-token' },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form>
+                    <input type="hidden" name="_csrf_token" value="csrf-token" data-controller="csrf-protection" data-model="norender|token">
+                </form>
+            </div>
+        `
+        );
+        const csrfField = test.queryByNameAttribute('_csrf_token') as HTMLInputElement;
+
+        csrfField.defaultValue = 'generated-token';
+        csrfField.dispatchEvent(new Event('change', { bubbles: true }));
+
+        await waitFor(() => expect(test.component.valueStore.get('token')).toEqual('generated-token'));
+    });
+
     it('waits to update data and rerender until change event with on(change)', async () => {
         const test = await createTest(
             { name: 'Ryan' },

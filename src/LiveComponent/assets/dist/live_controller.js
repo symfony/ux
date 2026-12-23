@@ -453,6 +453,9 @@ function isTextareaElement(el) {
 function isNumericalInputElement(element) {
 	return element instanceof HTMLInputElement && ["number", "range"].includes(element.type);
 }
+function isCsrfTokenElement(element) {
+	return element.matches("input[data-controller~=\"csrf-protection\"]");
+}
 var HookManager_default = class {
 	hooks = /* @__PURE__ */ new Map();
 	register(hookName, callback) {
@@ -2702,6 +2705,7 @@ var LiveControllerDefault = class LiveControllerDefault extends Controller {
 			if (element.files?.length) this.pendingFiles[key] = element;
 			else if (this.pendingFiles[key]) delete this.pendingFiles[key];
 		}
+		if (!element.dataset.model && isCsrfTokenElement(element)) return;
 		const modelDirective = getModelDirectiveFromElement(element, false);
 		if (!modelDirective) return;
 		const modelBinding = get_model_binding_default(modelDirective);
