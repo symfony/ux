@@ -1,6 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { getSymfonyKernelVersionId } from '../../../../../../../../test/playwright-helpers';
 
+// Firefox delays the "load" event until the tiles are fetched, so a stalled tile server would block `page.goto()`.
+test.beforeEach(async ({ page }) => {
+    await page.route('https://tile.openstreetmap.org/**', (route) =>
+        route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' })
+    );
+});
+
 async function expectMapToBeVisible(page: Page) {
     await expect(await page.getByTestId('map')).toBeVisible();
     await expect(await page.getByTestId('map').locator('.leaflet-pane').first()).toBeAttached();
