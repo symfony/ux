@@ -120,7 +120,7 @@ The `orientation` prop sets the axis the slides scroll along. A vertical carouse
 
 ### Options
 
-Use the `align` prop to set where the selected slide rests inside the viewport, that's the only difference between the three carousels below. Each one also passes `containScroll: false` through `options`, which forwards any [Embla Carousel option](https://www.embla-carousel.com/api/options/): without it, Embla trims the empty space at both ends and every alignment lands on the same position.
+Use the `align` prop to set where the selected slide rests inside the viewport, that's the only difference between the three carousels below. Each one also passes `containScroll: false` through `options`, which forwards any [Embla Carousel option](https://www.embla-carousel.com/docs/api/options): without it, Embla trims the empty space at both ends and every alignment lands on the same position.
 
 ```twig {"preview":true}
 <div class="mx-auto flex w-full max-w-[10rem] flex-col gap-8 sm:max-w-xs">
