@@ -2452,7 +2452,19 @@ var SetValueOntoModelFieldsPlugin_default = class {
 				values.delete(modelName);
 			}
 		});
+		this.restoreDirtyValuesOfFieldsMappedViaForm(component);
 		this.synchronizeValueOfSelectsMappedViaForm(component);
+	}
+	restoreDirtyValuesOfFieldsMappedViaForm(component) {
+		const dirtyProps = component.valueStore.getDirtyProps();
+		if (Object.keys(dirtyProps).length === 0) return;
+		const unsyncedModels = component.getUnsyncedModels();
+		component.element.querySelectorAll("form[data-model] :is(input:not([type=\"hidden\"]), select, textarea)[name]:not([data-model])").forEach((element) => {
+			if (!elementBelongsToThisComponent(element, component)) return;
+			const modelName = getModelDirectiveFromElement(element, false)?.action;
+			if (!modelName || !(modelName in dirtyProps) || unsyncedModels.includes(modelName)) return;
+			setValueOnElement(element, dirtyProps[modelName]);
+		});
 	}
 	synchronizeValueOfSelectsMappedViaForm(component) {
 		const unsyncedModels = component.getUnsyncedModels();
