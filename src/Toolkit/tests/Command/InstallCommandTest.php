@@ -333,6 +333,30 @@ class InstallCommandTest extends KernelTestCase
         $this->assertFileDoesNotExist($this->tmpDir.'/filter-ran.txt');
     }
 
+    public function testShouldShowTheDiffWhenTheGlobalGitConfigurationHasAConditionalInclude(): void
+    {
+        $gitConfig = $this->tmpDir.'/gitconfig';
+        $this->filesystem->dumpFile($gitConfig, "[includeIf \"gitdir:~/work/\"]\n\tpath = work.gitconfig\n");
+        $installedFile = $this->tmpDir.'/templates/components/Button.html.twig';
+        $command = \sprintf('ux:install button --kit=shadcn --destination="%s"', str_replace('\\', '\\\\', $this->tmpDir));
+        $this->consoleCommand($command)->execute()->assertSuccessful();
+        $localContent = str_replace("variant = 'default',", "variant = 'outline',", $this->filesystem->readFile($installedFile));
+        $this->filesystem->dumpFile($installedFile, $localContent);
+
+        $_ENV['GIT_CONFIG_GLOBAL'] = $gitConfig;
+        try {
+            $result = $this->consoleCommand($command)->addInput('no')->execute();
+        } finally {
+            unset($_ENV['GIT_CONFIG_GLOBAL']);
+        }
+
+        $result
+            ->assertSuccessful()
+            ->assertOutputContains(\PHP_EOL."-    variant = 'outline',".\PHP_EOL)
+            ->assertOutputContains(\PHP_EOL."+    variant = 'default',".\PHP_EOL)
+        ;
+    }
+
     public function testShouldAskWithoutDiffWhenGitIsNotAvailable(): void
     {
         $command = \sprintf('ux:install button --kit=shadcn --destination="%s"', str_replace('\\', '\\\\', $this->tmpDir));

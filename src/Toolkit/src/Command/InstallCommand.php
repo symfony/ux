@@ -290,16 +290,19 @@ class InstallCommand extends Command
             return;
         }
 
-        $newFile = $this->filesystem->tempnam(sys_get_temp_dir(), 'ux_toolkit_');
+        $tmpDir = \sprintf('%s/ux_toolkit_%s', sys_get_temp_dir(), bin2hex(random_bytes(16)));
+        $newFile = $tmpDir.'/new';
         try {
+            $this->filesystem->mkdir($tmpDir, 0o700);
             $this->filesystem->dumpFile($newFile, $newContents);
 
             // The repository around the files could configure Git to run commands.
-            // GIT_DIR keeps Git out of any repository, since nothing can exist below a file.
-            $process = new Process([$git, 'diff', '--no-index', '--no-ext-diff', '--color=never', '--', $existingFile, $newFile], null, ['GIT_DIR' => $newFile.'/.git']);
+            // GIT_DIR keeps Git out of any repository, since no other user can create ".git" in a private directory.
+            // Its parent must be a directory, or Git fails when the user's configuration has an "includeIf" on "gitdir".
+            $process = new Process([$git, 'diff', '--no-index', '--no-ext-diff', '--color=never', '--', $existingFile, $newFile], null, ['GIT_DIR' => $tmpDir.'/.git']);
             $process->run();
         } finally {
-            $this->filesystem->remove($newFile);
+            $this->filesystem->remove($tmpDir);
         }
 
         // "git diff --no-index" exits with 1 when the files differ, and above 1 on error
