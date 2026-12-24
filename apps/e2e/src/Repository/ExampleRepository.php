@@ -62,6 +62,7 @@ class ExampleRepository
             new Example(UxPackage::LiveComponent, 'With a child form', 'A live component that re-renders around a child live component whose root element is a form with a field named "id".', 'app_ux_live_component_with_form_child'),
             new Example(UxPackage::LiveComponent, 'Form submitted through Turbo', 'A live form with stateless CSRF protection, submitted through Turbo to a regular controller.', 'app_ux_live_component_turbo_form'),
             new Example(UxPackage::LiveComponent, 'Form submitted through Turbo, with morphing', 'A live form with stateless CSRF protection, on a page that Turbo refreshes by morphing.', 'app_ux_live_component_turbo_form_morph'),
+            new Example(UxPackage::LiveComponent, 'With a redirect to an anchor', 'A live component whose action redirects to an anchor of the current page, without Turbo.', 'app_ux_live_component_redirect_to_anchor'),
             new Example(UxPackage::Map, 'Basic map (Leaflet)', 'A basic map centered on Paris with zoom level 12', 'app_ux_map_basic', ['renderer' => 'leaflet']),
             new Example(UxPackage::Map, 'Basic map (Google)', 'A basic map centered on Paris with zoom level 12', 'app_ux_map_basic', ['renderer' => 'google']),
             new Example(UxPackage::Map, 'With markers, fit bounds (Leaflet)', 'A map with 2 markers, and the bounds are automatically adjusted to fit both markers', 'app_ux_map_with_markers_and_fit_bounds_to_markers', ['renderer' => 'leaflet']),

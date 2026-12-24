@@ -1,0 +1,7 @@
+{% extends 'example.html.twig' %}
+
+{% block example %}
+    <twig:LiveRedirectToAnchor data-turbo="false" />
+
+    <p id="saved">Page rendered at <span data-testid="rendered-at">{{ 'now'|date('H:i:s.u') }}</span></p>
+{% endblock %}

@@ -111,4 +111,10 @@ final class LiveComponentController extends AbstractController
             'morph' => $morph,
         ]);
     }
+
+    #[Route('/redirect-to-anchor', name: 'redirect_to_anchor')]
+    public function redirectToAnchor(): Response
+    {
+        return $this->render('ux_live_component/redirect_to_anchor.html.twig');
+    }
 }

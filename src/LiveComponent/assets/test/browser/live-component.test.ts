@@ -757,3 +757,18 @@ for (const { path, morphs } of [
         await expect(page.getByText('Product "Table" saved.')).toBeVisible();
     });
 }
+
+for (const url of ['/ux-live-component/redirect-to-anchor', '/ux-live-component/redirect-to-anchor#saved']) {
+    test(`Loads the page again when an action redirects from ${url} to an anchor of the same page`, async ({
+        page,
+    }) => {
+        await page.goto(url);
+        const renderedAt = page.getByTestId('rendered-at');
+        const initialRender = await renderedAt.innerText();
+
+        await page.getByRole('button', { name: 'Save' }).click();
+
+        await expect(renderedAt).not.toHaveText(initialRender);
+        await expect(page).toHaveURL('/ux-live-component/redirect-to-anchor#saved');
+    });
+}
