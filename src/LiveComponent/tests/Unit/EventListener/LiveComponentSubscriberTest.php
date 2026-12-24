@@ -14,6 +14,7 @@ namespace Symfony\UX\LiveComponent\Tests\Unit\EventListener;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\UX\LiveComponent\EventListener\LiveComponentSubscriber;
 
@@ -120,5 +121,26 @@ class LiveComponentSubscriberTest extends TestCase
         $isLiveRequest = new \ReflectionMethod($subscriber, 'isLiveComponentRequest')->invoke($subscriber, $request);
 
         $this->assertFalse($isLiveRequest);
+    }
+
+    public function testMissingRequestDataIsRejectedWithoutDeprecation(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_DEPRECATED);
+
+        try {
+            new \ReflectionMethod(LiveComponentSubscriber::class, 'parseDataFor')->invoke(null, Request::create('/', 'POST'));
+            $this->fail('A request without data must be rejected.');
+        } catch (JsonException $e) {
+            $this->assertSame('Could not decode request body.', $e->getMessage());
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
     }
 }

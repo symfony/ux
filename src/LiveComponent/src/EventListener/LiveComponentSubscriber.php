@@ -298,7 +298,7 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
                 ];
             } else {
                 try {
-                    $requestData = json_decode($request->request->get('data'), true, 512, \JSON_BIGINT_AS_STRING | \JSON_THROW_ON_ERROR);
+                    $requestData = json_decode($request->request->get('data', ''), true, 512, \JSON_BIGINT_AS_STRING | \JSON_THROW_ON_ERROR);
                 } catch (\JsonException $e) {
                     throw new JsonException('Could not decode request body.', $e->getCode(), $e);
                 }
