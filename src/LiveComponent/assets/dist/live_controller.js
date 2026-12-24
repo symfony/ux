@@ -1473,6 +1473,10 @@ var ExternalMutationTracker_default = class {
 		return element.tagName === "FONT" && element.getAttribute("style") === "vertical-align: inherit;";
 	}
 };
+function isAnchorOfCurrentPage(url) {
+	const [page, anchor] = new URL(url, document.baseURI).href.split("#");
+	return anchor !== void 0 && page === window.location.href.split("#")[0];
+}
 function isHttpUrl(url) {
 	try {
 		const { protocol } = new URL(url, window.location.href);
@@ -1852,7 +1856,11 @@ var Component = class {
 		if (redirectUrl) {
 			if (!isHttpUrl(redirectUrl)) throw new Error(`Redirecting to "${redirectUrl}" is not allowed: only HTTP and HTTPS URLs are.`);
 			if (this.isTurboEnabled()) Turbo.visit(redirectUrl);
-			else window.location.href = redirectUrl;
+			else {
+				const isAnchor = isAnchorOfCurrentPage(redirectUrl);
+				window.location.href = redirectUrl;
+				if (isAnchor) window.location.reload();
+			}
 			return;
 		}
 		this.hooks.triggerHook("loading.state:finished", this.element);
