@@ -608,6 +608,20 @@ describe('UxUploadController: lifecycle', () => {
     });
 
     describe('batch upload (autoUpload=false)', () => {
+        it('updates a card that was replaced before its upload started', async () => {
+            const element = await mount({ autoUpload: false });
+            triggerFileSelect(element, [new File(['a'], 'replaced.txt', { type: 'text/plain' })]);
+            const card = element.querySelector('.ux-upload__item') as HTMLElement;
+            const replacement = card.cloneNode(true) as HTMLElement;
+            card.replaceWith(replacement);
+
+            mockSuccessfulUpload('up-replaced', 'replaced.txt', 1, 'text/plain', 'tok-replaced');
+            (element.querySelector('[data-ux-upload-target="start"]') as HTMLButtonElement).click();
+
+            await waitForCompletedItems(element);
+            expect(replacement.dataset.status).toBe('completed');
+        });
+
         it('startAll button triggers upload of all pending files', async () => {
             const element = await mount({ autoUpload: false, multiple: true });
 

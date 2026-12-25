@@ -232,8 +232,10 @@ export default class extends Controller<HTMLElement> {
     private uploader!: Uploader;
     private previewCache!: PreviewCache;
     private cachedBlobUrls: Map<string, string[]> = new Map();
-    private uploads: Map<string, { file: File; uploadId?: string; resumable?: boolean; result?: UploadResult }> =
-        new Map();
+    private uploads: Map<
+        string,
+        { file: File; uploadId?: string; resumable?: boolean; result?: UploadResult; item?: HTMLElement }
+    > = new Map();
     private fileCounter = 0;
     private fileByFile: Map<File, string> = new Map();
     private dragCounter = 0;
@@ -752,6 +754,10 @@ export default class extends Controller<HTMLElement> {
 
         const clone = this.templateTarget.content.cloneNode(true) as DocumentFragment;
         const item = clone.firstElementChild as HTMLElement;
+        const upload = this.uploads.get(fileId);
+        if (upload) {
+            upload.item = item;
+        }
 
         item.dataset.fileId = fileId;
         item.dataset.progress = '0';
@@ -848,7 +854,18 @@ export default class extends Controller<HTMLElement> {
     }
 
     private findItem(fileId: string): HTMLElement | null {
-        return this.element.querySelector<HTMLElement>(`[data-ux-upload-item][data-file-id="${fileId}"]`);
+        const upload = this.uploads.get(fileId);
+        if (upload?.item && this.element.contains(upload.item)) {
+            return upload.item;
+        }
+
+        // The card left the field, or another script replaced it
+        const item = this.element.querySelector<HTMLElement>(`[data-ux-upload-item][data-file-id="${fileId}"]`);
+        if (upload && item) {
+            upload.item = item;
+        }
+
+        return item;
     }
 
     private restoreImagePreview(fileId: string, token: string, filename: string): void {

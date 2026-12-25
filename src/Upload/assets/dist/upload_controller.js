@@ -1352,6 +1352,8 @@ var upload_controller_default = class extends Controller {
 		if (!this.hasListTarget || !this.hasTemplateTarget) return;
 		const clone = this.templateTarget.content.cloneNode(true);
 		const item = clone.firstElementChild;
+		const upload = this.uploads.get(fileId);
+		if (upload) upload.item = item;
 		item.dataset.fileId = fileId;
 		item.dataset.progress = "0";
 		this.syncItemActions(item, "pending");
@@ -1422,7 +1424,11 @@ var upload_controller_default = class extends Controller {
 		this.updateSummary();
 	}
 	findItem(fileId) {
-		return this.element.querySelector(`[data-ux-upload-item][data-file-id="${fileId}"]`);
+		const upload = this.uploads.get(fileId);
+		if (upload?.item && this.element.contains(upload.item)) return upload.item;
+		const item = this.element.querySelector(`[data-ux-upload-item][data-file-id="${fileId}"]`);
+		if (upload && item) upload.item = item;
+		return item;
 	}
 	restoreImagePreview(fileId, token, filename) {
 		this.previewCache.retrieve(token).then((blobUrl) => {
