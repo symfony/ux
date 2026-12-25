@@ -1,0 +1,23 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-20T20:22:19Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/dragosprotung/ux/tree/upload-card-height/src/Upload/assets/dist"><b>Upload</b></a></td></tr><tr>
+                <td><a href="https://github.com/dragosprotung/ux/blob/upload-card-height/src/Upload/assets/dist/style.min.css"><code>style.min.css</code></a></td>
+            <td>
+                    <code>7 kB</code>
+                    / <code>1.68 kB</code>
+                </td><td>
+                    <code>7.38 kB</code><sup>+5% 📈</sup>
+                    / <code>1.76 kB</code><sup>+5% 📈</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
