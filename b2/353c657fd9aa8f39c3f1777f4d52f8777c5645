@@ -1,0 +1,33 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-10T09:47:55Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/nicolas-grekas/ux/tree/autocomplete-escape-messages/src/Autocomplete/assets/dist"><b>Autocomplete</b></a></td></tr><tr>
+                <td><a href="https://github.com/nicolas-grekas/ux/blob/autocomplete-escape-messages/src/Autocomplete/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>15.41 kB</code>
+                    / <code>4.12 kB</code>
+                </td><td>
+                    <code>15.55 kB</code><sup>+1% 📈</sup>
+                    / <code>4.13 kB</code><sup>0%</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
+
+---------------------------------------------------------------------------
+
+by Kocal at 2026-12-25T11:36:17Z
+
+> I already refused this fix in the past because no alternative was provided for people wanting to display HTML
+
+Sorry I was wrong, I read the PR too quickly and I thought it was about something else.
+
+I pushed some updates.
