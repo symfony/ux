@@ -281,6 +281,27 @@ describe('getModelDirectiveFromInput', () => {
         expect(directive?.action).toBe('user.firstName');
     });
 
+    it('reads the name attribute of a field with a wildcard data-model', () => {
+        const formElement = htmlToElement('<form data-model="on(change)|*"></form>');
+        const element = htmlToElement('<input data-model="*" name="user[firstName]">');
+        formElement.appendChild(element);
+
+        const directive = getModelDirectiveFromElement(element);
+
+        expect(directive?.action).toBe('user.firstName');
+    });
+
+    it.each(['<form name="user" data-model="norender|*"></form>', '<div data-model="*"></div>'])(
+        'finds no model on %s',
+        (html) => {
+            const element = htmlToElement(html);
+
+            const directive = getModelDirectiveFromElement(element);
+
+            expect(directive).toBeNull();
+        }
+    );
+
     it('does NOT reads name attribute if form[data-model] is NOT present', () => {
         const formElement = htmlToElement('<form></form>');
         const element = htmlToElement('<input name="user[firstName]">');
@@ -468,7 +489,7 @@ describe('isNumericalInputElement', () => {
 describe('isCsrfTokenElement', () => {
     it.each([
         ['<input type="hidden" name="form[_token]" data-controller="csrf-protection">', true],
-        ['<input type="hidden" name="_csrf_token">', false],
+        ['<input type="hidden" name="_csrf_token">', true],
         ['<input type="hidden" name="form[_token]">', false],
         ['<input type="hidden" name="form[name]" data-controller="autocomplete">', false],
         ['<div data-controller="csrf-protection"></div>', false],
