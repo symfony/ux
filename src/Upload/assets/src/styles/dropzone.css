@@ -42,6 +42,7 @@
     }
 
     .ux-upload--dropzone.ux-upload--previews .ux-upload__list {
+        container-type: normal;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
     }
 

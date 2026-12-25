@@ -683,6 +683,41 @@ test('multiple: submits every uploaded file, in order', async ({ page }) => {
     await expectReceived(page, uploads);
 });
 
+test('multiple: a card keeps its height when its upload finishes', async ({ page }) => {
+    await page.goto('/ux-upload/multiple');
+    const held: Route[] = [];
+    await page.route(
+        (url) => url.pathname === '/_ux/upload',
+        (route) => {
+            held.push(route);
+        }
+    );
+    const card = page.locator('.ux-upload__item');
+    const height = () => card.evaluate((element) => element.getBoundingClientRect().height);
+
+    await page.locator('.ux-upload__input').setInputFiles(textFile('report.txt', 'report'));
+    await expect.poll(() => held.length).toBe(1);
+    await expect(card).toHaveAttribute('data-status', 'uploading');
+    const uploading = await height();
+
+    await held[0].continue();
+    await expect(card).toHaveAttribute('data-status', 'completed');
+    expect(await height()).toBe(uploading);
+});
+
+test('manual: a card keeps two rows in a form narrower than the page', async ({ page }) => {
+    await page.goto('/ux-upload/manual');
+    await page.addStyleTag({ content: '.ux-upload { width: 25rem; }' });
+    const card = page.locator('.ux-upload__item');
+
+    await page.locator('.ux-upload__input').setInputFiles(textFile('report.txt', 'report'));
+    await expect(card).toHaveAttribute('data-status', 'pending');
+    const status = (await card.locator('.ux-upload__status').boundingBox())!;
+    const actions = (await card.locator('.ux-upload__actions').boundingBox())!;
+
+    expect(actions.y).toBeGreaterThanOrEqual(status.y + status.height);
+});
+
 test('multiple: submits only the files left after a removal', async ({ page }) => {
     const uploads = ['kept-a', 'removed', 'kept-b'].map((word) => textFile(`${word}.txt`, `file ${word}`));
     await page.goto('/ux-upload/multiple');
