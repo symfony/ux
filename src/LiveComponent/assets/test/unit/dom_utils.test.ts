@@ -8,6 +8,7 @@ import {
     getModelDirectiveFromElement,
     getValueFromElement,
     htmlToElement,
+    isCsrfTokenElement,
     isNumericalInputElement,
     isTextareaElement,
     isTextualInputElement,
@@ -461,5 +462,21 @@ describe('isNumericalInputElement', () => {
 
         const textarea = document.createElement('textarea');
         expect(isNumericalInputElement(textarea)).toBe(false);
+    });
+});
+
+describe('isCsrfTokenElement', () => {
+    it.each([
+        ['<input type="hidden" name="form[_token]" data-controller="csrf-protection">', true],
+        ['<input type="hidden" name="_csrf_token">', false],
+        ['<input type="hidden" name="form[_token]">', false],
+        ['<input type="hidden" name="form[name]" data-controller="autocomplete">', false],
+        ['<div data-controller="csrf-protection"></div>', false],
+    ])('%s returns %s', (html, expected) => {
+        const element = htmlToElement(html);
+
+        const result = isCsrfTokenElement(element);
+
+        expect(result).toBe(expected);
     });
 });

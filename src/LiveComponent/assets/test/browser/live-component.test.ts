@@ -703,3 +703,57 @@ test('Preserves a child component whose root element is a form with a field name
         expect(await original!.evaluate((element) => element.isConnected)).toBe(true);
     }
 });
+
+for (const { path, morphs } of [
+    { path: '/ux-live-component/turbo-form', morphs: 0 },
+    { path: '/ux-live-component/turbo-form-morph', morphs: 1 },
+]) {
+    test(`Form submitted through Turbo on ${path}, the CSRF token must not re-render the form nor invalidate the next live request`, async ({
+        page,
+    }) => {
+        const liveRequests: string[] = [];
+        page.on('request', (request) => {
+            if (request.url().includes('/_components/')) {
+                liveRequests.push(request.url());
+            }
+        });
+
+        await page.goto(path);
+        await page.evaluate(() => {
+            (window as any).morphs = 0;
+            document.addEventListener('turbo:morph', () => {
+                (window as any).morphs++;
+            });
+        });
+        const name = page.getByRole('textbox', { name: 'Name' });
+        const save = page.getByRole('button', { name: 'Save' });
+
+        await save.click();
+        await expect(page.getByText('This value should not be blank.')).toBeVisible();
+        expect(liveRequests).toEqual([]);
+        expect(await page.evaluate(() => (window as any).morphs)).toBe(morphs);
+
+        let response = page.waitForResponse('/_components/LiveTurboForm');
+        await name.fill('Chair');
+        await name.blur();
+        await response;
+        await expect(page.getByTestId('rendered-name')).toHaveText('Chair');
+        liveRequests.length = 0;
+
+        await save.click();
+        await expect(page.getByText('Product "Chair" saved.')).toBeVisible();
+        expect(liveRequests).toEqual([]);
+
+        await page.getByRole('button', { name: 'Keep as draft' }).click();
+        await expect(page.getByText('Draft saved.')).toBeVisible();
+
+        response = page.waitForResponse('/_components/LiveTurboForm');
+        await name.fill('Table');
+        await name.blur();
+        await response;
+        await expect(page.getByTestId('rendered-name')).toHaveText('Table');
+
+        await save.click();
+        await expect(page.getByText('Product "Table" saved.')).toBeVisible();
+    });
+}

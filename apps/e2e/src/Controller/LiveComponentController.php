@@ -11,9 +11,12 @@
 
 namespace App\Controller;
 
+use App\Form\Type\ProductType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\UX\Turbo\TurboBundle;
 
 #[Route('/ux-live-component', name: 'app_ux_live_component_')]
 final class LiveComponentController extends AbstractController
@@ -84,5 +87,28 @@ final class LiveComponentController extends AbstractController
     public function withFormChild(): Response
     {
         return $this->render('ux_live_component/with_form_child.html.twig');
+    }
+
+    #[Route('/turbo-form', name: 'turbo_form')]
+    #[Route('/turbo-form-morph', name: 'turbo_form_morph', defaults: ['morph' => true])]
+    public function turboForm(Request $request, bool $morph = false): Response
+    {
+        // the stateless CSRF protection remembers a double-submit only when a session exists
+        $request->getSession()->set('started', true);
+
+        $form = $this->createForm(ProductType::class)->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
+
+            return $this->render('ux_live_component/turbo_form_saved.html.twig', [
+                'name' => $form->get('name')->getData(),
+            ]);
+        }
+
+        return $this->render('ux_live_component/turbo_form.html.twig', [
+            'form' => $form,
+            'morph' => $morph,
+        ]);
     }
 }

@@ -1,0 +1,14 @@
+{% extends 'example.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% if morph %}
+        {{ turbo_refresh_method('morph') }}
+    {% endif %}
+{% endblock %}
+
+{% block example %}
+    <twig:LiveTurboForm :form="form" />
+
+    <div id="saved-product" class="mt-4"></div>
+{% endblock %}

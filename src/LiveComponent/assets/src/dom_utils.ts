@@ -291,3 +291,10 @@ export function isTextareaElement(el: HTMLElement): el is HTMLTextAreaElement {
 export function isNumericalInputElement(element: Element): element is HTMLInputElement {
     return element instanceof HTMLInputElement && ['number', 'range'].includes(element.type);
 }
+
+/**
+ * Checks whether the given element is a CSRF field handled by the "csrf-protection" script of the StimulusBundle recipe.
+ */
+export function isCsrfTokenElement(element: Element): element is HTMLInputElement {
+    return element.matches('input[data-controller~="csrf-protection"]');
+}

@@ -1,0 +1,21 @@
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+<div{{ attributes }}>
+    {{ form_start(form, {attr: {novalidate: true}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.name) }}
+
+        <p>Name: <span data-testid="rendered-name">{{ formValues.name }}</span></p>
+
+        {% if isDraftSaved %}
+            <p>Draft saved.</p>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button
+            type="button"
+            class="btn btn-secondary"
+            data-action="live#action"
+            data-live-action-param="saveDraft"
+        >Keep as draft</button>
+    {{ form_end(form) }}
+</div>
