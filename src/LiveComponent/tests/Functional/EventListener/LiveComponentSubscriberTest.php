@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\LiveComponentHydrator;
@@ -294,6 +295,16 @@ final class LiveComponentSubscriberTest extends KernelTestCase
             ->assertSuccessful()
             ->post('/alt/alternate_route/get', ['body' => ['data' => json_encode(['props' => $alternateRouteProps])]])
             ->assertStatus(404)
+        ;
+    }
+
+    public function testCannotExecuteAnActionThatDoesNotExist(): void
+    {
+        $props = $this->dehydrateComponent($this->mountComponent('component2'))->getProps();
+
+        $this->browser()
+            ->expectException(NotFoundHttpException::class, 'The action "doesNotExist" either doesn\'t exist or is not allowed')
+            ->post('/_components/component2/doesNotExist', ['body' => ['data' => json_encode(['props' => $props])]])
         ;
     }
 

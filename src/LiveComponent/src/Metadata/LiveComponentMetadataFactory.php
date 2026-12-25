@@ -74,10 +74,15 @@ class LiveComponentMetadataFactory implements ResetInterface
         return $this->hookMethods[$component::class]['pre_re_render'] ?? array_column(AsLiveComponent::preReRenderMethods($component), 'name');
     }
 
-    public function isActionAllowed(object $component, string $action): bool
+    /**
+     * @param object|class-string $component
+     */
+    public function isActionAllowed(object|string $component, string $action): bool
     {
-        if (null === $actions = $this->hookMethods[$component::class]['actions'] ?? null) {
-            return AsLiveComponent::isActionAllowed($component, $action);
+        $class = \is_object($component) ? $component::class : $component;
+
+        if (null === $actions = $this->hookMethods[$class]['actions'] ?? null) {
+            return AsLiveComponent::isActionAllowed($class, $action);
         }
 
         return \in_array($action, $actions, true);

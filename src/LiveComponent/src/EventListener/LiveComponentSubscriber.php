@@ -163,6 +163,17 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
             // use batch controller
             $data = $this->parseDataFor($request);
 
+            // check every action before the component is hydrated and before the first action runs
+            foreach ($data['actions'] as $batchAction) {
+                $name = $batchAction['name'] ?? null;
+
+                if (!\is_string($name)) {
+                    throw new BadRequestHttpException('Invalid JSON.');
+                }
+
+                $this->assertActionIsAllowed($metadata->getClass(), $name);
+            }
+
             $request->attributes->set('_controller', 'ux.live_component.batch_action_controller');
             $request->attributes->set('serviceId', $metadata->getServiceId());
             $request->attributes->set('actions', $data['actions']);
@@ -175,6 +186,8 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
 
             return;
         }
+
+        $this->assertActionIsAllowed($metadata->getClass(), $action);
 
         $request->attributes->set('_controller', \sprintf('%s::%s', $metadata->getServiceId(), $action));
     }
@@ -203,8 +216,8 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
             throw new \RuntimeException('Not a valid live component.');
         }
 
-        if (!$request->attributes->get('_component_default_action', false) && !$this->container->get(LiveComponentMetadataFactory::class)->isActionAllowed($component, $action)) {
-            throw new NotFoundHttpException(\sprintf('The action "%s" either doesn\'t exist or is not allowed in "%s". Make sure it exist and has the LiveAction attribute above it.', $action, $component::class));
+        if (!$request->attributes->get('_component_default_action', false)) {
+            $this->assertActionIsAllowed($component::class, $action);
         }
 
         $componentName = $request->attributes->get('_component_name') ?? $request->attributes->get('_mounted_component')->getName();
@@ -313,7 +326,7 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
                 ];
             }
 
-            foreach (['props', 'updated', 'children', 'propsFromParent'] as $key) {
+            foreach (['props', 'updated', 'actions', 'children', 'propsFromParent'] as $key) {
                 if (!\is_array($liveRequestData[$key])) {
                     throw new BadRequestHttpException(\sprintf('The "%s" data must be an array, "%s" given.', $key, get_debug_type($liveRequestData[$key])));
                 }
@@ -594,6 +607,16 @@ class LiveComponentSubscriber implements EventSubscriberInterface, ServiceSubscr
         );
 
         return $mountedComponent;
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function assertActionIsAllowed(string $class, string $action): void
+    {
+        if (!$this->container->get(LiveComponentMetadataFactory::class)->isActionAllowed($class, $action)) {
+            throw new NotFoundHttpException(\sprintf('The action "%s" either doesn\'t exist or is not allowed in "%s". Make sure it exist and has the LiveAction attribute above it.', $action, $class));
+        }
     }
 
     private static function parseJsonFromQuery(Request $request, string $key): mixed
