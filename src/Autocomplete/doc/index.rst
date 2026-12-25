@@ -713,6 +713,27 @@ your ``configureOptions()`` method:
         ]);
     }
 
+The dropdown messages (``loading_more_text``, ``no_results_found_text``,
+``no_more_results_text`` and ``create_option_text``) are displayed as text. To
+display HTML instead, replace the matching template (``loading_more``,
+``no_results``, ``no_more_results`` or ``option_create``) in the
+``autocomplete:pre-connect`` listener. Use the function received as second
+argument to escape the dynamic values:
+
+.. code-block:: javascript
+
+    // assets/controllers/custom-autocomplete_controller.js
+
+    // ...
+    _onPreConnect(event) {
+        event.detail.options.render.no_results = (data, escape) => `
+            <div class="no-results">
+                No results for "${escape(data.input)}".
+                <a href="/foods/new">Add a food</a>
+            </div>
+        `;
+    }
+
 .. _custom-autocompleter:
 
 Advanced: Creating an Autocompleter (with no Form)
