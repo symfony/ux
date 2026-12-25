@@ -416,8 +416,8 @@ var Uploader = class {
 				})
 			});
 			if (response.ok) return response.json();
+			if (isPermanentFailure(response.status)) await this.resumeStore.delete(fingerprint);
 		} catch {}
-		await this.resumeStore.delete(fingerprint);
 		return null;
 	}
 	async fingerprint(file) {
@@ -490,7 +490,7 @@ var Uploader = class {
 			}
 		} catch (error) {
 			if (error instanceof DOMException && error.name === "AbortError") throw error;
-			if (!(error instanceof ChunkUploadError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429) && attempt < maxRetries) {
+			if (!(error instanceof ChunkUploadError && isPermanentFailure(error.status)) && attempt < maxRetries) {
 				const delay = Math.pow(2, attempt) * 1e3;
 				await this.sleep(delay, signal);
 				return this.uploadChunk(file, uploadId, uploadUrl, chunkIndex, chunkSize, compression, totalChunks, signal, attempt + 1);
@@ -646,6 +646,9 @@ var Uploader = class {
 		for (const resolve of resolvers) resolve();
 	}
 };
+function isPermanentFailure(status) {
+	return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
 var DirectUploadFallbackError = class extends Error {};
 var ChunkUploadError = class extends Error {
 	status;
