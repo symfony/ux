@@ -1,0 +1,23 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-25T16:40:32Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/pcbeingused33/ux/tree/fix/upload-resume-keep-token/src/Upload/assets/dist"><b>Upload</b></a></td></tr><tr>
+                <td><a href="https://github.com/pcbeingused33/ux/blob/fix/upload-resume-keep-token/src/Upload/assets/dist/upload_controller.js"><code>upload_controller.js</code></a></td>
+            <td>
+                    <code>57.31 kB</code>
+                    / <code>13.41 kB</code>
+                </td><td>
+                    <code>57.41 kB</code><sup>0%</sup>
+                    / <code>13.45 kB</code><sup>0%</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
