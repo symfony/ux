@@ -1,0 +1,13 @@
+---------------------------------------------------------------------------
+
+by smnandre at 2026-12-20T13:38:41Z
+
+Shoukd we precise this is only the case when using Turbo morph update mode ? (I'm not certain here)
+
+---------------------------------------------------------------------------
+
+by Tips4tripsapp at 2026-12-20T14:45:12Z
+
+Yes, for page refreshes I could reproduce this with `morph` only. I compared both methods in Chromium with Turbo 8.0.23. After a form submission returned 422, `morph` kept the existing LiveComponent root. The validation error and `aria-invalid="true"` were still present after the next LiveComponent render. With the default `replace` method, Turbo replaced the root and both were gone after the next render.
+
+I've [updated the Turbo and LiveComponent docs](https://github.com/symfony/ux/pull/4541/commits/78fb9d07552fa6d0d910887fe08a280b135721ec) to specify when this happens during a page refresh.
