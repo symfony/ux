@@ -39,7 +39,7 @@ jobs:
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
               # setup-node does not enable any package-manager cache here (no `cache:` input),
               # so cache poisoning is not a concern on this release workflow.
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # zizmor: ignore[cache-poisoning] v7.1.0
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # zizmor: ignore[cache-poisoning] v7.2.0
               with:
                   registry-url: 'https://registry.npmjs.org'
                   node-version-file: '.nvmrc'
