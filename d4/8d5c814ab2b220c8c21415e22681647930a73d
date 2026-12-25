@@ -1,0 +1,478 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-11T10:16:37Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Autocomplete/assets/dist"><b>Autocomplete</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Autocomplete/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>1.91 kB</code>
+                    / <code>667 B</code>
+                </td><td>
+                    <code>1.94 kB</code><sup>+2% 📈</sup>
+                    / <code>661 B</code><sup>-1% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Autocomplete/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>13.43 kB</code>
+                    / <code>3.57 kB</code>
+                </td><td>
+                    <code>13.54 kB</code><sup>+1% 📈</sup>
+                    / <code>3.65 kB</code><sup>+2% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Chartjs/assets/dist"><b>Chartjs</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Chartjs/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>329 B</code>
+                    / <code>232 B</code>
+                </td><td>
+                    <code>299 B</code><sup>-9% 📉</sup>
+                    / <code>221 B</code><sup>-5% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Chartjs/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>1.96 kB</code>
+                    / <code>770 B</code>
+                </td><td>
+                    <code>1.93 kB</code><sup>-1% 📉</sup>
+                    / <code>758 B</code><sup>-2% 📉</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Cropperjs/assets/dist"><b>Cropperjs</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Cropperjs/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>346 B</code>
+                    / <code>239 B</code>
+                </td><td>
+                    <code>313 B</code><sup>-10% 📉</sup>
+                    / <code>228 B</code><sup>-5% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Cropperjs/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>946 B</code>
+                    / <code>472 B</code>
+                </td><td>
+                    <code>939 B</code><sup>-1% 📉</sup>
+                    / <code>478 B</code><sup>+1% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Dropzone/assets/dist"><b>Dropzone</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Dropzone/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>688 B</code>
+                    / <code>332 B</code>
+                </td><td>
+                    <code>3.23 kB</code><sup>+381% 📈</sup>
+                    / <code>969 B</code><sup>+192% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Dropzone/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>2.72 kB</code>
+                    / <code>797 B</code>
+                </td><td>
+                    <code>18.02 kB</code><sup>+563% 📈</sup>
+                    / <code>4.64 kB</code><sup>+497% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Dropzone/assets/dist/style.min.css"><code>style.min.css</code></a></td>
+            <td>
+                    <code>945 B</code>
+                    / <code>471 B</code>
+                </td><td>
+                    <code>1.69 kB</code><sup>+83% 📈</sup>
+                    / <code>653 B</code><sup>+39% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Inspector/assets/dist"><b>Inspector</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Inspector/assets/dist/inspector.d.ts"><code>inspector.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>726 B</code>
+                    / <code>371 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Inspector/assets/dist/inspector.js"><code>inspector.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>209.94 kB</code>
+                    / <code>48.63 kB</code>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/LazyImage/assets/dist"><b>LazyImage</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/LazyImage/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>395 B</code>
+                    / <code>257 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/LazyImage/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>904 B</code>
+                    / <code>457 B</code>
+                </td><td><em>Removed</em></td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/LiveComponent/assets/dist"><b>LiveComponent</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/LiveComponent/assets/dist/live_controller.d.ts"><code>live_controller.d.ts</code></a></td>
+            <td>
+                    <code>7.54 kB</code>
+                    / <code>1.96 kB</code>
+                </td><td>
+                    <code>8.11 kB</code><sup>+8% 📈</sup>
+                    / <code>2.11 kB</code><sup>+8% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/LiveComponent/assets/dist/live_controller.js"><code>live_controller.js</code></a></td>
+            <td>
+                    <code>82.78 kB</code>
+                    / <code>18.41 kB</code>
+                </td><td>
+                    <code>95.55 kB</code><sup>+15% 📈</sup>
+                    / <code>21.75 kB</code><sup>+18% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Map/assets/dist"><b>Map</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/assets/dist/abstract_map_controller.d.ts"><code>abstract_map_controller.d.ts</code></a></td>
+            <td>
+                    <code>7.6 kB</code>
+                    / <code>1.49 kB</code>
+                </td><td>
+                    <code>7.43 kB</code><sup>-2% 📉</sup>
+                    / <code>1.48 kB</code><sup>0%</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/assets/dist/abstract_map_controller.js"><code>abstract_map_controller.js</code></a></td>
+            <td>
+                    <code>4.92 kB</code>
+                    / <code>1.4 kB</code>
+                </td><td>
+                    <code>6.49 kB</code><sup>+32% 📈</sup>
+                    / <code>1.68 kB</code><sup>+20% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Map/src/Bridge/Google/assets/dist"><b>Map (Bridge Google)</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/src/Bridge/Google/assets/dist/map_controller.d.ts"><code>map_controller.d.ts</code></a></td>
+            <td>
+                    <code>10.56 kB</code>
+                    / <code>1.92 kB</code>
+                </td><td>
+                    <code>10.45 kB</code><sup>-1% 📉</sup>
+                    / <code>1.97 kB</code><sup>+3% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/src/Bridge/Google/assets/dist/map_controller.js"><code>map_controller.js</code></a></td>
+            <td>
+                    <code>12.9 kB</code>
+                    / <code>3.19 kB</code>
+                </td><td>
+                    <code>13.29 kB</code><sup>+3% 📈</sup>
+                    / <code>3.33 kB</code><sup>+4% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Map/src/Bridge/Leaflet/assets/dist"><b>Map (Bridge Leaflet)</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/src/Bridge/Leaflet/assets/dist/map_controller.d.ts"><code>map_controller.d.ts</code></a></td>
+            <td>
+                    <code>9.92 kB</code>
+                    / <code>1.84 kB</code>
+                </td><td>
+                    <code>9.84 kB</code><sup>-1% 📉</sup>
+                    / <code>1.89 kB</code><sup>+3% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Map/src/Bridge/Leaflet/assets/dist/map_controller.js"><code>map_controller.js</code></a></td>
+            <td>
+                    <code>12.45 kB</code>
+                    / <code>3.36 kB</code>
+                </td><td>
+                    <code>13.22 kB</code><sup>+6% 📈</sup>
+                    / <code>3.61 kB</code><sup>+7% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Notify/assets/dist"><b>Notify</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Notify/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>615 B</code>
+                    / <code>351 B</code>
+                </td><td>
+                    <code>701 B</code><sup>+14% 📈</sup>
+                    / <code>368 B</code><sup>+5% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Notify/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>1.91 kB</code>
+                    / <code>808 B</code>
+                </td><td>
+                    <code>2.01 kB</code><sup>+6% 📈</sup>
+                    / <code>861 B</code><sup>+7% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Pagination/assets/dist"><b>Pagination</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Pagination/assets/dist/style.min.css"><code>style.min.css</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>1.86 kB</code>
+                    / <code>626 B</code>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/React/assets/dist"><b>React</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/components.d.ts"><code>components.d.ts</code></a></td>
+            <td>
+                    <code>294 B</code>
+                    / <code>187 B</code>
+                </td><td>
+                    <code>276 B</code><sup>-6% 📉</sup>
+                    / <code>186 B</code><sup>-1% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/loader.d.ts"><code>loader.d.ts</code></a></td>
+            <td>
+                    <code>494 B</code>
+                    / <code>247 B</code>
+                </td><td>
+                    <code>467 B</code><sup>-5% 📉</sup>
+                    / <code>247 B</code><sup>0%</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/register_controller.d.ts"><code>register_controller.d.ts</code></a></td>
+            <td>
+                    <code>444 B</code>
+                    / <code>264 B</code>
+                </td><td>
+                    <code>551 B</code><sup>+24% 📈</sup>
+                    / <code>316 B</code><sup>+20% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/register_controller.js"><code>register_controller.js</code></a></td>
+            <td>
+                    <code>936 B</code>
+                    / <code>452 B</code>
+                </td><td>
+                    <code>1.81 kB</code><sup>+98% 📈</sup>
+                    / <code>816 B</code><sup>+81% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/render_controller.d.ts"><code>render_controller.d.ts</code></a></td>
+            <td>
+                    <code>571 B</code>
+                    / <code>315 B</code>
+                </td><td>
+                    <code>541 B</code><sup>-5% 📉</sup>
+                    / <code>302 B</code><sup>-4% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/React/assets/dist/render_controller.js"><code>render_controller.js</code></a></td>
+            <td>
+                    <code>1.23 kB</code>
+                    / <code>524 B</code>
+                </td><td>
+                    <code>1.28 kB</code><sup>+4% 📈</sup>
+                    / <code>539 B</code><sup>+3% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Router/assets/dist"><b>Router</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Router/assets/dist/router_controller.d.ts"><code>router_controller.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>3.3 kB</code>
+                    / <code>970 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Router/assets/dist/router_controller.js"><code>router_controller.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>12.91 kB</code>
+                    / <code>3.85 kB</code>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/StimulusBundle/assets/dist"><b>StimulusBundle</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/StimulusBundle/assets/dist/controllers.d.ts"><code>controllers.d.ts</code></a></td>
+            <td>
+                    <code>536 B</code>
+                    / <code>247 B</code>
+                </td><td>
+                    <code>451 B</code><sup>-16% 📉</sup>
+                    / <code>229 B</code><sup>-7% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/StimulusBundle/assets/dist/loader.d.ts"><code>loader.d.ts</code></a></td>
+            <td>
+                    <code>393 B</code>
+                    / <code>204 B</code>
+                </td><td>
+                    <code>362 B</code><sup>-8% 📉</sup>
+                    / <code>196 B</code><sup>-4% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/StimulusBundle/assets/dist/loader.js"><code>loader.js</code></a></td>
+            <td>
+                    <code>2.87 kB</code>
+                    / <code>948 B</code>
+                </td><td>
+                    <code>3.01 kB</code><sup>+5% 📈</sup>
+                    / <code>981 B</code><sup>+3% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Svelte/assets/dist"><b>Svelte</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/components.d.ts"><code>components.d.ts</code></a></td>
+            <td>
+                    <code>200 B</code>
+                    / <code>150 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/components.js"><code>components.js</code></a></td>
+            <td>
+                    <code>46 B</code>
+                    / <code>69 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/loader.d.ts"><code>loader.d.ts</code></a></td>
+            <td>
+                    <code>435 B</code>
+                    / <code>217 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/loader.js"><code>loader.js</code></a></td>
+            <td>
+                    <code>553 B</code>
+                    / <code>313 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/register_controller.d.ts"><code>register_controller.d.ts</code></a></td>
+            <td>
+                    <code>384 B</code>
+                    / <code>235 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/register_controller.js"><code>register_controller.js</code></a></td>
+            <td>
+                    <code>531 B</code>
+                    / <code>303 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/render_controller.d.ts"><code>render_controller.d.ts</code></a></td>
+            <td>
+                    <code>629 B</code>
+                    / <code>353 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Svelte/assets/dist/render_controller.js"><code>render_controller.js</code></a></td>
+            <td>
+                    <code>1.05 kB</code>
+                    / <code>493 B</code>
+                </td><td><em>Removed</em></td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Swup/assets/dist"><b>Swup</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Swup/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>1012 B</code>
+                    / <code>360 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Swup/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>1.71 kB</code>
+                    / <code>653 B</code>
+                </td><td><em>Removed</em></td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/TogglePassword/assets/dist"><b>TogglePassword</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/TogglePassword/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>896 B</code>
+                    / <code>355 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/TogglePassword/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>2.64 kB</code>
+                    / <code>1.07 kB</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/TogglePassword/assets/dist/style.min.css"><code>style.min.css</code></a></td>
+            <td>
+                    <code>312 B</code>
+                    / <code>218 B</code>
+                </td><td><em>Removed</em></td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Translator/assets/dist"><b>Translator</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Translator/assets/dist/translator_controller.d.ts"><code>translator_controller.d.ts</code></a></td>
+            <td>
+                    <code>1.89 kB</code>
+                    / <code>669 B</code>
+                </td><td>
+                    <code>1.97 kB</code><sup>+4% 📈</sup>
+                    / <code>690 B</code><sup>+3% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Translator/assets/dist/translator_controller.js"><code>translator_controller.js</code></a></td>
+            <td>
+                    <code>7.17 kB</code>
+                    / <code>2.19 kB</code>
+                </td><td>
+                    <code>9.18 kB</code><sup>+28% 📈</sup>
+                    / <code>2.74 kB</code><sup>+25% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Turbo/assets/dist"><b>Turbo</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Turbo/assets/dist/mercure_stream_source_element.d.ts"><code>mercure_stream_source_element.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>10 B</code>
+                    / <code>65 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Turbo/assets/dist/mercure_stream_source_element.js"><code>mercure_stream_source_element.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>1.53 kB</code>
+                    / <code>623 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Turbo/assets/dist/turbo_controller.d.ts"><code>turbo_controller.d.ts</code></a></td>
+            <td>
+                    <code>137 B</code>
+                    / <code>139 B</code>
+                </td><td>
+                    <code>133 B</code><sup>-3% 📉</sup>
+                    / <code>135 B</code><sup>-3% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Turbo/assets/dist/turbo_stream_controller.d.ts"><code>turbo_stream_controller.d.ts</code></a></td>
+            <td>
+                    <code>652 B</code>
+                    / <code>318 B</code>
+                </td><td>
+                    <code>622 B</code><sup>-5% 📉</sup>
+                    / <code>305 B</code><sup>-4% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Turbo/assets/dist/turbo_stream_controller.js"><code>turbo_stream_controller.js</code></a></td>
+            <td>
+                    <code>1.11 kB</code>
+                    / <code>545 B</code>
+                </td><td>
+                    <code>1.54 kB</code><sup>+38% 📈</sup>
+                    / <code>738 B</code><sup>+35% 📈</sup>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Typed/assets/dist"><b>Typed</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Typed/assets/dist/controller.d.ts"><code>controller.d.ts</code></a></td>
+            <td>
+                    <code>1.9 kB</code>
+                    / <code>501 B</code>
+                </td><td><em>Removed</em></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Typed/assets/dist/controller.js"><code>controller.js</code></a></td>
+            <td>
+                    <code>1.8 kB</code>
+                    / <code>638 B</code>
+                </td><td><em>Removed</em></td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Upload/assets/dist"><b>Upload</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Upload/assets/dist/live_upload_controller.d.ts"><code>live_upload_controller.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>523 B</code>
+                    / <code>293 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Upload/assets/dist/live_upload_controller.js"><code>live_upload_controller.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>916 B</code>
+                    / <code>446 B</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Upload/assets/dist/style.min.css"><code>style.min.css</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>7 kB</code>
+                    / <code>1.68 kB</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Upload/assets/dist/upload_controller.d.ts"><code>upload_controller.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>10.82 kB</code>
+                    / <code>2.38 kB</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Upload/assets/dist/upload_controller.js"><code>upload_controller.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>56.45 kB</code>
+                    / <code>13.21 kB</code>
+                </td></tr><tr><td colspan="3"><a href="https://github.com/melbings/symfony-ux/tree/live-component-unknown-action-404/src/Vue/assets/dist"><b>Vue</b></a></td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/components.d.ts"><code>components.d.ts</code></a></td>
+            <td>
+                    <code>185 B</code>
+                    / <code>146 B</code>
+                </td><td>
+                    <code>156 B</code><sup>-16% 📉</sup>
+                    / <code>139 B</code><sup>-5% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/loader.d.ts"><code>loader.d.ts</code></a></td>
+            <td>
+                    <code>376 B</code>
+                    / <code>203 B</code>
+                </td><td>
+                    <code>340 B</code><sup>-10% 📉</sup>
+                    / <code>196 B</code><sup>-3% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/register_controller.d.ts"><code>register_controller.d.ts</code></a></td>
+            <td>
+                    <code>327 B</code>
+                    / <code>218 B</code>
+                </td><td>
+                    <code>436 B</code><sup>+33% 📈</sup>
+                    / <code>282 B</code><sup>+29% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/register_controller.js"><code>register_controller.js</code></a></td>
+            <td>
+                    <code>1.3 kB</code>
+                    / <code>587 B</code>
+                </td><td>
+                    <code>2.06 kB</code><sup>+58% 📈</sup>
+                    / <code>869 B</code><sup>+48% 📈</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/render_controller.d.ts"><code>render_controller.d.ts</code></a></td>
+            <td>
+                    <code>498 B</code>
+                    / <code>318 B</code>
+                </td><td>
+                    <code>468 B</code><sup>-6% 📉</sup>
+                    / <code>305 B</code><sup>-4% 📉</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/melbings/symfony-ux/blob/live-component-unknown-action-404/src/Vue/assets/dist/render_controller.js"><code>render_controller.js</code></a></td>
+            <td>
+                    <code>1.06 kB</code>
+                    / <code>432 B</code>
+                </td><td>
+                    <code>1.12 kB</code><sup>+5% 📈</sup>
+                    / <code>449 B</code><sup>+4% 📈</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
+
+---------------------------------------------------------------------------
+
+by melbings at 2026-12-11T11:21:40Z
+
+Sorry for the noise. I accidentally rebased this branch onto 3.x and force-pushed, so the PR briefly showed 1670 commits. It is back on 2.x now, with the same single commit.
