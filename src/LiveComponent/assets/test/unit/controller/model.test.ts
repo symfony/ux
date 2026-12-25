@@ -479,6 +479,46 @@ describe('LiveController data-model Tests', () => {
         expect(test.component.valueStore.getOriginalProps()).toEqual({ form: { check: ['bar'] } });
     });
 
+    it('sends correct data for checkbox fields bound to an array of integers', async () => {
+        const test = await createTest(
+            { ids: [1, 3] },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                ${[1, 2, 3]
+                    .map(
+                        (id) => `<input
+                            type="checkbox"
+                            data-model="ids[]"
+                            value="${id}"
+                            aria-label="Item ${id}"
+                            ${data.ids.some((selectedId: any) => Number(selectedId) === id) ? 'checked' : ''}
+                        >`
+                    )
+                    .join('')}
+
+                Ids: ${data.ids.join(',')}
+            </div>
+        `
+        );
+
+        expect(getByLabelText(test.element, 'Item 1')).toBeChecked();
+
+        test.expectsAjaxCall().expectUpdatedData({ ids: [3] });
+        await user.click(getByLabelText(test.element, 'Item 1'));
+        await waitFor(() => expect(test.element).toHaveTextContent('Ids: 3'));
+        expect(getByLabelText(test.element, 'Item 1')).not.toBeChecked();
+
+        test.expectsAjaxCall().expectUpdatedData({ ids: [3, '2'] });
+        await user.click(getByLabelText(test.element, 'Item 2'));
+        await waitFor(() => expect(test.element).toHaveTextContent('Ids: 3,2'));
+
+        test.expectsAjaxCall().expectUpdatedData({ ids: [3] });
+        await user.click(getByLabelText(test.element, 'Item 2'));
+        await waitFor(() => expect(test.element).not.toHaveTextContent('Ids: 3,2'));
+        expect(getByLabelText(test.element, 'Item 2')).not.toBeChecked();
+        expect(getByLabelText(test.element, 'Item 3')).toBeChecked();
+    });
+
     it('sends correct data for array valued checkbox fields with non-form object and with initial data', async () => {
         const test = await createTest(
             { check: ['foo'] },

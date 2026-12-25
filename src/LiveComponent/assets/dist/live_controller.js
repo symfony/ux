@@ -428,7 +428,7 @@ function htmlToElement(html) {
 const getMultipleCheckboxValue = (element, currentValues) => {
 	const finalValues = [...currentValues];
 	const value = inputValue(element);
-	const index = currentValues.indexOf(value);
+	const index = currentValues.findIndex((currentValue) => currentValue == value);
 	if (element.checked) {
 		if (index === -1) finalValues.push(value);
 		return finalValues;

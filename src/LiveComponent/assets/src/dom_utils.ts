@@ -12,7 +12,10 @@ import getElementAsTagText from './Util/getElementAsTagText';
  * elements. In those cases, it will return the "full", final value
  * for the model, which includes previously-selected values.
  */
-export function getValueFromElement(element: HTMLElement, valueStore: ValueStore): string | string[] | null | boolean {
+export function getValueFromElement(
+    element: HTMLElement,
+    valueStore: ValueStore
+): string | Array<string | number> | null | boolean {
     if (element instanceof HTMLInputElement) {
         if (element.type === 'checkbox') {
             const modelNameData = getModelDirectiveFromElement(element, false);
@@ -239,10 +242,14 @@ export function htmlToElement(html: string): HTMLElement {
     return child;
 }
 
-const getMultipleCheckboxValue = (element: HTMLInputElement, currentValues: Array<string>): Array<string> => {
+const getMultipleCheckboxValue = (
+    element: HTMLInputElement,
+    currentValues: Array<string | number>
+): Array<string | number> => {
     const finalValues = [...currentValues];
     const value = inputValue(element);
-    const index = currentValues.indexOf(value);
+    // loose comparison: the model may hold integers, see setValueOnElement()
+    const index = currentValues.findIndex((currentValue) => currentValue == value);
 
     if (element.checked) {
         // Add value to an array if it's not in it already
