@@ -586,10 +586,11 @@ export class Uploader {
                 }),
             });
             if (response.ok) return response.json();
+            // Any other failure keeps the token: the session may still be there on the next retry.
+            if (isPermanentFailure(response.status)) await this.resumeStore.delete(fingerprint);
         } catch {
             // A failed resume falls back to a fresh session.
         }
-        await this.resumeStore.delete(fingerprint);
         return null;
     }
 
@@ -745,14 +746,8 @@ export class Uploader {
                 throw error;
             }
 
-            // A 4xx will not change on retry, so failing fast beats burning the
-            // whole backoff. 408 and 429 are the exceptions: both invite a retry.
-            const permanent =
-                error instanceof ChunkUploadError &&
-                error.status >= 400 &&
-                error.status < 500 &&
-                error.status !== 408 &&
-                error.status !== 429;
+            // Failing fast beats burning the whole backoff.
+            const permanent = error instanceof ChunkUploadError && isPermanentFailure(error.status);
 
             // Retry with exponential backoff
             if (!permanent && attempt < maxRetries) {
@@ -1012,6 +1007,15 @@ export class Uploader {
             resolve();
         }
     }
+}
+
+/**
+ * Tell whether the same request would fail again.
+ *
+ * A 4xx will not change on retry. 408 and 429 are the exceptions: both invite a retry.
+ */
+function isPermanentFailure(status: number): boolean {
+    return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
 class DirectUploadFallbackError extends Error {}

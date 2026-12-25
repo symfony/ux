@@ -156,4 +156,29 @@ describe('Uploader: resume after reload', () => {
         await expect(second.upload(file)).rejects.toThrow('Init refused');
         expect(savedRecords()).toEqual([]);
     });
+
+    it.each<[string, () => Promise<Response>]>([
+        ['gets no response', () => Promise.reject(new TypeError('Failed to fetch'))],
+        ['gets a 503', () => Promise.resolve({ ok: false, status: 503 } as Response)],
+        ['gets a 429', () => Promise.resolve({ ok: false, status: 429 } as Response)],
+    ])('resumes the session on a later retry when the resume request %s', async (_case, unavailable) => {
+        await interruptFirstUpload();
+        const offline = new Uploader({
+            initUrl: '/upload/init',
+            uploader: 'large',
+            policyToken: policy(1790284639, 'ODbSHYhR'),
+            fetch: vi.fn((input: RequestInfo | URL) =>
+                String(input) === '/upload/resume' ? unavailable() : Promise.reject(new TypeError('Failed to fetch'))
+            ),
+        });
+        await expect(offline.upload(file)).rejects.toThrow('Failed to fetch');
+        const { second, secondFetch, init } = reloadedUploader(okEmpty);
+
+        const result = await second.upload(file);
+
+        expect(init).not.toHaveBeenCalled();
+        expect(putIndices(secondFetch)).toEqual(['1']);
+        expect(result.uploadId).toBe('up-resume');
+        expect(savedRecords()).toEqual([]);
+    });
 });
