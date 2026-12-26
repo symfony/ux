@@ -343,4 +343,35 @@ final class IconTest extends TestCase
 
         $this->assertEquals($icon, unserialize(serialize($icon)));
     }
+
+    public function testUnserializeRejectsObjectInTypedInnerSvgProperty()
+    {
+        $data = [new IconTestToStringGadget(), []];
+        $payload = \sprintf('O:%d:"%s":%d:{', \strlen(Icon::class), Icon::class, \count($data));
+        foreach ($data as $key => $value) {
+            $payload .= serialize($key).serialize($value);
+        }
+        $payload .= '}';
+        IconTestToStringGadget::$fired = false;
+
+        try {
+            unserialize($payload);
+            $this->fail('Expected BadMethodCallException.');
+        } catch (\BadMethodCallException $e) {
+        }
+
+        $this->assertFalse(IconTestToStringGadget::$fired, '__toString gadget must not fire during unserialize');
+    }
+}
+
+class IconTestToStringGadget
+{
+    public static bool $fired = false;
+
+    public function __toString(): string
+    {
+        self::$fired = true;
+
+        return '';
+    }
 }
