@@ -111,6 +111,7 @@ final class FrameworkAppKernel extends Kernel
     {
         $routes->add('turbo_request', '/turboRequest')->controller('kernel::turboRequest');
         $routes->add('turbo_frame_request', '/turboFrameRequest')->controller('kernel::turboFrameRequest');
+        $routes->add('turbo_frame_status', '/turboFrameStatus/{status}')->controller('kernel::turboFrameStatus');
     }
 
     public function turboRequest(Request $request): Response
@@ -126,5 +127,10 @@ final class FrameworkAppKernel extends Kernel
             'turbo_is_frame_request' => $turboFrame->isFrameRequest(),
             'turbo_frame_request_id' => $turboFrame->getRequestId(),
         ]);
+    }
+
+    public function turboFrameStatus(int $status): Response
+    {
+        return new Response('<!DOCTYPE html><html><head><title>Status</title></head><body><h1>Status '.$status.'</h1></body></html>', $status);
     }
 }

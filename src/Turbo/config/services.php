@@ -17,6 +17,7 @@ use Symfony\UX\Turbo\Broadcaster\IdAccessor;
 use Symfony\UX\Turbo\Broadcaster\ImuxBroadcaster;
 use Symfony\UX\Turbo\Broadcaster\TwigBroadcaster;
 use Symfony\UX\Turbo\Doctrine\BroadcastListener;
+use Symfony\UX\Turbo\Request\FrameErrorResponseListener;
 use Symfony\UX\Turbo\Request\RequestListener;
 use Symfony\UX\Turbo\TurboFrame;
 use Symfony\UX\Turbo\Twig\TurboRuntime;
@@ -78,5 +79,9 @@ return static function (ContainerConfigurator $container): void {
 
         ->set('turbo.kernel.request_listener', RequestListener::class)
             ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'priority' => 256])
+
+        ->set('turbo.kernel.frame_error_response_listener', FrameErrorResponseListener::class)
+            // after the ResponseListener, which sets the Content-Type header and empties the content of HEAD responses
+            ->tag('kernel.event_listener', ['event' => KernelEvents::RESPONSE, 'priority' => -128])
     ;
 };
