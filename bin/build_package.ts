@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { globSync } from 'tinyglobby';
-import { build } from 'tsdown';
+import { build, type UserConfig } from 'tsdown';
 import { readPackageJSON } from 'pkg-types';
 import { DEFAULT_BASELINE } from './baseline.ts';
 import { baselineTarget } from './baseline_target.ts';
@@ -42,9 +42,11 @@ async function main() {
     const isInspector = '@symfony/ux-inspector' === packageData.name;
     const isSynapse = '@symfony/ux-synapse' === packageData.name;
 
+    const inputJsFile = packageData?.config?.js_source;
     const inputCssFile = packageData?.config?.css_source;
     const inputFiles = [
         ...globSync('src/*controller.ts'),
+        ...(inputJsFile ? [inputJsFile] : []),
         ...(isTurbo ? ['src/mercure_stream_source_element.ts'] : []),
         ...(isInspector ? ['src/inspector.ts'] : []),
         ...(isSynapse ? ['src/synapse.ts'] : []),
@@ -65,7 +67,7 @@ async function main() {
 
     const outDir = path.join(packageRoot, 'dist');
 
-    await build({
+    const config: UserConfig = {
         entry: inputFiles,
         outDir,
         clean: true,
@@ -117,7 +119,19 @@ async function main() {
                 },
             },
         ],
-    });
+    };
+
+    await build(config);
+
+    if (inputJsFile && packageData.config.build_minified) {
+        await build({
+            ...config,
+            entry: { [path.parse(inputJsFile).name + '.min']: inputJsFile },
+            clean: false,
+            dts: false,
+            minify: true,
+        });
+    }
 }
 
 main();

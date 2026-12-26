@@ -196,6 +196,8 @@ importers:
         specifier: ^1.9.4
         version: 1.9.4
 
+  src/Morphin/assets: {}
+
   src/Native/assets:
     devDependencies:
       '@hotwired/hotwire-native-bridge':

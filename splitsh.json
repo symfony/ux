@@ -22,6 +22,7 @@
         },
         "ux-google-map": "src/Map/src/Bridge/Google",
         "ux-leaflet-map": "src/Map/src/Bridge/Leaflet",
+        "ux-morphin": "src/Morphin",
         "ux-native": "src/Native",
         "ux-notify": "src/Notify",
         "ux-pagination": "src/Pagination",
