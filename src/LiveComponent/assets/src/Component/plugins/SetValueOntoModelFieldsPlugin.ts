@@ -75,7 +75,40 @@ export default class implements PluginInterface {
             }
         });
 
+        this.restoreDirtyValuesOfFieldsMappedViaForm(component);
         this.synchronizeValueOfSelectsMappedViaForm(component);
+    }
+
+    /**
+     * Restores the fields bound by their "name" inside a <form data-model> whose model was set while the request was pending.
+     *
+     * The response was rendered without these values, so the morph may have reverted the fields.
+     */
+    private restoreDirtyValuesOfFieldsMappedViaForm(component: Component): void {
+        const dirtyProps = component.valueStore.getDirtyProps();
+        if (Object.keys(dirtyProps).length === 0) {
+            return;
+        }
+
+        const unsyncedModels = component.getUnsyncedModels();
+
+        component.element
+            .querySelectorAll<HTMLElement>(
+                // setting the value of a hidden input changes its attribute, which would count as an external change
+                'form[data-model] :is(input:not([type="hidden"]), select, textarea)[name]:not([data-model])'
+            )
+            .forEach((element) => {
+                if (!elementBelongsToThisComponent(element, component)) {
+                    return;
+                }
+
+                const modelName = getModelDirectiveFromElement(element, false)?.action;
+                if (!modelName || !(modelName in dirtyProps) || unsyncedModels.includes(modelName)) {
+                    return;
+                }
+
+                setValueOnElement(element, dirtyProps[modelName]);
+            });
     }
 
     /**

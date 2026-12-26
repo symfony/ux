@@ -859,6 +859,179 @@ describe('LiveController data-model Tests', () => {
         await waitFor(() => expect(test.component.valueStore.get('food')).toEqual(''));
     });
 
+    it('keeps the option set on a select mapped via a form while a request is pending', async () => {
+        const test = await createTest(
+            { food: 'carrot', isSaved: false },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="on(change)|*">
+                    <select name="food" class="${data.isSaved ? 'is-valid' : ''}">
+                        <option value="carrot" ${data.food === 'carrot' ? 'selected' : ''}>🥕</option>
+                        <option value="brocolli" ${data.food === 'brocolli' ? 'selected' : ''}>🥦</option>
+                    </select>
+                </form>
+
+                Food: ${data.food}
+            </div>
+        `
+        );
+
+        test.expectsAjaxCall()
+            .expectActionCalled('save')
+            .serverWillChangeProps((data: any) => {
+                data.isSaved = true;
+            })
+            .delayResponse(20);
+        const savePromise = test.component.action('save');
+
+        const foodSelect = test.queryByNameAttribute('food') as HTMLSelectElement;
+        await waitFor(() => expect(test.element).toHaveAttribute('aria-busy', 'true'));
+        foodSelect.value = 'brocolli';
+        foodSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+        test.expectsAjaxCall().expectUpdatedData({ food: 'brocolli' });
+
+        await savePromise;
+        expect(foodSelect).toHaveClass('is-valid');
+        expect(foodSelect).toHaveValue('brocolli');
+
+        await waitFor(() => expect(test.element).toHaveTextContent('Food: brocolli'));
+    });
+
+    it('keeps the fields mapped via a form that changed while a request was pending', async () => {
+        const test = await createTest(
+            { name: '', foods: [], diet: 'none', isSaved: false },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="norender|*">
+                    <input name="name" value="${data.name}" class="${data.isSaved ? 'is-valid' : ''}">
+                    ${['carrot', 'brocolli', 'leek']
+                        .map(
+                            (food) => `<input
+                                type="checkbox"
+                                name="foods[]"
+                                value="${food}"
+                                aria-label="${food}"
+                                class="${data.isSaved ? 'is-valid' : ''}"
+                                ${data.foods.includes(food) ? 'checked' : ''}
+                            >`
+                        )
+                        .join('')}
+                    ${['none', 'vegan']
+                        .map(
+                            (diet) => `<input
+                                type="radio"
+                                name="diet"
+                                value="${diet}"
+                                aria-label="${diet}"
+                                class="${data.isSaved ? 'is-valid' : ''}"
+                                ${data.diet === diet ? 'checked' : ''}
+                            >`
+                        )
+                        .join('')}
+                </form>
+            </div>
+        `
+        );
+
+        test.expectsAjaxCall()
+            .expectActionCalled('save')
+            .serverWillChangeProps((data: any) => {
+                data.isSaved = true;
+            })
+            .delayResponse(100);
+        const savePromise = test.component.action('save');
+        await waitFor(() => expect(test.element).toHaveAttribute('aria-busy', 'true'));
+
+        const nameInput = test.queryByNameAttribute('name') as HTMLInputElement;
+        nameInput.value = 'Ryan';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await user.click(getByLabelText(test.element, 'carrot'));
+        await user.click(getByLabelText(test.element, 'brocolli'));
+        await user.click(getByLabelText(test.element, 'vegan'));
+
+        await savePromise;
+        expect(nameInput).toHaveClass('is-valid');
+        expect(nameInput).toHaveValue('Ryan');
+        expect(getByLabelText(test.element, 'carrot')).toBeChecked();
+        expect(getByLabelText(test.element, 'brocolli')).toBeChecked();
+        expect(getByLabelText(test.element, 'leek')).not.toBeChecked();
+        expect(getByLabelText(test.element, 'vegan')).toBeChecked();
+        expect(getByLabelText(test.element, 'none')).not.toBeChecked();
+        expect(test.component.valueStore.getDirtyProps()).toEqual({
+            name: 'Ryan',
+            foods: ['carrot', 'brocolli'],
+            diet: 'vegan',
+        });
+    });
+
+    it('keeps what is typed after a change event while a request is pending', async () => {
+        const test = await createTest(
+            { name: '', isSaved: false },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="on(change)|*">
+                    <input name="name" value="${data.name}" class="${data.isSaved ? 'is-valid' : ''}">
+                </form>
+
+                Name: ${data.name}
+            </div>
+        `
+        );
+
+        test.expectsAjaxCall()
+            .expectActionCalled('save')
+            .serverWillChangeProps((data: any) => {
+                data.isSaved = true;
+            })
+            .delayResponse(50);
+        const savePromise = test.component.action('save');
+        await waitFor(() => expect(test.element).toHaveAttribute('aria-busy', 'true'));
+
+        const nameInput = test.queryByNameAttribute('name') as HTMLInputElement;
+        nameInput.value = 'Ry';
+        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        nameInput.value = 'Ryan';
+        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        test.expectsAjaxCall().expectUpdatedData({ name: 'Ry' });
+
+        await savePromise;
+        expect(nameInput).toHaveClass('is-valid');
+        expect(nameInput).toHaveValue('Ryan');
+
+        await waitFor(() => expect(test.element).toHaveTextContent('Name: Ry'));
+        expect(nameInput).toHaveValue('Ryan');
+    });
+
+    it('takes the value the server gives to a hidden input set while a request was pending', async () => {
+        const test = await createTest(
+            { color: 'red' },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <form data-model="norender|*">
+                    <input type="hidden" name="color" value="${data.color}">
+                </form>
+            </div>
+        `
+        );
+
+        test.expectsAjaxCall().delayResponse(20);
+        const renderPromise = test.component.render();
+        test.component.set('color', 'Blue');
+        await renderPromise;
+
+        test.expectsAjaxCall()
+            .expectUpdatedData({ color: 'Blue' })
+            .serverWillChangeProps((data: any) => {
+                data.color = 'blue';
+            });
+        await test.component.render();
+
+        expect(test.queryByNameAttribute('color')).toHaveValue('blue');
+    });
+
     it('allows model fields to be set manually and rolled into a single request', async () => {
         const test = await createTest(
             { food: '', dessert: '' },
