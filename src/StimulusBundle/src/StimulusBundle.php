@@ -12,12 +12,15 @@
 namespace Symfony\UX\StimulusBundle;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 use Symfony\UX\StimulusBundle\DependencyInjection\Compiler\RemoveAssetMapperServicesCompiler;
 
 /**
  * @author Ryan Weaver <ryan@symfonycasts.com>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class StimulusBundle extends Bundle
 {
     public function getPath(): string

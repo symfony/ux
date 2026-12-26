@@ -14,8 +14,8 @@ namespace Symfony\UX\StimulusBundle\AssetMapper;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapGenerator;
 use Symfony\Component\Finder\Finder;
-use Symfony\UX\StimulusBundle\Ux\UxPackageMetadata;
-use Symfony\UX\StimulusBundle\Ux\UxPackageReader;
+use Symfony\UX\Core\Package\UxPackageMetadata;
+use Symfony\UX\Core\Package\UxPackageReader;
 
 /**
  * Finds all Stimulus controllers in the project & controllers.json.

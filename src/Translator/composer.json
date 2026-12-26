@@ -31,8 +31,10 @@
         "php": ">=8.4",
         "symfony/console": "^7.4|^8.0",
         "symfony/filesystem": "^7.4|^8.0",
+        "symfony/http-kernel": "^7.4|^8.0",
         "symfony/string": "^7.4|^8.0",
-        "symfony/translation": "^7.4|^8.0"
+        "symfony/translation": "^7.4|^8.0",
+        "symfony/ux-core": "^3.10"
     },
     "require-dev": {
         "phpunit/phpunit": "^11.1|^12.0",

@@ -14,10 +14,10 @@ namespace Symfony\UX\StimulusBundle\Tests\AssetMapper;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\AssetMapper\MappedAsset;
+use Symfony\UX\Core\Package\UxPackageReader;
 use Symfony\UX\StimulusBundle\AssetMapper\AutoImportLocator;
 use Symfony\UX\StimulusBundle\AssetMapper\ControllersMapGenerator;
 use Symfony\UX\StimulusBundle\AssetMapper\MappedControllerAutoImport;
-use Symfony\UX\StimulusBundle\Ux\UxPackageReader;
 
 class ControllersMapGeneratorTest extends TestCase
 {

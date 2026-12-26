@@ -9,21 +9,21 @@
  * file that was distributed with this source code.
  */
 
-namespace Symfony\UX\StimulusBundle\Tests\Ux;
+namespace Symfony\UX\Core\Tests\Package;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\UX\StimulusBundle\Ux\UxPackageMetadata;
-use Symfony\UX\StimulusBundle\Ux\UxPackageReader;
+use Symfony\UX\Core\Package\UxPackageMetadata;
+use Symfony\UX\Core\Package\UxPackageReader;
 
 class UxPackageReaderTest extends TestCase
 {
     public function testReadPackageMetadata(): void
     {
-        $reader = new UxPackageReader(__DIR__.'/../fixtures');
+        $reader = new UxPackageReader(__DIR__.'/../Fixtures');
 
         $metadata = $reader->readPackageMetadata('@fake-vendor/ux-package1');
         $this->assertInstanceOf(UxPackageMetadata::class, $metadata);
-        $this->assertSame(__DIR__.'/../fixtures/vendor/fake-vendor/ux-package1/assets', $metadata->packageDirectory);
+        $this->assertSame(__DIR__.'/../Fixtures/vendor/fake-vendor/ux-package1/assets', $metadata->packageDirectory);
         $this->assertSame('fake-vendor/ux-package1', $metadata->packageName);
         $symfonyConfig = $metadata->symfonyConfig;
         $this->assertSame([
@@ -45,7 +45,7 @@ class UxPackageReaderTest extends TestCase
 
     public function testExceptionIsThrownIfPackageCannotBeFound(): void
     {
-        $reader = new UxPackageReader(__DIR__.'/../fixtures');
+        $reader = new UxPackageReader(__DIR__.'/../Fixtures');
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Could not find package "fake-vendor/ux-package3" referred to from controllers.json.');

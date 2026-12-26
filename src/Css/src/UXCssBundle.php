@@ -11,12 +11,14 @@
 
 namespace Symfony\UX\Css;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
+use Symfony\UX\Core\UXCoreBundle;
 use Symfony\UX\Css\CacheWarmer\StylesheetCacheWarmer;
 use Symfony\UX\Css\DependencyInjection\Compiler\ReferenceDumpPass;
 use Symfony\UX\Css\DependencyInjection\Compiler\TemplateIteratorPass;
@@ -41,6 +43,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service_c
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class UXCssBundle extends AbstractBundle
 {
     private const DEFAULT_TOKENS = __DIR__.'/../resources/panda-tokens.json';
@@ -169,7 +172,7 @@ final class UXCssBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if (!self::isAssetMapperAvailable($builder)) {
+        if (!AssetMapperHelper::isAvailable($builder)) {
             return;
         }
 
@@ -285,20 +288,5 @@ final class UXCssBundle extends AbstractBundle
                 throw new InvalidConfigurationException($message, 0, $e);
             }
         }
-    }
-
-    private static function isAssetMapperAvailable(ContainerBuilder $builder): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        $bundles = $builder->getParameter('kernel.bundles_metadata');
-        if (!isset($bundles['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundles['AssetMapperBundle'])
-            || is_file($bundles['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

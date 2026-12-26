@@ -11,13 +11,16 @@
 
 namespace Symfony\UX\Cropperjs;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Titouan Galopin <galopintitouan@gmail.com>
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class CropperjsBundle extends Bundle
 {
     public function getPath(): string

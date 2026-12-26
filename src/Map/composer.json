@@ -34,6 +34,7 @@
     "require": {
         "php": ">=8.4",
         "symfony/stimulus-bundle": "^2.18.1|^3.0",
+        "symfony/ux-core": "^3.10",
         "twig/html-extra": "^3.29|^4.0"
     },
     "require-dev": {

@@ -12,12 +12,15 @@
 namespace Symfony\UX\Autocomplete;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\UX\Autocomplete\DependencyInjection\AutocompleteFormTypePass;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Ryan Weaver <ryan@symfonycasts.com>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class AutocompleteBundle extends Bundle
 {
     public function build(ContainerBuilder $container): void

@@ -11,7 +11,9 @@
 
 namespace Symfony\UX\Vue;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Titouan Galopin <galopintitouan@gmail.com>
@@ -19,6 +21,7 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class VueBundle extends Bundle
 {
     public function getPath(): string

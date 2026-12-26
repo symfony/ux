@@ -30,7 +30,8 @@
         "symfony/http-foundation": "^7.4|^8.0",
         "symfony/http-kernel": "^7.4|^8.0",
         "symfony/property-access": "^7.4|^8.0",
-        "symfony/translation-contracts": "^3.0"
+        "symfony/translation-contracts": "^3.0",
+        "symfony/ux-core": "^3.10"
     },
     "require-dev": {
         "doctrine/collections": "^1.6.8|^2.0",

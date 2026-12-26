@@ -14,7 +14,7 @@ namespace Symfony\UX\StimulusBundle\AssetMapper;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\MappedAsset;
-use Symfony\UX\StimulusBundle\Ux\UxPackageMetadata;
+use Symfony\UX\Core\Package\UxPackageMetadata;
 
 /**
  * Finds the MappedAsset for an "autoimport" string.

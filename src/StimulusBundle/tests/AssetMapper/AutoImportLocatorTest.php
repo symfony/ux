@@ -17,8 +17,8 @@ use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapEntry;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapType;
 use Symfony\Component\AssetMapper\MappedAsset;
+use Symfony\UX\Core\Package\UxPackageMetadata;
 use Symfony\UX\StimulusBundle\AssetMapper\AutoImportLocator;
-use Symfony\UX\StimulusBundle\Ux\UxPackageMetadata;
 
 class AutoImportLocatorTest extends TestCase
 {
