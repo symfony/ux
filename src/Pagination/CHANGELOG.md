@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10
+
+- Support Doctrine ORM cursor fields of a custom type that extends a supported built-in type
+
 ## 3.9.0
 
 - Support Doctrine ORM cursor fields reached through single-valued associations (`author.name`)
