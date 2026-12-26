@@ -19,6 +19,13 @@ to ensure a friendly environment for all contributors.
 
 Thanks for your interest in contributing to Symfony UX! Here are some guidelines to help you get started.
 
+### Working with a coding agent
+
+If you work with a coding agent, ask it to follow the skills in `.agents/skills/`:
+
+- `pr-authoring` to prepare your changes
+- `pr-review-merge-prep` to review your changes before you open a pull request, and to review the pull requests of others
+
 ### Forking the repository
 
 To contribute to Symfony UX, you need to [fork the **symfony/ux** repository](https://github.com/symfony/ux/fork) on GitHub.

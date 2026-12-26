@@ -15,7 +15,7 @@ Both modes run two passes: first reason about the change's trust boundaries from
 
 ## Scope and non-goals
 
-- This skill **spots** missing hardening. It does not triage an incoming report end to end, assign a CVE, or merge a fix. `security-triage` makes the disclosure call.
+- This skill **spots** missing hardening. It does not triage an incoming report end to end, assign a CVE, or merge a fix. The `security-triage` skill of https://github.com/symfony/skills makes the disclosure call.
 - **Every finding must point at a real sink** (a concrete file and line). No speculative findings. A family with no sink in scope is not in scope; but a sink that matches no family is still in scope (that is what Step 1 is for).
 - Respect the decision boundaries in the catalogue: several plausible-looking shapes are documented app responsibilities. Do not raise those.
 
@@ -127,6 +127,9 @@ Separate **confirmed** findings from **needs-human-judgement** ones. Do not infl
 ## If a finding is real: fix handoff
 
 - A CVE-class finding goes to `security-triage` first and stays private: no public issue, PR, commit, or pushed branch before the coordinated release (`origin` is a public fork too). **Wait for confirmation.**
+- A hardening is fixed in public, on the lowest affected maintained branch, `2.x` included. Hardening PRs such as #3565 and #3566 carried no CHANGELOG entry; add one only when users see a behaviour change.
+- A security fix carries a `src/<Package>/CHANGELOG.md` entry ending with `(security fix)`, plus a BC note when the fix changes behaviour users can see (see the LiveComponent `2.36` entries).
+- ux has published CVEs for fixes that close a boundary a default install already guards: CVE-2026-49210 (child component tag) and CVE-2026-49212 (checksum bound to component name and slot). When a finding has that defense-in-depth shape, mention these precedents and the hardenings above, and let the security team decide.
 - **TDD**: write the failing regression test first, then the fix.
 - **Package-scoped tests only**: `cd src/<Package> && composer update && php vendor/bin/phpunit`. For a TypeScript fix, also `pnpm run test:unit` and `pnpm run build` in `src/<Package>/assets`, and commit `dist/`.
 - When a limit exists on both sides (PHP and TypeScript), change both in the same commit.

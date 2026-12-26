@@ -6,6 +6,16 @@ Monorepo of PHP (Symfony bundles) + TypeScript/JS (Stimulus controllers) package
 Each package: `src/<Package>/`, PHP in `src/`, JS in `assets/`.
 Package manager: **pnpm** (v11, via Corepack). Node 22. PHP >= 8.4.
 
+## Skills
+
+The rules for contributing are in the skills of `.agents/skills/`. Read the `SKILL.md` file of a skill before you start the task it covers:
+
+- `pr-authoring` before you change any code, test or documentation
+- `pr-review-merge-prep` to review your own changes before you open a pull request, and to review the pull requests of others
+- `symfony-security-review` to check a change or a package for missing security hardening
+- `symfony-ux-toolkit-kit` to work on the kits and recipes of the Toolkit
+- `merge-up` to merge a maintained branch into the next one
+
 ## Build Commands
 
 ```bash
