@@ -15,10 +15,7 @@ use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
-use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
-use Symfony\Component\PropertyInfo\PropertyReadInfo;
-use Symfony\Component\PropertyInfo\PropertyWriteInfo;
-use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 
 /**
  * Writes the props of a component without calling a LiveAction as their mutator.
@@ -29,19 +26,19 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
  */
 final class LivePropWriter
 {
-    private array $liveActionMutators = [];
-    private ?ReflectionExtractor $writeInfoExtractor = null;
-    private array $liveActionAccessors = [];
-    private ?ReflectionExtractor $readInfoExtractor = null;
+    private readonly LiveActionAccessInspector $inspector;
 
     public function __construct(
         private readonly PropertyAccessorInterface $propertyAccessor,
     ) {
+        $this->inspector = new LiveActionAccessInspector();
     }
 
-    public function write(object $component, string $property, mixed $value): void
+    public function write(object $component, string $property, mixed $value, ?LivePropMetadata $propMetadata = null): void
     {
-        if (!$this->isWrittenByLiveAction($component, $property, $value)) {
+        $iterable = is_iterable($value);
+
+        if (!($propMetadata?->isWrittenByLiveAction($component, $iterable) ?? $this->inspector->isWrittenByLiveAction($component::class, $property, $iterable))) {
             $this->propertyAccessor->setValue($component, $property, $value);
 
             return;
@@ -56,9 +53,9 @@ final class LivePropWriter
         }
     }
 
-    public function read(object $component, string $property): mixed
+    public function read(object $component, string $property, ?LivePropMetadata $propMetadata = null): mixed
     {
-        if (!$this->isReadByLiveAction($component, $property)) {
+        if (!($propMetadata?->isReadByLiveAction($component) ?? $this->inspector->isReadByLiveAction($component::class, $property))) {
             return $this->propertyAccessor->getValue($component, $property);
         }
 
@@ -73,49 +70,5 @@ final class LivePropWriter
         }
 
         return $reflectionProperty->getValue($component);
-    }
-
-    private function isReadByLiveAction(object $component, string $property): bool
-    {
-        if (null !== $isRead = $this->liveActionAccessors[$component::class][$property] ?? null) {
-            return $isRead;
-        }
-
-        $readInfo = ($this->readInfoExtractor ??= new ReflectionExtractor([], null, null, false))->getReadInfo($component::class, $property, [
-            'enable_getter_setter_extraction' => true,
-        ]);
-
-        return $this->liveActionAccessors[$component::class][$property] = PropertyReadInfo::TYPE_METHOD === $readInfo?->getType()
-            && new \ReflectionMethod($component, $readInfo->getName())->getAttributes(LiveAction::class, \ReflectionAttribute::IS_INSTANCEOF);
-    }
-
-    private function isWrittenByLiveAction(object $component, string $property, mixed $value): bool
-    {
-        $iterable = is_iterable($value);
-
-        if (null !== $isWritten = $this->liveActionMutators[$component::class][$property][$iterable] ?? null) {
-            return $isWritten;
-        }
-
-        $writeInfo = ($this->writeInfoExtractor ??= new ReflectionExtractor(['set'], null, null, false))->getWriteInfo($component::class, $property, [
-            'enable_getter_setter_extraction' => true,
-            'enable_constructor_extraction' => false,
-            'enable_adder_remover_extraction' => $iterable,
-        ]);
-
-        $methods = match ($writeInfo?->getType()) {
-            PropertyWriteInfo::TYPE_METHOD => [$writeInfo->getName()],
-            PropertyWriteInfo::TYPE_ADDER_AND_REMOVER => [$writeInfo->getAdderInfo()->getName(), $writeInfo->getRemoverInfo()->getName()],
-            default => [],
-        };
-
-        $isWritten = false;
-        foreach ($methods as $method) {
-            if (new \ReflectionMethod($component, $method)->getAttributes(LiveAction::class, \ReflectionAttribute::IS_INSTANCEOF)) {
-                $isWritten = true;
-            }
-        }
-
-        return $this->liveActionMutators[$component::class][$property][$iterable] = $isWritten;
     }
 }
