@@ -8,6 +8,7 @@ import HookManager from '../HookManager';
 import { executeMorphdom } from '../morphdom';
 import ExternalMutationTracker from '../Rendering/ExternalMutationTracker';
 import { normalizeModelName } from '../string_utils';
+import isAnchorOfCurrentPage from '../Util/isAnchorOfCurrentPage';
 import isHttpUrl from '../Util/isHttpUrl';
 import type { ElementDriver } from './ElementDriver';
 import type { PluginInterface } from './plugins/PluginInterface';
@@ -482,7 +483,12 @@ export default class Component {
             if (this.isTurboEnabled()) {
                 Turbo.visit(redirectUrl);
             } else {
+                const isAnchor = isAnchorOfCurrentPage(redirectUrl);
                 window.location.href = redirectUrl;
+
+                if (isAnchor) {
+                    window.location.reload();
+                }
             }
 
             return;
