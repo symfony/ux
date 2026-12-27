@@ -117,6 +117,12 @@ Pass ``--kit`` to skip the question:
 Browse the recipes of each kit, with a live preview, on
 `ux.symfony.com <https://ux.symfony.com/toolkit>`_.
 
+Using a Kit with Symfony Forms
+------------------------------
+
+The kits do not include form themes. See :doc:`forms` to find a form theme that
+matches your kit, or to write one with the components you installed.
+
 Choosing Where Recipes Are Installed
 ------------------------------------
 

@@ -67,3 +67,13 @@ To choose a theme yourself, set the `data-theme` attribute on the `<html>` eleme
 
 See [daisyUI themes](https://daisyui.com/docs/themes/) to enable other themes or to create your own.
 With AssetMapper, a custom theme needs the `daisyui-theme.mjs` file of the same release, for example https://github.com/saadeghi/daisyui/releases/download/v5.8.3/daisyui-theme.mjs.
+
+## Symfony Forms
+
+This kit does not include a form theme. To render your Symfony forms with the daisyUI design, use the `daisyui_5_layout.html.twig` [form theme](https://symfony.com/doc/current/form/form_themes.html) included in Symfony 8.1 and higher, or [write a form theme](https://symfony.com/bundles/ux-toolkit/current/forms.html) with the components of this kit.
+
+TailwindCSS does not scan the `vendor/` directory when Git ignores it. To generate the classes of the form theme included in Symfony, add it to the sources in `assets/styles/app.css`:
+
+```css
+@source '../../vendor/symfony/twig-bridge/Resources/views/Form/daisyui_5_layout.html.twig';
+```

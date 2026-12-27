@@ -275,3 +275,7 @@ npm install flowbite@^4
 ```js
 import 'flowbite';
 ```
+
+## Symfony Forms
+
+This kit does not include a form theme. To render your Symfony forms with the Flowbite design, use [tales-from-a-dev/flowbite-bundle](https://github.com/tales-from-a-dev/flowbite-bundle), or [write a form theme](https://symfony.com/bundles/ux-toolkit/current/forms.html) with the components of this kit.

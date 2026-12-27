@@ -158,3 +158,7 @@ npm install shadcn tw-animate-css
 ```
 
 3. And that's it! You can now use the Shadcn UI Twig components in your templates!
+
+## Symfony Forms
+
+This kit does not include a form theme. To render your Symfony forms with the Shadcn UI design, use [tales-from-a-dev/shadcn-bundle](https://github.com/tales-from-a-dev/shadcn-bundle), or [write a form theme](https://symfony.com/bundles/ux-toolkit/current/forms.html) with the components of this kit.
