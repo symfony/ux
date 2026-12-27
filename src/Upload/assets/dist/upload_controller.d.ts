@@ -341,6 +341,7 @@ export default class export_default extends Controller<HTMLElement> {
   private fileByFile;
   private dragCounter;
   private fileProgress;
+  private targetCache;
   private lastSummaryText;
   private form;
   connect(): void;
@@ -396,5 +397,6 @@ export default class export_default extends Controller<HTMLElement> {
   private announceStatus;
   private showImagePreview;
   private showFileTypeIcon;
+  private findTarget;
 }
 export type { CompleteResponse, InitResponse, IntegrityAlgorithm, ProgressResponse, UploadConfig, UploadError, UploadResult, UploadSpeed, UploaderEvents, UploaderFetch, UploaderOptions, UploaderXhrFactory };

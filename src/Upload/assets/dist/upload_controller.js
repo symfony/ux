@@ -1041,6 +1041,7 @@ var upload_controller_default = class extends Controller {
 	fileByFile = /* @__PURE__ */ new Map();
 	dragCounter = 0;
 	fileProgress = /* @__PURE__ */ new Map();
+	targetCache = /* @__PURE__ */ new Map();
 	lastSummaryText = null;
 	form = null;
 	connect() {
@@ -1302,7 +1303,7 @@ var upload_controller_default = class extends Controller {
 	}
 	isDisabled() {
 		if (this.element.dataset.uxUploadDisabled === "true") return true;
-		if (this.hasInputTarget && this.inputTarget.disabled) return true;
+		if (this.findTarget("input")?.disabled) return true;
 		const fieldset = this.element.closest("fieldset");
 		return !!(fieldset && fieldset.hasAttribute("disabled"));
 	}
@@ -1352,8 +1353,10 @@ var upload_controller_default = class extends Controller {
 		this.updateSummary();
 	}
 	createUploadItem(fileId, file) {
-		if (!this.hasListTarget || !this.hasTemplateTarget) return;
-		const clone = this.templateTarget.content.cloneNode(true);
+		const list = this.findTarget("list");
+		const template = this.findTarget("template");
+		if (!list || !template) return;
+		const clone = template.content.cloneNode(true);
 		const item = clone.firstElementChild;
 		const upload = this.uploads.get(fileId);
 		if (upload) upload.item = item;
@@ -1371,7 +1374,7 @@ var upload_controller_default = class extends Controller {
 			progressBar.setAttribute("aria-valuemin", "0");
 			progressBar.setAttribute("aria-valuemax", "100");
 		}
-		this.listTarget.appendChild(clone);
+		list.appendChild(clone);
 	}
 	updateItemDisplay(item, status, progress) {
 		item.dataset.status = status;
@@ -1409,9 +1412,10 @@ var upload_controller_default = class extends Controller {
 		].includes(status)) visibleActions.add("cancel");
 		if (["completed", "cancelled"].includes(status)) visibleActions.add("remove");
 		if ("error" === status) visibleActions.add("retry").add("remove");
+		const disabled = this.isDisabled();
 		for (const action of item.querySelectorAll("[data-ux-upload-action]")) {
 			action.hidden = !visibleActions.has(action.dataset.uxUploadAction ?? "");
-			action.disabled = this.isDisabled();
+			action.disabled = disabled;
 		}
 	}
 	setStatus(fileId, status, error) {
@@ -1576,15 +1580,16 @@ var upload_controller_default = class extends Controller {
 		}
 	}
 	updateResultInput() {
-		if (!this.hasResultTarget) return;
+		const result = this.findTarget("result");
+		if (!result) return;
 		const entries = [];
 		for (const [, upload] of this.uploads) if (upload.result) entries.push({
 			token: upload.result.token,
 			meta: upload.result.metadata
 		});
-		if (this.multipleValue) this.resultTarget.value = entries.length > 0 ? JSON.stringify(entries) : "[]";
-		else this.resultTarget.value = entries.length > 0 ? JSON.stringify(entries[0]) : "";
-		this.resultTarget.dispatchEvent(new Event("change", { bubbles: true }));
+		if (this.multipleValue) result.value = entries.length > 0 ? JSON.stringify(entries) : "[]";
+		else result.value = entries.length > 0 ? JSON.stringify(entries[0]) : "";
+		result.dispatchEvent(new Event("change", { bubbles: true }));
 		this.syncRequired();
 	}
 	findFileIdByUploadId(uploadId) {
@@ -1612,16 +1617,18 @@ var upload_controller_default = class extends Controller {
 		}
 	}
 	syncRequired() {
-		if (!this.hasInputTarget || !this.requiredValue) return;
+		const input = this.findTarget("input");
+		if (!input || !this.requiredValue) return;
 		let hasTokens = false;
-		if (this.hasResultTarget && this.resultTarget.value) try {
-			const parsed = JSON.parse(this.resultTarget.value);
+		const result = this.findTarget("result");
+		if (result?.value) try {
+			const parsed = JSON.parse(result.value);
 			if (Array.isArray(parsed)) hasTokens = parsed.some((entry) => !!entry.token);
 			else if (parsed && parsed.token) hasTokens = true;
 		} catch {
 			hasTokens = false;
 		}
-		this.inputTarget.required = !hasTokens;
+		input.required = !hasTokens;
 	}
 	getProgressAnimationDuration(previous, next) {
 		const delta = Math.abs(next - previous);
@@ -1633,12 +1640,15 @@ var upload_controller_default = class extends Controller {
 		this.syncDropzoneAvailability();
 		this.syncStartAction();
 		this.syncSubmissionBlock();
-		if (!this.hasSummaryTarget) return;
+		const summary = this.findTarget("summary");
+		if (!summary) return;
+		const summaryText = this.findTarget("summaryText");
+		const summaryProgress = this.findTarget("summaryProgress");
 		const total = this.uploads.size;
 		if (total <= 1) {
-			if (this.hasSummaryTextTarget) this.summaryTextTarget.textContent = "";
-			if (this.hasSummaryProgressTarget) this.summaryProgressTarget.hidden = true;
-			this.summaryTarget.hidden = true;
+			if (summaryText) summaryText.textContent = "";
+			if (summaryProgress) summaryProgress.hidden = true;
+			summary.hidden = true;
 			this.lastSummaryText = null;
 			return;
 		}
@@ -1670,42 +1680,46 @@ var upload_controller_default = class extends Controller {
 			batchPercent = Math.round(totalPercent / total);
 		}
 		if (text !== this.lastSummaryText) {
-			if (this.hasSummaryTextTarget) this.summaryTextTarget.textContent = text;
-			else this.summaryTarget.textContent = text;
+			if (summaryText) summaryText.textContent = text;
+			else summary.textContent = text;
 			this.lastSummaryText = text;
 		}
 		const showProgress = uploading > 0 || paused > 0;
-		if (this.hasSummaryProgressTarget) {
-			this.summaryProgressTarget.hidden = !showProgress;
-			this.summaryProgressTarget.setAttribute("aria-valuenow", batchPercent.toString());
+		if (summaryProgress) {
+			summaryProgress.hidden = !showProgress;
+			summaryProgress.setAttribute("aria-valuenow", batchPercent.toString());
 		}
-		if (this.hasSummaryProgressBarTarget) this.summaryProgressBarTarget.style.width = `${batchPercent}%`;
-		this.summaryTarget.hidden = false;
+		const summaryProgressBar = this.findTarget("summaryProgressBar");
+		if (summaryProgressBar) summaryProgressBar.style.width = `${batchPercent}%`;
+		summary.hidden = false;
 	}
 	syncSubmissionBlock() {
-		if (!this.hasInputTarget) return;
+		const input = this.findTarget("input");
+		if (!input) return;
 		const inProgress = Array.from(this.uploads.keys()).some((fileId) => {
 			const status = this.findItem(fileId)?.dataset.status;
 			return status === "uploading" || status === "paused";
 		});
-		this.inputTarget.setCustomValidity(inProgress ? this.labelUploadInProgressValue : "");
+		input.setCustomValidity(inProgress ? this.labelUploadInProgressValue : "");
 	}
 	syncStartAction() {
-		if (!this.hasStartTarget) return;
-		const hasPendingUpload = Array.from(this.uploads).some(([fileId]) => {
+		const start = this.findTarget("start");
+		if (!start) return;
+		start.hidden = !Array.from(this.uploads).some(([fileId]) => {
 			return this.findItem(fileId)?.dataset.status === "pending";
 		});
-		this.startTarget.hidden = !hasPendingUpload;
-		this.startTarget.disabled = this.isDisabled();
+		start.disabled = this.isDisabled();
 	}
 	syncDropzoneAvailability() {
-		if (!this.hasDropzoneTarget || this.maxFilesValue <= 0) return;
+		const dropzone = this.findTarget("dropzone");
+		if (!dropzone || this.maxFilesValue <= 0) return;
 		let completed = 0;
 		for (const fileId of this.uploads.keys()) if ("completed" === this.findItem(fileId)?.dataset.status) completed++;
-		this.dropzoneTarget.hidden = completed >= this.maxFilesValue;
+		dropzone.hidden = completed >= this.maxFilesValue;
 	}
 	announceStatus(fileName, status, error) {
-		if (!this.hasAnnounceTarget) return;
+		const announce = this.findTarget("announce");
+		if (!announce) return;
 		let announcement;
 		switch (status) {
 			case "uploading":
@@ -1726,7 +1740,7 @@ var upload_controller_default = class extends Controller {
 				break;
 			default: return;
 		}
-		this.announceTarget.textContent = announcement;
+		announce.textContent = announcement;
 	}
 	showImagePreview(fileId, src, filename) {
 		const item = this.findItem(fileId);
@@ -1751,6 +1765,14 @@ var upload_controller_default = class extends Controller {
 			preview.removeAttribute("src");
 			preview.alt = "";
 		}
+	}
+	findTarget(name) {
+		const cached = this.targetCache.get(name);
+		const attribute = this.scope.schema.targetAttributeForScope(this.identifier);
+		if (cached && this.element.contains(cached) && cached.matches(`[${attribute}~="${name}"]`)) return cached;
+		const target = this.targets.find(name);
+		if (target) this.targetCache.set(name, target);
+		return target ?? null;
 	}
 };
 export { UploadCancelledError, UploadSuspendedError, Uploader, upload_controller_default as default, extractFilesFromClipboard, renameAnonymousFile };
