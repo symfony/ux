@@ -7,6 +7,7 @@
 - Fix `ux:install` asking to overwrite a file without showing the diff when the global Git configuration has an `includeIf "gitdir:..."` section
 - [Shadcn][Flowbite v4][Flowbite v5] Fix `Avatar` showing the fallback next to the image when the image loads before the fallback is parsed
 - Fix the kit linter reporting the hidden directories, `node_modules/` and `vendor/` of a kit as recipes without a `manifest.json`
+- [Shadcn] Fix `Sidebar` failing to initialize when its persistence cookie contains a malformed percent-encoded value
 
 ## 3.9.1
 

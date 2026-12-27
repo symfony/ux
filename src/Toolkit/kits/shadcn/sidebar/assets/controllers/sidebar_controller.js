@@ -175,7 +175,11 @@ export default class extends Controller {
         const parts = document.cookie?.split('; ') ?? [];
         for (const part of parts) {
             if (part.startsWith(prefix)) {
-                return decodeURIComponent(part.substring(prefix.length));
+                try {
+                    return decodeURIComponent(part.substring(prefix.length));
+                } catch {
+                    return null;
+                }
             }
         }
 

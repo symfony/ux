@@ -83,6 +83,37 @@ describeRecipe('shadcn/sidebar', () => {
         await expect(sidebar).toHaveAttribute('data-state', 'expanded');
     });
 
+    test('falls back to defaultOpen when the cookie value is malformed', async ({ page, gotoExample }) => {
+        await page.route('**/shadcn/sidebar/default*', async (route) => {
+            const response = await route.fetch();
+            const headers = { ...response.headers() };
+            delete headers['content-length'];
+            delete headers['content-encoding'];
+            const body = (await response.text()).replace(
+                'data-sidebar-cookie-name-value=""',
+                'data-sidebar-cookie-name-value="sidebar:state"'
+            );
+            await route.fulfill({ response, headers, body });
+        });
+        await page.addInitScript(() => {
+            document.cookie = 'sidebar:state=%E0%A4%A; path=/';
+        });
+        await gotoExample('shadcn/sidebar/default');
+
+        const sidebar = page.locator('[data-slot="sidebar"]');
+        const trigger = page.getByRole('main').getByRole('button', { name: 'Toggle Sidebar' });
+        await expect(sidebar).toHaveAttribute('data-state', 'expanded');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+        await trigger.click();
+
+        await expect(sidebar).toHaveAttribute('data-state', 'collapsed');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(await page.context().cookies()).toContainEqual(
+            expect.objectContaining({ name: 'sidebar:state', value: 'collapsed' })
+        );
+    });
+
     test('collapses and expands a submenu', async ({ page, gotoExample }) => {
         await gotoExample('shadcn/sidebar/default');
         const playground = page.getByRole('button', { name: 'Playground' });
