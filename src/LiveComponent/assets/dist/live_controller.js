@@ -2706,6 +2706,12 @@ var LiveControllerDefault = class LiveControllerDefault extends Controller {
 			if (this.dispatchEvent("props-expired", { response: backendResponse }, true, true).defaultPrevented) controls.displayError = false;
 		});
 		this.isComponentFresh = true;
+		this.component.on("render:started", () => {
+			this.dispatchEvent("render:started");
+		});
+		this.component.on("render:finished", () => {
+			this.dispatchEvent("render:finished");
+		});
 	}
 	connectComponent() {
 		this.isComponentFresh = false;
