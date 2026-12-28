@@ -5,6 +5,8 @@
 - Add component, a fork of Stimulus at hotwired/stimulus@cec6eec18dd63f178f9e2e76242d290cbb118093
 - Add `TypedController()` and `typedValue()`, to type the members of a controller from a definition object
 - Add `WatchedController()`, with `watchValue()`, `watchTarget()` and `watchOutlet()`
+- Add the `stimulus_*()` Twig functions and filters, the `StimulusHelper` service, the `ux_synapse` configuration and the AssetMapper loader, to use Synapse without StimulusBundle
+- Replace `symfony/stimulus-bundle` and keep its class names, service ids and `stimulus` configuration key working
 
 ### Changes since Stimulus 3.2.2
 

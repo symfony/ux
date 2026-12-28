@@ -25,7 +25,8 @@
     },
     "symfony": {
         "importmap": {
-            "@symfony/ux-synapse": "path:%PACKAGE%/dist/synapse.js"
+            "@symfony/ux-synapse": "path:%PACKAGE%/dist/synapse.js",
+            "@symfony/ux-synapse/loader": "path:%PACKAGE%/dist/loader.js"
         }
     }
 }

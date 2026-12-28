@@ -2,6 +2,10 @@
     "extends": "../../../tsconfig.package.json",
     "compilerOptions": {
         "useDefineForClassFields": false,
-        "removeComments": false
+        "removeComments": false,
+        "paths": {
+            // TODO Remove this alias for Symfony UX 4
+            "@hotwired/stimulus": ["./src/synapse.ts"]
+        }
     }
 }

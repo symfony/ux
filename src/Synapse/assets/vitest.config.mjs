@@ -1,7 +1,14 @@
+import path from 'node:path';
 import { mergeConfig } from 'vitest/config';
 import configShared from '../../../vitest.config.base.mjs';
 
 export default mergeConfig(configShared, {
+    resolve: {
+        alias: {
+            // TODO Remove this alias for Symfony UX 4
+            '@hotwired/stimulus': path.join(import.meta.dirname, 'src', 'synapse.ts'),
+        },
+    },
     // The upstream tests declare the properties Synapse generates as plain class fields,
     // which would shadow them with the standard class field semantics.
     oxc: {
