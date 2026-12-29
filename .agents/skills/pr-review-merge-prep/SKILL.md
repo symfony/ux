@@ -7,7 +7,7 @@ description: The rules of Symfony UX for reviewing a pull request and making it 
 
 Read `.agents/skills/pr-review/SKILL.md` first. It contains the method, such as how to verify a fix, challenge new API, probe the resource use, triage CI, run a batch and rework a branch. This skill adds the rules of this repository, and these rules win when the two disagree.
 
-`pr-review` is a copy from https://github.com/symfony/skills, so do not edit it here. Change a rule that applies to any project there, then update the copy with `npx skills update pr-review`. A rule about this repository goes in this file.
+`pr-review` and `public-api` are copies from https://github.com/symfony/skills, so do not edit them here. Change a rule that applies to any project there, then update the copies with `npx skills update -p -y`. A rule about this repository goes in this file.
 
 ## Reviewing
 

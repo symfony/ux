@@ -22,6 +22,7 @@ description: >
 - Re-derive the problem from the code, whatever the issue or the request says it is. A report describes a symptom. Work from the cause you found yourself.
 - Reproduce the current behavior with a probe or a failing test before changing anything. A fix for a problem you never saw happen cannot be verified.
 - Run the public-API challenge of `pr-review` against your own design before you build it, not after. Dropping a method that is not needed costs nothing at that point. Defending one that is not justified costs a whole discussion later.
+- When a change adds, renames, changes, deprecates or removes public API, read `.agents/skills/public-api/SKILL.md`. It explains what a minor version may change, how to make the other changes in two steps, and how to name things.
 
 ## While working
 
