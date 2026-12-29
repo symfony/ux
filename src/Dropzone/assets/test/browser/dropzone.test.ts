@@ -431,3 +431,15 @@ test('multiple: announces the files left out', async ({ page }) => {
     await expect(feedback).toHaveText('Too many files, not added: b.txt');
     await expect(feedback).toBeVisible();
 });
+
+for (const mode of ['single', 'multiple']) {
+    test(`${mode}: shows the keyboard focus of its input`, async ({ page }) => {
+        await page.goto(`/ux-dropzone/${mode}`);
+        const container = page.locator('.dropzone-container');
+        await expect(container).toHaveCSS('outline-style', 'none');
+
+        await page.locator('.dropzone-input').focus();
+
+        await expect(container).toHaveCSS('outline-style', 'solid');
+    });
+}

@@ -21,6 +21,12 @@
     z-index: 1;
 }
 
+/* The input is transparent, and so is its focus ring */
+.dropzone-container:has(.dropzone-input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .dropzone-preview {
     display: flex;
     align-items: center;
