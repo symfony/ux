@@ -1,0 +1,13 @@
+{
+    "$schema": "../../../schema-kit-recipe-v1.json",
+    "type": "component",
+    "name": "Form Theme",
+    "version-added": "3.10",
+    "copy-files": {
+        "templates/form/": "templates/form/"
+    },
+    "dependencies": {
+        "composer": ["symfony/form", "tales-from-a-dev/twig-tailwind-extra:^1.3.0"],
+        "recipe": ["button", "checkbox", "field", "input", "native-select", "radio-group", "textarea"]
+    }
+}

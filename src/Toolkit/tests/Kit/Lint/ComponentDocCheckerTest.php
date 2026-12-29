@@ -51,6 +51,15 @@ class ComponentDocCheckerTest extends TestCase
         self::assertSame([], $this->issuesForFile($this->lintCases(), 'Valid.html.twig'));
     }
 
+    public function testTemplateThatIsNotAComponentIsIgnored(): void
+    {
+        $report = $this->lintCases();
+
+        $issues = $this->issuesForFile($report, 'form/theme.html.twig');
+
+        self::assertSame([], $issues);
+    }
+
     public function testAllIssuesAreWarnings(): void
     {
         foreach ($this->lintCases()->getIssues() as $issue) {

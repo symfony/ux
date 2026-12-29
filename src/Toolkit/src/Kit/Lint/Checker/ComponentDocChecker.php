@@ -60,7 +60,7 @@ final class ComponentDocChecker implements KitCheckerInterface
                 continue;
             }
 
-            $finder = new Finder()->in($templatesDir)->files()->name('*.html.twig')->sortByName();
+            $finder = new Finder()->in($templatesDir)->path('/^components\//')->files()->name('*.html.twig')->sortByName();
             foreach ($finder as $file) {
                 yield from $this->checkFile($recipe->name, $file->getRelativePathname(), $file->getContents());
             }
