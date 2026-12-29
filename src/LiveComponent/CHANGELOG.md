@@ -9,6 +9,7 @@
 - Call the `onUpdated` and `#[PostHydrate]` hooks of a component once its controller attributes, like `#[IsGranted]`, are checked, instead of before them.
   The props are still hydrated first, so that these attributes can read them.
 - Add `LiveResponse::data()` to send data from a `LiveAction` to the JavaScript that called it, along with the re-rendered component
+- Display the error page of a failed request in a native modal `<dialog>` with a close button, instead of a `<div>`
 
 ## 3.9.1
 

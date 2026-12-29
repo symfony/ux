@@ -1936,28 +1936,53 @@ var Component = class {
 		}, this.calculateDebounce(debounce));
 	}
 	renderError(html, isHtmlPage) {
-		let modal = document.getElementById("live-component-error");
-		if (modal) modal.innerHTML = "";
-		else {
-			modal = document.createElement("div");
-			modal.id = "live-component-error";
-			modal.style.padding = "50px";
-			modal.style.backgroundColor = "rgba(0, 0, 0, .5)";
-			modal.style.zIndex = "100000";
-			modal.style.position = "fixed";
-			modal.style.top = "0px";
-			modal.style.bottom = "0px";
-			modal.style.left = "0px";
-			modal.style.right = "0px";
-			modal.style.display = "flex";
-			modal.style.flexDirection = "column";
-		}
+		const previousDialog = document.querySelector("dialog#live-component-error");
+		previousDialog?.close();
+		previousDialog?.remove();
+		const dialog = document.createElement("dialog");
+		dialog.id = "live-component-error";
+		Object.assign(dialog.style, {
+			width: "100%",
+			maxWidth: "none",
+			height: "100%",
+			maxHeight: "none",
+			margin: "0",
+			border: "0",
+			padding: "0",
+			backgroundColor: "rgba(0, 0, 0, .5)",
+			overscrollBehavior: "contain"
+		});
+		const closeButton = document.createElement("button");
+		closeButton.type = "button";
+		closeButton.setAttribute("aria-label", "Close");
+		closeButton.textContent = "×";
+		Object.assign(closeButton.style, {
+			position: "absolute",
+			top: "10px",
+			right: "50px",
+			width: "30px",
+			height: "30px",
+			border: "0",
+			borderRadius: "5px",
+			padding: "0",
+			backgroundColor: "#fff",
+			color: "#000",
+			font: "20px/30px sans-serif",
+			cursor: "pointer"
+		});
 		const iframe = document.createElement("iframe");
-		iframe.style.borderRadius = "5px";
-		iframe.style.flexGrow = "1";
-		modal.appendChild(iframe);
-		document.body.prepend(modal);
-		document.body.style.overflow = "hidden";
+		Object.assign(iframe.style, {
+			boxSizing: "border-box",
+			position: "absolute",
+			top: "50px",
+			left: "50px",
+			width: "calc(100% - 100px)",
+			height: "calc(100% - 100px)",
+			borderRadius: "5px",
+			backgroundColor: "Canvas"
+		});
+		dialog.append(closeButton, iframe);
+		document.body.prepend(dialog);
 		if (iframe.contentWindow) {
 			const errorDocument = iframe.contentWindow.document;
 			errorDocument.open();
@@ -1965,17 +1990,16 @@ var Component = class {
 			errorDocument.close();
 			const pre = isHtmlPage ? null : errorDocument.querySelector("pre");
 			if (pre) pre.textContent = html;
+			const title = errorDocument.title || "Error";
+			dialog.setAttribute("aria-label", title);
+			iframe.title = title;
+			iframe.contentWindow.addEventListener("keydown", (event) => {
+				if (event.key === "Escape") dialog.close();
+			});
 		}
-		const closeModal = (modal) => {
-			modal?.remove();
-			document.body.style.overflow = "visible";
-		};
-		modal.addEventListener("click", () => closeModal(modal));
-		modal.setAttribute("tabindex", "0");
-		modal.addEventListener("keydown", (e) => {
-			if (e.key === "Escape") closeModal(modal);
-		});
-		modal.focus();
+		dialog.addEventListener("close", () => dialog.remove());
+		dialog.addEventListener("click", () => dialog.close());
+		dialog.showModal();
 	}
 	resetPromise() {
 		this.nextRequestPromise = new Promise((resolve) => {
