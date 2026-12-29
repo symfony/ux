@@ -187,6 +187,19 @@ describeRecipe('shadcn/questionnaire', () => {
         await expect(input).toHaveValue('');
     });
 
+    test('ignores the keys of an IME composition', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/questionnaire/default');
+        const input = page.getByRole('textbox').filter({ visible: true });
+        await input.fill('ツール');
+
+        // Safari ends the composition before the keydown that confirms it, so only the key code is left.
+        for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+            await input.dispatchEvent('keydown', { key: 'Enter', ...composition });
+
+            await expect(page.getByRole('progressbar')).toHaveText('Question 1 of 3');
+        }
+    });
+
     test('skips an optional question and clears its answer', async ({ page, gotoExample }) => {
         await gotoExample('shadcn/questionnaire/navigation-state');
         await page.getByText('Project files', { exact: true }).click();
