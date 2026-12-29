@@ -9,7 +9,7 @@
     id="{{ _modal_id }}"
     aria-labelledby="{{ _modal_title_id }}"
     tabindex="-1"
-    aria-hidden="true"
+    closedby="{{ backdrop is same as('static') ? 'closerequest' : 'any' }}"
     class="{{ ('relative bg-neutral-primary-soft text-body border border-default rounded-base shadow-sm p-4 md:p-6 m-auto z-50 backdrop:transition-discrete backdrop:duration-150 open:backdrop:bg-dark-backdrop/70 ' ~ attributes.render('class'))|tailwind_merge }}"
     data-flowbite-modal-target="modal"
     data-action="keydown.esc->flowbite-modal#close:prevent {{ backdrop is not same as('static') ? 'click->flowbite-modal#closeOnClickOutside' }}"

@@ -8,6 +8,27 @@ export default class extends Controller {
     };
 
     #wasOpen = null;
+    #pressedOutside = false;
+
+    #onClose = () => {
+        // Reopened before this queued event ran.
+        if (!this.modalTarget.open) {
+            this.#setExpanded(false);
+        }
+    };
+    #onPointerDown = (event) => {
+        this.#pressedOutside = this.#isOutside(event);
+    };
+
+    modalTargetConnected(modal) {
+        modal.addEventListener('close', this.#onClose);
+        modal.addEventListener('pointerdown', this.#onPointerDown);
+    }
+
+    modalTargetDisconnected(modal) {
+        modal.removeEventListener('close', this.#onClose);
+        modal.removeEventListener('pointerdown', this.#onPointerDown);
+    }
 
     connect() {
         if (this.#wasOpen ?? this.openValue) {
@@ -24,48 +45,37 @@ export default class extends Controller {
     }
 
     open() {
-        this.modalTarget.showModal();
-
-        if (this.hasTriggerTarget) {
-            if (this.modalTarget.getAnimations().length > 0) {
-                this.modalTarget.addEventListener(
-                    'transitionend',
-                    () => {
-                        this.triggerTarget.setAttribute('aria-expanded', 'true');
-                        this.modalTarget.setAttribute('aria-hidden', 'false');
-                    },
-                    { once: true }
-                );
-            } else {
-                this.triggerTarget.setAttribute('aria-expanded', 'true');
-                this.modalTarget.setAttribute('aria-hidden', 'false');
-            }
+        if (!this.modalTarget.open) {
+            this.modalTarget.showModal();
         }
+        this.#setExpanded(true);
     }
 
-    closeOnClickOutside({ target }) {
-        if (target === this.modalTarget) {
+    closeOnClickOutside(event) {
+        // A text selection that starts in the modal and ends on the backdrop is a click on the modal too.
+        if (this.#pressedOutside && this.#isOutside(event)) {
             this.close();
         }
     }
 
     close() {
         this.modalTarget.close();
+    }
 
-        if (this.hasTriggerTarget) {
-            if (this.modalTarget.getAnimations().length > 0) {
-                this.modalTarget.addEventListener(
-                    'transitionend',
-                    () => {
-                        this.triggerTarget.setAttribute('aria-expanded', 'false');
-                        this.modalTarget.setAttribute('aria-hidden', 'true');
-                    },
-                    { once: true }
-                );
-            } else {
-                this.triggerTarget.setAttribute('aria-expanded', 'false');
-                this.modalTarget.setAttribute('aria-hidden', 'true');
-            }
+    #setExpanded(expanded) {
+        for (const trigger of this.triggerTargets) {
+            trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         }
+    }
+
+    #isOutside({ target, clientX, clientY }) {
+        if (target !== this.modalTarget) {
+            return false;
+        }
+
+        // The modal is the target of the clicks on its backdrop, but also in its padding.
+        const box = this.modalTarget.getBoundingClientRect();
+
+        return clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom;
     }
 }
