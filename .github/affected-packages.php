@@ -57,6 +57,7 @@ $globalFiles = [
         'apps/*' => 'none',
         '.github/affected-packages.php' => 'all',
         '.github/build-packages.php' => 'all',
+        '.github/install-symfony-cli.sh' => 'all',
         '.github/workflows/browser-tests.yml' => 'all',
         '.github/*' => 'none',
         '.php-cs-fixer.dist.php' => 'none',
