@@ -95,6 +95,31 @@ class KitLinterTest extends TestCase
         $this->assertSame([], $issues);
     }
 
+    public function testMissingRecipeManifestCheckerIgnoresTheDirectoriesOfARepository(): void
+    {
+        $filesystem = new Filesystem();
+        $kitPath = $filesystem->tempnam(sys_get_temp_dir(), 'ux_toolkit_test_');
+        $filesystem->remove($kitPath);
+        foreach (['.git', '.github', 'node_modules', 'orphan', 'vendor'] as $directory) {
+            $filesystem->mkdir($kitPath.'/'.$directory);
+        }
+
+        $kit = new Kit($kitPath, new KitManifest(
+            name: 'kit',
+            description: 'A kit',
+            license: 'MIT',
+            homepage: 'https://example.com',
+        ));
+
+        try {
+            $issues = iterator_to_array(new MissingRecipeManifestChecker()->check($kit), false);
+        } finally {
+            $filesystem->remove($kitPath);
+        }
+
+        $this->assertSame(['orphan'], array_map(static fn (LintIssue $issue) => $issue->recipe, $issues));
+    }
+
     public function testCopyFilesExistenceCheckerDetectsMissingKitDirectory(): void
     {
         $kit = new Kit(self::getFixtureKitPath('with-kit-files'), new KitManifest(

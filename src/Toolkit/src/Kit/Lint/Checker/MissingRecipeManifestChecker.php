@@ -20,7 +20,8 @@ use Symfony\UX\Toolkit\Kit\Lint\LintSeverity;
 /**
  * Detects directories at the kit root that look like a recipe but have no manifest.json.
  *
- * The directories holding the kit-global files, declared in the kit "copy-files", are ignored.
+ * The directories holding the kit-global files, declared in the kit "copy-files", are ignored. So are the ones a kit
+ * hosted in its own repository has next to its recipes: hidden directories (".git", ".github"...) and dependencies.
  *
  * @author Hugo Alliaume <hugo@alliau.me>
  *
@@ -28,6 +29,8 @@ use Symfony\UX\Toolkit\Kit\Lint\LintSeverity;
  */
 final class MissingRecipeManifestChecker implements KitCheckerInterface
 {
+    private const DEPENDENCY_DIRECTORIES = ['node_modules', 'vendor'];
+
     public function check(Kit $kit): iterable
     {
         $entries = scandir($kit->absolutePath);
@@ -41,7 +44,7 @@ final class MissingRecipeManifestChecker implements KitCheckerInterface
         }
 
         foreach ($entries as $entry) {
-            if ('.' === $entry || '..' === $entry || isset($kitFilesDirs[$entry])) {
+            if (str_starts_with($entry, '.') || \in_array($entry, self::DEPENDENCY_DIRECTORIES, true) || isset($kitFilesDirs[$entry])) {
                 continue;
             }
 
