@@ -181,6 +181,21 @@ describeRecipe('shadcn/combobox', () => {
         await expect(input).not.toHaveAttribute('aria-activedescendant');
     });
 
+    test('ignores the keys of an IME composition', async ({ page, gotoExample }) => {
+        await gotoExample('shadcn/combobox/default');
+        const input = page.getByRole('combobox');
+        await input.press('ArrowDown');
+
+        // Safari ends the composition before the keydown that confirms it, so only the key code is left.
+        for (const composition of [{ isComposing: true }, { keyCode: 229 }]) {
+            await input.dispatchEvent('keydown', { key: 'Enter', ...composition });
+            await input.dispatchEvent('keydown', { key: 'Escape', ...composition });
+
+            await expect(input).toHaveAttribute('aria-expanded', 'true');
+            await expect(input).toHaveValue('');
+        }
+    });
+
     test('opens on the last item with ArrowUp', async ({ page, gotoExample }) => {
         await gotoExample('shadcn/combobox/default');
         const input = page.getByRole('combobox');
