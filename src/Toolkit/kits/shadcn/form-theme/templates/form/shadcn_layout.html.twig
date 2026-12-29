@@ -1,0 +1,252 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Between the tags of a component, block() looks for the blocks of that component. The blocks of the theme are rendered into a variable first. #}
+
+{# Widgets #}
+
+{%- block form_widget_compound -%}
+    {%- set content -%}
+        {%- if form is rootform -%}
+            {{ form_errors(form) }}
+        {%- endif -%}
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    {%- endset -%}
+    <twig:Field:Group id="{{ id ?: false }}" {{ ...attr }}>{{ content }}</twig:Field:Group>
+{%- endblock form_widget_compound -%}
+
+{%- block form_widget_simple -%}
+    {%- set type = type|default('text') -%}
+    {%- if type == 'hidden' -%}
+        {{- parent() -}}
+    {%- elseif type == 'range' -%}
+        {%- set attr = attr|merge({class: ('w-full accent-primary ' ~ attr.class|default(''))|tailwind_merge}) -%}
+        {{- parent() -}}
+    {%- else -%}
+        {%- if type == 'color' -%}
+            {%- set required = false -%}
+            {%- set attr = attr|merge({class: ('p-1 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+        {%- endif -%}
+        {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+        <twig:Input
+            type="{{ type }}"
+            id="{{ id }}"
+            name="{{ full_name }}"
+            value="{{ value is empty ? false : value }}"
+            required="{{ required }}"
+            disabled="{{ disabled }}"
+            {{ ...attr }}
+        />
+    {%- endif -%}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:Textarea
+        id="{{ id }}"
+        name="{{ full_name }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    >{{ value }}</twig:Textarea>
+{%- endblock textarea_widget -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- if multiple or attr.size is defined -%}
+        {%- set attr = attr|merge({class: ('w-full rounded-lg border border-input bg-transparent p-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:[color-scheme:dark] ' ~ attr.class|default(''))|tailwind_merge}) -%}
+        {{- parent() -}}
+    {%- else -%}
+        {%- set options_content -%}
+            {%- if placeholder is not none -%}
+                <option value=""{% with {attr: placeholder_attr|default({})} %}{{ block('attributes') }}{% endwith %}{% if required and value is empty %} selected{% endif %}>
+                    {{- placeholder is same as('') or translation_domain is same as(false) ? placeholder : placeholder|trans({}, translation_domain) -}}
+                </option>
+            {%- endif -%}
+            {%- if preferred_choices|length > 0 -%}
+                {%- set options = preferred_choices -%}
+                {%- set render_preferred_choices = true -%}
+                {{- block('choice_widget_options') -}}
+                {%- if choices|length > 0 and separator is not none -%}
+                    {%- if separator_html|default(false) -%}
+                        {{- separator|raw -}}
+                    {%- else -%}
+                        <option disabled>{{ separator }}</option>
+                    {%- endif -%}
+                {%- endif -%}
+            {%- endif -%}
+            {%- set options = choices -%}
+            {%- set render_preferred_choices = false -%}
+            {{- block('choice_widget_options') -}}
+        {%- endset -%}
+        {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+        <twig:NativeSelect
+            id="{{ id }}"
+            name="{{ full_name }}"
+            required="{{ required and (placeholder is not none or placeholder_in_choices) }}"
+            disabled="{{ disabled }}"
+            {{ ...attr }}
+        >{{ options_content }}</twig:NativeSelect>
+    {%- endif -%}
+{%- endblock choice_widget_collapsed -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set content -%}
+        {%- for child in form -%}
+            <twig:Field orientation="horizontal">
+                {{- form_widget(child) -}}
+                {{- form_label(child, null, {
+                    translation_domain: choice_translation_domain,
+                    label_attr: child.vars.label_attr|merge({class: ('font-normal ' ~ child.vars.label_attr.class|default(''))|tailwind_merge}),
+                }) -}}
+            </twig:Field>
+        {%- endfor -%}
+    {%- endset -%}
+    {%- if multiple -%}
+        <twig:Field:Group data-slot="checkbox-group" id="{{ id }}" {{ ...attr }}>{{ content }}</twig:Field:Group>
+    {%- else -%}
+        <twig:RadioGroup id="{{ id }}" {{ ...attr }}>{{ content }}</twig:RadioGroup>
+    {%- endif -%}
+{%- endblock choice_widget_expanded -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:Checkbox
+        id="{{ id }}"
+        name="{{ full_name }}"
+        value="{{ value ?? false }}"
+        checked="{{ checked }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    />
+{%- endblock checkbox_widget -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:RadioGroup:Item
+        id="{{ id }}"
+        name="{{ full_name }}"
+        value="{{ value ?? '' }}"
+        checked="{{ checked }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    />
+{%- endblock radio_widget -%}
+
+{%- block date_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex flex-wrap items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock date_widget -%}
+
+{%- block time_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex flex-wrap items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock time_widget -%}
+
+{%- block datetime_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex flex-wrap items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock datetime_widget -%}
+
+{%- block week_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex flex-wrap items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock week_widget -%}
+
+{%- block money_widget -%}
+    <div class="flex items-center gap-2 text-sm">{{ parent() }}</div>
+{%- endblock money_widget -%}
+
+{%- block percent_widget -%}
+    <div class="flex items-center gap-2 text-sm">{{ parent() }}</div>
+{%- endblock percent_widget -%}
+
+{%- block button_widget -%}
+    {%- set type = type|default('button') -%}
+    {%- set content -%}{{ block('form_label_content') }}{%- endset -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:Button
+        type="{{ type }}"
+        variant="{{ type == 'submit' ? 'default' : 'outline' }}"
+        id="{{ id }}"
+        name="{{ full_name }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    >{{ content }}</twig:Button>
+{%- endblock button_widget -%}
+
+{# Labels #}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- set content -%}{{ block('form_label_content') }}{%- endset -%}
+        {%- if compound -%}
+            {#- Expanded choices and split dates are a single field, the other compound types are a group of fields -#}
+            <twig:Field:Legend variant="{{ expanded is defined or widget is defined ? 'label' : 'legend' }}" {{ ...label_attr }}>{{ content }}</twig:Field:Legend>
+        {%- else -%}
+            <twig:Field:Label {{ ...label_attr }} for="{{ id }}">{{ content }}</twig:Field:Label>
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{# Help #}
+
+{%- block form_help -%}
+    {%- if help -%}
+        {%- set content -%}{{ block('form_help_content') }}{%- endset -%}
+        <twig:Field:Description {{ ...help_attr }} id="{{ id }}_help">{{ content }}</twig:Field:Description>
+    {%- endif -%}
+{%- endblock form_help -%}
+
+{# Rows #}
+
+{%- block form_row_render -%}
+    {%- set invalid = errors|length > 0 ? 'true' : 'false' -%}
+    {%- if compound -%}
+        <twig:Field:Set data-invalid="{{ invalid }}" {{ ...row_attr }}>
+            {{- form_label(form) -}}
+            {{- form_help(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_errors(form) -}}
+        </twig:Field:Set>
+    {%- elseif 'checkbox' in block_prefixes or 'radio' in block_prefixes -%}
+        <twig:Field orientation="horizontal" data-invalid="{{ invalid }}" data-disabled="{{ disabled ? 'true' : 'false' }}" {{ ...row_attr }}>
+            {{- form_widget(form, widget_attr) -}}
+            <twig:Field:Content>
+                {{- form_label(form) -}}
+                {{- form_help(form) -}}
+                {{- form_errors(form) -}}
+            </twig:Field:Content>
+        </twig:Field>
+    {%- else -%}
+        <twig:Field data-invalid="{{ invalid }}" data-disabled="{{ disabled ? 'true' : 'false' }}" {{ ...row_attr }}>
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </twig:Field>
+    {%- endif -%}
+{%- endblock form_row_render -%}
+
+{%- block button_row -%}
+    <twig:Field orientation="horizontal" {{ ...row_attr }}>
+        {{- form_widget(form) -}}
+    </twig:Field>
+{%- endblock button_row -%}
+
+{# Errors #}
+
+{%- block form_errors -%}
+    {%- for error in errors -%}
+        <twig:Field:Error id="{{ id }}_error{{ loop.index }}">{{ error.message }}</twig:Field:Error>
+    {%- endfor -%}
+{%- endblock form_errors -%}

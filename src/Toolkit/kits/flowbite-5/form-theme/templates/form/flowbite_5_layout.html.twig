@@ -1,0 +1,266 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Between the tags of a component, block() looks for the blocks of that component. The blocks of the theme are rendered into a variable first. #}
+
+{# Widgets #}
+
+{%- block form_widget_compound -%}
+    {%- set attr = attr|merge({class: ('flex flex-col gap-6 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- if form is rootform -%}
+            {{ form_errors(form) }}
+        {%- endif -%}
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    </div>
+{%- endblock form_widget_compound -%}
+
+{%- block form_widget_simple -%}
+    {%- set type = type|default('text') -%}
+    {%- if type == 'hidden' -%}
+        {{- parent() -}}
+    {%- else -%}
+        {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+        {%- if type == 'range' -%}
+            <twig:Range
+                id="{{ id }}"
+                name="{{ full_name }}"
+                value="{{ value is empty ? false : value }}"
+                disabled="{{ disabled }}"
+                {{ ...attr }}
+            />
+        {%- elseif type == 'file' -%}
+            <twig:FileInput
+                id="{{ id }}"
+                name="{{ full_name }}"
+                required="{{ required }}"
+                disabled="{{ disabled }}"
+                {{ ...attr }}
+            />
+        {%- else -%}
+            {%- if type == 'color' -%}
+                {%- set required = false -%}
+                {%- set attr = attr|merge({class: ('h-10 cursor-pointer p-1 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+            {%- endif -%}
+            <twig:Input
+                type="{{ type }}"
+                id="{{ id }}"
+                name="{{ full_name }}"
+                value="{{ value is empty ? false : value }}"
+                required="{{ required }}"
+                disabled="{{ disabled }}"
+                {{ ...attr }}
+            />
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    {%- set attr = attr|merge({class: ('aria-invalid:border-danger-subtle aria-invalid:bg-danger-soft aria-invalid:text-fg-danger-strong aria-invalid:placeholder:text-fg-danger-strong aria-invalid:focus:ring-danger-medium ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <twig:Textarea
+        id="{{ id }}"
+        name="{{ full_name }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    >{{ value }}</twig:Textarea>
+{%- endblock textarea_widget -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- set single = not multiple and attr.size|default(1) <= 1 -%}
+    {%- set options_content -%}
+        {%- if placeholder is not none -%}
+            <option value=""{% with {attr: placeholder_attr|default({})} %}{{ block('attributes') }}{% endwith %}{% if required and value is empty %} selected{% endif %}>
+                {{- placeholder is same as('') or translation_domain is same as(false) ? placeholder : placeholder|trans({}, translation_domain) -}}
+            </option>
+        {%- endif -%}
+        {%- if preferred_choices|length > 0 -%}
+            {%- set options = preferred_choices -%}
+            {%- set render_preferred_choices = true -%}
+            {{- block('choice_widget_options') -}}
+            {%- if choices|length > 0 and separator is not none -%}
+                {%- if separator_html|default(false) -%}
+                    {{- separator|raw -}}
+                {%- else -%}
+                    <option disabled>{{ separator }}</option>
+                {%- endif -%}
+            {%- endif -%}
+        {%- endif -%}
+        {%- set options = choices -%}
+        {%- set render_preferred_choices = false -%}
+        {{- block('choice_widget_options') -}}
+    {%- endset -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    {%- set attr = attr|merge({class: ('aria-invalid:border-danger-subtle aria-invalid:bg-danger-soft aria-invalid:text-fg-danger-strong aria-invalid:focus:ring-danger-medium ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <twig:Select
+        id="{{ id }}"
+        name="{{ full_name }}"
+        multiple="{{ multiple }}"
+        required="{{ required and (not single or placeholder is not none or placeholder_in_choices) }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    >{{ options_content }}</twig:Select>
+{%- endblock choice_widget_collapsed -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({role: multiple ? 'group' : 'radiogroup', class: ('flex flex-col gap-3 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <div class="flex items-center gap-2">
+                {{- form_widget(child) -}}
+                {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
+            </div>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    {%- set attr = attr|merge({class: ('aria-invalid:border-danger-subtle aria-invalid:bg-danger-soft ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    <twig:Checkbox
+        id="{{ id }}"
+        name="{{ full_name }}"
+        value="{{ value ?? false }}"
+        checked="{{ checked }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    />
+{%- endblock checkbox_widget -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:Radio
+        id="{{ id }}"
+        name="{{ full_name }}"
+        value="{{ value ?? '' }}"
+        checked="{{ checked }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    />
+{%- endblock radio_widget -%}
+
+{%- block date_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock date_widget -%}
+
+{%- block time_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock time_widget -%}
+
+{%- block datetime_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex flex-wrap items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock datetime_widget -%}
+
+{%- block week_widget -%}
+    {%- if widget != 'single_text' -%}
+        {%- set attr = attr|merge({class: ('flex items-center gap-2 ' ~ attr.class|default(''))|tailwind_merge}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock week_widget -%}
+
+{%- block money_widget -%}
+    <div class="flex items-center gap-2 text-sm text-body">{{ parent() }}</div>
+{%- endblock money_widget -%}
+
+{%- block percent_widget -%}
+    <div class="flex items-center gap-2 text-sm text-body">{{ parent() }}</div>
+{%- endblock percent_widget -%}
+
+{%- block button_widget -%}
+    {%- set type = type|default('button') -%}
+    {%- set content -%}{{ block('form_label_content') }}{%- endset -%}
+    {%- set attr = attr|map((value, name) => name in ['placeholder', 'title'] and value is not null and translation_domain is not same as(false) ? value|trans(attr_translation_parameters, translation_domain) : value) -%}
+    <twig:Button
+        type="{{ type }}"
+        variant="{{ type == 'submit' ? 'brand' : 'secondary' }}"
+        id="{{ id }}"
+        name="{{ full_name }}"
+        disabled="{{ disabled }}"
+        {{ ...attr }}
+    >{{ content }}</twig:Button>
+{%- endblock button_widget -%}
+
+{# Labels #}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- set content -%}{{ block('form_label_content') }}{%- endset -%}
+        {%- if compound -%}
+            {#- Expanded choices and split dates are a single field, the other compound types are a group of fields -#}
+            {%- set size = expanded is defined or widget is defined ? 'text-sm font-medium' : 'text-lg font-semibold' -%}
+            {%- set color = errors|length > 0 ? 'text-fg-danger-strong' : 'text-heading' -%}
+            {%- set label_attr = label_attr|merge({class: ('mb-2.5 ' ~ size ~ ' ' ~ color ~ ' ' ~ label_attr.class|default(''))|tailwind_merge}) -%}
+            <legend{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}>{{ content }}</legend>
+        {%- else -%}
+            {%- if disabled -%}
+                {%- set label_attr = label_attr|merge({class: ('text-fg-disabled ' ~ label_attr.class|default(''))|tailwind_merge}) -%}
+            {%- endif -%}
+            <twig:Label variant="{{ errors|length > 0 ? 'invalid' : 'default' }}" {{ ...label_attr }} for="{{ id }}">{{ content }}</twig:Label>
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{# Help #}
+
+{%- block form_help -%}
+    {%- if help -%}
+        {%- set help_attr = help_attr|merge({class: ('text-sm text-body ' ~ help_attr.class|default(''))|tailwind_merge}) -%}
+        <p id="{{ id }}_help"{% with {attr: help_attr} %}{{ block('attributes') }}{% endwith %}>{{ block('form_help_content') }}</p>
+    {%- endif -%}
+{%- endblock form_help -%}
+
+{# Rows #}
+
+{%- block form_row_render -%}
+    {%- set row_class = row_attr.class|default('') -%}
+    {%- if compound -%}
+        <fieldset{% with {attr: row_attr|merge({class: ('flex flex-col gap-2.5 ' ~ row_class)|tailwind_merge})} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_help(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_errors(form) -}}
+        </fieldset>
+    {%- elseif 'checkbox' in block_prefixes or 'radio' in block_prefixes -%}
+        <div{% with {attr: row_attr|merge({class: ('flex gap-2 ' ~ row_class)|tailwind_merge})} %}{{ block('attributes') }}{% endwith %}>
+            <div class="flex h-5 items-center">{{ form_widget(form, widget_attr) }}</div>
+            <div class="flex flex-col gap-1">
+                {{- form_label(form) -}}
+                {{- form_help(form) -}}
+                {{- form_errors(form) -}}
+            </div>
+        </div>
+    {%- else -%}
+        <div{% with {attr: row_attr|merge({class: ('flex flex-col gap-2.5 ' ~ row_class)|tailwind_merge})} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    {%- endif -%}
+{%- endblock form_row_render -%}
+
+{%- block button_row -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_widget(form) -}}
+    </div>
+{%- endblock button_row -%}
+
+{# Errors #}
+
+{%- block form_errors -%}
+    {%- for error in errors -%}
+        <p id="{{ id }}_error{{ loop.index }}" class="text-sm text-fg-danger-strong">{{ error.message }}</p>
+    {%- endfor -%}
+{%- endblock form_errors -%}

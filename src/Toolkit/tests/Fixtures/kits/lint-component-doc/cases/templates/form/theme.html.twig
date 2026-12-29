@@ -1,0 +1,5 @@
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_help -%}
+    <p id="{{ id }}_help">{{ block('form_help_content') }}</p>
+{%- endblock form_help -%}

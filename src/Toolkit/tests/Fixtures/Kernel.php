@@ -11,16 +11,21 @@
 
 namespace Symfony\UX\Toolkit\Tests\Fixtures;
 
+use Symfony\Bridge\Twig\Extension\FormExtension;
+use Symfony\Bridge\Twig\Form\TwigRendererEngine;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\UX\Icons\UXIconsBundle;
 use Symfony\UX\Toolkit\UXToolkitBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 use TalesFromADev\Twig\Extra\Tailwind\Bridge\Symfony\Bundle\TalesFromADevTwigExtraTailwindBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 final class Kernel extends BaseKernel
 {
@@ -60,6 +65,9 @@ final class Kernel extends BaseKernel
 
         $container->extension('twig', [
             'default_path' => __DIR__.'/../../kits',
+            'paths' => [
+                \dirname(new \ReflectionClass(FormExtension::class)->getFileName(), 2).'/Resources/views/Form' => null,
+            ],
         ]);
 
         $container->extension('twig_component', [
@@ -79,6 +87,15 @@ final class Kernel extends BaseKernel
         $container->services()
             ->set(SecurityTwigStubExtension::class)
                 ->tag('twig.extension')
+
+            // TwigBundle only registers these when symfony/form is not a dev dependency
+            ->set(FormExtension::class)
+                ->tag('twig.extension')
+            ->set(TwigRendererEngine::class)
+                ->args([['form_div_layout.html.twig'], service('twig')])
+            ->set(FormRenderer::class)
+                ->args([service(TwigRendererEngine::class)])
+                ->tag('twig.runtime')
 
             ->alias('ux_toolkit.kit.kit_factory', '.ux_toolkit.kit.kit_factory')
                 ->public()
