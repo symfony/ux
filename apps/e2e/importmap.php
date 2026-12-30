@@ -76,6 +76,19 @@ return [
     '@symfony/ux-leaflet-map' => [
         'path' => './vendor/symfony/ux-leaflet-map/assets/dist/map_controller.js',
     ],
+    'maplibre-gl' => [
+        'version' => '6.23.1',
+    ],
+    'maplibre-gl/dist/maplibre-gl-worker.mjs' => [
+        'version' => '6.23.1',
+    ],
+    'maplibre-gl/dist/maplibre-gl.css' => [
+        'version' => '6.23.1',
+        'type' => 'css',
+    ],
+    '@symfony/ux-maplibre-map' => [
+        'path' => './vendor/symfony/ux-maplibre-map/assets/dist/map_controller.js',
+    ],
     '@symfony/ux-live-component' => [
         'path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js',
     ],

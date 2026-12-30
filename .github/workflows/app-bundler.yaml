@@ -133,3 +133,7 @@ jobs:
             - name: Ensure project can be built in dev and prod modes
               working-directory: apps/bundler
               run: ${{ matrix.build-command }}
+
+            - name: Ensure the MapLibre worker is emitted
+              working-directory: apps/bundler
+              run: find public/build -name 'maplibre-gl-worker*.mjs' | grep .

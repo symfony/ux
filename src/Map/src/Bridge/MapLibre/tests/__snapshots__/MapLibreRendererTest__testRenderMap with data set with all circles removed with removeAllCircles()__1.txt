@@ -1,0 +1,15 @@
+<!-- This HTML has been prettified for testing purposes, and may not represent the actual HTML output.
+     Run "php vendor/bin/phpunit -d --update-snapshots" to update the snapshot. -->
+<div
+  data-controller="symfony--ux-maplibre-map--map"
+  data-symfony--ux-maplibre-map--map-provider-options-value="{}"
+  data-symfony--ux-maplibre-map--map-center-value="{&quot;lat&quot;:48.8566,&quot;lng&quot;:2.3522}"
+  data-symfony--ux-maplibre-map--map-zoom-value="12"
+  data-symfony--ux-maplibre-map--map-fit-bounds-to-markers-value="false"
+  data-symfony--ux-maplibre-map--map-options-value="{&quot;style&quot;:&quot;https:\/\/tiles.openfreemap.org\/styles\/bright&quot;,&quot;bearing&quot;:0,&quot;pitch&quot;:0,&quot;navigationControlOptions&quot;:{&quot;position&quot;:&quot;top-right&quot;,&quot;showZoom&quot;:true,&quot;showCompass&quot;:true},&quot;@provider&quot;:&quot;maplibre&quot;}"
+  data-symfony--ux-maplibre-map--map-markers-value="[]"
+  data-symfony--ux-maplibre-map--map-polygons-value="[]"
+  data-symfony--ux-maplibre-map--map-polylines-value="[]"
+  data-symfony--ux-maplibre-map--map-circles-value="[]"
+  data-symfony--ux-maplibre-map--map-rectangles-value="[]"
+></div>

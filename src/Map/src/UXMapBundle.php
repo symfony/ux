@@ -36,6 +36,7 @@ final class UXMapBundle extends AbstractBundle
     public static array $bridges = [
         'google' => ['renderer_factory' => MapBridge\Google\Renderer\GoogleRendererFactory::class],
         'leaflet' => ['renderer_factory' => MapBridge\Leaflet\Renderer\LeafletRendererFactory::class],
+        'maplibre' => ['renderer_factory' => MapBridge\MapLibre\Renderer\MapLibreRendererFactory::class],
     ];
 
     public function configure(DefinitionConfigurator $definition): void

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Add `symfony/ux-maplibre-map`, a bridge for MapLibre GL JS
+
 ## 3.5.1
 
 - Add missing support for Symfony 8.2's standalone `AssetMapperBundle`

@@ -239,7 +239,7 @@ export default abstract class<
     protected infoWindows: Array<BridgeInfoWindow> = [];
 
     private infoWindowsByElement = new WeakMap<object, Array<BridgeInfoWindow>>();
-    private isConnected = false;
+    protected isConnected = false;
     // Stimulus calls the `*ValueChanged()` hooks with the parsed values before `connect()`, which reuses them
     private initialValues: {
         markers?: typeof this.markersValue;

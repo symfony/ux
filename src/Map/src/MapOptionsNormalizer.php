@@ -35,6 +35,7 @@ final class MapOptionsNormalizer
     public static array $providers = [
         'google' => MapBridge\Google\GoogleOptions::class,
         'leaflet' => MapBridge\Leaflet\LeafletOptions::class,
+        'maplibre' => MapBridge\MapLibre\MapLibreOptions::class,
     ];
 
     public static function denormalize(array $array): MapOptionsInterface

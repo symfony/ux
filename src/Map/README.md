@@ -1,6 +1,6 @@
 # Symfony UX Map
 
-Symfony UX Map integrates interactive Maps in Symfony applications, like Leaflet or Google Maps.
+Symfony UX Map integrates interactive Maps in Symfony applications, like Leaflet, Google Maps or MapLibre.
 
 **This repository is a READ-ONLY sub-tree split**. See
 https://github.com/symfony/ux to create issues or submit pull requests.

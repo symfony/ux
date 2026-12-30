@@ -130,7 +130,7 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
   protected rectangles: Map<string, BridgeRectangle>;
   protected infoWindows: Array<BridgeInfoWindow>;
   private infoWindowsByElement;
-  private isConnected;
+  protected isConnected: boolean;
   private initialValues;
   private createMarker;
   private createPolygon;

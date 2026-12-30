@@ -15,4 +15,5 @@ enum MapRenderer: string
 {
     case Leaflet = 'leaflet';
     case Google = 'google';
+    case MapLibre = 'maplibre';
 }

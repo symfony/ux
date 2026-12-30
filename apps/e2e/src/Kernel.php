@@ -27,6 +27,7 @@ class Kernel extends BaseKernel implements CompilerPassInterface
         $mapRenderers = $container->getDefinition('ux_map.renderers');
         $mapRenderers->setArgument(0, [
             MapRenderer::Leaflet->value => 'leaflet://default',
+            MapRenderer::MapLibre->value => 'maplibre://default?style=/ux-map-style.json',
             MapRenderer::Google->value => 'google://not-an-api-key@default',
 
             // Since using Google Maps cost money, you need to use your own Google Maps API settings:
