@@ -18,12 +18,17 @@ Install the bundle using Composer and Symfony Flex:
 
     $ composer require symfony/ux-cropperjs
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 .. note::
@@ -205,3 +210,4 @@ https://symfony.com/doc/current/contributing/code/bc.html
 .. _`the Cropper.js options`: https://github.com/fengyuanchen/cropperjs/blob/main/README.md#options
 .. _StimulusBundle configured in your app: https://symfony.com/bundles/StimulusBundle/current/index.html
 .. _`@symfony/ux-cropperjs npm package`: https://www.npmjs.com/package/@symfony/ux-cropperjs
+.. _`Symfony Reprise`: https://github.com/symfony/reprise

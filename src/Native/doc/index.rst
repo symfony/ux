@@ -27,12 +27,17 @@ Install the bundle using Composer and Symfony Flex:
 
     $ composer require symfony/ux-native
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 Configuration
@@ -433,3 +438,4 @@ https://symfony.com/doc/current/contributing/code/bc.html
 .. _`Hotwire Native`: https://native.hotwired.dev/
 .. _`Hotwire Native Bridge`: https://native.hotwired.dev/reference/bridge-installation
 .. _`Hotwire Native Bridge documentation`: https://native.hotwired.dev/reference/bridge-installation
+.. _`Symfony Reprise`: https://github.com/symfony/reprise

@@ -36,8 +36,8 @@ necessary files. If not, or you're curious, see :ref:`Manual Setup <manual-insta
 
 .. tip::
 
-    If you're using Encore, be sure to install your assets (e.g. ``npm install``)
-    and restart Encore.
+    If you're using Reprise or Webpack Encore, be sure to install your assets
+    (e.g. ``npm install``) and restart your build.
 
 Usage
 -----
@@ -448,7 +448,7 @@ the `StimulusBundle Flex recipe`_. Here's a summary of what's inside:
 
 * ``assets/stimulus_bootstrap.js`` starts the Stimulus application and loads your
   controllers. It's imported by ``assets/app.js`` and its exact content
-  depends on whether you have Webpack Encore or AssetMapper installed
+  depends on whether you have AssetMapper, Webpack Encore or Reprise installed
   (see below).
 
 * ``assets/app.js`` is *updated* to import ``assets/stimulus_bootstrap.js``
@@ -614,8 +614,8 @@ The end result: you install a package, and you instantly have a Stimulus
 controller available! In this example, it's called
 ``@symfony/ux-chartjs/chart``. Well, technically, it will be called
 ``symfony--ux-chartjs--chart``. However, you can pass the original name
-into the ``{{ stimulus_controller() }}`` function from WebpackEncoreBundle, and
-it will normalize it:
+into the ``{{ stimulus_controller() }}`` function, and it will
+normalize it:
 
 .. code-block:: html+twig
 

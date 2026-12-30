@@ -22,12 +22,17 @@ Install the bundle using Composer and Symfony Flex:
 
     $ composer require symfony/ux-autocomplete
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 .. note::
@@ -1086,3 +1091,4 @@ the Symfony framework: https://symfony.com/doc/current/contributing/code/bc.html
 .. _`Symfony Form`: https://symfony.com/doc/current/forms.html
 .. _`@symfony/ux-autocomplete npm package`: https://www.npmjs.com/package/@symfony/ux-autocomplete
 .. _`Tom Select Plugins`: https://tom-select.js.org/plugins/
+.. _`Symfony Reprise`: https://github.com/symfony/reprise
