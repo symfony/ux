@@ -25,7 +25,7 @@ final class ComponentEventTest extends KernelTestCase
     /**
      * @dataProvider provideFooBarSyntaxes
      */
-    public function testTemplateIsUpdatedByEventListener(string $syntax)
+    public function testTemplateIsUpdatedByEventListener(string $syntax): void
     {
         /** @var Environment $environment */
         $environment = self::getContainer()->get(Environment::class);
@@ -38,6 +38,20 @@ final class ComponentEventTest extends KernelTestCase
         $result = $component->render();
 
         self::assertSame('updated', $result);
+    }
+
+    public function testLoggedEventsAreClearedWhenServicesAreReset(): void
+    {
+        $environment = self::getContainer()->get(Environment::class);
+        $environment->setLoader(new ArrayLoader(['components/FooBar/Baz.foo_bar.html.twig' => 'updated', 'components/FooBar/Baz.html.twig' => 'original']));
+        $environment->createTemplate('{{ component("FooBar:Baz") }}')->render();
+
+        $logger = self::getContainer()->get('ux.twig_component.component_logger_listener');
+        self::assertCount(2, $logger->getEvents());
+
+        self::getContainer()->get('services_resetter')->reset();
+
+        self::assertSame([], $logger->getEvents());
     }
 
     public static function provideFooBarSyntaxes(): iterable
