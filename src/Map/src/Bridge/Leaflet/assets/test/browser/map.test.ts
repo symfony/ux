@@ -3,7 +3,8 @@ import { getSymfonyKernelVersionId } from '../../../../../../../../test/playwrig
 
 async function expectMapToBeVisible(page: Page) {
     await expect(await page.getByTestId('map')).toBeVisible();
-    await expect(await page.getByTestId('map').locator('.leaflet-pane').first()).toBeAttached();
+    // The stylesheet is loaded without blocking the map creation, and applying it moves the whole map content.
+    await expect(await page.getByTestId('map').locator('.leaflet-pane').first()).toHaveCSS('position', 'absolute');
     await expect(await page.getByTestId('map').locator('.leaflet-control-container')).toBeAttached();
 }
 
