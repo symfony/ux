@@ -133,7 +133,7 @@ declare abstract class export_default$1<MapOptions, BridgeMapOptions, BridgeMap,
   protected rectangles: Map<string, BridgeRectangle>;
   protected infoWindows: Array<BridgeInfoWindow>;
   private infoWindowsByElement;
-  private isConnected;
+  protected isConnected: boolean;
   private initialValues;
   private createMarker;
   private createPolygon;
@@ -142,6 +142,7 @@ declare abstract class export_default$1<MapOptions, BridgeMapOptions, BridgeMap,
   private createRectangle;
   protected abstract dispatchEvent(name: string, payload: Record<string, unknown>): void;
   connect(): void;
+  disconnect(): void;
   createInfoWindow({ definition, element }: {
     definition: Omit<InfoWindowDefinition<BridgeInfoWindowOptions>, 'position'>;
     element: BridgeMarker | BridgePolygon | BridgePolyline | BridgeCircle | BridgeRectangle;
@@ -212,6 +213,7 @@ type MapOptions = Pick<MapOptions$1, 'attributionControl' | 'zoomControl'> & {
 export default class export_default extends export_default$1<MapOptions, MapOptions$1, L.Map, MarkerOptions, L.Marker, PopupOptions, L.Popup, PolylineOptions, L.Polygon, PolylineOptions, L.Polyline, CircleOptions, L.Circle, PolylineOptions, L.Rectangle> {
   map: L.Map;
   connect(): void;
+  disconnect(): void;
   centerValueChanged(): void;
   zoomValueChanged(): void;
   minZoomValueChanged(): void;

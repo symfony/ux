@@ -86,6 +86,15 @@ var abstract_map_controller_default = class extends Controller {
 		});
 		this.isConnected = true;
 	}
+	disconnect() {
+		this.isConnected = false;
+		this.markers.clear();
+		this.polygons.clear();
+		this.polylines.clear();
+		this.circles.clear();
+		this.rectangles.clear();
+		this.infoWindows = [];
+	}
 	createInfoWindow({ definition, element }) {
 		this.dispatchEvent("info-window:before-create", {
 			definition,
@@ -204,17 +213,21 @@ var map_controller_default = class extends abstract_map_controller_default {
 		});
 		super.connect();
 	}
+	disconnect() {
+		if (this.isConnected) this.map.remove();
+		super.disconnect();
+	}
 	centerValueChanged() {
-		if (this.map && this.hasCenterValue && this.centerValue && this.hasZoomValue && this.zoomValue) this.map.setView(this.centerValue, this.zoomValue);
+		if (this.isConnected && this.hasCenterValue && this.centerValue && this.hasZoomValue && this.zoomValue) this.map.setView(this.centerValue, this.zoomValue);
 	}
 	zoomValueChanged() {
-		if (this.map && this.hasZoomValue && this.zoomValue) this.map.setZoom(this.zoomValue);
+		if (this.isConnected && this.hasZoomValue && this.zoomValue) this.map.setZoom(this.zoomValue);
 	}
 	minZoomValueChanged() {
-		if (this.map && this.hasMinZoomValue && this.minZoomValue) this.map.setMinZoom(this.minZoomValue);
+		if (this.isConnected && this.hasMinZoomValue && this.minZoomValue) this.map.setMinZoom(this.minZoomValue);
 	}
 	maxZoomValueChanged() {
-		if (this.map && this.hasMaxZoomValue && this.maxZoomValue) this.map.setMaxZoom(this.maxZoomValue);
+		if (this.isConnected && this.hasMaxZoomValue && this.maxZoomValue) this.map.setMaxZoom(this.maxZoomValue);
 	}
 	dispatchEvent(name, payload = {}) {
 		payload.L = L;
@@ -225,6 +238,7 @@ var map_controller_default = class extends abstract_map_controller_default {
 	}
 	doCreateMap({ definition }) {
 		const { center, zoom, minZoom, maxZoom, options, bridgeOptions = {} } = definition;
+		this.element.replaceChildren();
 		const map = L.map(this.element, {
 			center: center === null ? void 0 : center,
 			zoom: zoom === null ? void 0 : zoom,

@@ -75,26 +75,34 @@ export default class extends AbstractMapController<
         super.connect();
     }
 
+    disconnect(): void {
+        if (this.isConnected) {
+            this.map.remove();
+        }
+
+        super.disconnect();
+    }
+
     public centerValueChanged(): void {
-        if (this.map && this.hasCenterValue && this.centerValue && this.hasZoomValue && this.zoomValue) {
+        if (this.isConnected && this.hasCenterValue && this.centerValue && this.hasZoomValue && this.zoomValue) {
             this.map.setView(this.centerValue, this.zoomValue);
         }
     }
 
     public zoomValueChanged(): void {
-        if (this.map && this.hasZoomValue && this.zoomValue) {
+        if (this.isConnected && this.hasZoomValue && this.zoomValue) {
             this.map.setZoom(this.zoomValue);
         }
     }
 
     public minZoomValueChanged(): void {
-        if (this.map && this.hasMinZoomValue && this.minZoomValue) {
+        if (this.isConnected && this.hasMinZoomValue && this.minZoomValue) {
             this.map.setMinZoom(this.minZoomValue);
         }
     }
 
     public maxZoomValueChanged(): void {
-        if (this.map && this.hasMaxZoomValue && this.maxZoomValue) {
+        if (this.isConnected && this.hasMaxZoomValue && this.maxZoomValue) {
             this.map.setMaxZoom(this.maxZoomValue);
         }
     }
@@ -109,6 +117,9 @@ export default class extends AbstractMapController<
 
     protected doCreateMap({ definition }: { definition: MapDefinition<MapOptions, LeafletMapOptions> }): L.Map {
         const { center, zoom, minZoom, maxZoom, options, bridgeOptions = {} } = definition;
+
+        // A page restored from the cache of Turbo may still have the elements of the previous map
+        this.element.replaceChildren();
 
         const map = L.map(this.element, {
             center: center === null ? undefined : center,

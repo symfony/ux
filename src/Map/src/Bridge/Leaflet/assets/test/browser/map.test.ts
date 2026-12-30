@@ -176,3 +176,82 @@ test('Can render rectangles', async ({ page }) => {
     await paths.nth(1).click();
     await expectOneInfoWindowToBeOpenedAndContainText(page, 'A rectangle from Bordeaux to Lyon');
 });
+
+async function countMapConnections(page: Page) {
+    await page.addInitScript(() => {
+        window.mapConnections = 0;
+        document.addEventListener('ux:map:connect', () => {
+            window.mapConnections++;
+        });
+    });
+}
+
+async function expectMapConnections(page: Page, count: number) {
+    await expect.poll(() => page.evaluate(() => window.mapConnections)).toBe(count);
+}
+
+for (const { name, renderDelay } of [
+    { name: 'an immediate rendering', renderDelay: 0 },
+    { name: 'a paused rendering', renderDelay: 100 },
+]) {
+    test(`Can restore a map from the cache of Turbo, with ${name}`, async ({ page }) => {
+        await countMapConnections(page);
+        await page.goto('/ux-map/with-markers-and-info-windows?renderer=leaflet');
+        await expectMapConnections(page, 1);
+
+        await page.evaluate((renderDelay) => {
+            document.addEventListener('turbo:before-render', (event) => {
+                if (renderDelay > 0) {
+                    event.preventDefault();
+                    setTimeout(() => event.detail.resume(), renderDelay);
+                }
+            });
+        }, renderDelay);
+        await page.getByRole('link', { name: 'E2E App' }).click();
+        await expect(page.getByTestId('map')).toHaveCount(0);
+        await page.goBack();
+        await expectMapConnections(page, 2);
+
+        const map = page.getByTestId('map');
+        const markers = map.locator('.leaflet-marker-icon');
+        await expect(markers).toHaveCount(2);
+        await expect(map.locator('.leaflet-map-pane')).toHaveCount(1);
+        await expect(map.locator('.leaflet-control-container')).toHaveCount(1);
+
+        await markers.nth(1).click();
+        await expectOneInfoWindowToBeOpenedAndContainText(page, 'Famous for its gastronomy');
+    });
+}
+
+test('Can move a map in the DOM', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await countMapConnections(page);
+    await page.goto('/ux-map/with-markers-and-zoomed-on-paris?renderer=leaflet');
+    await expectMapConnections(page, 1);
+
+    const map = page.getByTestId('map');
+    const markers = map.locator('.leaflet-marker-icon');
+    await map.evaluate(async (element) => {
+        const parent = element.parentElement;
+        element.remove();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        const [centerAttribute, markersAttribute] = ['center', 'markers'].map((name) =>
+            element.getAttributeNames().find((attribute) => attribute.endsWith(`-map-${name}-value`))
+        );
+        const [, lyon] = JSON.parse(element.getAttribute(markersAttribute));
+        element.setAttribute(centerAttribute, JSON.stringify(lyon.position));
+        element.setAttribute(markersAttribute, JSON.stringify([lyon]));
+        parent.append(element);
+    });
+    await expectMapConnections(page, 2);
+
+    await expect(markers).toHaveCount(1);
+    await expect(markers).toHaveAttribute('title', 'Lyon');
+    await expect(markers).toBeInViewport();
+    await expect(map.locator('.leaflet-map-pane')).toHaveCount(1);
+    await expect(map.locator('.leaflet-control-container')).toHaveCount(1);
+    expect(errors).toEqual([]);
+});

@@ -84,6 +84,15 @@ var abstract_map_controller_default = class extends Controller {
 		});
 		this.isConnected = true;
 	}
+	disconnect() {
+		this.isConnected = false;
+		this.markers.clear();
+		this.polygons.clear();
+		this.polylines.clear();
+		this.circles.clear();
+		this.rectangles.clear();
+		this.infoWindows = [];
+	}
 	createInfoWindow({ definition, element }) {
 		this.dispatchEvent("info-window:before-create", {
 			definition,

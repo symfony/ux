@@ -91,7 +91,12 @@ export default class extends AbstractMapController<
     declare map: google.maps.Map;
 
     async connect() {
-        const onLoaded = () => super.connect();
+        const onLoaded = () => {
+            // The element may have been removed or moved while the API was loading
+            if (this.element.isConnected && !this.isConnected) {
+                super.connect();
+            }
+        };
 
         if (_loaded) {
             onLoaded();

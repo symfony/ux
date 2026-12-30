@@ -131,7 +131,7 @@ declare abstract class export_default$1<MapOptions, BridgeMapOptions, BridgeMap,
   protected rectangles: Map<string, BridgeRectangle>;
   protected infoWindows: Array<BridgeInfoWindow>;
   private infoWindowsByElement;
-  private isConnected;
+  protected isConnected: boolean;
   private initialValues;
   private createMarker;
   private createPolygon;
@@ -140,6 +140,7 @@ declare abstract class export_default$1<MapOptions, BridgeMapOptions, BridgeMap,
   private createRectangle;
   protected abstract dispatchEvent(name: string, payload: Record<string, unknown>): void;
   connect(): void;
+  disconnect(): void;
   createInfoWindow({ definition, element }: {
     definition: Omit<InfoWindowDefinition<BridgeInfoWindowOptions>, 'position'>;
     element: BridgeMarker | BridgePolygon | BridgePolyline | BridgeCircle | BridgeRectangle;
