@@ -134,6 +134,9 @@ create a Crop object, and use this object inside a standard form::
 
 These ``cropper_options`` can be any `the Cropper.js options`_.
 
+When the form is displayed again, for instance after a validation error, the cropper selects the area that the user had selected.
+This area replaces the one of the ``data`` option of Cropper.js.
+
 Once created in PHP, a crop form is a normal form, meaning you can
 display it using Twig as you would normally with any form:
 

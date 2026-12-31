@@ -6,6 +6,10 @@ export default class CropperController extends Controller {
     publicUrl: StringConstructor;
     options: ObjectConstructor;
   };
+  private cropper;
+  private img;
   connect(): void;
+  disconnect(): void;
+  private readSelection;
   private dispatchEvent;
 }

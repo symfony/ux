@@ -21,6 +21,9 @@ export default class CropperController extends Controller {
         options: Object,
     };
 
+    private cropper: Cropper;
+    private img: HTMLImageElement;
+
     connect() {
         // Create image view
         const img = document.createElement('img');
@@ -32,9 +35,24 @@ export default class CropperController extends Controller {
             throw new Error('Missing parent node for Cropperjs');
         }
 
+        // A page restored from the cache of Turbo may still have the elements of the previous cropper
+        for (const image of parent.querySelectorAll<HTMLImageElement & { cropper?: Cropper }>('.cropperjs-image')) {
+            if (!image.cropper) {
+                if (image.nextElementSibling?.classList.contains('cropper-container')) {
+                    image.nextElementSibling.remove();
+                }
+                image.remove();
+            }
+        }
+
         parent.appendChild(img);
 
-        const options = this.optionsValue;
+        const options: Cropper.Options = this.optionsValue;
+        const selection = this.readSelection();
+        if (selection) {
+            options.data = selection;
+            options.autoCrop = true;
+        }
         this.dispatchEvent('pre-connect', { options, img });
 
         // Build the cropper
@@ -44,7 +62,24 @@ export default class CropperController extends Controller {
             (this.element as HTMLInputElement).value = JSON.stringify((event as CropEvent).detail);
         });
 
+        this.cropper = cropper;
+        this.img = img;
         this.dispatchEvent('connect', { cropper, options, img });
+    }
+
+    disconnect() {
+        this.cropper.destroy();
+        this.img.remove();
+    }
+
+    private readSelection(): Cropper.Data | null {
+        try {
+            const data = JSON.parse((this.element as HTMLInputElement).value);
+
+            return data?.width && data.height ? data : null;
+        } catch {
+            return null;
+        }
     }
 
     private dispatchEvent(name: string, payload: any) {
