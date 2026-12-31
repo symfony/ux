@@ -349,3 +349,40 @@ describe('AbstractMapController on markers change', () => {
         expect([...controller.markers.keys()]).toEqual(['lyon', 'dijon']);
     });
 });
+
+describe('AbstractMapController on reconnection', () => {
+    let application: Application | null = null;
+
+    afterEach(() => {
+        application?.stop();
+        application = null;
+        clearDOM();
+    });
+
+    it('starts from a clean state when its element is moved in the DOM', async () => {
+        const infoWindow = { headerContent: 'Info', content: null, opened: false, autoClose: true, extra: [] };
+        const drawing = (id: string) => ({ title: id, infoWindow, extra: [], '@id': id });
+        const names = ['markers', 'polygons', 'polylines', 'circles', 'rectangles'];
+        const container = mountDOM('<div data-testid="map" data-controller="map" data-map-options-value="{}"></div>');
+        const div = getByTestId(container, 'map');
+        names.forEach((name) => {
+            div.setAttribute(`data-map-${name}-value`, JSON.stringify([drawing('kept'), drawing('removed')]));
+        });
+        application = startStimulus();
+        await waitFor(() => expect(application?.getControllerForElementAndIdentifier(div, 'map')).not.toBeNull());
+        const controller = application.getControllerForElementAndIdentifier(div, 'map');
+
+        div.remove();
+        await waitFor(() => expect(application?.getControllerForElementAndIdentifier(div, 'map')).toBeNull());
+        names.forEach((name) => {
+            div.setAttribute(`data-map-${name}-value`, JSON.stringify([drawing('kept')]));
+        });
+        container.append(div);
+        await waitFor(() => expect(application?.getControllerForElementAndIdentifier(div, 'map')).not.toBeNull());
+
+        names.forEach((name) => {
+            expect([...controller[name].keys()]).toEqual(['kept']);
+        });
+        expect(controller.infoWindows).toHaveLength(5);
+    });
+});

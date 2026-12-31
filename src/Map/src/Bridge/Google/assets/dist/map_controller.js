@@ -85,6 +85,15 @@ var abstract_map_controller_default = class extends Controller {
 		});
 		this.isConnected = true;
 	}
+	disconnect() {
+		this.isConnected = false;
+		this.markers.clear();
+		this.polygons.clear();
+		this.polylines.clear();
+		this.circles.clear();
+		this.rectangles.clear();
+		this.infoWindows = [];
+	}
 	createInfoWindow({ definition, element }) {
 		this.dispatchEvent("info-window:before-create", {
 			definition,
@@ -207,7 +216,9 @@ function createSvgElement(html) {
 }
 var map_controller_default = class extends abstract_map_controller_default {
 	async connect() {
-		const onLoaded = () => super.connect();
+		const onLoaded = () => {
+			if (this.element.isConnected && !this.isConnected) super.connect();
+		};
 		if (_loaded) {
 			onLoaded();
 			return;
