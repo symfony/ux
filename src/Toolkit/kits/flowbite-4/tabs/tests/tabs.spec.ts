@@ -79,6 +79,24 @@ describeRecipe('flowbite-4/tabs', () => {
         await expect(page.getByRole('tabpanel')).toHaveCount(1);
     });
 
+    test('does not submit the form it is in', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-4/tabs/default');
+        await page.locator('[data-controller="tabs"]').evaluate((tabs) => {
+            const form = document.createElement('form');
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                form.dataset.submitted = '';
+            });
+            tabs.replaceWith(form);
+            form.append(tabs);
+        });
+
+        await page.getByRole('tab', { name: 'Dashboard' }).click();
+
+        await expect(page.getByRole('tabpanel', { name: 'Dashboard' })).toBeVisible();
+        await expect(page.locator('form')).not.toHaveAttribute('data-submitted');
+    });
+
     test('keeps the disabled tab out of reach', async ({ page, gotoExample }) => {
         await gotoExample('flowbite-4/tabs/tabs-with-underline');
         const disabled = page.getByRole('tab', { name: 'Disabled' });
