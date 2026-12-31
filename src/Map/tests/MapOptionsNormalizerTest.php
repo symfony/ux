@@ -33,7 +33,7 @@ final class MapOptionsNormalizerTest extends TestCase
     public function testDenormalizingWhenProviderIsNotSupported(): void
     {
         $this->expectException(UnableToDenormalizeOptionsException::class);
-        $this->expectExceptionMessage(' the provider "foo" is not supported. Supported providers are "google", "leaflet".');
+        $this->expectExceptionMessage(' the provider "foo" is not supported. Supported providers are "google", "leaflet", "maplibre".');
 
         MapOptionsNormalizer::denormalize(['@provider' => 'foo']);
     }

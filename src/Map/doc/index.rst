@@ -42,7 +42,7 @@ interact with a map in the browser.
 Available renderers
 ~~~~~~~~~~~~~~~~~~~
 
-UX Map ships with two renderers: `Google Maps`_ and `Leaflet`_.
+UX Map ships with three renderers: `Google Maps`_, `Leaflet`_ and `MapLibre`_.
 
 ==============  ===============================================================
 Renderer
@@ -51,12 +51,15 @@ Renderer
                 **DSN**: ``UX_MAP_DSN=google://GOOGLE_MAPS_API_KEY@default`` \
 `Leaflet`_      **Install**: ``composer require symfony/ux-leaflet-map`` \
                 **DSN**: ``UX_MAP_DSN=leaflet://default`` \
+`MapLibre`_     **Install**: ``composer require symfony/ux-maplibre-map`` \
+                **DSN**: ``UX_MAP_DSN=maplibre://default?style=STYLE_URL`` \
 ==============  ===============================================================
 
 .. tip::
 
-    Read the `Symfony UX Map Leaflet bridge docs`_ and the
-    `Symfony UX Map Google Maps bridge docs`_ to learn about the configuration
+    Read the `Symfony UX Map Leaflet bridge docs`_, the
+    `Symfony UX Map Google Maps bridge docs`_ and the
+    `Symfony UX Map MapLibre bridge docs`_ to learn about the configuration
     options available for each renderer.
 
 Create a map
@@ -428,13 +431,14 @@ Symfony UX Map allows you to extend its default behavior using a custom Stimulus
             // You can read or write the center of the map
             console.log(event.detail.center);
 
-            // You can read or write map options, specific to the Bridge, it represents the normalized `*Options` PHP class (e.g. `GoogleOptions`, `LeafletOptions`)
+            // You can read or write map options, specific to the Bridge, it represents the normalized `*Options` PHP class (e.g. `GoogleOptions`, `LeafletOptions`, `MapLibreOptions`)
             console.log(event.detail.options);
 
             // Finally, you can also set Bridge-specific options that will be used when creating the map.
             event.detail.bridgeOptions = {
                 preferCanvas: true, // e.g. for Leaflet (https://leafletjs.com/reference.html#map-prefercanvas)
                 backgroundColor: '#f0f0f0', // e.g. for Google Maps (https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.backgroundColor)
+                maxPitch: 60, // e.g. for MapLibre (https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/)
             }
         }
 
@@ -567,8 +571,9 @@ Then, you can use this controller in your template:
 
 .. tip::
 
-    Read the `Symfony UX Map Leaflet bridge docs`_ and the
-    `Symfony UX Map Google Maps bridge docs`_ to learn about the exact code
+    Read the `Symfony UX Map Leaflet bridge docs`_, the
+    `Symfony UX Map Google Maps bridge docs`_ and the
+    `Symfony UX Map MapLibre bridge docs`_ to learn about the exact code
     needed to customize the markers.
 
 Advanced: Low-level options
@@ -618,6 +623,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
                 riseOnHover: true,
                 // ...
             };
+
+            // When using MapLibre, to configure a `maplibregl.Marker` instance
+            event.detail.definition.bridgeOptions = {
+                color: 'red',
+                // ...
+            };
         }
 
         _onInfoWindowBeforeCreate(event) {
@@ -630,6 +641,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
             // When using Leaflet, to configure a `L.Popup` instance
             event.detail.definition.bridgeOptions = {
                 direction: 'left',
+                // ...
+            };
+
+            // When using MapLibre, to configure a `maplibregl.Popup` instance
+            event.detail.definition.bridgeOptions = {
+                maxWidth: '200px',
                 // ...
             };
         }
@@ -646,6 +663,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
                 color: 'red',
                 // ...
             };
+
+            // When using MapLibre, to configure the layers of a polygon
+            event.detail.definition.bridgeOptions = {
+                line: { paint: { 'line-color': 'red' } },
+                // ...
+            };
         }
 
         _onPolylineBeforeCreate(event) {
@@ -658,6 +681,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
             // When using Leaflet, to configure a `L.Polyline`
             event.detail.definition.bridgeOptions = {
                 color: 'red',
+                // ...
+            };
+
+            // When using MapLibre, to configure the layer of a polyline
+            event.detail.definition.bridgeOptions = {
+                line: { paint: { 'line-color': 'red' } },
                 // ...
             };
         }
@@ -674,6 +703,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
                 color: 'red',
                 // ...
             };
+
+            // When using MapLibre, to configure the layers of a circle
+            event.detail.definition.bridgeOptions = {
+                line: { paint: { 'line-color': 'red' } },
+                // ...
+            };
         }
 
         _onRectangleBeforeCreate(event) {
@@ -686,6 +721,12 @@ events ``ux:map:*:before-create`` using the special ``bridgeOptions`` property:
             // When using Leaflet, to configure a `L.Rectangle`
             event.detail.definition.bridgeOptions = {
                 color: 'red',
+                // ...
+            };
+
+            // When using MapLibre, to configure the layers of a rectangle
+            event.detail.definition.bridgeOptions = {
+                line: { paint: { 'line-color': 'red' } },
                 // ...
             };
         }
@@ -877,7 +918,9 @@ https://symfony.com/doc/current/contributing/code/bc.html
 .. _`the Symfony UX initiative`: https://ux.symfony.com/
 .. _`Google Maps`: https://github.com/symfony/ux-google-map
 .. _`Leaflet`: https://github.com/symfony/ux-leaflet-map
+.. _`MapLibre`: https://github.com/symfony/ux-maplibre-map
 .. _`Symfony UX Map Google Maps bridge docs`: https://github.com/symfony/ux/blob/3.x/src/Map/src/Bridge/Google/README.md
 .. _`Symfony UX Map Leaflet bridge docs`: https://github.com/symfony/ux/blob/3.x/src/Map/src/Bridge/Leaflet/README.md
+.. _`Symfony UX Map MapLibre bridge docs`: https://github.com/symfony/ux/blob/3.x/src/Map/src/Bridge/MapLibre/README.md
 .. _`Twig Component`: https://symfony.com/bundles/ux-twig-component/current/index.html
 .. _`Live Actions`: https://symfony.com/bundles/ux-live-component/current/index.html#actions

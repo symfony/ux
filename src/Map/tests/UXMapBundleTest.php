@@ -49,7 +49,7 @@ class UXMapBundleTest extends TestCase
     #[DataProvider('provideKernelClasses')]
     public function testNullRendererAsDefault(string $kernelClass): void
     {
-        $expectedRenderer = new NullRenderer(['symfony/ux-google-map', 'symfony/ux-leaflet-map']);
+        $expectedRenderer = new NullRenderer(['symfony/ux-google-map', 'symfony/ux-leaflet-map', 'symfony/ux-maplibre-map']);
 
         $kernel = new $kernelClass('test', true);
         $kernel->boot();

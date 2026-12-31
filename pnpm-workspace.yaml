@@ -13,6 +13,10 @@ packageExtensions:
         dependencies:
             '@symfony/ux-map': 'workspace:*'
 
+    '@symfony/ux-maplibre-map':
+        dependencies:
+            '@symfony/ux-map': 'workspace:*'
+
 minimumReleaseAge: 1440
 
 allowBuilds:

@@ -57,6 +57,12 @@
                 }
             }
         },
+        "@symfony/ux-maplibre-map": {
+            "map": {
+                "enabled": true,
+                "fetch": "lazy"
+            }
+        },
         "@symfony/ux-notify": {
             "notify": {
                 "enabled": true,
