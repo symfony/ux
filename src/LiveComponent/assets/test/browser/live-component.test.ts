@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test('Can filters examples from homepage', async ({ page }) => {
     await page.goto('/');
@@ -757,3 +757,76 @@ for (const { path, morphs } of [
         await expect(page.getByText('Product "Table" saved.')).toBeVisible();
     });
 }
+
+test.describe('Error page of a failed request', () => {
+    const errorDialog = (page: Page) => page.getByRole('dialog', { name: 'Something broke' });
+    const errorPage = (page: Page) => page.frameLocator('#live-component-error iframe');
+
+    test.beforeEach(async ({ page }) => {
+        await page.route('**/_components/LiveCounter/increment', (route) =>
+            route.fulfill({
+                status: 500,
+                contentType: 'text/html',
+                body: '<html><head><title>Something broke</title></head><body><button>Show the trace</button></body></html>',
+            })
+        );
+        await page.goto('/ux-live-component/counter');
+    });
+
+    test('is displayed in a modal dialog', async ({ page }) => {
+        await page.getByRole('button', { name: '+' }).click();
+
+        await expect(errorPage(page).getByRole('button', { name: 'Show the trace' })).toBeVisible();
+        await expect(errorPage(page).owner()).toHaveAttribute('title', 'Something broke');
+        await expect(errorPage(page).owner()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+        expect(await errorDialog(page).evaluate((dialog) => dialog.matches(':modal'))).toBe(true);
+    });
+
+    for (const [title, close] of Object.entries({
+        'the close button': (page: Page) => errorDialog(page).getByRole('button', { name: 'Close' }).click(),
+        Escape: (page: Page) => page.keyboard.press('Escape'),
+        'Escape pressed in the error page': (page: Page) =>
+            errorPage(page).getByRole('button', { name: 'Show the trace' }).press('Escape'),
+        'a click around the error page': (page: Page) => page.mouse.click(5, 5),
+    })) {
+        test(`is closed by ${title}, and gives the focus back`, async ({ page }) => {
+            await page.evaluate(() => document.body.style.setProperty('overflow', 'clip'));
+            await page.getByRole('button', { name: '+' }).click();
+            await expect(errorDialog(page)).toBeVisible();
+
+            await close(page);
+
+            await expect(page.locator('#live-component-error')).toHaveCount(0);
+            await expect(page.getByRole('button', { name: '+' })).toBeFocused();
+            await expect(page.locator('body')).toHaveCSS('overflow', 'clip');
+        });
+    }
+
+    test('is displayed above an open modal dialog', async ({ page }) => {
+        await page.locator('[data-controller~="live"]').evaluate((component) => {
+            const dialog = document.createElement('dialog');
+            component.before(dialog);
+            dialog.append(component);
+            dialog.showModal();
+        });
+
+        await page.getByRole('button', { name: '+' }).click();
+
+        await errorPage(page).getByRole('button', { name: 'Show the trace' }).click();
+        await errorDialog(page).getByRole('button', { name: 'Close' }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await expect(page.getByRole('button', { name: '+' })).toBeFocused();
+    });
+
+    test('is replaced by the next one', async ({ page }) => {
+        await page.getByRole('button', { name: '+' }).click();
+        await expect(errorDialog(page)).toBeVisible();
+
+        await page.getByRole('button', { name: '+', includeHidden: true }).dispatchEvent('click');
+
+        await expect(page.locator('#live-component-error')).toHaveCount(1);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#live-component-error')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: '+' })).toBeFocused();
+    });
+});
