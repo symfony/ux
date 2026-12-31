@@ -18,6 +18,7 @@ use Symfony\UX\Turbo\Broadcaster\ImuxBroadcaster;
 use Symfony\UX\Turbo\Broadcaster\TwigBroadcaster;
 use Symfony\UX\Turbo\Doctrine\BroadcastListener;
 use Symfony\UX\Turbo\Request\RequestListener;
+use Symfony\UX\Turbo\Request\VaryListener;
 use Symfony\UX\Turbo\TurboFrame;
 use Symfony\UX\Turbo\Twig\TurboRuntime;
 use Symfony\UX\Turbo\Twig\TwigExtension;
@@ -78,5 +79,9 @@ return static function (ContainerConfigurator $container): void {
 
         ->set('turbo.kernel.request_listener', RequestListener::class)
             ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'priority' => 256])
+
+        ->set('turbo.kernel.vary_listener', VaryListener::class)
+            // after the other listeners, as they may read the Turbo Frame too
+            ->tag('kernel.event_listener', ['event' => KernelEvents::RESPONSE, 'priority' => -256])
     ;
 };

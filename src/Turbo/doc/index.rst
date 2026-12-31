@@ -427,6 +427,13 @@ Twig functions directly in your templates:
         {# Render the full page #}
     {% endif %}
 
+.. versionadded:: 3.10
+
+    The ``Vary`` header was introduced in Symfony UX 3.10.
+
+As the same URL then has several responses, using this service or these functions adds a ``Vary: Turbo-Frame`` header to the response.
+Without it, a browser or an HTTP cache could show the content of a frame instead of the full page.
+
 .. seealso::
 
     `Read the Turbo Frames documentation`_ to learn
