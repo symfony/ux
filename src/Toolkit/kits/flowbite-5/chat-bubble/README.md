@@ -258,10 +258,10 @@ Use this example to show a OG preview of the URL that is being shared inside the
         <twig:ChatBubble:Bubble>
             <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
             <p class="text-sm py-2.5 text-body">Check out this open-source UI component library based on Tailwind CSS:</p>
-            <p class="text-sm pb-2.5"><a href="https://github.com/themesberg/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/themesberg/flowbite</a></p>
+            <p class="text-sm pb-2.5"><a href="https://github.com/bergside/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/bergside/flowbite</a></p>
             <a href="#" class="bg-neutral-tertiary rounded-base p-4 mb-2 hover:bg-neutral-quaternary">
                 <img src="https://flowbite.com/docs/images/og-image.png" class="rounded-base mb-2" alt="" />
-                <span class="text-sm font-medium text-heading">GitHub - themesberg/flowbite: The most popular and open source libra ...</span>
+                <span class="text-sm font-medium text-heading">GitHub - bergside/flowbite: The most popular and open source libra ...</span>
                 <p class="text-xs text-body font-normal mt-2">github.com</p>
             </a>
             <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>
@@ -517,10 +517,10 @@ Use this example to show a URL preview with the user profile and timestamp outsi
             <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
             <twig:ChatBubble:Bubble>
                 <p class="text-sm py-2.5 text-body">Check out this open-source UI component library based on Tailwind CSS:</p>
-                <p class="text-sm pb-2.5"><a href="https://github.com/themesberg/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/themesberg/flowbite</a></p>
+                <p class="text-sm pb-2.5"><a href="https://github.com/bergside/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/bergside/flowbite</a></p>
                 <a href="#" class="bg-neutral-tertiary rounded-base p-4 mb-2 hover:bg-neutral-quaternary">
                     <img src="https://flowbite.com/docs/images/og-image.png" class="rounded-base mb-2" alt="" />
-                    <span class="text-sm font-medium text-heading">GitHub - themesberg/flowbite: The most popular and open source libra ...</span>
+                    <span class="text-sm font-medium text-heading">GitHub - bergside/flowbite: The most popular and open source libra ...</span>
                     <p class="text-xs text-body font-normal mt-2">github.com</p>
                 </a>
             </twig:ChatBubble:Bubble>
@@ -739,10 +739,10 @@ This example can be used to show a URL preview with a transparent background.
         <twig:ChatBubble:Bubble variant="clean">
             <twig:ChatBubble:Header name="Bonnie Green" time="11:46" />
             <p class="text-sm py-2.5 text-body">Check out this open-source UI component library based on Tailwind CSS:</p>
-            <p class="text-sm pb-2.5"><a href="https://github.com/themesberg/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/themesberg/flowbite</a></p>
+            <p class="text-sm pb-2.5"><a href="https://github.com/bergside/flowbite" class="text-fg-brand underline hover:no-underline font-medium break-all">https://github.com/bergside/flowbite</a></p>
             <a href="#" class="bg-neutral-tertiary rounded-base p-4 mb-2 hover:bg-neutral-quaternary">
                 <img src="https://flowbite.com/docs/images/og-image.png" class="rounded-base mb-2" alt="" />
-                <span class="text-sm font-medium text-heading">GitHub - themesberg/flowbite: The most popular and open source libra ...</span>
+                <span class="text-sm font-medium text-heading">GitHub - bergside/flowbite: The most popular and open source libra ...</span>
                 <p class="text-xs text-body font-normal mt-2">github.com</p>
             </a>
             <twig:ChatBubble:Status>Delivered</twig:ChatBubble:Status>

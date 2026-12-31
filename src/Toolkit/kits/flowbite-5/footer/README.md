@@ -90,7 +90,7 @@ This footer component can be used to show your brand's logo, multiple rows of we
                     <twig:Footer:Heading>Follow us</twig:Footer:Heading>
                     <ul class="text-body font-medium">
                         <li class="mb-4">
-                            <a href="https://github.com/themesberg/flowbite" class="hover:underline">Github</a>
+                            <a href="https://github.com/bergside/flowbite" class="hover:underline">Github</a>
                         </li>
                         <li>
                             <a href="https://discord.gg/4eeurUVvTy" class="hover:underline">Discord</a>
