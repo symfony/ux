@@ -71,8 +71,7 @@ function format(id, parameters, locale) {
 function getPluralizationRule(number, locale) {
 	number = Math.abs(number);
 	let _locale = locale;
-	if (locale === "pt_BR" || locale === "en_US_POSIX") return 0;
-	_locale = _locale.length > 3 ? _locale.substring(0, _locale.indexOf("_")) : _locale;
+	if (_locale !== "pt_BR" && _locale !== "en_US_POSIX") _locale = _locale.length > 3 ? _locale.substring(0, _locale.indexOf("_")) : _locale;
 	switch (_locale) {
 		case "af":
 		case "bn":
