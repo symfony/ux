@@ -119,6 +119,8 @@ export default class extends Controller {
     }
 
     onKeyDown(event) {
+        // An IME uses `Enter` to confirm a conversion. Safari ends the composition before that keydown: only its key code still tells.
+        if (event.isComposing || event.keyCode === 229) return;
         if (event.metaKey || event.ctrlKey || event.altKey) return;
 
         const item = this.activeItem;

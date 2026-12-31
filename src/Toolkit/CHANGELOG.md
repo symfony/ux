@@ -9,6 +9,7 @@
 - [Shadcn][Flowbite v4][Flowbite v5] Fix `Avatar` showing the fallback next to the image when the image loads before the fallback is parsed
 - Fix the kit linter reporting the hidden directories, `node_modules/` and `vendor/` of a kit as recipes without a `manifest.json`
 - [Shadcn] Fix `Sidebar` failing to initialize when its persistence cookie contains a malformed percent-encoded value
+- [Shadcn] Fix `questionnaire` moving to the next question, or submitting the form, on the `Enter` that confirms an IME conversion
 
 ## 3.9.1
 
