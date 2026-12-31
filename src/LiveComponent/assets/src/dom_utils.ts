@@ -88,12 +88,13 @@ export function setValueOnElement(element: HTMLElement, value: any): void {
         }
 
         if (element.type === 'checkbox') {
-            if (Array.isArray(value)) {
+            if (Object(value) === value) {
                 const checkboxValue = element.value;
+                const values = Array.isArray(value) ? value : Object.values(value);
                 // Because of Numeric/String mis-casting,
                 // we want the "includes" to be "fuzzy".
                 // biome-ignore lint/suspicious/noDoubleEquals: need fuzzy matching
-                element.checked = value.some((val) => val == checkboxValue);
+                element.checked = values.some((val) => val == checkboxValue);
             } else if (element.hasAttribute('value')) {
                 // if the checkbox has a value="", then check if it matches
                 // biome-ignore lint/suspicious/noDoubleEquals: need fuzzy matching
@@ -107,7 +108,8 @@ export function setValueOnElement(element: HTMLElement, value: any): void {
     }
 
     if (element instanceof HTMLSelectElement) {
-        const arrayWrappedValue = [].concat(value).map((value) => {
+        const values = Object(value) === value ? Object.values(value) : [value];
+        const arrayWrappedValue = values.map((value) => {
             return `${value}`;
         });
 
