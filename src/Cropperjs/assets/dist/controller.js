@@ -12,7 +12,10 @@ var CropperController = class extends Controller {
 		const parent = this.element.parentNode;
 		if (!parent) throw new Error("Missing parent node for Cropperjs");
 		parent.appendChild(img);
-		const options = this.optionsValue;
+		const options = {
+			checkOrientation: false,
+			...this.optionsValue
+		};
 		this.dispatchEvent("pre-connect", {
 			options,
 			img

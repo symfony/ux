@@ -133,6 +133,8 @@ create a Crop object, and use this object inside a standard form::
     }
 
 These ``cropper_options`` can be any `the Cropper.js options`_.
+Only ``checkOrientation`` has another default value, ``false``, because browsers already apply the orientation that phones store in their photos.
+The ``gd`` driver needs the ``ext-exif`` PHP extension to do the same on the server.
 
 Once created in PHP, a crop form is a normal form, meaning you can
 display it using Twig as you would normally with any form:

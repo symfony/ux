@@ -70,5 +70,14 @@ describe('CropperjsController', () => {
         await waitFor(() => expect(getByTestId(container, 'input')).toHaveClass('connected'));
         expect(cropper.options.viewMode).toBe(1);
         expect(cropper.options.dragMode).toBe('move');
+        expect(cropper.options.checkOrientation).toBe(false);
+    });
+
+    it('can check the orientation of the image', async () => {
+        getByTestId(container, 'input').dataset.cropperjsOptionsValue = JSON.stringify({ checkOrientation: true });
+
+        startStimulus();
+        await waitFor(() => expect(getByTestId(container, 'input')).toHaveClass('connected'));
+        expect(cropper.options.checkOrientation).toBe(true);
     });
 });

@@ -86,4 +86,26 @@ final class CropperjsController extends AbstractController
             'croppedImageData' => $croppedImageData,
         ]);
     }
+
+    #[Route('/crop-with-exif-orientation', name: 'crop_with_exif_orientation')]
+    public function cropWithExifOrientation(CropperInterface $cropper, Request $request): Response
+    {
+        $crop = $cropper->createCrop($this->publicDir.'/images/portrait.jpg');
+
+        $form = $this->createFormBuilder(['crop' => $crop])
+            ->add('crop', CropperType::class, [
+                'public_url' => '/images/portrait.jpg',
+                'cropper_options' => [
+                    'viewMode' => 1,
+                ],
+            ])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        return $this->render('ux_cropperjs/crop.html.twig', [
+            'form' => $form,
+            'croppedImageData' => $form->isSubmitted() && $form->isValid() ? base64_encode($crop->getCroppedImage()) : null,
+        ]);
+    }
 }
