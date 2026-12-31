@@ -1711,6 +1711,74 @@ The files will be available in a regular ``$request->files`` files bag::
     need to specify ``multiple`` attribute on HTML element and end ``name``
     with ``[]``.
 
+Uploading files with a form
+...........................
+
+To validate and save a file together with the other fields of a
+:ref:`form <forms>`, add the file to ``$this->formValues`` before the form is
+submitted::
+
+    // src/Twig/Components/RegistrationForm.php
+    use Symfony\Component\Form\Extension\Core\Type\FileType;
+    use Symfony\Component\Form\Extension\Core\Type\TextType;
+    use Symfony\Component\Form\FormInterface;
+    use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\Validator\Constraints\File;
+    use Symfony\Component\Validator\Constraints\NotBlank;
+    // ...
+
+    #[AsLiveComponent]
+    class RegistrationForm extends AbstractController
+    {
+        use ComponentWithFormTrait;
+        use DefaultActionTrait;
+
+        protected function instantiateForm(): FormInterface
+        {
+            return $this->createFormBuilder()
+                ->add('name', TextType::class, ['constraints' => [new NotBlank()]])
+                ->add('avatar', FileType::class, [
+                    'required' => false,
+                    'constraints' => [new File(maxSize: '2M')],
+                ])
+                ->getForm();
+        }
+
+        #[LiveAction]
+        public function save(Request $request)
+        {
+            $this->formValues['avatar'] = $request->files->all($this->getFormName())['avatar'] ?? null;
+
+            $this->submitForm();
+
+            $avatar = $this->getForm()->get('avatar')->getData();
+            // move the file and save the data...
+        }
+    }
+
+.. code-block:: html+twig
+
+    {# templates/components/RegistrationForm.html.twig #}
+    <div {{ attributes }}>
+        {{ form_start(form, {attr: {
+            'data-action': 'live#action:prevent',
+            'data-live-action-param': 'files|save',
+        }}) }}
+            {{ form_widget(form) }}
+            <button>Save</button>
+        {{ form_end(form) }}
+    </div>
+
+The ``files`` modifier sends the selected file with the action. If the form is
+invalid, the component re-renders with the errors, including those of the file.
+
+.. caution::
+
+    The browser empties a file input once its file has been sent, so the user
+    has to select the file again after a failed submit. Later re-renders also
+    validate the form without the file: a required file field reports an error
+    until the next submit.
+
 .. _downloads:
 
 Downloading files
