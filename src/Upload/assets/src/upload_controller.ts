@@ -240,6 +240,7 @@ export default class extends Controller<HTMLElement> {
     private fileByFile: Map<File, string> = new Map();
     private dragCounter = 0;
     private fileProgress: Map<string, number> = new Map();
+    private targetCache: Map<string, Element> = new Map();
     private lastSummaryText: string | null = null;
     private form: HTMLFormElement | null = null;
 
@@ -679,7 +680,7 @@ export default class extends Controller<HTMLElement> {
             return true;
         }
 
-        if (this.hasInputTarget && this.inputTarget.disabled) {
+        if (this.findTarget<HTMLInputElement>('input')?.disabled) {
             return true;
         }
 
@@ -750,9 +751,11 @@ export default class extends Controller<HTMLElement> {
     }
 
     private createUploadItem(fileId: string, file: File): void {
-        if (!this.hasListTarget || !this.hasTemplateTarget) return;
+        const list = this.findTarget('list');
+        const template = this.findTarget<HTMLTemplateElement>('template');
+        if (!list || !template) return;
 
-        const clone = this.templateTarget.content.cloneNode(true) as DocumentFragment;
+        const clone = template.content.cloneNode(true) as DocumentFragment;
         const item = clone.firstElementChild as HTMLElement;
         const upload = this.uploads.get(fileId);
         if (upload) {
@@ -782,7 +785,7 @@ export default class extends Controller<HTMLElement> {
             progressBar.setAttribute('aria-valuemax', '100');
         }
 
-        this.listTarget.appendChild(clone);
+        list.appendChild(clone);
     }
 
     private updateItemDisplay(item: HTMLElement, status: string, progress?: number): void {
@@ -825,9 +828,10 @@ export default class extends Controller<HTMLElement> {
         if (['completed', 'cancelled'].includes(status)) visibleActions.add('remove');
         if ('error' === status) visibleActions.add('retry').add('remove');
 
+        const disabled = this.isDisabled();
         for (const action of item.querySelectorAll<HTMLButtonElement>('[data-ux-upload-action]')) {
             action.hidden = !visibleActions.has(action.dataset.uxUploadAction ?? '');
-            action.disabled = this.isDisabled();
+            action.disabled = disabled;
         }
     }
 
@@ -1092,7 +1096,8 @@ export default class extends Controller<HTMLElement> {
     }
 
     private updateResultInput(): void {
-        if (!this.hasResultTarget) return;
+        const result = this.findTarget<HTMLInputElement>('result');
+        if (!result) return;
 
         const entries: TokenEntry[] = [];
         for (const [, upload] of this.uploads) {
@@ -1105,12 +1110,12 @@ export default class extends Controller<HTMLElement> {
         }
 
         if (this.multipleValue) {
-            this.resultTarget.value = entries.length > 0 ? JSON.stringify(entries) : '[]';
+            result.value = entries.length > 0 ? JSON.stringify(entries) : '[]';
         } else {
-            this.resultTarget.value = entries.length > 0 ? JSON.stringify(entries[0]) : '';
+            result.value = entries.length > 0 ? JSON.stringify(entries[0]) : '';
         }
 
-        this.resultTarget.dispatchEvent(new Event('change', { bubbles: true }));
+        result.dispatchEvent(new Event('change', { bubbles: true }));
 
         this.syncRequired();
     }
@@ -1150,11 +1155,13 @@ export default class extends Controller<HTMLElement> {
     }
 
     private syncRequired(): void {
-        if (!this.hasInputTarget || !this.requiredValue) return;
+        const input = this.findTarget<HTMLInputElement>('input');
+        if (!input || !this.requiredValue) return;
         let hasTokens = false;
-        if (this.hasResultTarget && this.resultTarget.value) {
+        const result = this.findTarget<HTMLInputElement>('result');
+        if (result?.value) {
             try {
-                const parsed = JSON.parse(this.resultTarget.value);
+                const parsed = JSON.parse(result.value);
                 if (Array.isArray(parsed)) {
                     hasTokens = parsed.some((entry: TokenEntry) => !!entry.token);
                 } else if (parsed && parsed.token) {
@@ -1164,7 +1171,7 @@ export default class extends Controller<HTMLElement> {
                 hasTokens = false;
             }
         }
-        this.inputTarget.required = !hasTokens;
+        input.required = !hasTokens;
     }
 
     private getProgressAnimationDuration(previous: number, next: number): number {
@@ -1179,15 +1186,18 @@ export default class extends Controller<HTMLElement> {
         this.syncStartAction();
         this.syncSubmissionBlock();
 
-        if (!this.hasSummaryTarget) return;
+        const summary = this.findTarget('summary');
+        if (!summary) return;
+        const summaryText = this.findTarget('summaryText');
+        const summaryProgress = this.findTarget('summaryProgress');
 
         const total = this.uploads.size;
 
         // Hide for single-file uploads or when there are no files
         if (total <= 1) {
-            if (this.hasSummaryTextTarget) this.summaryTextTarget.textContent = '';
-            if (this.hasSummaryProgressTarget) this.summaryProgressTarget.hidden = true;
-            this.summaryTarget.hidden = true;
+            if (summaryText) summaryText.textContent = '';
+            if (summaryProgress) summaryProgress.hidden = true;
+            summary.hidden = true;
             this.lastSummaryText = null;
             return;
         }
@@ -1249,28 +1259,30 @@ export default class extends Controller<HTMLElement> {
         // Themes mark the summary as a live region, so rewriting the same text
         // on every progress tick makes screen readers repeat the announcement.
         if (text !== this.lastSummaryText) {
-            if (this.hasSummaryTextTarget) {
-                this.summaryTextTarget.textContent = text;
+            if (summaryText) {
+                summaryText.textContent = text;
             } else {
-                this.summaryTarget.textContent = text;
+                summary.textContent = text;
             }
             this.lastSummaryText = text;
         }
 
         const showProgress = uploading > 0 || paused > 0;
-        if (this.hasSummaryProgressTarget) {
-            this.summaryProgressTarget.hidden = !showProgress;
-            this.summaryProgressTarget.setAttribute('aria-valuenow', batchPercent.toString());
+        if (summaryProgress) {
+            summaryProgress.hidden = !showProgress;
+            summaryProgress.setAttribute('aria-valuenow', batchPercent.toString());
         }
-        if (this.hasSummaryProgressBarTarget) {
-            this.summaryProgressBarTarget.style.width = `${batchPercent}%`;
+        const summaryProgressBar = this.findTarget('summaryProgressBar');
+        if (summaryProgressBar) {
+            summaryProgressBar.style.width = `${batchPercent}%`;
         }
 
-        this.summaryTarget.hidden = false;
+        summary.hidden = false;
     }
 
     private syncSubmissionBlock(): void {
-        if (!this.hasInputTarget) return;
+        const input = this.findTarget<HTMLInputElement>('input');
+        if (!input) return;
 
         const inProgress = Array.from(this.uploads.keys()).some((fileId) => {
             const status = this.findItem(fileId)?.dataset.status;
@@ -1278,11 +1290,12 @@ export default class extends Controller<HTMLElement> {
             return status === 'uploading' || status === 'paused';
         });
 
-        this.inputTarget.setCustomValidity(inProgress ? this.labelUploadInProgressValue : '');
+        input.setCustomValidity(inProgress ? this.labelUploadInProgressValue : '');
     }
 
     private syncStartAction(): void {
-        if (!this.hasStartTarget) {
+        const start = this.findTarget<HTMLButtonElement>('start');
+        if (!start) {
             return;
         }
 
@@ -1290,12 +1303,13 @@ export default class extends Controller<HTMLElement> {
             return this.findItem(fileId)?.dataset.status === 'pending';
         });
 
-        this.startTarget.hidden = !hasPendingUpload;
-        this.startTarget.disabled = this.isDisabled();
+        start.hidden = !hasPendingUpload;
+        start.disabled = this.isDisabled();
     }
 
     private syncDropzoneAvailability(): void {
-        if (!this.hasDropzoneTarget || this.maxFilesValue <= 0) {
+        const dropzone = this.findTarget('dropzone');
+        if (!dropzone || this.maxFilesValue <= 0) {
             return;
         }
 
@@ -1307,11 +1321,12 @@ export default class extends Controller<HTMLElement> {
             }
         }
 
-        this.dropzoneTarget.hidden = completed >= this.maxFilesValue;
+        dropzone.hidden = completed >= this.maxFilesValue;
     }
 
     private announceStatus(fileName: string, status: string, error?: string): void {
-        if (!this.hasAnnounceTarget) return;
+        const announce = this.findTarget('announce');
+        if (!announce) return;
 
         let announcement: string;
         switch (status) {
@@ -1335,7 +1350,7 @@ export default class extends Controller<HTMLElement> {
                 return;
         }
 
-        this.announceTarget.textContent = announcement;
+        announce.textContent = announcement;
     }
 
     private showImagePreview(fileId: string, src: string, filename: string): void {
@@ -1366,5 +1381,21 @@ export default class extends Controller<HTMLElement> {
             preview.removeAttribute('src');
             preview.alt = '';
         }
+    }
+
+    // Stimulus searches the whole element on each target access, and the element holds every card
+    private findTarget<T extends HTMLElement = HTMLElement>(name: string): T | null {
+        const cached = this.targetCache.get(name);
+        const attribute = this.scope.schema.targetAttributeForScope(this.identifier);
+        if (cached && this.element.contains(cached) && cached.matches(`[${attribute}~="${name}"]`)) {
+            return cached as T;
+        }
+
+        const target = this.targets.find(name);
+        if (target) {
+            this.targetCache.set(name, target);
+        }
+
+        return (target ?? null) as T | null;
     }
 }

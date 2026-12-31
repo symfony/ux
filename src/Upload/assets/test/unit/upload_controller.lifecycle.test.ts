@@ -608,6 +608,49 @@ describe('UxUploadController: lifecycle', () => {
     });
 
     describe('batch upload (autoUpload=false)', () => {
+        it('writes the tokens into a result input that was replaced between two uploads', async () => {
+            const element = await mount({ autoUpload: false, multiple: true });
+            const start = element.querySelector('[data-ux-upload-target="start"]') as HTMLButtonElement;
+            triggerFileSelect(element, [new File(['a'], 'first.txt', { type: 'text/plain' })]);
+            mockSuccessfulUpload('up-first', 'first.txt', 1, 'text/plain', 'tok-first');
+            start.click();
+            await waitForCompletedItems(element);
+
+            const result = element.querySelector('[data-ux-upload-target="result"]') as HTMLInputElement;
+            const replacement = result.cloneNode(true) as HTMLInputElement;
+            result.replaceWith(replacement);
+
+            triggerFileSelect(element, [new File(['b'], 'second.txt', { type: 'text/plain' })]);
+            mockSuccessfulUpload('up-second', 'second.txt', 1, 'text/plain', 'tok-second');
+            start.click();
+            await waitForCompletedItems(element, 2);
+
+            expect(replacement.value).toContain('tok-first');
+            expect(replacement.value).toContain('tok-second');
+        });
+
+        it('writes the tokens into the new result input when the old one stays in the field without its target', async () => {
+            const element = await mount({ autoUpload: false, multiple: true });
+            const start = element.querySelector('[data-ux-upload-target="start"]') as HTMLButtonElement;
+            triggerFileSelect(element, [new File(['a'], 'first.txt', { type: 'text/plain' })]);
+            mockSuccessfulUpload('up-first', 'first.txt', 1, 'text/plain', 'tok-first');
+            start.click();
+            await waitForCompletedItems(element);
+
+            const result = element.querySelector('[data-ux-upload-target="result"]') as HTMLInputElement;
+            const replacement = result.cloneNode(true) as HTMLInputElement;
+            result.after(replacement);
+            result.removeAttribute('data-ux-upload-target');
+
+            triggerFileSelect(element, [new File(['b'], 'second.txt', { type: 'text/plain' })]);
+            mockSuccessfulUpload('up-second', 'second.txt', 1, 'text/plain', 'tok-second');
+            start.click();
+            await waitForCompletedItems(element, 2);
+
+            expect(replacement.value).toContain('tok-second');
+            expect(result.value).not.toContain('tok-second');
+        });
+
         it('updates a card that was replaced before its upload started', async () => {
             const element = await mount({ autoUpload: false });
             triggerFileSelect(element, [new File(['a'], 'replaced.txt', { type: 'text/plain' })]);
