@@ -338,11 +338,15 @@ export default class Component {
         // they are now "in sync" (with some exceptions noted inside)
         this.unsyncedInputsTracker.resetUnsyncedFields();
 
+        const pendingFiles = this.pendingFiles;
+        this.pendingFiles = {};
+        const sentFiles: Array<{ key: string; input: HTMLInputElement; files: File[] }> = [];
         const filesToSend: { [key: string]: FileList } = {};
-        for (const [key, value] of Object.entries(this.pendingFiles)) {
+        for (const [key, value] of Object.entries(pendingFiles)) {
             if (value.files) {
                 filesToSend[key] = value.files;
             }
+            sentFiles.push({ key, input: value, files: value.files ? Array.from(value.files) : [] });
         }
 
         // Cap each batch at MAX_ACTIONS_PER_BATCH; the overflow stays queued and
@@ -382,8 +386,17 @@ export default class Component {
             const headers = backendResponse.response.headers;
 
             // clear sent files inputs
-            for (const input of Object.values(this.pendingFiles)) {
-                input.value = '';
+            for (const { key, input, files } of sentFiles) {
+                if (this.pendingFiles[key] === input) {
+                    continue;
+                }
+                const currentFiles = input.files ? Array.from(input.files) : [];
+                if (
+                    currentFiles.length === files.length &&
+                    currentFiles.every((file, index) => file === files[index])
+                ) {
+                    input.value = '';
+                }
             }
 
             const html = await backendResponse.getBody();

@@ -1778,8 +1778,18 @@ var Component = class {
 		const thisPromiseResolve = this.nextRequestPromiseResolve;
 		this.resetPromise();
 		this.unsyncedInputsTracker.resetUnsyncedFields();
+		const pendingFiles = this.pendingFiles;
+		this.pendingFiles = {};
+		const sentFiles = [];
 		const filesToSend = {};
-		for (const [key, value] of Object.entries(this.pendingFiles)) if (value.files) filesToSend[key] = value.files;
+		for (const [key, value] of Object.entries(pendingFiles)) {
+			if (value.files) filesToSend[key] = value.files;
+			sentFiles.push({
+				key,
+				input: value,
+				files: value.files ? Array.from(value.files) : []
+			});
+		}
 		const actionsToSend = this.pendingActions.slice(0, 50);
 		const remainingActions = this.pendingActions.slice(50);
 		const requestConfig = {
@@ -1803,7 +1813,11 @@ var Component = class {
 		this.backendRequest.promise.then(async (response) => {
 			const backendResponse = new BackendResponse_default(response);
 			const headers = backendResponse.response.headers;
-			for (const input of Object.values(this.pendingFiles)) input.value = "";
+			for (const { key, input, files } of sentFiles) {
+				if (this.pendingFiles[key] === input) continue;
+				const currentFiles = input.files ? Array.from(input.files) : [];
+				if (currentFiles.length === files.length && currentFiles.every((file, index) => file === files[index])) input.value = "";
+			}
 			const html = await backendResponse.getBody();
 			if (!headers.get("Content-Type")?.includes("application/vnd.live-component+html") && !headers.get("X-Live-Redirect") && !headers.has("X-Live-Remove")) {
 				const controls = { displayError: true };
