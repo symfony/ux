@@ -116,6 +116,22 @@ test('turbo-mercure-stream-source connects to Mercure and receives a "connected"
     await expect(streamSource).toHaveAttribute('connected', '', { timeout: MERCURE_TIMEOUT });
 });
 
+test('turbo-mercure-stream-source reconnects to Mercure after an HTTP error', async ({ page }) => {
+    await page.route(
+        /\.well-known\/mercure/,
+        (route) => route.fulfill({ status: 502, headers: { 'Access-Control-Allow-Origin': '*' } }),
+        { times: 1 }
+    );
+    const failure = page.waitForResponse((response) => 502 === response.status());
+
+    await page.goto('/ux-turbo/broadcast/books');
+    await failure;
+
+    await expect(page.locator('turbo-mercure-stream-source')).toHaveAttribute('connected', '', {
+        timeout: MERCURE_TIMEOUT,
+    });
+});
+
 test('Turbo Broadcast — create, update and remove an entity via Mercure', async ({ page }) => {
     const bookTitle = `The Ecology of Freedom ${Date.now()}`;
 

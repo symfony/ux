@@ -1173,6 +1173,20 @@ Turbo matches permanent elements across pages by their ``id`` only, and keeps th
 Derive the ``id`` from the topics and from the ``private`` option (e.g. ``private-chat-stream``).
 Otherwise, a page that listens to other topics, or that is not private, keeps the connection of the previous page, with its topics and its credentials.
 
+Reconnecting to the Hub
+"""""""""""""""""""""""
+
+.. versionadded:: 3.10
+
+    Reconnecting after an HTTP error was introduced in Symfony UX 3.10.
+
+When the stream source loses its connection to the hub, it opens a new one.
+It also does so when the hub, or the proxy in front of it, answers with an HTTP error: it tries again after a second at most, then waits longer after each failure, up to 30 seconds.
+When the authorization cookie of a private stream source has expired, the stream source reconnects once the user gets a new cookie, for example by opening another page with a private stream source.
+
+The stream source then asks the hub for the messages published in the meantime.
+The hub only sends the messages that it still has in its `history`_.
+
 Granting More Topics to Private Stream Sources
 """"""""""""""""""""""""""""""""""""""""""""""
 
@@ -1500,6 +1514,7 @@ Symfony UX Turbo has been created by `Kévin Dunglas`_. It has been inspired by
 .. _`the Mercure support`: https://symfony.com/doc/current/mercure.html
 .. _`Symfony Docker`: https://github.com/dunglas/symfony-docker
 .. _`private updates`: https://symfony.com/doc/current/mercure.html#authorization
+.. _`history`: https://mercure.rocks/docs/concepts/reconnection-and-history
 .. _`async dispatching with Symfony Messenger`: https://symfony.com/doc/current/mercure.html#async-dispatching
 .. _`Kévin Dunglas`: https://dunglas.fr
 .. _`hotwired/turbo-rails`: https://github.com/hotwired/turbo-rails

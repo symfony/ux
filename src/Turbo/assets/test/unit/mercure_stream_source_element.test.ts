@@ -37,6 +37,11 @@ class FakeEventSource extends EventTarget {
         this.dispatchEvent(new Event('error'));
     }
 
+    failForGood() {
+        this.readyState = FakeEventSource.CLOSED;
+        this.dispatchEvent(new Event('error'));
+    }
+
     close() {
         this.readyState = FakeEventSource.CLOSED;
     }
@@ -57,6 +62,8 @@ describe('TurboMercureStreamSourceElement', () => {
 
     afterEach(() => {
         document.body.innerHTML = '';
+        vi.useRealTimers();
+        vi.restoreAllMocks();
     });
 
     it('is connected while its EventSource is open', () => {
@@ -204,5 +211,109 @@ describe('TurboMercureStreamSourceElement', () => {
         expect(element).toHaveAttribute('connected');
         expect(FakeEventSource.instances).toHaveLength(1);
         expect(FakeEventSource.instances[0].readyState).toBe(FakeEventSource.OPEN);
+    });
+
+    it('opens a new EventSource, after a growing delay, when the hub answers with an error', () => {
+        vi.useFakeTimers();
+        vi.spyOn(Math, 'random').mockReturnValue(1);
+        FakeEventSource.instances[0].open();
+
+        for (const [index, delay] of [1000, 2000, 4000, 8000, 16000, 30000, 30000].entries()) {
+            FakeEventSource.instances[index].failForGood();
+            expect(element).not.toHaveAttribute('connected');
+            vi.advanceTimersByTime(delay - 1);
+            expect(FakeEventSource.instances).toHaveLength(index + 1);
+            vi.advanceTimersByTime(1);
+            expect(FakeEventSource.instances).toHaveLength(index + 2);
+        }
+
+        FakeEventSource.instances[7].open();
+        expect(element).toHaveAttribute('connected');
+        FakeEventSource.instances[7].failForGood();
+        vi.advanceTimersByTime(1000);
+        expect(FakeEventSource.instances).toHaveLength(9);
+        expect(FakeEventSource.instances[8].url).toBe('https://example.com/.well-known/mercure?topic=books');
+    });
+
+    it('spreads the new connections of the pages over time', () => {
+        vi.useFakeTimers();
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+
+        FakeEventSource.instances[0].failForGood();
+        vi.advanceTimersByTime(499);
+        expect(FakeEventSource.instances).toHaveLength(1);
+        vi.advanceTimersByTime(1);
+        expect(FakeEventSource.instances).toHaveLength(2);
+    });
+
+    it('lets the browser reconnect after a network error', () => {
+        vi.useFakeTimers();
+        FakeEventSource.instances[0].open();
+
+        FakeEventSource.instances[0].fail();
+        vi.advanceTimersByTime(60000);
+
+        expect(FakeEventSource.instances).toHaveLength(1);
+    });
+
+    it.each([
+        ['?topic=books', '?topic=books&lastEventID=urn%3Auuid%3A2'],
+        ['?match=books', '?match=books&last_event_id=urn%3Auuid%3A2'],
+        ['?match_urlpattern=%3Aid&last_event_id=old', '?match_urlpattern=%3Aid&last_event_id=urn%3Auuid%3A2'],
+    ])('asks for the missed messages when it opens a new EventSource for "%s"', (query, expectedQuery) => {
+        vi.useFakeTimers();
+        element.setAttribute('src', `/.well-known/mercure${query}`);
+        FakeEventSource.instances[1].open();
+        for (const lastEventId of ['urn:uuid:1', 'urn:uuid:2']) {
+            FakeEventSource.instances[1].dispatchEvent(new MessageEvent('message', { data: '', lastEventId }));
+        }
+
+        FakeEventSource.instances[1].failForGood();
+        vi.advanceTimersByTime(1000);
+
+        expect(FakeEventSource.instances[2].url).toBe(`${location.origin}/.well-known/mercure${expectedQuery}`);
+    });
+
+    it('only delivers the messages of its new EventSource to the page', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        document.body.insertAdjacentHTML('beforeend', '<ul id="books"></ul>');
+        const books = document.getElementById('books') as HTMLElement;
+        const message = (title: string) =>
+            new MessageEvent('message', {
+                data: `<turbo-stream action="append" target="books"><template><li>${title}</li></template></turbo-stream>`,
+            });
+        FakeEventSource.instances[0].failForGood();
+        vi.advanceTimersByTime(1000);
+        vi.useRealTimers();
+
+        FakeEventSource.instances[0].dispatchEvent(message('Hyperion'));
+        FakeEventSource.instances[1].dispatchEvent(message('Dune'));
+
+        await vi.waitFor(() => expect(books).toHaveTextContent('Dune'));
+        expect(books).not.toHaveTextContent('Hyperion');
+    });
+
+    it('does not open a new EventSource once it is removed from the page', () => {
+        vi.useFakeTimers();
+        FakeEventSource.instances[0].failForGood();
+
+        element.remove();
+        vi.advanceTimersByTime(60000);
+
+        expect(FakeEventSource.instances).toHaveLength(1);
+    });
+
+    it('starts again without delay nor missed messages when its src changes', () => {
+        vi.useFakeTimers();
+        FakeEventSource.instances[0].dispatchEvent(
+            new MessageEvent('message', { data: '', lastEventId: 'urn:uuid:1' })
+        );
+        FakeEventSource.instances[0].failForGood();
+
+        element.setAttribute('src', 'https://example.com/.well-known/mercure?topic=authors');
+        vi.advanceTimersByTime(60000);
+
+        expect(FakeEventSource.instances).toHaveLength(2);
+        expect(FakeEventSource.instances[1].url).toBe('https://example.com/.well-known/mercure?topic=authors');
     });
 });

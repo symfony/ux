@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Reconnect `<turbo-mercure-stream-source>` after an HTTP error of the hub, and ask the hub for the messages published in the meantime
+
 ## 3.9.1
 
 - Escape `-` as `%2D` in the values of composite identifiers in default Mercure topics, so that two entities can't get the same topic (security fix).
