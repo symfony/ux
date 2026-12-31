@@ -10,11 +10,15 @@ Install the bridge using Composer and Symfony Flex:
 composer require symfony/ux-google-map
 ```
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using [Symfony Reprise](https://github.com/symfony/reprise) or Webpack Encore, install your assets and restart your build (not needed if you're using AssetMapper):
 
 ```shell
 npm install --force
+
+# with Symfony Reprise
+npm run dev
+
+# with Webpack Encore
 npm run watch
 ```
 

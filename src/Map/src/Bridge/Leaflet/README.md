@@ -10,11 +10,15 @@ Install the bridge using Composer and Symfony Flex:
 composer require symfony/ux-leaflet-map
 ```
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using [Symfony Reprise](https://github.com/symfony/reprise) or Webpack Encore, install your assets and restart your build (not needed if you're using AssetMapper):
 
 ```shell
 npm install --force
+
+# with Symfony Reprise
+npm run dev
+
+# with Webpack Encore
 npm run watch
 ```
 
@@ -133,9 +137,9 @@ $leafletOptions = (new LeafletOptions())
 
 ## Known issues
 
-### Unable to find `leaflet/dist/leaflet.min.css` file when using Webpack Encore
+### Unable to find `leaflet/dist/leaflet.min.css` file when using Symfony Reprise or Webpack Encore
 
-When using Webpack Encore with the Leaflet bridge, you may encounter the following error:
+When using Symfony Reprise or Webpack Encore with the Leaflet bridge, the build fails because it cannot find this file. For example, with Webpack Encore:
 
 ```
 Module build failed: Module not found:
@@ -153,7 +157,23 @@ but does not in the [`leaflet` npm package](https://www.npmjs.com/package/leafle
 The correct path is `leaflet/dist/leaflet.css`, but it is not possible to fix it because it would break compatibility
 with the Symfony AssetMapper component.
 
-As a workaround, you can configure Webpack Encore to add an alias for the `leaflet/dist/leaflet.min.css` file:
+As a workaround, add an alias for the `leaflet/dist/leaflet.min.css` file.
+
+With Symfony Reprise, in your Vite or Rsbuild configuration:
+
+```js
+// vite.config.js or rsbuild.config.js
+export default defineConfig({
+    // ...
+    resolve: {
+        alias: {
+            'leaflet/dist/leaflet.min.css': 'leaflet/dist/leaflet.css',
+        },
+    },
+});
+```
+
+With Webpack Encore:
 
 ```js
 Encore.addAliases({

@@ -104,12 +104,17 @@ Install the bundle using Composer and Symfony Flex:
 
     $ composer require symfony/ux-live-component
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 .. note::
@@ -4562,3 +4567,4 @@ promise. However, any internal implementation in the JavaScript files
 .. _`credentials option of the fetch() API`: https://developer.mozilla.org/en-US/docs/Web/API/fetch#credentials
 .. _`Response`: https://developer.mozilla.org/en-US/docs/Web/API/Response
 .. _`Symfony MakerBundle`: https://github.com/symfony/maker-bundle
+.. _`Symfony Reprise`: https://github.com/symfony/reprise

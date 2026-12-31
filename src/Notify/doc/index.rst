@@ -17,12 +17,17 @@ Install the bundle using Composer and Symfony Flex:
 
     $ composer require symfony/ux-notify
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 .. note::
@@ -169,3 +174,4 @@ https://symfony.com/doc/current/contributing/code/bc.html
 .. _`running Mercure server`: https://symfony.com/doc/current/mercure.html#running-a-mercure-hub
 .. _`native notifications`: https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API
 .. _`@symfony/ux-notify npm package`: https://www.npmjs.com/package/@symfony/ux-notify
+.. _`Symfony Reprise`: https://github.com/symfony/reprise

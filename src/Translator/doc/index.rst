@@ -50,15 +50,20 @@ After installing the bundle, the following file should be created, thanks to the
     // Allow you to use `import { trans } from './translator';` in your assets
     export const { trans } = translator;
 
-Using with WebpackEncore
-~~~~~~~~~~~~~~~~~~~~~~~~
+Using with Symfony Reprise or Webpack Encore
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If you're using WebpackEncore, install your assets and restart Encore (not
-needed if you're using AssetMapper):
+If you're using `Symfony Reprise`_ or Webpack Encore, install your assets and
+restart your build (not needed if you're using AssetMapper):
 
 .. code-block:: terminal
 
     $ npm install --force
+
+    # with Symfony Reprise
+    $ npm run dev
+
+    # with Webpack Encore
     $ npm run watch
 
 .. note::
@@ -309,3 +314,4 @@ https://symfony.com/doc/current/contributing/code/bc.html
 .. _`ICU Message Format`: https://symfony.com/doc/current/reference/formats/message_format.html
 .. _`W3C specification on language codes`: https://www.w3.org/TR/html401/struct/dirlang.html#h-8.1.1
 .. _`@symfony/ux-translator npm package`: https://www.npmjs.com/package/@symfony/ux-translator
+.. _`Symfony Reprise`: https://github.com/symfony/reprise
