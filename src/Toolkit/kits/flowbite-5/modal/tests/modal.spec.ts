@@ -142,6 +142,39 @@ describeRecipe('flowbite-5/modal', () => {
         await expect(page.getByRole('dialog')).toBeVisible();
     });
 
+    test('does not close on a click in its padding', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/modal/default');
+        await page.getByRole('button', { name: 'Open Modal' }).click();
+        const box = (await page.getByRole('dialog').boundingBox())!;
+
+        await page.mouse.click(box.x + 4, box.y + box.height / 2);
+
+        await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('does not close when a text selection ends on the backdrop', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/modal/default');
+        await page.getByRole('button', { name: 'Open Modal' }).click();
+        const box = (await page.getByText('With less than a month to go').boundingBox())!;
+
+        await page.mouse.move(box.x + 40, box.y + 10);
+        await page.mouse.down();
+        await page.mouse.move(5, box.y + 10);
+        await page.mouse.up();
+
+        await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('closes on a click on the backdrop in a browser without closedby', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/modal/default');
+        await page.getByRole('button', { name: 'Open Modal' }).click();
+        await page.getByRole('dialog').evaluate((dialog) => dialog.removeAttribute('closedby'));
+
+        await page.mouse.click(5, 5);
+
+        await expect(page.getByRole('dialog')).toBeHidden();
+    });
+
     test('does not close on a click on the backdrop with a static backdrop', async ({ page, gotoExample }) => {
         await gotoExample('flowbite-5/modal/static-modal');
         await page.getByRole('button', { name: 'Open Modal' }).click();
@@ -150,6 +183,27 @@ describeRecipe('flowbite-5/modal', () => {
         await page.mouse.click(5, 5);
 
         await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('is exposed to assistive technologies without a trigger', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/modal/default');
+        const button = page.getByRole('button', { name: 'Open Modal' });
+        await button.evaluate((element) => element.removeAttribute('data-flowbite-modal-target'));
+
+        await button.click();
+
+        await expect(page.getByRole('dialog', { name: 'Edit profile' })).toBeVisible();
+    });
+
+    test('collapses its trigger when something else closes it', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/modal/default');
+        const trigger = page.getByRole('button', { name: 'Open Modal' });
+        await trigger.click();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+        await page.getByRole('dialog').evaluate((dialog: HTMLDialogElement) => dialog.close());
+
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
     test('is open on page load when asked to', async ({ page, gotoExample }) => {
