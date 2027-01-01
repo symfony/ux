@@ -1,0 +1,37 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2027-01-01T06:07:27Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/smnandre/ux/tree/sa/map-maplibre-dist/src/Map/src/Bridge/MapLibre/assets/dist"><b>Map (Bridge MapLibre)</b></a></td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/sa/map-maplibre-dist/src/Map/src/Bridge/MapLibre/assets/dist/map_controller.d.ts"><code>map_controller.d.ts</code></a></td>
+            <td>
+                    <code>10.39 kB</code>
+                    / <code>2.09 kB</code>
+                </td><td>
+                    <code>10.41 kB</code><sup>0%</sup>
+                    / <code>2.09 kB</code><sup>0%</sup>
+                </td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/sa/map-maplibre-dist/src/Map/src/Bridge/MapLibre/assets/dist/map_controller.js"><code>map_controller.js</code></a></td>
+            <td>
+                    <code>18.21 kB</code>
+                    / <code>5.1 kB</code>
+                </td><td>
+                    <code>18.41 kB</code><sup>+1% 📈</sup>
+                    / <code>5.11 kB</code><sup>0%</sup>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
+
+---------------------------------------------------------------------------
+
+by Kocal at 2027-01-01T08:28:33Z
+
+Oops, thanks 🙈
