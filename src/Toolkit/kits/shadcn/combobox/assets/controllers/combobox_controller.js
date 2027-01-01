@@ -214,6 +214,10 @@ export default class extends Controller {
     }
 
     onInputKeydown(event) {
+        if (this.#isComposing(event)) {
+            return;
+        }
+
         const items = this.#visibleItems();
         const current = items.indexOf(this.#highlighted);
 
@@ -266,8 +270,8 @@ export default class extends Controller {
         this.close();
     }
 
-    handleEscape() {
-        if (!this.openValue) {
+    handleEscape(event) {
+        if (!this.openValue || this.#isComposing(event)) {
             return;
         }
 
@@ -300,6 +304,12 @@ export default class extends Controller {
 
     get #highlighted() {
         return this.itemTargets.find((item) => item.hasAttribute('data-highlighted')) ?? null;
+    }
+
+    // An IME uses the same keys, `Enter` to confirm a conversion and `Escape` to cancel it.
+    // Safari ends the composition before the keydown that confirms it: only its key code still tells.
+    #isComposing(event) {
+        return event.isComposing || 229 === event.keyCode;
     }
 
     #visibleItems() {

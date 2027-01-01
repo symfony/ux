@@ -12,6 +12,7 @@
 - Fix the kit linter reporting the hidden directories, `node_modules/` and `vendor/` of a kit as recipes without a `manifest.json`
 - [Shadcn] Fix `Sidebar` failing to initialize when its persistence cookie contains a malformed percent-encoded value
 - [Shadcn] Fix `questionnaire` moving to the next question, or submitting the form, on the `Enter` that confirms an IME conversion
+- [Shadcn] Fix `combobox` selecting the highlighted item on the `Enter` that confirms an IME conversion, and closing on the `Escape` that cancels it
 
 ## 3.9.1
 
