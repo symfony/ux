@@ -74,4 +74,29 @@ class RequestPropsExtractorTest extends KernelTestCase
             'query fallback for props mapped to the path' => ['pathProp=foo', ['pathProp' => 'foo']],
         ];
     }
+
+    #[DataProvider('getDocumentedArrayTests')]
+    public function testExtractDocumentedArrays(string $queryString, array $expected): void
+    {
+        $metadata = self::getContainer()->get('ux.live_component.metadata_factory')->getMetadata('component_with_documented_url_bound_arrays');
+        $component = $this->getComponent('component_with_documented_url_bound_arrays');
+
+        $data = new RequestPropsExtractor($this->hydrator())->extract(Request::create('/?'.$queryString), $metadata, $component);
+
+        $this->assertSame($expected, $data);
+    }
+
+    public static function getDocumentedArrayTests(): iterable
+    {
+        yield 'list of integers' => ['ids[]=1&ids[]=2', ['ids' => ['1', '2']]];
+        yield 'array instead of an integer' => ['ids[0][foo]=1', []];
+        yield 'string keys' => ['flags[foo-bar]=1', ['flags' => ['foo-bar' => '1']]];
+        yield 'numeric string keys' => ['flags[5]=1', ['flags' => [5 => '1']]];
+        yield 'integer keys' => ['names[5]=foo', ['names' => [5 => 'foo']]];
+        yield 'string key instead of an integer' => ['names[foo]=bar', []];
+        yield 'shape without its empty array and its null' => ['state[page]=2', ['state' => ['page' => '2']]];
+        yield 'shape without its default values' => ['state[open][foo]=1', ['state' => ['open' => ['foo' => '1']]]];
+        yield 'string instead of an array in a shape' => ['state[open]=1', []];
+        yield 'unknown key in a shape' => ['state[page]=2&state[foo]=bar', []];
+    }
 }

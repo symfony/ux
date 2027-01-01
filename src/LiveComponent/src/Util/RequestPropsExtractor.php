@@ -13,7 +13,9 @@ namespace Symfony\UX\LiveComponent\Util;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\Type\ArrayShapeType;
 use Symfony\Component\TypeInfo\Type\BuiltinType;
+use Symfony\Component\TypeInfo\Type\CollectionType;
 use Symfony\Component\TypeInfo\TypeIdentifier;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
 use Symfony\UX\LiveComponent\LiveComponentHydrator;
@@ -80,6 +82,42 @@ final class RequestPropsExtractor
     {
         $type = $livePropMetadata->getType();
 
-        return null === $type || $type->accepts($value);
+        return null === $type || $this->accepts($type, $value);
+    }
+
+    /**
+     * Checks the documented type of an array against what a URL can carry.
+     *
+     * Its items are strings, even for an "int[]", and it has no key for an empty array or a null.
+     */
+    private function accepts(Type $type, mixed $value): bool
+    {
+        return $type->accepts($value) || $type->isSatisfiedBy(fn (Type $t): bool => match (true) {
+            \is_string($value) => $t instanceof BuiltinType && $t->getTypeIdentifier()->isScalar(),
+            \is_array($value) => $t instanceof CollectionType && $this->acceptsItems($t, $value),
+            default => false,
+        });
+    }
+
+    private function acceptsItems(CollectionType $type, array $value): bool
+    {
+        if ($type->isList() && !array_is_list($value)) {
+            return false;
+        }
+
+        foreach ($value as $key => $item) {
+            $itemType = match (true) {
+                $type instanceof ArrayShapeType => $type->getShape()[$key]['type'] ?? $type->getExtraValueType(),
+                // PHP turns numeric string keys into integers
+                \is_int($key), $type->getCollectionKeyType()->accepts($key) => $type->getCollectionValueType(),
+                default => null,
+            };
+
+            if (null === $itemType || !$this->accepts($itemType, $item)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
