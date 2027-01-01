@@ -30,3 +30,7 @@ npm install bootstrap@^5.3.9
 The imports in `assets/app.js` remain the same.
 
 And that's it! You can now use the Bootstrap Twig components in your templates.
+
+## Symfony Forms
+
+This kit does not include a form theme. To render your Symfony forms with the Bootstrap design, use the [Bootstrap 5 form theme](https://symfony.com/doc/current/form/bootstrap5.html) included in Symfony.
