@@ -23,6 +23,7 @@ return static function (ContainerConfigurator $container) {
 
         ->set('ux.twig_component.component_logger_listener', TwigComponentLoggerListener::class)
         ->tag('kernel.event_subscriber')
+        ->tag('kernel.reset', ['method' => 'reset'])
 
         ->set('ux.twig_component.data_collector', TwigComponentDataCollector::class)
         ->args([
