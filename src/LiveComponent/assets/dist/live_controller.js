@@ -361,16 +361,16 @@ function setValueOnElement(element, value) {
 			return;
 		}
 		if (element.type === "checkbox") {
-			if (Array.isArray(value)) {
+			if (Object(value) === value) {
 				const checkboxValue = element.value;
-				element.checked = value.some((val) => val == checkboxValue);
+				element.checked = (Array.isArray(value) ? value : Object.values(value)).some((val) => val == checkboxValue);
 			} else if (element.hasAttribute("value")) element.checked = element.value == value;
 			else element.checked = value;
 			return;
 		}
 	}
 	if (element instanceof HTMLSelectElement) {
-		const arrayWrappedValue = [].concat(value).map((value) => {
+		const arrayWrappedValue = (Object(value) === value ? Object.values(value) : [value]).map((value) => {
 			return `${value}`;
 		});
 		Array.from(element.options).forEach((option) => {

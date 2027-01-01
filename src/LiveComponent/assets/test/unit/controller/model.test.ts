@@ -624,6 +624,66 @@ describe('LiveController data-model Tests', () => {
         expect(test.component.valueStore.getOriginalProps()).toEqual({ check: ['bar'] });
     });
 
+    it('keeps the checked checkboxes of an array with non-sequential keys', async () => {
+        const test = await createTest(
+            { check: { 1: 'bar', 2: 'baz' } },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                ${['foo', 'bar', 'baz']
+                    .map(
+                        (value) => `<input
+                            type="checkbox"
+                            data-model="check[]"
+                            value="${value}"
+                            aria-label="${value}"
+                            ${Object.values(data.check).includes(value) ? 'checked' : ''}
+                        >`
+                    )
+                    .join('')}
+
+                Check: ${Object.values(data.check).join(',')}
+            </div>
+        `
+        );
+
+        expect(getByLabelText(test.element, 'foo')).not.toBeChecked();
+        expect(getByLabelText(test.element, 'bar')).toBeChecked();
+        expect(getByLabelText(test.element, 'baz')).toBeChecked();
+
+        test.expectsAjaxCall().expectUpdatedData({ check: ['bar', 'baz', 'foo'] });
+        await user.click(getByLabelText(test.element, 'foo'));
+
+        await waitFor(() => expect(test.element).toHaveTextContent('Check: bar,baz,foo'));
+    });
+
+    it('keeps the selected options of an array with non-sequential keys', async () => {
+        const test = await createTest(
+            { select: { 1: 'bar', 2: 'baz' } },
+            (data: any) => `
+            <div ${initComponent(data)}>
+                <select data-model="select" aria-label="Select" multiple>
+                    ${['foo', 'bar', 'baz']
+                        .map(
+                            (value) =>
+                                `<option value="${value}" ${Object.values(data.select).includes(value) ? 'selected' : ''}>${value}</option>`
+                        )
+                        .join('')}
+                </select>
+
+                Selected: ${Object.values(data.select).join(',')}
+            </div>
+        `
+        );
+        const select = getByLabelText(test.element, 'Select');
+
+        expect(select).toHaveValue(['bar', 'baz']);
+
+        test.expectsAjaxCall().expectUpdatedData({ select: ['foo', 'bar', 'baz'] });
+        await user.selectOptions(select, 'foo');
+
+        await waitFor(() => expect(test.element).toHaveTextContent('Selected: foo,bar,baz'));
+    });
+
     it('sends correct data for select multiple field', async () => {
         const test = await createTest(
             { form: { select: [] } },

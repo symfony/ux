@@ -166,6 +166,30 @@ describe('setValueOnElement', () => {
         expect(input.checked).toBeTruthy();
     });
 
+    it('Checks and unchecks checkbox with object value', () => {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = 'the_checkbox_value';
+
+        setValueOnElement(input, { '1': 'dinosaur', '2': 'the_checkbox_value' });
+        expect(input.checked).toBe(true);
+
+        setValueOnElement(input, { '1': 'other_value', '2': 'foo' });
+        expect(input.checked).toBe(false);
+
+        setValueOnElement(input, {});
+        expect(input.checked).toBe(false);
+    });
+
+    it('Checks checkbox with object containing numeric IDs', () => {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = '3';
+
+        setValueOnElement(input, { '1': 2, '2': 3 });
+        expect(input.checked).toBe(true);
+    });
+
     it('Reads the checkbox value once when matching numeric IDs', () => {
         const input = document.createElement('input');
         input.type = 'checkbox';
@@ -242,6 +266,30 @@ describe('setValueOnElement', () => {
         setValueOnElement(select, ['foo']);
         expect(fooOption.selected).toBeTruthy();
         expect(barOption.selected).toBeFalsy();
+    });
+
+    it('Sets data onto select multiple with object value', () => {
+        const select = document.createElement('select');
+        select.multiple = true;
+
+        const fooOption = document.createElement('option');
+        fooOption.value = 'foo';
+        select.add(fooOption);
+        const barOption = document.createElement('option');
+        barOption.value = 'bar';
+        select.add(barOption);
+
+        setValueOnElement(select, { '1': 'bar' });
+        expect(fooOption.selected).toBe(false);
+        expect(barOption.selected).toBe(true);
+
+        setValueOnElement(select, { '1': 'bar', '2': 'foo' });
+        expect(fooOption.selected).toBe(true);
+        expect(barOption.selected).toBe(true);
+
+        setValueOnElement(select, {});
+        expect(fooOption.selected).toBe(false);
+        expect(barOption.selected).toBe(false);
     });
 
     it('Sets value on other elements', () => {
