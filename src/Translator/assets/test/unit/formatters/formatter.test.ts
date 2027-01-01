@@ -208,6 +208,18 @@ describe('Formatter', () => {
         ['-1.5 degré', '%count% degré|%count% degrés', -1.5, 'fr'],
         ['-2 degrees', '%count% degree|%count% degrees', -2],
         ['-2 degrés', '%count% degré|%count% degrés', -2],
+
+        ['0 maçã', '%count% maçã|%count% maçãs', 0, 'pt_BR'],
+        ['1 maçã', '%count% maçã|%count% maçãs', 1, 'pt_BR'],
+        ['1.5 maçã', '%count% maçã|%count% maçãs', 1.5, 'pt_BR'],
+        ['2 maçãs', '%count% maçã|%count% maçãs', 2, 'pt_BR'],
+        ['5 maçãs', '%count% maçã|%count% maçãs', 5, 'pt_BR'],
+        ['0 maçãs', '%count% maçã|%count% maçãs', 0, 'pt_PT'],
+        ['1 maçã', '%count% maçã|%count% maçãs', 1, 'pt_PT'],
+        ['2 maçãs', '%count% maçã|%count% maçãs', 2, 'pt_PT'],
+        ['0 apples', '%count% apple|%count% apples', 0, 'en_US_POSIX'],
+        ['1 apple', '%count% apple|%count% apples', 1, 'en_US_POSIX'],
+        ['2 apples', '%count% apple|%count% apples', 2, 'en_US_POSIX'],
     ])('#%# test choose', (expected, id, number, locale = 'en') => {
         expect(format(id, { '%count%': number }, locale)).toBe(expected);
     });
