@@ -15,8 +15,13 @@
 <nav
     data-slot="tabs-list"
     role="tablist"
+    aria-orientation="{{ inject('tabs.orientation', 'horizontal') }}"
     data-variant="{{ variant }}"
-{{ attributes.defaults({class: style.apply({variant: variant})|tailwind_classes}) }}>
+    {{ attributes.defaults({
+        class: style.apply({variant: variant})|tailwind_classes,
+        'data-action': 'keydown->tabs#navigate',
+    }) }}
+>
     {## The default block. -#}
     {% block content %}{% endblock %}
 </nav>

@@ -7,6 +7,8 @@
 - Fix `ux:install` asking to overwrite a file without showing the diff when the global Git configuration has an `includeIf "gitdir:..."` section
 - [Flowbite v4][Flowbite v5] Fix `tabs` submitting the form they are in
 - [Shadcn][Flowbite v4][Flowbite v5] Fix `Avatar` showing the fallback next to the image when the image loads before the fallback is parsed
+- [Shadcn] Make `tabs` a single tab stop, and select its tabs with the arrow, `Home` and `End` keys
+- [Shadcn] Fix `tabs` submitting the form they are in
 - Fix the kit linter reporting the hidden directories, `node_modules/` and `vendor/` of a kit as recipes without a `manifest.json`
 - [Shadcn] Fix `Sidebar` failing to initialize when its persistence cookie contains a malformed percent-encoded value
 - [Shadcn] Fix `questionnaire` moving to the next question, or submitting the form, on the `Enter` that confirms an IME conversion
