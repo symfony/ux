@@ -21,6 +21,9 @@
             closed_bottom: 'translate-y-full',
             closed_edge: 'translate-y-full',
         },
+        edge: {
+            false: 'data-[state=closed]:invisible data-[state=closed]:transition-[translate,visibility]',
+        },
     },
 ) -%}
 {%- set _drawer_position = _drawer_open ? 'open' : (_drawer_edge ? 'closed_edge' : 'closed_' ~ _drawer_placement) -%}
@@ -29,11 +32,11 @@
     role="dialog"
     tabindex="-1"
     aria-labelledby="{{ _drawer_title_id }}"
-    aria-hidden="{{ _drawer_open ? 'false' : 'true' }}"
     aria-modal="{{ _drawer_open ? 'true' : 'false' }}"
+    data-state="{{ _drawer_open ? 'open' : 'closed' }}"
     data-flowbite-drawer-target="panel"
     {{ attributes.defaults({
-        class: (style.apply({placement: _drawer_placement, position: _drawer_position}) ~ (_drawer_edge and not _drawer_open ? ' ' ~ _drawer_edgeOffset : ''))|tailwind_classes,
+        class: (style.apply({placement: _drawer_placement, position: _drawer_position, edge: _drawer_edge}) ~ (_drawer_edge and not _drawer_open ? ' ' ~ _drawer_edgeOffset : ''))|tailwind_classes,
     }) }}
 >
     {##- The drawer panel content, typically includes `Drawer:Header`. -#}

@@ -61,9 +61,27 @@ describeRecipe('flowbite-5/drawer', () => {
 
         const drawer = page.locator('#drawer-default');
 
-        await expect(drawer).toHaveAttribute('aria-hidden', 'true');
+        await expect(drawer).toBeHidden();
         await expect(drawer).toHaveClass(/-translate-x-full/);
         await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+
+    test('keeps the focus out of a closed drawer', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/drawer/drawer-navigation');
+        await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<button>Next</button>'));
+        const next = page.getByRole('button', { name: 'Next' });
+        const trigger = page.getByRole('button', { name: 'Show navigation' });
+
+        await trigger.press('Tab');
+        await expect(next).toBeFocused();
+
+        await trigger.press('Enter');
+        await page.getByRole('link', { name: 'Dashboard' }).press('Escape');
+        await expect(trigger).toBeFocused();
+
+        await expect(page.locator('#drawer-navigation')).toBeHidden();
+        await trigger.press('Tab');
+        await expect(next).toBeFocused();
     });
 
     test('shows the drawer and a backdrop, and locks the page scroll', async ({ page, gotoExample }) => {
@@ -72,7 +90,7 @@ describeRecipe('flowbite-5/drawer', () => {
 
         await page.getByRole('button', { name: 'Show drawer' }).click();
 
-        await expect(drawer).not.toHaveAttribute('aria-hidden', 'true');
+        await expect(drawer).toBeVisible();
         await expect(drawer).toHaveAttribute('aria-modal', 'true');
         await expect(drawer).toHaveClass(/transform-none/);
         await expect(page.locator('[drawer-backdrop]')).toHaveCount(1);
@@ -86,7 +104,7 @@ describeRecipe('flowbite-5/drawer', () => {
 
         await page.getByRole('button', { name: 'Close menu' }).click();
 
-        await expect(page.locator('#drawer-default')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator('#drawer-default')).toBeHidden();
         await expect(page.locator('[drawer-backdrop]')).toHaveCount(0);
         await expect(page.locator('body')).not.toHaveClass(/overflow-hidden/);
     });
@@ -98,7 +116,20 @@ describeRecipe('flowbite-5/drawer', () => {
 
         await page.keyboard.press('Escape');
 
-        await expect(page.locator('#drawer-default')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator('#drawer-default')).toBeHidden();
+    });
+
+    test('stays visible while it slides out', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/drawer/default');
+        await page.getByRole('button', { name: 'Show drawer' }).click();
+
+        const transitions = await page.locator('#drawer-default').evaluate((panel) => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+            return panel.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty);
+        });
+
+        expect(transitions.sort()).toEqual(['translate', 'visibility']);
     });
 
     test('closes on a click on the backdrop', async ({ page, gotoExample }) => {
@@ -108,7 +139,7 @@ describeRecipe('flowbite-5/drawer', () => {
 
         await page.mouse.click(600, 300);
 
-        await expect(page.locator('#drawer-default')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator('#drawer-default')).toBeHidden();
         await expect(page.locator('[drawer-backdrop]')).toHaveCount(0);
     });
 

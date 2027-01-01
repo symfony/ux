@@ -8,6 +8,8 @@
 - [Flowbite v4][Flowbite v5] Fix `modal` staying hidden from assistive technologies when it opens without a trigger, and its trigger staying expanded when something else closes it
 - Fix `ux:install` asking to overwrite a file without showing the diff when the global Git configuration has an `includeIf "gitdir:..."` section
 - [Flowbite v4][Flowbite v5] Fix `tabs` submitting the form they are in
+- [Flowbite v5] Fix `drawer` letting the keyboard focus in while it is closed
+- [Flowbite v5] Fix `sidebar` being hidden from assistive technologies on large screens, and letting the keyboard focus in while it is closed on small ones
 - [Shadcn][Flowbite v4][Flowbite v5] Fix `Avatar` showing the fallback next to the image when the image loads before the fallback is parsed
 - [Shadcn] Make `tabs` a single tab stop, and select its tabs with the arrow, `Home` and `End` keys
 - [Shadcn] Fix `tabs` submitting the form they are in

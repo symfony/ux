@@ -8,13 +8,13 @@ describeRecipe('flowbite-5/sidebar', () => {
         state: 'menu-open',
         fullPage: false,
         act: async (page) => {
-            const trigger = page.getByRole('button', { name: 'E-commerce', includeHidden: true });
+            const trigger = page.getByRole('button', { name: 'E-commerce' });
 
             await trigger.click();
             await page.mouse.move(0, 0);
 
             await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-            await expect(page.getByRole('link', { name: 'Billing', includeHidden: true })).toBeVisible();
+            await expect(page.getByRole('link', { name: 'Billing' })).toBeVisible();
         },
     });
 
@@ -38,6 +38,22 @@ describeRecipe('flowbite-5/sidebar', () => {
 
         await expect(page.locator('#drawer-default-sidebar')).toBeInViewport();
         await expect(page.getByRole('button', { name: 'Open sidebar' })).toBeHidden();
+    });
+
+    test('exposes the sidebar to assistive technologies on a large screen', async ({ page, gotoExample }) => {
+        await gotoExample('flowbite-5/sidebar/default');
+
+        await expect(page.getByRole('complementary', { name: 'Sidebar' })).toBeVisible();
+    });
+
+    test('keeps the focus out of the closed sidebar on a small screen', async ({ page, gotoExample }) => {
+        await page.setViewportSize(mobile);
+        await gotoExample('flowbite-5/sidebar/default');
+        await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<button>Next</button>'));
+
+        await page.getByRole('button', { name: 'Open sidebar' }).press('Tab');
+
+        await expect(page.getByRole('button', { name: 'Next' })).toBeFocused();
     });
 
     test('hides the sidebar off-canvas on a small screen', async ({ page, gotoExample }) => {
@@ -65,6 +81,20 @@ describeRecipe('flowbite-5/sidebar', () => {
         await expect(page.locator('[drawer-backdrop]')).toHaveCount(0);
     });
 
+    test('stays visible while it slides out on a small screen', async ({ page, gotoExample }) => {
+        await page.setViewportSize(mobile);
+        await gotoExample('flowbite-5/sidebar/default');
+        await page.getByRole('button', { name: 'Open sidebar' }).click();
+
+        const transitions = await page.locator('#drawer-default-sidebar').evaluate((panel) => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+            return panel.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty);
+        });
+
+        expect(transitions.sort()).toEqual(['translate', 'visibility']);
+    });
+
     test('closes the off-canvas sidebar on a click on the backdrop', async ({ page, gotoExample }) => {
         await page.setViewportSize(mobile);
         await gotoExample('flowbite-5/sidebar/default');
@@ -79,7 +109,7 @@ describeRecipe('flowbite-5/sidebar', () => {
 
     test('hides the submenu on load and toggles it on a click', async ({ page, gotoExample }) => {
         await gotoExample('flowbite-5/sidebar/multi-level-menu');
-        const trigger = page.getByRole('button', { name: 'E-commerce', includeHidden: true });
+        const trigger = page.getByRole('button', { name: 'E-commerce' });
         const submenu = page.locator('#multi-level-sidebar-ecommerce');
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
         await expect(submenu).toBeHidden();
@@ -88,7 +118,7 @@ describeRecipe('flowbite-5/sidebar', () => {
 
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
         await expect(submenu).toBeVisible();
-        await expect(submenu.getByRole('link', { name: 'Products', includeHidden: true })).toBeVisible();
+        await expect(submenu.getByRole('link', { name: 'Products' })).toBeVisible();
 
         await trigger.click();
 
@@ -98,10 +128,10 @@ describeRecipe('flowbite-5/sidebar', () => {
 
     test('dismisses the call to action box', async ({ page, gotoExample }) => {
         await gotoExample('flowbite-5/sidebar/cta-button');
-        const box = page.getByRole('alert', { includeHidden: true });
+        const box = page.getByRole('alert');
         await expect(box).toBeVisible();
 
-        await box.getByRole('button', { name: 'Close', includeHidden: true }).click();
+        await box.getByRole('button', { name: 'Close' }).click();
 
         await expect(box).toBeHidden();
     });
