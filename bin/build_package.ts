@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { globSync } from 'tinyglobby';
-import { build } from 'tsdown';
+import { build, type UserConfig } from 'tsdown';
 import { readPackageJSON } from 'pkg-types';
 import { DEFAULT_BASELINE } from './baseline.ts';
 import { baselineTarget } from './baseline_target.ts';
@@ -65,7 +65,7 @@ async function main() {
 
     const outDir = path.join(packageRoot, 'dist');
 
-    await build({
+    const config: UserConfig = {
         entry: inputFiles,
         outDir,
         clean: true,
@@ -117,6 +117,24 @@ async function main() {
                 },
             },
         ],
+    };
+
+    await build(config);
+
+    // CSS is already emitted minified by the build above.
+    const jsFiles = inputFiles.filter((inputFile) => !inputFile.endsWith('.css'));
+    if (jsFiles.length === 0) {
+        return;
+    }
+
+    await build({
+        ...config,
+        entry: jsFiles,
+        clean: false,
+        dts: false,
+        css: undefined,
+        minify: true,
+        outExtensions: () => ({ js: '.min.js' }),
     });
 }
 
