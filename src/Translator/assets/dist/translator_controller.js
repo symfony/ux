@@ -227,21 +227,14 @@ function createTranslator({ messages, defaultLocale = "en", locale = getPageLoca
 		if (typeof locale === "undefined" || null === locale) locale = _locale;
 		const message = _messages[id] ?? null;
 		if (message === null) return id;
-		const translationsIntl = message.translations[`${domain}+intl-icu`] ?? void 0;
-		if (typeof translationsIntl !== "undefined") {
-			while (typeof translationsIntl[locale] === "undefined") {
-				locale = _localeFallbacks[locale];
-				if (!locale) break;
-			}
-			if (locale) return formatIntl(translationsIntl[locale], parameters, locale);
-		}
-		const translations = message.translations[domain] ?? void 0;
-		if (typeof translations !== "undefined") {
-			while (typeof translations[locale] === "undefined") {
-				locale = _localeFallbacks[locale];
-				if (!locale) break;
-			}
-			if (locale) return format(translations[locale], parameters, locale);
+		const translationsIntl = message.translations[`${domain}+intl-icu`] ?? {};
+		const translations = message.translations[domain] ?? {};
+		const visitedLocales = /* @__PURE__ */ new Set();
+		while (locale && !visitedLocales.has(locale)) {
+			visitedLocales.add(locale);
+			if (typeof translationsIntl[locale] !== "undefined") return formatIntl(translationsIntl[locale], parameters, locale);
+			if (typeof translations[locale] !== "undefined") return format(translations[locale], parameters, locale);
+			locale = _localeFallbacks[locale];
 		}
 		if (_throwWhenNotFound) throw new Error(`No translation message found with id "${id}".`);
 		return id;

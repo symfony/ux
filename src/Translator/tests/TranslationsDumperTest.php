@@ -540,6 +540,34 @@ class TranslationsDumperTest extends TestCase
             TS);
     }
 
+    public function testDumpKeepsTheFormatOfEachLocale(): void
+    {
+        $translator = new Translator('fr');
+        $translator->setFallbackLocales(['en']);
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['hello' => 'Hello {name}'], 'en', 'messages+intl-icu');
+        $translator->addResource('array', ['hello' => 'Bonjour %name%'], 'fr');
+        $translationsDumper = new TranslationsDumper(
+            new MessageParametersExtractor(),
+            new IntlMessageParametersExtractor(),
+            new TypeScriptMessageParametersPrinter(),
+            new Filesystem(),
+        );
+
+        $translationsDumper->dump(
+            catalogues: [$translator->getCatalogue('en'), $translator->getCatalogue('fr')],
+            dumpDir: self::$translationsDumpDir,
+        );
+
+        $expectedMessage = '"hello": {"translations":{"messages+intl-icu":{"en":"Hello {name}"},"messages":{"fr":"Bonjour %name%"}}},';
+        $this->assertStringContainsString($expectedMessage, file_get_contents(self::$translationsDumpDir.'/index.js'));
+        $this->assertStringContainsString($expectedMessage, file_get_contents(self::$translationsDumpDir.'/locales/fr.js'));
+        $this->assertStringContainsString(
+            '"hello": Message<{ \'messages+intl-icu\': { parameters: { \'name\': string } }, \'messages\': { parameters: { \'%name%\': string } } }, \'en\'|\'fr\'>;',
+            file_get_contents(self::$translationsDumpDir.'/index.d.ts'),
+        );
+    }
+
     public function testDumpLocalesLoader(): void
     {
         $catalogues = [

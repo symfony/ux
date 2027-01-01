@@ -147,32 +147,23 @@ export function createTranslator<TMessages extends Messages>({
             return id;
         }
 
-        const translationsIntl = message.translations[`${domain}+intl-icu`] ?? undefined;
-        if (typeof translationsIntl !== 'undefined') {
-            while (typeof translationsIntl[locale] === 'undefined') {
-                locale = _localeFallbacks[locale] as LocaleOf<TMessage>;
-                if (!locale) {
-                    break;
-                }
-            }
+        const translationsIntl = message.translations[`${domain}+intl-icu`] ?? {};
+        const translations = message.translations[domain] ?? {};
+        const visitedLocales = new Set<string>();
 
-            if (locale) {
+        // The fallback locales can form a cycle, e.g. "en" -> "fr" -> "en"
+        while (locale && !visitedLocales.has(locale)) {
+            visitedLocales.add(locale);
+
+            if (typeof translationsIntl[locale] !== 'undefined') {
                 return formatIntl(translationsIntl[locale], parameters, locale);
             }
-        }
 
-        const translations = message.translations[domain] ?? undefined;
-        if (typeof translations !== 'undefined') {
-            while (typeof translations[locale] === 'undefined') {
-                locale = _localeFallbacks[locale] as LocaleOf<TMessage>;
-                if (!locale) {
-                    break;
-                }
-            }
-
-            if (locale) {
+            if (typeof translations[locale] !== 'undefined') {
                 return format(translations[locale], parameters, locale);
             }
+
+            locale = _localeFallbacks[locale] as LocaleOf<TMessage>;
         }
 
         if (_throwWhenNotFound) {
