@@ -46,7 +46,14 @@ export default class extends Controller {
             return;
         }
 
-        (this.element as any).root.unmount();
+        const element: any = this.element as any;
+
+        // An unmounted root cannot render again: drop it first, as unmount() can throw,
+        // so the next connection always creates a new one
+        const root = element.root;
+        element.root = null;
+        root?.unmount();
+
         this.dispatchEvent('unmount', {
             component: this.componentValue,
             props: this.propsValue ? this.propsValue : null,
