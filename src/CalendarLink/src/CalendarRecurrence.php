@@ -34,7 +34,7 @@ final class CalendarRecurrence
         }
 
         // UNTIL must be a date when DTSTART is a date, see https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.10
-        return preg_replace('/UNTIL=[^;]+/', 'UNTIL='.$this->until->format('Ymd'), $this->rrule);
+        return (string) preg_replace('/UNTIL=[^;]+/', 'UNTIL='.$this->until->format('Ymd'), $this->rrule);
     }
 
     public static function minutely(int $interval = 1, ?int $count = null, ?\DateTimeInterface $until = null): self

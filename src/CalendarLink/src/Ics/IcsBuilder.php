@@ -209,7 +209,9 @@ final class IcsBuilder
         $refTs = max(self::MIN_REFERENCE, min(self::MAX_REFERENCE, $reference->getTimestamp()));
         $transitions = $tz->getTransitions($refTs - self::TWO_YEARS, $refTs + self::TWO_YEARS);
 
+        /** @var array<string, int> $onsets */
         $onsets = [];
+        /** @var array<string, bool> $recurring */
         $recurring = [];
         for ($i = 1, $count = \count($transitions); $i < $count; ++$i) {
             $type = $transitions[$i]['isdst'] ? 'DAYLIGHT' : 'STANDARD';
