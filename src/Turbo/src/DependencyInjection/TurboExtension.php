@@ -41,6 +41,10 @@ final class TurboExtension extends Extension implements PrependExtensionInterfac
         $container->getDefinition('turbo.twig.runtime')->replaceArgument(1, $config['default_transport']);
         $container->setParameter('.turbo.mercure.ignore_cookie_domain_errors', $config['mercure']['ignore_cookie_domain_errors']);
 
+        if (!$config['frame']['break_out_on_error']) {
+            $container->removeDefinition('turbo.kernel.frame_error_response_listener');
+        }
+
         $this->registerTwig($config, $container);
         $this->registerBroadcast($config, $container, $loader);
     }
