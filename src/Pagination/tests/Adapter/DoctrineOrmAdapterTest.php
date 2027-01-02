@@ -31,6 +31,7 @@ use Symfony\UX\Pagination\Exception\UnsupportedDoctrineQueryException;
 use Symfony\UX\Pagination\Tests\Fixtures\Entity\Author;
 use Symfony\UX\Pagination\Tests\Fixtures\Entity\Book;
 use Symfony\UX\Pagination\Tests\Fixtures\Entity\Category;
+use Symfony\UX\Pagination\Tests\Fixtures\Entity\Event;
 use Symfony\UX\Pagination\Tests\Fixtures\Entity\Ticket;
 use Symfony\UX\Pagination\Tests\Fixtures\EntityManagerFactory;
 
@@ -50,7 +51,7 @@ final class DoctrineOrmAdapterTest extends TestCase
         try {
             $this->queryCollector = new QueryCollector();
             $this->entityManager = EntityManagerFactory::create(
-                [Author::class, Book::class, Category::class, Ticket::class],
+                [Author::class, Book::class, Category::class, Event::class, Ticket::class],
                 fn ($config) => $config->setMiddlewares([new Middleware($this->queryCollector)]),
             );
 
@@ -1469,6 +1470,78 @@ final class DoctrineOrmAdapterTest extends TestCase
             ['class' => $uuid::class, 'value' => '0192e4a5-7b6c-7d8e-9f01-23456789abcd'],
             $context['parameters']['id']['value'],
         );
+    }
+
+    public function testCursorPaginationWithAFieldOfACustomType(): void
+    {
+        foreach (['delta', 'alpha', 'echo', 'charlie', 'bravo'] as $slug) {
+            $this->entityManager->persist(new Event($slug, new \DateTimeImmutable('2025-01-01 12:00:00'), new \DateTime('2025-01-01 12:00:00')));
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(Event::class, 'e');
+        $order = $this->adapter->resolveCursorOrder($qb, ['slug', 'id'], 'ASC');
+
+        $page1 = $this->adapter->sliceWithCursor($qb, null, 2, $order);
+        $page2 = $this->adapter->sliceWithCursor($qb, $page1->next, 2, $order);
+        $page3 = $this->adapter->sliceWithCursor($qb, $page2->next, 2, $order);
+
+        self::assertSame(
+            ['alpha', 'bravo', 'charlie', 'delta', 'echo'],
+            array_map(static fn (Event $event): string => $event->getSlug(), [...$page1->items, ...$page2->items, ...$page3->items]),
+        );
+        self::assertFalse($page3->hasNext);
+    }
+
+    public function testCursorPaginationWithAFieldOfACustomDateType(): void
+    {
+        foreach (['2025-03-01', '2025-01-01', '2025-05-01', '2025-02-01', '2025-04-01'] as $date) {
+            $this->entityManager->persist(new Event('event', new \DateTimeImmutable($date.' 12:00:00'), new \DateTime('2025-01-01 12:00:00')));
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(Event::class, 'e');
+        $order = $this->adapter->resolveCursorOrder($qb, ['scheduledAt', 'id'], 'DESC');
+
+        $page1 = $this->adapter->sliceWithCursor($qb, null, 2, $order);
+        $page2 = $this->adapter->sliceWithCursor($qb, $page1->next, 2, $order);
+        $page3 = $this->adapter->sliceWithCursor($qb, $page2->next, 2, $order);
+
+        self::assertSame(
+            ['2025-05-01', '2025-04-01', '2025-03-01', '2025-02-01', '2025-01-01'],
+            array_map(static fn (Event $event): string => $event->getScheduledAt()->format('Y-m-d'), [...$page1->items, ...$page2->items, ...$page3->items]),
+        );
+        self::assertFalse($page3->hasNext);
+    }
+
+    public function testCursorPaginationWithAFieldOfACustomMutableDateType(): void
+    {
+        foreach (['2025-03-01', '2025-01-01', '2025-05-01', '2025-02-01', '2025-04-01'] as $date) {
+            $this->entityManager->persist(new Event('event', new \DateTimeImmutable('2025-01-01 12:00:00'), new \DateTime($date.' 12:00:00')));
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(Event::class, 'e');
+        $order = $this->adapter->resolveCursorOrder($qb, ['startedAt', 'id'], 'DESC');
+
+        $page1 = $this->adapter->sliceWithCursor($qb, null, 2, $order);
+        $page2 = $this->adapter->sliceWithCursor($qb, $page1->next, 2, $order);
+        $page3 = $this->adapter->sliceWithCursor($qb, $page2->next, 2, $order);
+
+        self::assertSame(
+            ['2025-05-01', '2025-04-01', '2025-03-01', '2025-02-01', '2025-01-01'],
+            array_map(static fn (Event $event): string => $event->getStartedAt()->format('Y-m-d'), [...$page1->items, ...$page2->items, ...$page3->items]),
+        );
+        self::assertFalse($page3->hasNext);
     }
 
     /**

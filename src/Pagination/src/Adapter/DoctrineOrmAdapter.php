@@ -16,7 +16,23 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\DB2Platform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Types\BigIntType;
+use Doctrine\DBAL\Types\BooleanType;
+use Doctrine\DBAL\Types\DateImmutableType;
+use Doctrine\DBAL\Types\DateTimeImmutableType;
+use Doctrine\DBAL\Types\DateTimeType;
+use Doctrine\DBAL\Types\DateTimeTzImmutableType;
+use Doctrine\DBAL\Types\DateTimeTzType;
+use Doctrine\DBAL\Types\DateType;
+use Doctrine\DBAL\Types\DecimalType;
+use Doctrine\DBAL\Types\FloatType;
+use Doctrine\DBAL\Types\GuidType;
+use Doctrine\DBAL\Types\IntegerType;
+use Doctrine\DBAL\Types\SmallIntType;
+use Doctrine\DBAL\Types\StringType;
 use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\TypeProvider;
+use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\ToOneOwningSideMapping;
@@ -42,6 +58,28 @@ use Symfony\UX\Pagination\Exception\UnsupportedDoctrineQueryException;
 final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapterInterface, CursorAdapterInterface
 {
     use CursorValuesTrait;
+
+    /**
+     * The types a cursor field may have, each with its DBAL class.
+     *
+     * GuidType extends StringType, so it comes first: a subclass of GuidType is read as a GUID.
+     */
+    private const SUPPORTED_CURSOR_TYPES = [
+        Types::INTEGER => IntegerType::class,
+        Types::BIGINT => BigIntType::class,
+        Types::SMALLINT => SmallIntType::class,
+        Types::GUID => GuidType::class,
+        Types::STRING => StringType::class,
+        Types::FLOAT => FloatType::class,
+        Types::DECIMAL => DecimalType::class,
+        Types::BOOLEAN => BooleanType::class,
+        Types::DATE_IMMUTABLE => DateImmutableType::class,
+        Types::DATE_MUTABLE => DateType::class,
+        Types::DATETIMETZ_IMMUTABLE => DateTimeTzImmutableType::class,
+        Types::DATETIMETZ_MUTABLE => DateTimeTzType::class,
+        Types::DATETIME_IMMUTABLE => DateTimeImmutableType::class,
+        Types::DATETIME_MUTABLE => DateTimeType::class,
+    ];
 
     private static ?bool $acceptsSortDirection = null;
 
@@ -533,11 +571,13 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
             return [$value, $type];
         }
 
-        if (!\in_array($type, [Types::INTEGER, Types::BIGINT, Types::SMALLINT, Types::STRING, Types::GUID, Types::FLOAT, Types::DECIMAL, Types::BOOLEAN, Types::DATE_MUTABLE, Types::DATE_IMMUTABLE, Types::DATETIME_MUTABLE, Types::DATETIME_IMMUTABLE, Types::DATETIMETZ_MUTABLE, Types::DATETIMETZ_IMMUTABLE], true)) {
+        // A custom type extending a supported one (a StringType subclass) is read as the type it extends
+        $builtInType = null === $type ? null : $this->findBuiltInType($connection, $type);
+        if (null === $builtInType) {
             throw new InvalidArgumentException(\sprintf('Doctrine type "%s" of cursor field "%s" is not supported.', $type, $field));
         }
         // Handle mutable date types (expect DateTime objects)
-        if (\in_array($type, [Types::DATE_MUTABLE, Types::DATETIME_MUTABLE, Types::DATETIMETZ_MUTABLE], true)) {
+        if (\in_array($builtInType, [Types::DATE_MUTABLE, Types::DATETIME_MUTABLE, Types::DATETIMETZ_MUTABLE], true)) {
             try {
                 $value = new \DateTime((string) $value);
             } catch (\Exception $exception) {
@@ -548,7 +588,7 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
             $value = $value->setTimezone(new \DateTimeZone(date_default_timezone_get()));
         }
         // Handle immutable date types (expect DateTimeImmutable objects)
-        elseif (\in_array($type, [Types::DATE_IMMUTABLE, Types::DATETIME_IMMUTABLE, Types::DATETIMETZ_IMMUTABLE], true)) {
+        elseif (\in_array($builtInType, [Types::DATE_IMMUTABLE, Types::DATETIME_IMMUTABLE, Types::DATETIMETZ_IMMUTABLE], true)) {
             try {
                 $value = new \DateTimeImmutable((string) $value);
             } catch (\Exception $exception) {
@@ -562,15 +602,37 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
         return [$value, $type];
     }
 
+    /**
+     * The supported built-in type the type is, or extends.
+     */
+    private function findBuiltInType(Connection $connection, string $name): ?string
+    {
+        if (\array_key_exists($name, self::SUPPORTED_CURSOR_TYPES)) {
+            return $name;
+        }
+
+        $types = $this->getTypeRegistry($connection);
+        if (!$types->has($name)) {
+            return null;
+        }
+
+        $type = $types->get($name);
+        foreach (self::SUPPORTED_CURSOR_TYPES as $builtInName => $class) {
+            if ($type instanceof $class) {
+                return $builtInName;
+            }
+        }
+
+        return null;
+    }
+
     private function findUidType(Connection $connection, ?string $name): ?Type
     {
         if (null === $name) {
             return null;
         }
 
-        $configuration = $connection->getConfiguration();
-        // Configuration::getTypeProvider() replaces the static type registry since DBAL 4.6
-        $types = method_exists($configuration, 'getTypeProvider') ? $configuration->getTypeProvider() : Type::getTypeRegistry();
+        $types = $this->getTypeRegistry($connection);
         if (!$types->has($name)) {
             return null;
         }
@@ -578,6 +640,17 @@ final class DoctrineOrmAdapter implements OffsetAdapterInterface, LookaheadAdapt
         $type = $types->get($name);
 
         return $type instanceof AbstractUidType ? $type : null;
+    }
+
+    /**
+     * @return TypeProvider|TypeRegistry
+     */
+    private function getTypeRegistry(Connection $connection): object
+    {
+        $configuration = $connection->getConfiguration();
+
+        // Configuration::getTypeProvider() replaces the static type registry since DBAL 4.6
+        return method_exists($configuration, 'getTypeProvider') ? $configuration->getTypeProvider() : Type::getTypeRegistry();
     }
 
     private function normalizeCursorContextValue(QueryBuilder $queryBuilder, mixed $value): mixed
