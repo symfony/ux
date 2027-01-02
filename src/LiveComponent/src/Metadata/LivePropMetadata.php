@@ -21,6 +21,11 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
  */
 final class LivePropMetadata
 {
+    /**
+     * @var array{class: class-string, read: bool, write: bool, write_iterable: bool}|null
+     */
+    private ?array $liveActionAccess = null;
+
     public function __construct(
         private string $name,
         private LiveProp $liveProp,
@@ -129,5 +134,42 @@ final class LivePropMetadata
         $clone->liveProp = $modifiedLiveProp;
 
         return $clone;
+    }
+
+    /**
+     * Stores whether PropertyAccess would call a LiveAction to read or to write this prop on the given class.
+     *
+     * @param class-string $class
+     */
+    public function withLiveActionAccess(string $class, bool $read, bool $write, bool $writeIterable): self
+    {
+        $clone = clone $this;
+        $clone->liveActionAccess = ['class' => $class, 'read' => $read, 'write' => $write, 'write_iterable' => $writeIterable];
+
+        return $clone;
+    }
+
+    /**
+     * @return bool|null Null when it was not computed for the class of this component
+     */
+    public function isReadByLiveAction(object $component): ?bool
+    {
+        if ($component::class !== ($this->liveActionAccess['class'] ?? null)) {
+            return null;
+        }
+
+        return $this->liveActionAccess['read'];
+    }
+
+    /**
+     * @return bool|null Null when it was not computed for the class of this component
+     */
+    public function isWrittenByLiveAction(object $component, bool $iterable): ?bool
+    {
+        if ($component::class !== ($this->liveActionAccess['class'] ?? null)) {
+            return null;
+        }
+
+        return $this->liveActionAccess[$iterable ? 'write_iterable' : 'write'];
     }
 }

@@ -12,10 +12,12 @@
 namespace Symfony\UX\LiveComponent\Tests\Unit\Metadata;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
 use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component2;
+use Symfony\UX\LiveComponent\Tests\Fixtures\Component\WithActionsNamedLikeMutators;
 use Symfony\UX\TwigComponent\ComponentFactory;
 
 final class LiveComponentMetadataFactoryTest extends TestCase
@@ -85,13 +87,54 @@ final class LiveComponentMetadataFactoryTest extends TestCase
         );
     }
 
-    private function createFactory(array $hookMethods): LiveComponentMetadataFactory
+    public function testWarmUpStoresWhichPropsAreAccessedByALiveAction(): void
+    {
+        $cache = new ArrayAdapter();
+        $factory = $this->createFactory([], $cache);
+        $component = new WithActionsNamedLikeMutators();
+
+        $factory->warmUp([WithActionsNamedLikeMutators::class]);
+
+        $access = [];
+        foreach (current($cache->getValues()) ? unserialize(current($cache->getValues())) : [] as $propMetadata) {
+            $access[$propMetadata->getName()] = [
+                $propMetadata->isReadByLiveAction($component),
+                $propMetadata->isWrittenByLiveAction($component, false),
+                $propMetadata->isWrittenByLiveAction($component, true),
+            ];
+        }
+        $this->assertSame(
+            [
+                'categories' => [false, false, true],
+                'price' => [false, true, true],
+                'score' => [true, false, false],
+            ],
+            array_intersect_key($access, ['categories' => true, 'price' => true, 'score' => true])
+        );
+    }
+
+    public function testPropMetadatasAreCreatedWithoutLiveActionAccessOutsideOfTheWarmUp(): void
+    {
+        $factory = $this->createFactory([]);
+        $component = new WithActionsNamedLikeMutators();
+
+        $propMetadatas = $factory->createPropMetadatas(new \ReflectionClass(WithActionsNamedLikeMutators::class));
+
+        $access = [];
+        foreach ($propMetadatas as $propMetadata) {
+            $access[] = $propMetadata->isReadByLiveAction($component) ?? $propMetadata->isWrittenByLiveAction($component, false) ?? $propMetadata->isWrittenByLiveAction($component, true);
+        }
+        $this->assertSame(array_fill(0, 7, null), $access);
+    }
+
+    private function createFactory(array $hookMethods, ?ArrayAdapter $cache = null): LiveComponentMetadataFactory
     {
         return new LiveComponentMetadataFactory(
             new \ReflectionClass(ComponentFactory::class)->newInstanceWithoutConstructor(),
-            $this->createStub(PropertyTypeExtractorInterface::class),
+            new ReflectionExtractor(),
             TypeResolver::create(),
-            hookMethods: $hookMethods,
+            $cache,
+            $hookMethods,
         );
     }
 }

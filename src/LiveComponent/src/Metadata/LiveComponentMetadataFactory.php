@@ -20,6 +20,7 @@ use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Util\LiveActionAccessInspector;
 use Symfony\UX\TwigComponent\ComponentFactory;
 
 /**
@@ -122,7 +123,7 @@ class LiveComponentMetadataFactory implements ResetInterface
 
         foreach ($classes as $class) {
             try {
-                $livePropsMetadata = $this->createPropMetadatas(new \ReflectionClass($class));
+                $livePropsMetadata = $this->createPropMetadatas(new \ReflectionClass($class), true);
             } catch (\Throwable) {
                 // an invalid component must keep failing when it is used, not when the cache is warmed up
                 continue;
@@ -135,13 +136,17 @@ class LiveComponentMetadataFactory implements ResetInterface
     }
 
     /**
+     * @param bool $withLiveActionAccess Whether to compute which props a LiveAction reads or writes: only worth it when the metadata is cached
+     *
      * @return list<LivePropMetadata>
      *
      * @internal
      */
-    public function createPropMetadatas(\ReflectionClass $class): array
+    public function createPropMetadatas(\ReflectionClass $class, bool $withLiveActionAccess = false): array
     {
         $metadatas = [];
+        $inspector = $withLiveActionAccess ? new LiveActionAccessInspector() : null;
+        $className = $class->getName();
 
         foreach (self::propertiesFor($class) as $property) {
             if (!$attribute = $property->getAttributes(LiveProp::class)[0] ?? null) {
@@ -154,7 +159,18 @@ class LiveComponentMetadataFactory implements ResetInterface
             }
 
             $declaringClassName = $property->getDeclaringClass()->getName();
-            $metadatas[$propertyName] = $this->createLivePropMetadata($declaringClassName, $propertyName, $property, $attribute->newInstance());
+            $metadata = $this->createLivePropMetadata($declaringClassName, $propertyName, $property, $attribute->newInstance());
+
+            if ($inspector) {
+                $metadata = $metadata->withLiveActionAccess(
+                    $className,
+                    $inspector->isReadByLiveAction($className, $propertyName),
+                    $inspector->isWrittenByLiveAction($className, $propertyName, false),
+                    $inspector->isWrittenByLiveAction($className, $propertyName, true),
+                );
+            }
+
+            $metadatas[$propertyName] = $metadata;
         }
 
         return array_values($metadatas);
