@@ -27,7 +27,7 @@ export default class extends Controller {
     eventSources: Array<EventSource> = [];
     listeners: WeakMap<EventSource, (event: MessageEvent) => void> = new WeakMap();
 
-    initialize() {
+    connect() {
         const errorMessages: Array<string> = [];
 
         if (!this.hasHubValue) errorMessages.push('A "hub" value pointing to the Mercure hub must be provided.');
@@ -43,9 +43,7 @@ export default class extends Controller {
 
             return new EventSource(u);
         });
-    }
 
-    connect() {
         if (!('Notification' in window)) {
             console.warn('This browser does not support desktop notifications.');
 

@@ -90,6 +90,49 @@ describe('NotifyController', () => {
         expect(closeMock).toBeCalledTimes(1);
     });
 
+    it('opens new event sources when the element is moved in the DOM', async () => {
+        const container = mountNotify();
+        const element = getByTestId(container, 'notify');
+
+        application = startStimulus();
+
+        await waitFor(() => expect(element).toHaveClass('connected'));
+
+        const target = document.createElement('div');
+        container.append(target);
+        target.append(element);
+
+        await waitFor(() => expect(global.EventSource).toBeCalledTimes(2));
+
+        const [closed, opened] = global.EventSource.mock.instances;
+
+        expect(closeMock.mock.contexts).toHaveLength(1);
+        expect(closeMock.mock.contexts[0]).toBe(closed);
+        expect(addEventListenerMock).toBeCalledTimes(2);
+        expect(addEventListenerMock.mock.contexts[1]).toBe(opened);
+    });
+
+    it('opens new event sources when the element is removed, then added again', async () => {
+        const container = mountNotify();
+        const element = getByTestId(container, 'notify');
+
+        application = startStimulus();
+
+        await waitFor(() => expect(element).toHaveClass('connected'));
+
+        element.remove();
+
+        await waitFor(() => expect(closeMock).toBeCalledTimes(1));
+        expect(global.EventSource).toBeCalledTimes(1);
+
+        container.append(element);
+
+        await waitFor(() => expect(global.EventSource).toBeCalledTimes(2));
+
+        expect(addEventListenerMock).toBeCalledTimes(2);
+        expect(closeMock).toBeCalledTimes(1);
+    });
+
     it('subscribes with the "match" query parameter on a Mercure protocol 1.0 hub', async () => {
         const container = mountNotify('data-notify-protocol-version-value="1.0"');
 

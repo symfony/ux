@@ -15,7 +15,6 @@ export default class export_default extends Controller {
   readonly hasTopicsValue: boolean;
   eventSources: Array<EventSource>;
   listeners: WeakMap<EventSource, (event: MessageEvent) => void>;
-  initialize(): void;
   connect(): void;
   disconnect(): void;
   _notify(title: string | undefined, options: NotificationOptions | undefined): void;

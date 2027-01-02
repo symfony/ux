@@ -10,7 +10,7 @@ var controller_default = class extends Controller {
 	};
 	eventSources = [];
 	listeners = /* @__PURE__ */ new WeakMap();
-	initialize() {
+	connect() {
 		const errorMessages = [];
 		if (!this.hasHubValue) errorMessages.push("A \"hub\" value pointing to the Mercure hub must be provided.");
 		if (!this.hasTopicsValue) errorMessages.push("A \"topics\" value must be provided.");
@@ -21,8 +21,6 @@ var controller_default = class extends Controller {
 			u.searchParams.append(parameter, topic);
 			return new EventSource(u);
 		});
-	}
-	connect() {
 		if (!("Notification" in window)) {
 			console.warn("This browser does not support desktop notifications.");
 			return;
