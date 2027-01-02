@@ -2,6 +2,7 @@
 
 ## 3.10.0
 
+- [Common] Add the `theme-switcher` recipe
 - [Shadcn] Fix a field inside a menu or a popover opened from an `InputGroup:Addon` showing the `input-group` as focused, invalid or disabled, and a click inside that popup moving the focus to the input of the group
 - [Flowbite v5] Align the focus ring of the form controls with Flowbite: `Input`, `Select`, `Textarea`, `FileInput`, `Checkbox`, `Radio`, `Toggle`, `FloatingLabel` and `NumberInput` now show a 4px `brand-medium` ring (an underline shadow for the filled and standard `FloatingLabel`)
 - [Flowbite v4][Flowbite v5] Fix `modal` closing on a click in its padding, or when a text selection ends on its backdrop

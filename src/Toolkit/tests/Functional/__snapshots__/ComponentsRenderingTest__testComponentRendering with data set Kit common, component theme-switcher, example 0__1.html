@@ -1,0 +1,69 @@
+<!--
+- Kit: Common
+- Component: Theme Switcher
+- Code:
+```twig
+{# In your app, this goes in the <head> of the base template #}
+<twig:ThemeSwitcher:Script />
+
+<fieldset data-controller="theme-switcher" class="flex gap-1 rounded-lg bg-violet-100 p-1 dark:bg-violet-950">
+    <legend class="sr-only">Theme</legend>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="light" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        Light
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="dark" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        Dark
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="system" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        System
+    </label>
+</fieldset>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<script>
+    (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+
+        const apply = () => {
+            const choice = localStorage.getItem('theme');
+            const theme = 'dark' === choice || ('light' !== choice && system.matches) ? 'dark' : 'light';
+
+                        root.classList.toggle('dark', 'dark' === theme);
+                        // Scrollbars, form controls and the `light-dark()` colors of CSS follow this property.
+            root.style.colorScheme = theme;
+        };
+
+        apply();
+        system.addEventListener('change', apply);
+        addEventListener('storage', apply);
+        // Safari doesn't send a `storage` event to the pages of its back/forward cache.
+        addEventListener('pageshow', apply);
+    })();
+</script>
+
+
+<fieldset data-controller="theme-switcher" class="flex gap-1 rounded-lg bg-violet-100 p-1 dark:bg-violet-950">
+    <legend class="sr-only">Theme</legend>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="light" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        Light
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="dark" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+        Dark
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-violet-700 has-checked:bg-white has-checked:text-violet-900 has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-violet-500 dark:text-violet-300 dark:has-checked:bg-violet-800 dark:has-checked:text-violet-50">
+        <input type="radio" name="theme" value="system" data-theme-switcher-target="input" class="sr-only">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+        System
+    </label>
+</fieldset>

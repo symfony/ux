@@ -1,0 +1,30 @@
+{% props
+    ## string The attribute of the `<html>` element that receives the theme. With `class`, the element has the `dark` class in the dark theme. Any other attribute is set to `light` or `dark`.
+    attribute = 'class'
+%}
+
+<script{{ attributes }}>
+    (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+
+        const apply = () => {
+            const choice = localStorage.getItem('theme');
+            const theme = 'dark' === choice || ('light' !== choice && system.matches) ? 'dark' : 'light';
+
+            {% if 'class' == attribute %}
+            root.classList.toggle('dark', 'dark' === theme);
+            {% else %}
+            root.setAttribute('{{ attribute|e('js') }}', theme);
+            {% endif %}
+            // Scrollbars, form controls and the `light-dark()` colors of CSS follow this property.
+            root.style.colorScheme = theme;
+        };
+
+        apply();
+        system.addEventListener('change', apply);
+        addEventListener('storage', apply);
+        // Safari doesn't send a `storage` event to the pages of its back/forward cache.
+        addEventListener('pageshow', apply);
+    })();
+</script>
