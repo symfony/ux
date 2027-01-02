@@ -1,0 +1,43 @@
+---------------------------------------------------------------------------
+
+by github-actions[bot] at 2026-12-20T17:47:11Z
+
+<h1>📊 Packages dist files size difference</h1>
+
+Thanks for the PR! Here is the difference in size of the packages dist files between the base branch and the PR.
+Please review the changes and make sure they are expected.
+
+<table>
+    <thead><tr><th>File</th><th>Before (Size / Gzip)</th><th>After (Size / Gzip)</th></tr></thead>
+    <tbody><tr><td colspan="3"><a href="https://github.com/smnandre/ux/tree/sa/ux-morphin/src/Morphin/assets/dist"><b>Morphin</b></a></td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/sa/ux-morphin/src/Morphin/assets/dist/morphin.d.ts"><code>morphin.d.ts</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>7.96 kB</code>
+                    / <code>2.96 kB</code>
+                </td></tr><tr>
+                <td><a href="https://github.com/smnandre/ux/blob/sa/ux-morphin/src/Morphin/assets/dist/morphin.js"><code>morphin.js</code></a></td>
+            <td><em>Added</em></td><td>
+                    <code>35.55 kB</code>
+                    / <code>9.81 kB</code>
+                </td></tr></tbody>
+</table>
+
+<!-- Sticky Pull Request Comment -->
+
+---------------------------------------------------------------------------
+
+by smnandre at 2027-01-01T03:47:00Z
+
+Thank you @Kocal for the attentive review. Everything fixed. And I removed the "min" build and will open a global PR aside for all packages there.
+
+---------------------------------------------------------------------------
+
+by smnandre at 2027-01-01T03:48:00Z
+
+PS: the dist files fail is not related to this PR but to the last MapLibre merge. i'm opening another PR for that.
+
+---------------------------------------------------------------------------
+
+by Kocal at 2027-01-02T10:58:54Z
+
+Failing CI https://github.com/symfony/ux/actions/runs/53262339398/job/164944061347?pr=4544 will be fixed by https://github.com/symfony/ux/pull/4606 or https://github.com/symfony/symfony/pull/71355
