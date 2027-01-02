@@ -10,6 +10,7 @@
   The props are still hydrated first, so that these attributes can read them.
 - Add `LiveResponse::data()` to send data from a `LiveAction` to the JavaScript that called it, along with the re-rendered component
 - Display the error page of a failed request in a native modal `<dialog>` with a close button, instead of a `<div>`
+- Re-emit the `render:started` and `render:finished` JS hooks as bubbling `live:render:started` / `live:render:finished` DOM events on the component's root element
 
 ## 3.9.1
 
