@@ -645,6 +645,122 @@ describe('Translator', () => {
                 'message_french_only'
             );
         });
+
+        test('message in a different format per locale', () => {
+            const messages = {
+                hello: {
+                    translations: {
+                        'messages+intl-icu': {
+                            en: 'Hello {name}',
+                            fr_BE: 'Salut {name}',
+                        },
+                        messages: {
+                            fr: 'Bonjour %name%',
+                        },
+                    },
+                },
+            } as unknown as {
+                hello: Message<
+                    {
+                        'messages+intl-icu': { parameters: { name: string } };
+                        messages: { parameters: { '%name%': string } };
+                    },
+                    'en' | 'fr' | 'fr_BE'
+                >;
+            };
+            const translator = createTranslator({
+                messages,
+                localeFallbacks: {
+                    fr_BE: 'fr',
+                    fr_FR: 'fr',
+                    fr: 'en',
+                    de: 'en',
+                },
+            });
+            const parameters = { name: 'Ana', '%name%': 'Ana' };
+
+            expect(translator.trans('hello', parameters, 'messages', 'en')).toEqual('Hello Ana');
+            expect(translator.trans('hello', parameters, 'messages', 'fr')).toEqual('Bonjour Ana');
+            expect(translator.trans('hello', parameters, 'messages', 'fr_BE')).toEqual('Salut Ana');
+            expect(translator.trans('hello', parameters, 'messages', 'fr_FR' as 'fr')).toEqual('Bonjour Ana');
+            expect(translator.trans('hello', parameters, 'messages', 'de' as 'en')).toEqual('Hello Ana');
+        });
+
+        test('message in a different format per locale, without fallbacks', () => {
+            const messages = {
+                hello: {
+                    translations: {
+                        'messages+intl-icu': {
+                            en: 'Hello',
+                        },
+                        messages: {
+                            fr: 'Bonjour',
+                        },
+                    },
+                },
+            } as unknown as {
+                hello: Message<
+                    {
+                        'messages+intl-icu': { parameters: NoParametersType };
+                        messages: { parameters: NoParametersType };
+                    },
+                    'en' | 'fr'
+                >;
+            };
+            const translator = createTranslator({ messages });
+
+            expect(translator.trans('hello', {}, 'messages', 'fr')).toEqual('Bonjour');
+            expect(translator.trans('hello', {}, 'messages', 'de' as 'en')).toEqual('hello');
+
+            translator.setThrowWhenNotFound(true);
+
+            expect(() => translator.trans('hello', {}, 'messages', 'de' as 'en')).toThrow(
+                'No translation message found with id "hello".'
+            );
+        });
+
+        test('message not found, with fallbacks that form a cycle', () => {
+            const messages = {
+                only_validators: {
+                    translations: {
+                        validators: {
+                            en: 'Invalid',
+                            fr: 'Invalide',
+                        },
+                    },
+                },
+                only_german: {
+                    translations: {
+                        messages: {
+                            de: 'Nur',
+                        },
+                    },
+                },
+            } as unknown as {
+                only_validators: Message<{ messages: { parameters: NoParametersType } }, 'en' | 'fr'>;
+                only_german: Message<{ messages: { parameters: NoParametersType } }, 'en' | 'fr' | 'de'>;
+            };
+            const translator = createTranslator({
+                messages,
+                localeFallbacks: {
+                    en: 'fr',
+                    fr: 'en',
+                },
+            });
+
+            expect(translator.trans('only_validators', {}, 'messages', 'en')).toEqual('only_validators');
+            expect(translator.trans('only_german', {}, 'messages', 'en')).toEqual('only_german');
+            expect(translator.trans('only_german', {}, 'messages', 'de')).toEqual('Nur');
+
+            translator.setThrowWhenNotFound(true);
+
+            expect(() => translator.trans('only_validators', {}, 'messages', 'en')).toThrow(
+                'No translation message found with id "only_validators".'
+            );
+            expect(() => translator.trans('only_german', {}, 'messages', 'fr')).toThrow(
+                'No translation message found with id "only_german".'
+            );
+        });
     });
 
     describe('destructuring', () => {

@@ -301,7 +301,7 @@ class TranslationsDumper
                         continue;
                     }
 
-                    $realDomain = $catalogue->has($id, $intlDomain) ? $intlDomain : $domain;
+                    $realDomain = $catalogue->defines($id, $intlDomain) ? $intlDomain : $domain;
 
                     $translations[$id] ??= [];
                     $translations[$id][$realDomain] ??= [];
