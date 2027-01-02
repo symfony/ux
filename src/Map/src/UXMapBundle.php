@@ -11,11 +11,13 @@
 
 namespace Symfony\UX\Map;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
+use Symfony\UX\Core\UXCoreBundle;
 use Symfony\UX\Map\Bridge as MapBridge;
 use Symfony\UX\Map\Renderer\AbstractRendererFactory;
 use Symfony\UX\Map\Renderer\NullRendererFactory;
@@ -24,6 +26,7 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class UXMapBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'ux_map';
@@ -70,7 +73,7 @@ final class UXMapBundle extends AbstractBundle
         if (str_starts_with($config['renderer'], 'null://')) {
             $container->services()
                 ->set('ux_map.renderer_factory.null', NullRendererFactory::class)
-                ->arg(0, array_map(static fn ($name) => 'symfony/ux-'.$name.'-map', array_keys(self::$bridges)))
+                ->arg(0, \array_map(static fn ($name) => 'symfony/ux-'.$name.'-map', array_keys(self::$bridges)))
                 ->tag('ux_map.renderer_factory');
         }
 
@@ -99,7 +102,7 @@ final class UXMapBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if (!$this->isAssetMapperAvailable($builder)) {
+        if (!AssetMapperHelper::isAvailable($builder)) {
             return;
         }
 
@@ -120,22 +123,5 @@ final class UXMapBundle extends AbstractBundle
                 'paths' => $paths,
             ],
         ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $builder): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        /** @var array<string, array{path: string}> $bundlesMetadata */
-        $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

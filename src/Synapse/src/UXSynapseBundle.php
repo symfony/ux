@@ -11,14 +11,17 @@
 
 namespace Symfony\UX\Synapse;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Hugo Alliaume <hugo@alliau.me>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class UXSynapseBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'ux_synapse';
@@ -30,7 +33,7 @@ final class UXSynapseBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if (!$this->isAssetMapperAvailable($builder)) {
+        if (!AssetMapperHelper::isAvailable($builder)) {
             return;
         }
 
@@ -41,21 +44,5 @@ final class UXSynapseBundle extends AbstractBundle
                 ],
             ],
         ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $builder): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 }

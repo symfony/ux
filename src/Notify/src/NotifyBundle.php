@@ -11,13 +11,16 @@
 
 namespace Symfony\UX\Notify;
 
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\UX\Core\UXCoreBundle;
 
 /**
  * @author Mathias Arlaud <mathias.arlaud@gmail.com>
  *
  * @final
  */
+#[RequiredBundle(UXCoreBundle::class)]
 class NotifyBundle extends Bundle
 {
     public function getPath(): string

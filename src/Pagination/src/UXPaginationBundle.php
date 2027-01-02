@@ -11,14 +11,16 @@
 
 namespace Symfony\UX\Pagination;
 
-use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\Kernel\RequiredBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\UX\Core\AssetMapper\AssetMapperHelper;
+use Symfony\UX\Core\UXCoreBundle;
 use Symfony\UX\Pagination\Adapter\DoctrineDbalAdapter;
 use Symfony\UX\Pagination\Adapter\DoctrineOrmAdapter;
 use Symfony\UX\Pagination\Adapter\PaginationAdapterInterface;
@@ -53,6 +55,7 @@ use Symfony\UX\Pagination\Navigation\NavigationMode;
  *
  * @author Simon André <smn.andre@gmail.com>
  */
+#[RequiredBundle(UXCoreBundle::class)]
 final class UXPaginationBundle extends AbstractBundle
 {
     public function build(ContainerBuilder $container): void
@@ -245,7 +248,7 @@ final class UXPaginationBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if (!$this->isAssetMapperAvailable($builder)) {
+        if (!AssetMapperHelper::isAvailable($builder)) {
             return;
         }
 
@@ -256,23 +259,6 @@ final class UXPaginationBundle extends AbstractBundle
                 ],
             ],
         ]);
-    }
-
-    private function isAssetMapperAvailable(ContainerBuilder $builder): bool
-    {
-        if (!interface_exists(AssetMapperInterface::class)) {
-            return false;
-        }
-
-        // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
-        /** @var array<string, array{path: string}> $bundlesMetadata */
-        $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
-        if (!isset($bundlesMetadata['FrameworkBundle'])) {
-            return false;
-        }
-
-        return isset($bundlesMetadata['AssetMapperBundle'])
-            || is_file($bundlesMetadata['FrameworkBundle']['path'].'/Resources/config/asset_mapper.php');
     }
 
     /**
