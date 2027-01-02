@@ -1,0 +1,40 @@
+<!--
+- Kit: Common
+- Component: Theme Switcher
+- Code:
+```twig
+<twig:ThemeSwitcher:Script />
+
+<button type="button" data-controller="theme-switcher" data-action="theme-switcher#toggle" class="cursor-pointer rounded-md border border-violet-200 p-2 text-violet-700 hover:bg-violet-100 dark:border-violet-900 dark:text-violet-300 dark:hover:bg-violet-950">
+    <svg role="img" aria-label="Switch to the dark theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 dark:hidden"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <svg role="img" aria-label="Switch to the light theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden size-5 dark:block"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+</button>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<script>
+    (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+
+        const apply = () => {
+            const choice = localStorage.getItem('theme');
+            const theme = 'dark' === choice || ('light' !== choice && system.matches) ? 'dark' : 'light';
+
+                        root.classList.toggle('dark', 'dark' === theme);
+                        // Scrollbars, form controls and the `light-dark()` colors of CSS follow this property.
+            root.style.colorScheme = theme;
+        };
+
+        apply();
+        system.addEventListener('change', apply);
+        addEventListener('storage', apply);
+        // Safari doesn't send a `storage` event to the pages of its back/forward cache.
+        addEventListener('pageshow', apply);
+    })();
+</script>
+
+
+<button type="button" data-controller="theme-switcher" data-action="theme-switcher#toggle" class="cursor-pointer rounded-md border border-violet-200 p-2 text-violet-700 hover:bg-violet-100 dark:border-violet-900 dark:text-violet-300 dark:hover:bg-violet-950">
+    <svg role="img" aria-label="Switch to the dark theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 dark:hidden"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+    <svg role="img" aria-label="Switch to the light theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden size-5 dark:block"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+</button>

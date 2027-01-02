@@ -1,0 +1,10 @@
+{
+    "$schema": "../../../schema-kit-recipe-v1.json",
+    "type": "component",
+    "name": "Theme Switcher",
+    "version-added": "3.10",
+    "copy-files": {
+        "assets/controllers/": "%CONTROLLERS_DIR%/",
+        "templates/components/": "%COMPONENTS_DIR%/"
+    }
+}

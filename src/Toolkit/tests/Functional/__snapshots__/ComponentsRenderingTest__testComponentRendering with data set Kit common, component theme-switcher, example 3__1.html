@@ -1,0 +1,52 @@
+<!--
+- Kit: Common
+- Component: Theme Switcher
+- Code:
+```twig
+<twig:ThemeSwitcher:Script attribute="data-theme" />
+
+<style>
+    .theme-card { border: 1px solid #ddd6fe; background-color: #f5f3ff; color: #4c1d95; }
+    [data-theme="dark"] .theme-card { border-color: #4c1d95; background-color: #2e1065; color: #ede9fe; }
+</style>
+<fieldset data-controller="theme-switcher" class="theme-card flex gap-4 rounded-lg p-4 text-sm">
+    <legend class="sr-only">Theme</legend>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="light" data-theme-switcher-target="input"> Light</label>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="dark" data-theme-switcher-target="input"> Dark</label>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="system" data-theme-switcher-target="input"> System</label>
+</fieldset>
+```
+- Rendered code (run "php vendor/bin/phpunit -d --update-snapshots" to update snapshots): -->
+<script>
+    (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+
+        const apply = () => {
+            const choice = localStorage.getItem('theme');
+            const theme = 'dark' === choice || ('light' !== choice && system.matches) ? 'dark' : 'light';
+
+                        root.setAttribute('data\u002Dtheme', theme);
+                        // Scrollbars, form controls and the `light-dark()` colors of CSS follow this property.
+            root.style.colorScheme = theme;
+        };
+
+        apply();
+        system.addEventListener('change', apply);
+        addEventListener('storage', apply);
+        // Safari doesn't send a `storage` event to the pages of its back/forward cache.
+        addEventListener('pageshow', apply);
+    })();
+</script>
+
+
+<style>
+    .theme-card { border: 1px solid #ddd6fe; background-color: #f5f3ff; color: #4c1d95; }
+    [data-theme="dark"] .theme-card { border-color: #4c1d95; background-color: #2e1065; color: #ede9fe; }
+</style>
+<fieldset data-controller="theme-switcher" class="theme-card flex gap-4 rounded-lg p-4 text-sm">
+    <legend class="sr-only">Theme</legend>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="light" data-theme-switcher-target="input"> Light</label>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="dark" data-theme-switcher-target="input"> Dark</label>
+    <label class="flex items-center gap-1.5"><input type="radio" name="theme" value="system" data-theme-switcher-target="input"> System</label>
+</fieldset>
