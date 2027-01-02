@@ -49,7 +49,7 @@ async function main() {
         ...(inputJsFile ? [inputJsFile] : []),
         ...(isTurbo ? ['src/mercure_stream_source_element.ts'] : []),
         ...(isInspector ? ['src/inspector.ts'] : []),
-        ...(isSynapse ? ['src/synapse.ts'] : []),
+        ...(isSynapse ? ['src/synapse.ts', 'src/loader.ts', 'src/controllers.ts'] : []),
         ...(isStimulusBundle ? ['src/loader.ts', 'src/controllers.ts'] : []),
         ...(isReactOrVue ? ['src/loader.ts', 'src/components.ts'] : []),
         ...(inputCssFile ? [inputCssFile] : []),
@@ -60,7 +60,10 @@ async function main() {
         ...Object.keys(packageData.dependencies || {}),
         ...Object.keys(packageData.peerDependencies || {}),
         // The "controllers.js" is generated on-the-fly by StimulusLoaderJavaScriptCompiler
-        ...(isStimulusBundle ? ['./controllers.js'] : []),
+        ...(isStimulusBundle || isSynapse ? ['./controllers.js'] : []),
+        // The application maps this name to Synapse, so the loader and the controllers share one copy
+        // TODO Replace with "@symfony/ux-synapse" for Symfony UX 4
+        ...(isSynapse ? ['@hotwired/stimulus'] : []),
         // The "components.js" files are generated on-the-fly by *ControllerLoaderAssetCompiler
         ...(isReactOrVue ? ['./components.js'] : []),
     ]);

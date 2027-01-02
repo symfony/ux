@@ -49,6 +49,41 @@ final class UXSynapseBundleTest extends TestCase
         self::assertSame(['@symfony/ux-synapse'], array_values($config[0]['asset_mapper']['paths']));
     }
 
+    public function testExcludesGeneratedFilesFromAssetMapper(): void
+    {
+        $bundles = [
+            'FrameworkBundle' => ['path' => __DIR__],
+            'AssetMapperBundle' => ['path' => __DIR__],
+        ];
+
+        $config = $this->prepend($bundles);
+
+        self::assertSame(['*.d.ts', '*/controllers.json'], $config[0]['asset_mapper']['excluded_patterns']);
+    }
+
+    public function testDefaultConfiguration(): void
+    {
+        $container = $this->createContainer([]);
+
+        new UXSynapseBundle()->getContainerExtension()->load([], $container);
+
+        $arguments = $container->getDefinition('.ux_synapse.asset_mapper.controllers_map_generator')->getArguments();
+        self::assertSame(['%kernel.project_dir%/assets/controllers'], $arguments[2]);
+        self::assertSame('%kernel.project_dir%/assets/controllers.json', $arguments[3]);
+    }
+
+    public function testRendersStimulusAttributesWithoutAssetMapper(): void
+    {
+        $kernel = new StimulusIntegrationTestKernel();
+        $kernel->boot();
+        $twig = $kernel->getContainer()->get('test.service_container')->get('twig');
+
+        $html = $twig->createTemplate("{{ stimulus_controller('hello') }}")->render();
+
+        self::assertFalse($kernel->getContainer()->has('asset_mapper'));
+        self::assertSame('data-controller="hello"', $html);
+    }
+
     /**
      * @param array<string, array{path: string}> $bundles
      */
@@ -76,12 +111,22 @@ final class UXSynapseBundleTest extends TestCase
      */
     private function prepend(array $bundles): array
     {
+        $container = $this->createContainer($bundles);
+        new UXSynapseBundle()->getContainerExtension()->prepend($container);
+
+        return $container->getExtensionConfig('framework');
+    }
+
+    /**
+     * @param array<string, array{path: string}> $bundles
+     */
+    private function createContainer(array $bundles): ContainerBuilder
+    {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.build_dir', sys_get_temp_dir().'/build');
         $container->setParameter('kernel.bundles_metadata', $bundles);
-        new UXSynapseBundle()->getContainerExtension()->prepend($container);
 
-        return $container->getExtensionConfig('framework');
+        return $container;
     }
 }

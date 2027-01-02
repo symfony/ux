@@ -8,3 +8,4 @@
 /.phpunit.cache
 /.php-cs-fixer.cache
 /var
+/tests/fixtures/var

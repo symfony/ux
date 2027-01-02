@@ -70,6 +70,7 @@ $gitignoreRules = [
  */
 $gitignoreExtras = [
     'src/StimulusBundle' => ['/tests/fixtures/var'],
+    'src/Synapse' => ['/tests/fixtures/var'],
     'src/Turbo' => ['/drivers/'],
 ];
 

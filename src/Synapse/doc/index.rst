@@ -24,8 +24,8 @@ one copy of Stimulus is loaded.
 Using with AssetMapper
 ~~~~~~~~~~~~~~~~~~~~~~
 
-In ``importmap.php``, replace the ``@hotwired/stimulus`` entry with a path to
-the package::
+In ``importmap.php``, add or replace the ``@hotwired/stimulus`` entry with a
+path to the package::
 
     // importmap.php
     return [
@@ -60,9 +60,75 @@ Then run:
 
     $ npm install --force
 
+Switching from StimulusBundle
+-----------------------------
+
+This bundle replaces StimulusBundle. It provides the same Twig functions, PHP
+service and configuration. Composer never installs both packages.
+
+#. Commit your changes, then install the package:
+
+   .. code-block:: terminal
+
+       $ composer require symfony/ux-synapse
+
+   If ``symfony/stimulus-bundle`` is still in your ``composer.json`` file, remove
+   it now. Do not remove it first, or Symfony Flex deletes your controllers:
+
+   .. code-block:: terminal
+
+       $ composer remove symfony/stimulus-bundle
+
+#. Make ``@hotwired/stimulus`` resolve to this package, as explained above.
+   Without this step, your application keeps running on Stimulus.
+
+#. With AssetMapper, check that ``assets/stimulus_bootstrap.js`` imports the new
+   loader:
+
+   .. code-block:: diff
+
+       - import { startStimulusApp } from '@symfony/stimulus-bundle';
+       + import { startStimulusApp } from '@symfony/ux-synapse/loader';
+
+   Then check that ``importmap.php`` has no ``@symfony/stimulus-bundle`` entry.
+   Symfony Flex 2.12 and newer versions remove it. Older versions keep it. If
+   the entry is still there, remove it. Its file is gone, so a leftover entry
+   makes every page fail.
+
+#. If your application does not use Symfony Flex, replace the bundle in
+   ``config/bundles.php``:
+
+   .. code-block:: diff
+
+       - Symfony\UX\StimulusBundle\StimulusBundle::class => ['all' => true],
+       + Symfony\UX\Synapse\UXSynapseBundle::class => ['all' => true],
+
+   Do not keep both lines. They name the same bundle, and Symfony 7.4 refuses
+   to register a bundle twice.
+
+These StimulusBundle names keep working until Symfony UX 4.0:
+
+* the ``StimulusBundle``, ``StimulusHelper``, ``StimulusAttributes`` and
+  ``StimulusTwigExtension`` classes;
+* the ``stimulus.helper`` and ``stimulus.twig_extension`` services;
+* the ``stimulus`` configuration key.
+
+If you configure both the ``stimulus`` and ``ux_synapse`` keys, ``ux_synapse``
+always wins. This is also true when a third-party bundle sets ``ux_synapse``.
+
+If you wrote a bundle or a compiler pass that uses StimulusBundle, check two
+things:
+
+* the old service ids are now aliases. Call ``findDefinition()`` to get their
+  definition, because ``getDefinition()`` does not accept an alias;
+* the ``kernel.bundles`` parameter contains ``UXSynapseBundle``, and no longer
+  ``StimulusBundle``.
+
 Reference
 ---------
 
+* :doc:`symfony` (loading controllers, Twig functions, PHP service,
+  configuration)
 * :doc:`controllers` (controllers, identifiers, registration, cross-controller
   events)
 * :doc:`lifecycle-callbacks` (initialize, connect, disconnect)
