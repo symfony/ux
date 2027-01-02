@@ -22,6 +22,9 @@ final class UXCalendarLinkBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'ux_calendar_link';
 
+    /**
+     * @param array<string, mixed> $config
+     */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->import('../config/services.php');
