@@ -155,6 +155,10 @@ final class Icon implements \Stringable
 
     public function __unserialize(array $data): void
     {
+        if (!\is_string($data[0] ?? null)) {
+            throw new \BadMethodCallException('Cannot unserialize '.self::class);
+        }
+
         [$this->innerSvg, $this->attributes] = $data;
     }
 }

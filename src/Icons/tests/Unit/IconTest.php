@@ -16,7 +16,7 @@ use Symfony\UX\Icons\Icon;
 
 final class IconTest extends TestCase
 {
-    public function testConstructor()
+    public function testConstructor(): void
     {
         $icon = new Icon('foo', ['foo' => 'bar']);
         $this->assertSame('foo', $icon->getInnerSvg());
@@ -26,7 +26,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideIdToName
      */
-    public function testIdToName(string $id, string $name)
+    public function testIdToName(string $id, string $name): void
     {
         $this->assertSame($name, Icon::idToName($id));
     }
@@ -34,7 +34,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidIds
      */
-    public function testIdToNameThrowsException(string $id)
+    public function testIdToNameThrowsException(string $id): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The id "'.$id.'" is not a valid id.');
@@ -45,7 +45,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideNameToId
      */
-    public function testNameToId(string $name, string $id)
+    public function testNameToId(string $name, string $id): void
     {
         $this->assertEquals($id, Icon::nameToId($name));
     }
@@ -53,7 +53,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidNames
      */
-    public function testNameToIdThrowsException(string $name)
+    public function testNameToIdThrowsException(string $name): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The name "'.$name.'" is not a valid name.');
@@ -64,7 +64,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideValidIds
      */
-    public function testIsValidIdWithValidIds(string $id)
+    public function testIsValidIdWithValidIds(string $id): void
     {
         $this->assertTrue(Icon::isValidId($id));
     }
@@ -72,7 +72,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidIds
      */
-    public function testIsValidIdWithInvalidIds(string $id)
+    public function testIsValidIdWithInvalidIds(string $id): void
     {
         $this->assertFalse(Icon::isValidId($id));
     }
@@ -80,7 +80,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideValidNames
      */
-    public function testIsValidNameWithValidNames(string $name)
+    public function testIsValidNameWithValidNames(string $name): void
     {
         $this->assertTrue(Icon::isValidName($name));
     }
@@ -88,7 +88,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidNames
      */
-    public function testIsValidNameWithInvalidNames(string $name)
+    public function testIsValidNameWithInvalidNames(string $name): void
     {
         $this->assertFalse(Icon::isValidName($name));
     }
@@ -96,7 +96,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidIds
      */
-    public function testInvalidIdToName(string $id)
+    public function testInvalidIdToName(string $id): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The id "'.$id.'" is not a valid id.');
@@ -108,7 +108,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideRenderAttributesTestCases
      */
-    public function testRenderAttributes(array $attributes, string $expected)
+    public function testRenderAttributes(array $attributes, string $expected): void
     {
         $icon = new Icon('', $attributes);
         $this->assertStringStartsWith($expected, $icon->toHtml());
@@ -117,7 +117,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideWithAttributesTestCases
      */
-    public function testWithAttributes(array $attributes, array $withAttributes, array $expected)
+    public function testWithAttributes(array $attributes, array $withAttributes, array $expected): void
     {
         $icon = new Icon('foo', $attributes);
         $icon = $icon->withAttributes($withAttributes);
@@ -127,7 +127,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideInvalidAttributeNames
      */
-    public function testWithAttributesRejectsInvalidAttributeName(string $name)
+    public function testWithAttributesRejectsInvalidAttributeName(string $name): void
     {
         $icon = new Icon('foo');
 
@@ -139,7 +139,7 @@ final class IconTest extends TestCase
     /**
      * @dataProvider provideValidAttributeNames
      */
-    public function testWithAttributesAcceptsValidAttributeName(string $name)
+    public function testWithAttributesAcceptsValidAttributeName(string $name): void
     {
         $icon = new Icon('foo');
 
@@ -337,10 +337,41 @@ final class IconTest extends TestCase
         ];
     }
 
-    public function testSerialize()
+    public function testSerialize(): void
     {
         $icon = new Icon('foo', ['bar' => 'baz']);
 
         $this->assertEquals($icon, unserialize(serialize($icon)));
+    }
+
+    public function testUnserializeRejectsObjectInTypedInnerSvgProperty(): void
+    {
+        $data = [new IconTestToStringGadget(), []];
+        $payload = \sprintf('O:%d:"%s":%d:{', \strlen(Icon::class), Icon::class, \count($data));
+        foreach ($data as $key => $value) {
+            $payload .= serialize($key).serialize($value);
+        }
+        $payload .= '}';
+        IconTestToStringGadget::$fired = false;
+
+        try {
+            unserialize($payload);
+            $this->fail('Expected BadMethodCallException.');
+        } catch (\BadMethodCallException $e) {
+        }
+
+        $this->assertFalse(IconTestToStringGadget::$fired, '__toString gadget must not fire during unserialize');
+    }
+}
+
+class IconTestToStringGadget
+{
+    public static bool $fired = false;
+
+    public function __toString(): string
+    {
+        self::$fired = true;
+
+        return '';
     }
 }
