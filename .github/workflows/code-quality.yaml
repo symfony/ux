@@ -277,7 +277,7 @@ jobs:
                   echo PHPSTAN='vendor/bin/phpstan' >> $GITHUB_ENV
 
                   # TODO: Only Turbo has PHPStan configuration, let's improve this later :)
-                  PACKAGES=Turbo Inspector
+                  PACKAGES="Turbo Inspector"
                   #PACKAGES=$(find src/ -mindepth 2 -type f -name composer.json -printf '%h\n' | sed 's/^src\///' | sort |  tr '\n' ' ')
                   echo "Packages: $PACKAGES"
                   echo "PACKAGES=$PACKAGES" >> $GITHUB_ENV

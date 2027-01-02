@@ -6,5 +6,6 @@
 /assets/tsconfig.json export-ignore
 /assets/vitest.config.mjs export-ignore
 /doc export-ignore
+/phpstan.dist.neon export-ignore
 /phpunit.dist.xml export-ignore
 /tests export-ignore
