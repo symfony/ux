@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Crop the rotated and mirrored images, and the ones with an EXIF orientation, as the browser displays them. The maximum size now applies to the rotated image
+
 ## 3.9.1
 
 - Bound the offsets of the cropped area to the size of the image (security fix).

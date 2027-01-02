@@ -17,8 +17,9 @@ use Intervention\Image\ImageManager;
  * Tells which major of intervention/image is installed.
  *
  * The three majors this bundle supports differ in the manager factory, the
- * decoding method, the downscaling method, the rotation direction and the
- * encoding method, so callers branch on the result of {@see self::major()}.
+ * decoding method, the downscaling method, the rotation direction, the
+ * mirroring methods and the encoding method, so callers branch on the result
+ * of {@see self::major()}.
  *
  * @author Thomas <thomas@sctr.net>
  *

@@ -159,6 +159,60 @@ class CropTest extends TestCase
         $this->assertGreaterThan(200, $color & 0xFF, 'Blue channel should be high (region is in the blue half)');
     }
 
+    #[DataProvider('provideTransformedCrops')]
+    public function testGetCroppedImageCropsTheTransformedImage(string $driver, array $options, array $size, array $colors): void
+    {
+        $source = $this->createFourColorImage();
+
+        try {
+            $result = $this->createCrop($driver, $options, $source)->getCroppedImage('png');
+        } finally {
+            unlink($source);
+        }
+
+        $this->assertImage($size, $colors, $result);
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, int|float>, array{int, int}, list<string>}>
+     */
+    public static function provideTransformedCrops(): iterable
+    {
+        $area = ['x' => 10, 'y' => 20, 'width' => 80, 'height' => 100];
+        $leftHalf = ['x' => 0, 'y' => 0, 'width' => 90, 'height' => 100];
+        $topHalf = ['x' => 0, 'y' => 0, 'width' => 200, 'height' => 40];
+        $center = ['x' => 82, 'y' => 63, 'width' => 60, 'height' => 60];
+
+        foreach (self::provideDrivers() as $name => [$driver]) {
+            yield $name.', turned clockwise' => [$driver, $area + ['rotate' => 90], [80, 100], ['blue', 'red', 'yellow', 'green']];
+            yield $name.', turned counter-clockwise' => [$driver, $area + ['rotate' => -90], [80, 100], ['green', 'yellow', 'red', 'blue']];
+            yield $name.', turned upside down' => [$driver, $leftHalf + ['rotate' => 180], [90, 100], ['yellow', 'yellow', 'green', 'green']];
+            yield $name.', mirrored horizontally' => [$driver, $leftHalf + ['scaleX' => -1, 'scaleY' => 1], [90, 100], ['green', 'green', 'yellow', 'yellow']];
+            yield $name.', mirrored vertically' => [$driver, $topHalf + ['scaleX' => 1, 'scaleY' => -1], [200, 40], ['blue', 'yellow', 'blue', 'yellow']];
+            yield $name.', mirrored, then turned' => [$driver, $area + ['rotate' => 90, 'scaleX' => -1, 'scaleY' => 1], [80, 100], ['yellow', 'green', 'blue', 'red']];
+            yield $name.', tilted' => [$driver, $center + ['rotate' => 30], [60, 60], ['red', 'green', 'blue', 'yellow']];
+            yield $name.', smaller than a pixel' => [$driver, ['x' => 80, 'y' => 20, 'width' => .3, 'height' => .3, 'rotate' => 90], [1, 1], ['red', 'red', 'red', 'red']];
+        }
+    }
+
+    #[DataProvider('provideDrivers')]
+    public function testGetCroppedImageCropsTheImageAsTheBrowserShowsIt(string $driver): void
+    {
+        if (!\function_exists('exif_read_data')) {
+            $this->markTestSkipped('The "exif" extension is required to read the orientation of an image.');
+        }
+
+        $source = $this->createFourColorImage(exifOrientation: 6);
+
+        try {
+            $result = $this->createCrop($driver, ['x' => 10, 'y' => 20, 'width' => 80, 'height' => 100], $source)->getCroppedImage('png');
+        } finally {
+            unlink($source);
+        }
+
+        $this->assertImage([80, 100], ['blue', 'red', 'yellow', 'green'], $result);
+    }
+
     #[DataProvider('provideDrivers')]
     public function testGetCroppedImageFarOutsideOfTheImage(string $driver): void
     {
@@ -263,6 +317,17 @@ class CropTest extends TestCase
     }
 
     #[DataProvider('provideDrivers')]
+    public function testGetCroppedImageRespectsMaxSizeWithRotation(string $driver): void
+    {
+        $crop = $this->createCrop($driver, ['rotate' => 90]);
+        $crop->setCroppedMaxSize(100, 50);
+
+        $image = imagecreatefromstring($crop->getCroppedImage());
+        $this->assertSame(25, imagesx($image));
+        $this->assertSame(50, imagesy($image));
+    }
+
+    #[DataProvider('provideDrivers')]
     public function testGetCroppedImageEncodesTheRequestedFormat(string $driver): void
     {
         $result = $this->createCrop($driver)->getCroppedImage('png');
@@ -279,6 +344,16 @@ class CropTest extends TestCase
         $image = imagecreatefromstring($result);
         $this->assertSame(100, imagesx($image));
         $this->assertSame(200, imagesy($image));
+    }
+
+    #[DataProvider('provideDrivers')]
+    public function testGetCroppedThumbnailRespectsMaxSizeWithRotation(string $driver): void
+    {
+        $result = $this->createCrop($driver, ['rotate' => 90])->getCroppedThumbnail(100, 50);
+
+        $image = imagecreatefromstring($result);
+        $this->assertSame(25, imagesx($image));
+        $this->assertSame(50, imagesy($image));
     }
 
     #[DataProvider('provideDrivers')]
@@ -370,5 +445,48 @@ class CropTest extends TestCase
         yield 'infinite scaleX' => ['{"scaleX":-1e999}'];
         yield 'negative width' => ['{"width":-10000,"height":2}'];
         yield 'negative height' => ['{"width":1,"height":-10000}'];
+    }
+
+    private function createFourColorImage(?int $exifOrientation = null): string
+    {
+        $image = imagecreatetruecolor(200, 100);
+        imagefilledrectangle($image, 0, 0, 99, 49, imagecolorallocate($image, 255, 0, 0));
+        imagefilledrectangle($image, 100, 0, 199, 49, imagecolorallocate($image, 0, 255, 0));
+        imagefilledrectangle($image, 0, 50, 99, 99, imagecolorallocate($image, 0, 0, 255));
+        imagefilledrectangle($image, 100, 50, 199, 99, imagecolorallocate($image, 255, 255, 0));
+
+        ob_start();
+        null === $exifOrientation ? imagepng($image) : imagejpeg($image, null, 100);
+        $data = ob_get_clean();
+
+        if (null !== $exifOrientation) {
+            // A big-endian TIFF directory with the orientation as its only entry
+            $exif = "Exif\0\0MM\0\x2A".pack('NnnnNnnN', 8, 1, 0x0112, 3, 1, $exifOrientation, 0, 0);
+            $data = substr($data, 0, 2)."\xFF\xE1".pack('n', \strlen($exif) + 2).$exif.substr($data, 2);
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'crop_test_');
+        file_put_contents($path, $data);
+
+        return $path;
+    }
+
+    private function assertImage(array $size, array $cornerColors, string $data): void
+    {
+        $image = imagecreatefromstring($data);
+        imagepalettetotruecolor($image);
+        $corners = [];
+        foreach ([[0, 0], [$size[0] - 1, 0], [0, $size[1] - 1], [$size[0] - 1, $size[1] - 1]] as [$x, $y]) {
+            $color = $x < imagesx($image) && $y < imagesy($image) ? imagecolorat($image, $x, $y) : null;
+            $corners[] = null === $color ? 'outside' : match ([($color >> 16 & 0xFF) > 127, ($color >> 8 & 0xFF) > 127, ($color & 0xFF) > 127]) {
+                [true, false, false] => 'red',
+                [false, true, false] => 'green',
+                [false, false, true] => 'blue',
+                [true, true, false] => 'yellow',
+                default => \sprintf('#%06x', $color & 0xFFFFFF),
+            };
+        }
+
+        $this->assertSame([$size, $cornerColors], [[imagesx($image), imagesy($image)], $corners]);
     }
 }

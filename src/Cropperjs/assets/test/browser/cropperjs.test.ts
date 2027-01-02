@@ -68,3 +68,58 @@ test('Can display Cropper.js with aspect ratio constraint', async ({ page }) => 
         1
     );
 });
+
+function readAverageColorsOfSquares(image: CanvasImageSource) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 160;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, 240, 160);
+    const squares = Array.from({ length: 24 }, () => [0, 0, 0]);
+    data.forEach((value, index) => {
+        const pixel = Math.floor(index / 4);
+        const square = squares[Math.floor(pixel / 240 / 40) * 6 + Math.floor((pixel % 240) / 40)];
+        if (index % 4 < 3) {
+            square[index % 4] += value / 1600;
+        }
+    });
+
+    return squares.flat();
+}
+
+for (const { name, path } of [
+    { name: 'an image', path: '/ux-cropperjs/crop' },
+    { name: 'a photo with an EXIF orientation', path: '/ux-cropperjs/crop-with-exif-orientation' },
+]) {
+    for (const { transformation, rotate, scaleX } of [
+        { transformation: 'as it is', rotate: 0, scaleX: 1 },
+        { transformation: 'rotated', rotate: 90, scaleX: 1 },
+        { transformation: 'mirrored', rotate: 0, scaleX: -1 },
+        { transformation: 'mirrored and tilted', rotate: 20, scaleX: -1 },
+    ]) {
+        test(`Can crop ${name} ${transformation}`, async ({ page }) => {
+            await page.goto(path);
+            await expect(page.locator('.cropper-crop-box')).toBeVisible();
+
+            const selection = await page.locator('.cropperjs-image').evaluateHandle(
+                (image: any, { rotate, scaleX }) => {
+                    image.cropper.rotate(rotate).scaleX(scaleX);
+                    image.cropper.setData({ x: 120, y: 160, width: 240, height: 160 });
+
+                    return image.cropper.getCroppedCanvas({ fillColor: '#fff' });
+                },
+                { rotate, scaleX }
+            );
+            const selectionColors = await selection.evaluate(readAverageColorsOfSquares);
+            await page.click('#crop-submit');
+
+            const result = page.locator('#cropped-result');
+            await expect(result).toHaveJSProperty('naturalWidth', 240);
+            await expect(result).toHaveJSProperty('naturalHeight', 160);
+            const resultColors = await result.evaluate(readAverageColorsOfSquares);
+            const differences = resultColors.map((color, index) => Math.abs(color - selectionColors[index]));
+            expect(Math.max(...differences)).toBeLessThan(20);
+        });
+    }
+}

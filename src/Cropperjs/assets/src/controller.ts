@@ -34,7 +34,8 @@ export default class CropperController extends Controller {
 
         parent.appendChild(img);
 
-        const options = this.optionsValue;
+        // The browser already applies the EXIF orientation of the image, and so does the server
+        const options = { checkOrientation: false, ...this.optionsValue };
         this.dispatchEvent('pre-connect', { options, img });
 
         // Build the cropper
