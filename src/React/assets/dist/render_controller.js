@@ -27,7 +27,10 @@ var render_controller_default = class extends Controller {
 	}
 	disconnect() {
 		if (this.permanentValue) return;
-		this.element.root.unmount();
+		const element = this.element;
+		const root = element.root;
+		element.root = null;
+		root?.unmount();
 		this.dispatchEvent("unmount", {
 			component: this.componentValue,
 			props: this.propsValue ? this.propsValue : null
