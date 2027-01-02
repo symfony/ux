@@ -12,8 +12,11 @@
 namespace Symfony\UX\Translator\Tests\CacheWarmer;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface;
 use Symfony\Component\Translation\MessageCatalogue;
+use Symfony\Component\Translation\MessageCatalogueInterface;
 use Symfony\Component\Translation\TranslatorBag;
+use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\UX\Translator\CacheWarmer\TranslationsCacheWarmer;
 use Symfony\UX\Translator\TranslationsDumper;
 
@@ -64,7 +67,48 @@ final class TranslationsCacheWarmerTest extends TestCase
             $excludedDomains,
             $keysPatterns,
             $defaultLocale,
+            ['en'],
         );
+
+        $translationsCacheWarmer->warmUp(self::$cacheDir);
+    }
+
+    public function testDumpsTheCataloguesUnloadedByTheTranslatorWarmup(): void
+    {
+        $fallbackCatalogue = new MessageCatalogue('en');
+        $catalogue = new MessageCatalogue('fr');
+        $catalogue->addFallbackCatalogue(new MessageCatalogue('en'));
+        $translator = new class(['en' => $fallbackCatalogue, 'fr' => $catalogue]) implements TranslatorBagInterface, WarmableInterface {
+            private array $loadedCatalogues = [];
+
+            public function __construct(
+                private array $catalogues,
+            ) {
+            }
+
+            public function warmUp(string $cacheDir, ?string $buildDir = null): array
+            {
+                $this->loadedCatalogues = [];
+
+                return [];
+            }
+
+            public function getCatalogue(?string $locale = null): MessageCatalogueInterface
+            {
+                return $this->loadedCatalogues[$locale] ??= $this->catalogues[$locale];
+            }
+
+            public function getCatalogues(): array
+            {
+                return array_values($this->loadedCatalogues);
+            }
+        };
+        $translationsDumperMock = $this->createMock(TranslationsDumper::class);
+        $translationsDumperMock
+            ->expects($this->once())
+            ->method('dump')
+            ->with([$catalogue, $fallbackCatalogue], '/tmp/translations', true, [], [], [], 'fr');
+        $translationsCacheWarmer = new TranslationsCacheWarmer($translator, $translationsDumperMock, '/tmp/translations', true, [], [], [], 'fr', ['fr']);
 
         $translationsCacheWarmer->warmUp(self::$cacheDir);
     }

@@ -11,10 +11,12 @@
 
 namespace Symfony\UX\Translator\Tests\Functional;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\UX\Translator\Tests\Kernel\LocalesAppKernel;
 use Symfony\UX\Translator\Tests\Kernel\StableCacheDirAppKernel;
 use Symfony\UX\Translator\Tests\Kernel\UnreachableDatabaseAppKernel;
 
@@ -56,6 +58,33 @@ final class WarmCacheCommandTest extends TestCase
 
                 JS
         );
+    }
+
+    /**
+     * @param list<string> $enabledLocales
+     * @param list<string> $expectedFiles
+     */
+    #[DataProvider('provideEnabledLocales')]
+    public function testDumpsTheEnabledLocalesAndTheirFallbacks(array $enabledLocales, array $expectedFiles): void
+    {
+        $kernel = new LocalesAppKernel($this->tmpDir, $enabledLocales);
+        $application = new Application($kernel);
+        $tester = new CommandTester($application->find('ux:translator:warm-cache'));
+
+        $tester->execute([]);
+
+        $tester->assertCommandIsSuccessful();
+        $files = array_map(basename(...), glob($kernel->getDumpDir().'/locales/*.js'));
+        $this->assertSame($expectedFiles, $files);
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, list<string>}>
+     */
+    public static function provideEnabledLocales(): iterable
+    {
+        yield 'no enabled locales' => [[], ['de.js', 'en.js', 'es.js', 'fr.js', 'it.js']];
+        yield 'one enabled locale' => [['fr'], ['fr.js', 'it.js']];
     }
 
     public function testFailsWhenTheTranslationsCannotBeLoaded(): void
