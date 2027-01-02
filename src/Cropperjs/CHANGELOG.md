@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Select the area stored in the form when it is displayed again, for instance after a validation error
+
 ## 3.9.1
 
 - Bound the offsets of the cropped area to the size of the image (security fix).

@@ -68,3 +68,46 @@ test('Can display Cropper.js with aspect ratio constraint', async ({ page }) => 
         1
     );
 });
+
+for (const { name, renderDelay } of [
+    { name: 'an immediate rendering', renderDelay: 0 },
+    { name: 'a paused rendering', renderDelay: 100 },
+]) {
+    test(`Can restore a cropper from the cache of Turbo, with ${name}`, async ({ page }) => {
+        const area = { x: 120, y: 160, width: 240, height: 180, rotate: 90, scaleX: -1, scaleY: 1 };
+        const image = page.locator('.cropperjs-image');
+        await page.goto('/ux-cropperjs/crop');
+        await expect(page.locator('.cropper-crop-box')).toBeVisible();
+        await image.evaluate((image: any, area) => image.cropper.setData(area), area);
+
+        await page.evaluate((renderDelay) => {
+            document.addEventListener('turbo:before-render', (event: any) => {
+                if (renderDelay > 0) {
+                    event.preventDefault();
+                    setTimeout(() => event.detail.resume(), renderDelay);
+                }
+            });
+        }, renderDelay);
+        await page.getByRole('link', { name: 'E2E App' }).click();
+        await expect(page.locator('.cropperjs')).toHaveCount(0);
+        await page.goBack();
+
+        await expect(page.locator('.cropper-crop-box')).toBeVisible();
+        await expect(page.locator('.cropper-container')).toHaveCount(1);
+        await expect(image).toHaveCount(1);
+        expect(await image.evaluate((image: any) => image.cropper.getData(true))).toEqual(area);
+    });
+}
+
+test('Keeps the selected area when the form is displayed again', async ({ page }) => {
+    const area = { x: 120, y: 160, width: 240, height: 180, rotate: 0, scaleX: 1, scaleY: 1 };
+    const image = page.locator('.cropperjs-image');
+    await page.goto('/ux-cropperjs/crop');
+    await expect(page.locator('.cropper-crop-box')).toBeVisible();
+    await image.evaluate((image: any, area) => image.cropper.setData(area), area);
+
+    await page.click('#crop-submit');
+    await expect(page.locator('#crop-success')).toBeVisible();
+    await expect(page.locator('.cropper-crop-box')).toBeVisible();
+    expect(await image.evaluate((image: any) => image.cropper.getData(true))).toEqual(area);
+});
