@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Add the `Vary: Turbo-Frame` header to the response when the app uses the `TurboFrame` service, `turbo_is_frame_request()` or `turbo_frame_request_id()`
+
 ## 3.9.1
 
 - Escape `-` as `%2D` in the values of composite identifiers in default Mercure topics, so that two entities can't get the same topic (security fix).

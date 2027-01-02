@@ -50,6 +50,8 @@ final class TurboFrame
      */
     public function getRequestId(): ?string
     {
+        $this->requestStack->getMainRequest()?->attributes->set('_vary_by_turbo_frame', true);
+
         return $this->requestStack->getCurrentRequest()?->headers->get('Turbo-Frame');
     }
 }

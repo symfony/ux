@@ -19,6 +19,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -111,6 +112,7 @@ final class FrameworkAppKernel extends Kernel
     {
         $routes->add('turbo_request', '/turboRequest')->controller('kernel::turboRequest');
         $routes->add('turbo_frame_request', '/turboFrameRequest')->controller('kernel::turboFrameRequest');
+        $routes->add('turbo_frame_sub_request', '/turboFrameSubRequest')->controller('kernel::turboFrameSubRequest');
     }
 
     public function turboRequest(Request $request): Response
@@ -126,5 +128,13 @@ final class FrameworkAppKernel extends Kernel
             'turbo_is_frame_request' => $turboFrame->isFrameRequest(),
             'turbo_frame_request_id' => $turboFrame->getRequestId(),
         ]);
+    }
+
+    public function turboFrameSubRequest(Request $request, HttpKernelInterface $httpKernel): Response
+    {
+        $subRequest = $request->duplicate(null, null, ['_controller' => 'kernel::turboFrameRequest']);
+        $fragment = $httpKernel->handle($subRequest, HttpKernelInterface::SUB_REQUEST);
+
+        return new Response((string) $fragment->getContent(), 200, ['Vary' => 'Accept-Language']);
     }
 }
