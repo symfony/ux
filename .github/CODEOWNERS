@@ -1,6 +1,7 @@
 src/Css @Kocal
 src/Image @Kocal
 src/Map @Kocal
+src/Morphin @smnandre
 src/Router @Kocal
 src/Toolkit @Kocal
 src/Translator @Kocal
