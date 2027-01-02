@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 3.10.0
+
+- Fix the empty dump with Symfony 8.3 and the latest patch releases of Symfony 7.4, 8.1 and 8.2
+
 ## 3.9.0
 
 - Dump one file per locale in `var/translations/locales/`, and a `var/translations/loader.js` file exporting `loadTranslations()`, to load only the translations of the current locale and its fallbacks

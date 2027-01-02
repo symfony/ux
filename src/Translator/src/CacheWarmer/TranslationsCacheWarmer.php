@@ -27,6 +27,7 @@ class TranslationsCacheWarmer implements CacheWarmerInterface
      * @param list<string> $includedDomains
      * @param list<string> $excludedDomains
      * @param list<string> $keysPatterns
+     * @param list<string> $locales
      */
     public function __construct(
         private TranslatorBagInterface $translatorBag,
@@ -37,6 +38,7 @@ class TranslationsCacheWarmer implements CacheWarmerInterface
         private array $excludedDomains,
         private array $keysPatterns,
         private string $defaultLocale,
+        private array $locales,
     ) {
     }
 
@@ -47,9 +49,16 @@ class TranslationsCacheWarmer implements CacheWarmerInterface
 
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
     {
-        // getCatalogues() only returns the catalogues already loaded
         if ($this->translatorBag instanceof WarmableInterface) {
             $this->translatorBag->warmUp($cacheDir, $buildDir);
+        }
+
+        // getCatalogues() only returns the loaded catalogues, and the warmup of the translator can unload them
+        foreach ($this->locales as $locale) {
+            $catalogue = $this->translatorBag->getCatalogue($locale);
+            while (null !== $catalogue = $catalogue->getFallbackCatalogue()) {
+                $this->translatorBag->getCatalogue($catalogue->getLocale());
+            }
         }
 
         $this->translationsDumper->dump(
